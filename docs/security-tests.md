@@ -2,12 +2,25 @@
 
 This file describes planned test coverage. The tests are not implemented yet.
 
+## Native Shell Smoke Tests
+
+Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.
+
+Planned checks:
+
+- Build without `LTOR_CEF_ROOT` and confirm the placeholder executable runs.
+- Confirm output states that CEF initialization, window creation, navigation, and shutdown are placeholders.
+- Confirm the executable refuses unsafe defaults such as clear-net fallback.
+- Configure with a fake `LTOR_CEF_ROOT` and confirm CMake warns but still builds the placeholder.
+- Configure with a real CEF SDK path and confirm future CEF wiring is selected only when implemented.
+
 ## DNS Leaks
 
 Goal: verify that page loads do not trigger direct DNS resolution outside Tor.
 
 Planned checks:
 
+- Run only after real CEF navigation and Tor proxy enforcement exist.
 - Browse to controlled hostnames while packet capture or a DNS test harness observes the host.
 - Verify that the OS resolver does not receive destination lookups for browsed sites.
 - Verify that Chromium host resolver rules or proxy settings do not allow direct resolution.
@@ -19,6 +32,7 @@ Goal: verify that WebRTC does not expose local, public, or non-Tor IP addresses.
 
 Planned checks:
 
+- Run only after real CEF navigation exists.
 - Load a WebRTC leak-test page with default policy.
 - Confirm that peer connection APIs are disabled or constrained.
 - Confirm that local network addresses are not exposed.
@@ -30,6 +44,7 @@ Goal: verify that CEF/Chromium cannot bypass the Tor SOCKS proxy for ordinary br
 
 Planned checks:
 
+- Run only after real CEF proxy configuration exists.
 - Attempt HTTP and HTTPS navigation with Tor stopped and confirm browsing fails.
 - Attempt direct IP navigation and confirm traffic still uses Tor or is blocked.
 - Attempt proxy-bypass patterns and confirm policy rejects them.

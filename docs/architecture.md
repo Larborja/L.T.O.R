@@ -44,7 +44,34 @@ ltor-session -> browser session lifecycle and New Identity model
 
 CEF provides the embedded Chromium browser engine for page rendering, navigation, process isolation, and browser APIs. L.T.O.R will use CEF rather than implementing browser engine logic directly.
 
-CEF integration is currently a placeholder. Future work must configure Chromium so browsing traffic uses the Tor SOCKS proxy, direct clear-net fallback is disabled, WebRTC is disabled, and persistent profile paths are either ephemeral or wiped.
+CEF integration is currently a placeholder. The native build accepts `-DLTOR_CEF_ROOT=/path/to/cef_binary` so a developer can point CMake at a manually downloaded CEF binary distribution. CEF binaries must not be vendored into this repository.
+
+If `LTOR_CEF_ROOT` is unset or invalid, the native target still builds a placeholder executable. Future work must configure Chromium so browsing traffic uses the Tor SOCKS proxy, direct clear-net fallback is disabled, WebRTC is disabled, and persistent profile paths are either ephemeral or wiped.
+
+## Native Browser Shell
+
+The native shell is split into:
+
+- `main.cpp`: thin process entry point.
+- `DesktopApplication`: application-level runner.
+- `AppConfig`: explicit privacy and CEF configuration defaults.
+- `BrowserShell`: lifecycle abstraction for initialization, browser window creation, navigation, and shutdown.
+
+Current behavior:
+
+```text
+main
+  -> load default app config
+  -> run DesktopApplication
+  -> BrowserShell prints policy summary
+  -> BrowserShell validates safe placeholder defaults
+  -> BrowserShell initializes placeholder CEF lifecycle
+  -> BrowserShell creates placeholder browser window
+  -> BrowserShell records placeholder navigation
+  -> BrowserShell runs placeholder shutdown
+```
+
+The lifecycle shape exists so later CEF and Tor work has a clear place to attach without hiding security-sensitive behavior.
 
 ## Role of Rust Crates
 
@@ -87,6 +114,8 @@ Launch app
        -> stop app-managed Tor if this app started it
 ```
 
+Current native implementation only models this lifecycle. It does not yet start Tor, initialize CEF, browse, or wipe a real browser profile.
+
 ## Storage Lifecycle
 
 L.T.O.R should avoid persistent personal browsing data by design. The intended default storage lifecycle is:
@@ -114,3 +143,24 @@ Load policy: tor_required = true, clearnet_fallback_allowed = false
 ```
 
 Network routing enforcement is not implemented yet. The current repository contains only the policy model and build skeleton.
+
+## CEF SDK Layout
+
+Expected local developer layout:
+
+```text
+/path/to/cef_binary/
+  include/
+  libcef_dll/
+  Resources/
+  Release/
+  cmake/
+```
+
+Configure with:
+
+```sh
+cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
+```
+
+Future CMake work should include CEF's CMake files, build or link `libcef_dll_wrapper`, link `libcef`, and copy platform runtime files into the executable output directory. Until that work exists, L.T.O.R builds the placeholder shell.

@@ -1,8 +1,7 @@
-if(LTOR_WITH_CEF)
-  message(FATAL_ERROR "Real CEF integration is not implemented yet. Configure the CEF SDK before enabling LTOR_WITH_CEF.")
-endif()
-
 add_executable(ltor-desktop
+  src/app_config.cpp
+  src/application.cpp
+  src/browser_shell.cpp
   src/main.cpp
 )
 
@@ -20,5 +19,5 @@ target_compile_definitions(ltor-desktop
 
 target_link_libraries(ltor-desktop
   PRIVATE
-    ltor_cef_placeholder
+    ltor_cef_support
 )
