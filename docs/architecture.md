@@ -1,0 +1,116 @@
+# Architecture
+
+L.T.O.R is split into a small native desktop host, a Chromium/CEF browser engine layer, a React browser chrome, and Rust policy modules. The first target is Linux desktop only.
+
+## High-level Component Diagram
+
+```text
++--------------------------------------------------------------+
+| Linux desktop app                                             |
+|                                                              |
+|  +------------------+      +-------------------------------+ |
+|  | React UI shell   |      | Native C++ host               | |
+|  | address bar      |<---->| window lifecycle              | |
+|  | Tor status       |      | CEF bootstrap                 | |
+|  | New Identity     |      | policy bridge placeholders    | |
+|  +------------------+      +---------------+---------------+ |
+|                                             |                 |
+|                                             v                 |
+|                              +-----------------------------+  |
+|                              | CEF / Chromium engine       |  |
+|                              | renderer, network service   |  |
+|                              | profile, storage surfaces   |  |
+|                              +--------------+--------------+  |
+|                                             |                 |
++---------------------------------------------|-----------------+
+                                              |
+                                              v
+                               +-----------------------------+
+                               | Tor SOCKS proxy             |
+                               | system daemon or managed    |
+                               | app process                 |
+                               +-----------------------------+
+
+Rust crates:
+ltor-core -> shared config, policy, and errors
+ltor-tor -> Tor lifecycle and SOCKS proxy model
+ltor-network-policy -> Tor-only routing policy
+ltor-storage-policy -> ephemeral profile and wipe model
+ltor-fingerprint-policy -> planned fingerprint controls
+ltor-session -> browser session lifecycle and New Identity model
+```
+
+## Role of CEF / Chromium
+
+CEF provides the embedded Chromium browser engine for page rendering, navigation, process isolation, and browser APIs. L.T.O.R will use CEF rather than implementing browser engine logic directly.
+
+CEF integration is currently a placeholder. Future work must configure Chromium so browsing traffic uses the Tor SOCKS proxy, direct clear-net fallback is disabled, WebRTC is disabled, and persistent profile paths are either ephemeral or wiped.
+
+## Role of Rust Crates
+
+Rust modules hold policy and lifecycle logic that should remain testable outside the UI and native host.
+
+- `ltor-core`: shared types, application configuration, policy loading interfaces, and error types.
+- `ltor-tor`: Tor process management placeholders, bootstrap status placeholders, and SOCKS proxy configuration placeholders.
+- `ltor-network-policy`: rules for forcing traffic through Tor, proxy policy models, and no-clear-net-fallback placeholders.
+- `ltor-storage-policy`: ephemeral profile policy, cookie/cache/history cleanup model, and session wipe interface placeholder.
+- `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, and window-size normalization.
+- `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
+
+## Role of Tor Daemon
+
+The initial Tor integration should support either:
+
+- connecting to a system Tor daemon; or
+- launching an app-managed Tor process using a controlled torrc and an ephemeral data directory.
+
+The browser must treat Tor readiness as a prerequisite for browsing. A future native bridge should observe bootstrap status and prevent navigation until Tor is ready.
+
+## Browser Session Lifecycle
+
+```text
+Launch app
+  -> load default browser policy
+  -> create ephemeral session state
+  -> start or connect to Tor
+  -> wait for Tor bootstrap readiness
+  -> create CEF browser with Tor-only proxy policy
+  -> allow navigation
+  -> New Identity requested
+       -> clear active browser state
+       -> request new Tor identity when control integration exists
+       -> recreate or refresh isolated session
+  -> close app
+       -> stop navigation
+       -> wipe session storage
+       -> remove ephemeral profile directory
+       -> stop app-managed Tor if this app started it
+```
+
+## Storage Lifecycle
+
+L.T.O.R should avoid persistent personal browsing data by design. The intended default storage lifecycle is:
+
+```text
+Create per-session profile directory
+  -> store runtime-only browser data there
+  -> do not save history, cookies, cache, passwords, or autofill
+  -> wipe cookies, cache, history, IndexedDB, service workers, and local storage on New Identity
+  -> delete the session profile directory on close
+```
+
+Security-sensitive cleanup must be tested. A successful UI action is not enough evidence that storage was removed.
+
+## Network Routing Lifecycle
+
+```text
+Load policy: tor_required = true, clearnet_fallback_allowed = false
+  -> configure Tor SOCKS proxy address
+  -> block browsing until Tor is ready
+  -> configure Chromium/CEF proxy settings
+  -> disable direct DNS and proxy-bypass paths
+  -> disable WebRTC unless a future policy explicitly enables it
+  -> run DNS, WebRTC, and proxy-bypass leak tests
+```
+
+Network routing enforcement is not implemented yet. The current repository contains only the policy model and build skeleton.

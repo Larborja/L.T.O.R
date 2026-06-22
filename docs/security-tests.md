@@ -1,0 +1,101 @@
+# Security Tests
+
+This file describes planned test coverage. The tests are not implemented yet.
+
+## DNS Leaks
+
+Goal: verify that page loads do not trigger direct DNS resolution outside Tor.
+
+Planned checks:
+
+- Browse to controlled hostnames while packet capture or a DNS test harness observes the host.
+- Verify that the OS resolver does not receive destination lookups for browsed sites.
+- Verify that Chromium host resolver rules or proxy settings do not allow direct resolution.
+- Fail closed if Tor is unavailable.
+
+## WebRTC Leaks
+
+Goal: verify that WebRTC does not expose local, public, or non-Tor IP addresses.
+
+Planned checks:
+
+- Load a WebRTC leak-test page with default policy.
+- Confirm that peer connection APIs are disabled or constrained.
+- Confirm that local network addresses are not exposed.
+- Confirm that enabling WebRTC requires an explicit non-default policy change.
+
+## Proxy Bypass
+
+Goal: verify that CEF/Chromium cannot bypass the Tor SOCKS proxy for ordinary browsing traffic.
+
+Planned checks:
+
+- Attempt HTTP and HTTPS navigation with Tor stopped and confirm browsing fails.
+- Attempt direct IP navigation and confirm traffic still uses Tor or is blocked.
+- Attempt proxy-bypass patterns and confirm policy rejects them.
+- Inspect CEF command-line and runtime proxy settings.
+
+## Storage Persistence
+
+Goal: verify that personal browsing data does not survive New Identity or browser close.
+
+Planned checks:
+
+- Create history entries, cookies, local storage, session storage, IndexedDB, cache entries, and service workers.
+- Trigger New Identity and verify active session data is cleared.
+- Close the app and verify the profile directory is removed or contains no personal browsing state.
+- Reopen the app and verify prior state is unavailable.
+
+## Cookie Persistence
+
+Goal: verify cookies are not persisted by default.
+
+Planned checks:
+
+- Set first-party and third-party cookies.
+- Close and reopen the browser.
+- Confirm cookies are gone.
+- Confirm cookie stores are scoped to the ephemeral session.
+
+## IndexedDB Persistence
+
+Goal: verify IndexedDB data is removed by New Identity and close.
+
+Planned checks:
+
+- Create a database, object store, and record.
+- Trigger New Identity and verify the data is gone.
+- Close and reopen the browser and verify the data is gone.
+
+## Service Worker Persistence
+
+Goal: verify service workers do not survive session wipe.
+
+Planned checks:
+
+- Register a service worker.
+- Confirm it is active during the test session.
+- Trigger New Identity and close flows.
+- Confirm registrations and cache storage are removed.
+
+## Fingerprinting
+
+Goal: track fingerprinting surface changes and verify planned controls.
+
+Planned checks:
+
+- Capture baseline values for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, viewport, and screen metrics.
+- Confirm default policy disables or normalizes planned surfaces where implemented.
+- Compare repeated sessions for unwanted stable identifiers.
+- Document any remaining high-entropy surfaces rather than hiding them.
+
+## Local Cache And History Cleanup
+
+Goal: verify local history and cache are not saved by default.
+
+Planned checks:
+
+- Visit pages with cacheable resources.
+- Confirm history is unavailable after session wipe and close.
+- Confirm HTTP cache and media cache directories are removed or empty.
+- Confirm crash recovery does not restore prior pages by default.

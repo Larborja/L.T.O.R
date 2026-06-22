@@ -1,0 +1,12 @@
+target/
+build/
+dist/
+node_modules/
+.DS_Store
+*.log
+
+# Future app-managed Tor runs should use ephemeral per-session state.
+tor-data/
+profiles/
+
+*.tsbuildinfo

@@ -1,0 +1,3 @@
+add_library(ltor_cef_placeholder INTERFACE)
+
+target_compile_definitions(ltor_cef_placeholder INTERFACE LTOR_CEF_PLACEHOLDER=1)

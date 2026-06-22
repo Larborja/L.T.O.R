@@ -1,0 +1,27 @@
+# L.T.O.R app-managed Tor template.
+#
+# This file is a starting point for local research builds. It does not make the
+# browser anonymous by itself; the app must still enforce proxy routing and pass
+# leak tests.
+
+# Listen only on loopback so other hosts cannot use this Tor instance.
+SocksPort 127.0.0.1:9050
+ControlPort 127.0.0.1:9051
+
+# Prefer cookie authentication for local controller access.
+CookieAuthentication 1
+
+# Reduce Tor's own disk writes. The app should still provide an ephemeral
+# DataDirectory when it manages the Tor process.
+AvoidDiskWrites 1
+
+# Avoid logging potentially sensitive destination information.
+SafeLogging 1
+
+# L.T.O.R is a client, not a relay.
+ClientOnly 1
+
+# Future launcher responsibility:
+# - set DataDirectory to a per-session temporary directory
+# - remove that directory on close
+# - do not silently fall back to clear-net if Tor fails
