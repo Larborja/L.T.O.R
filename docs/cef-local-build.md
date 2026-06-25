@@ -171,6 +171,28 @@ cargo run -p ltor-native-bridge --bin ltor-cef-download-demo
 
 C++ `DownloadGate::on_before_download_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_DOWNLOAD_GATE_WIRED`). Auto-open after download and persistent metadata remain disabled by default.
 
+### CEF permission action-gate dry-run (CI-safe)
+
+Rust `CefPermissionGateAdapter` (`crates/ltor-native-bridge/src/cef_permission_gate.rs`) simulates future permission and popup decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --permission-check
+cargo run -p ltor-native-bridge --bin ltor-cef-permission-demo
+```
+
+C++ `PermissionGate::on_before_permission_placeholder()` and `on_before_popup_placeholder()` mirror the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_PERMISSION_GATE_WIRED`). Sensitive permissions remain blocked by default even when Tor is ready.
+
+### CEF external protocol action-gate dry-run (CI-safe)
+
+Rust `CefProtocolGateAdapter` (`crates/ltor-native-bridge/src/cef_protocol_gate.rs`) simulates future `OnProtocolExecution` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --protocol-check
+cargo run -p ltor-native-bridge --bin ltor-cef-protocol-demo
+```
+
+C++ `ProtocolGate::on_before_external_protocol_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_PROTOCOL_GATE_WIRED`). External application handlers are not launched.
+
 Optional path checks:
 
 ```sh

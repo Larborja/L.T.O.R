@@ -20,7 +20,7 @@ Current status:
 
 - `./scripts/check-cef-local.sh` — SDK path layout (does not download; not part of CI)
 - `./scripts/check-cef-runtime-scaffold.sh` — CI-safe dry-run by default; `--build` requires local SDK
-- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--navigation-check`, `--download-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`)
+- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--navigation-check`, `--download-check`, `--permission-check`, `--protocol-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`)
 
 ## Local-only CEF runtime demo
 
@@ -40,10 +40,16 @@ apps/desktop/cef/src/cef_start_page.cpp
 crates/ltor-native-bridge/src/cef_start_page.rs
 crates/ltor-native-bridge/src/cef_navigation_gate.rs
 crates/ltor-native-bridge/src/cef_download_gate.rs
+crates/ltor-native-bridge/src/cef_permission_gate.rs
+crates/ltor-native-bridge/src/cef_protocol_gate.rs
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
 apps/desktop/native/src/download_gate.cpp
+apps/desktop/native/include/ltor_desktop/permission_gate.hpp
+apps/desktop/native/src/permission_gate.cpp
+apps/desktop/native/include/ltor_desktop/protocol_gate.hpp
+apps/desktop/native/src/protocol_gate.cpp
 ```
 
 `ltor-cef-runtime` is the **first browser-window path** scaffold. It is an experimental local-only demo — not a fully functional browser.

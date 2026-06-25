@@ -59,6 +59,8 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
     ${LTOR_NATIVE_DIR}/src/download_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/permission_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/protocol_gate.cpp
     ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp
     ${LTOR_NATIVE_DIR}/src/action_gate_bridge.cpp
   )
@@ -76,6 +78,8 @@ if(LTOR_ENABLE_LOCAL_CEF)
     LTOR_CEF_LOCAL_RUNTIME_SCAFFOLD=1
     LTOR_CEF_NAVIGATION_GATE_WIRED=1
     LTOR_CEF_DOWNLOAD_GATE_WIRED=1
+    LTOR_CEF_PERMISSION_GATE_WIRED=1
+    LTOR_CEF_PROTOCOL_GATE_WIRED=1
     LTOR_CEF_ROOT_PATH="${LTOR_CEF_ROOT}"
     LTOR_APP_VERSION="${PROJECT_VERSION}"
   )

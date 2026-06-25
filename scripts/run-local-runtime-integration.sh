@@ -81,6 +81,10 @@ validate_report() {
     "cef_navigation_sample: defer (tor_not_ready)" \
     "cef_download_gate_available: true" \
     "cef_download_sample: defer (tor_not_ready)" \
+    "cef_permission_gate_available: true" \
+    "cef_permission_sample: block (sensitive_permission_blocked)" \
+    "cef_protocol_gate_available: true" \
+    "cef_protocol_sample: block (external_protocol_blocked)" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \

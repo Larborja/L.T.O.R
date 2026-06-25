@@ -1,6 +1,8 @@
 mod action_gate;
 mod cef_download_gate;
 mod cef_navigation_gate;
+mod cef_permission_gate;
+mod cef_protocol_gate;
 mod cef_start_page;
 mod download;
 mod enforcement_state;
@@ -36,6 +38,14 @@ pub use cef_download_gate::{
 pub use cef_navigation_gate::{
     CefNavigationGateAdapter, CefNavigationGateDecision, CefNavigationGateSummary,
     CefNavigationRequest, CefNavigationTransition, DEFAULT_CEF_NAVIGATION_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_permission_gate::{
+    CefPermissionGateAdapter, CefPermissionGateDecision, CefPermissionGateSummary,
+    CefPermissionRequest, CefPopupRequest, DEFAULT_CEF_PERMISSION_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_protocol_gate::{
+    CefProtocolGateAdapter, CefProtocolGateDecision, CefProtocolGateSummary, CefProtocolRequest,
+    DEFAULT_CEF_PROTOCOL_SUMMARY_RELATIVE_PATH,
 };
 pub use cef_start_page::{
     classify_start_page_gate, is_about_blank, is_external_navigation_url,

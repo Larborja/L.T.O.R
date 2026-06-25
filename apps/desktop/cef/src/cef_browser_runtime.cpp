@@ -20,6 +20,12 @@
 #ifdef LTOR_CEF_DOWNLOAD_GATE_WIRED
 #include "ltor_desktop/download_gate.hpp"
 #endif
+#ifdef LTOR_CEF_PERMISSION_GATE_WIRED
+#include "ltor_desktop/permission_gate.hpp"
+#endif
+#ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
+#include "ltor_desktop/protocol_gate.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -196,6 +202,14 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   const auto download_gate_summary = action_gate_summary_from_config(config_);
   ltor_desktop::print_sample_download_gate_decisions(std::cout, download_gate_summary);
 #endif
+#ifdef LTOR_CEF_PERMISSION_GATE_WIRED
+  const auto permission_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_permission_gate_decisions(std::cout, permission_gate_summary);
+#endif
+#ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
+  const auto protocol_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_protocol_gate_decisions(std::cout, protocol_gate_summary);
+#endif
 
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
@@ -350,7 +364,12 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   std::cout << "  - before_resource_request -> future OnBeforeResourceLoad\n";
   std::cout << "  - before_download -> DownloadGate::on_before_download_placeholder "
                "(future CefDownloadHandler::OnBeforeDownload)\n";
-  std::cout << "  - on_new_identity_request -> native shell action gate adapter (not wired)\n";
+  std::cout << "  - before_popup -> PermissionGate::on_before_popup_placeholder "
+               "(future CefLifeSpanHandler::OnBeforePopup)\n";
+  std::cout << "  - before_permission_request -> PermissionGate::on_before_permission_placeholder "
+               "(future CefPermissionHandler)\n";
+  std::cout << "  - before_external_protocol -> ProtocolGate::on_before_external_protocol_placeholder "
+               "(future CefRequestHandler::OnProtocolExecution)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;
   return true;

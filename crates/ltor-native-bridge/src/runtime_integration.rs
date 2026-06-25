@@ -1,10 +1,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter, CefStartPagePlan,
-    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
-    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary,
-    APP_NAME,
+    wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter,
+    CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, NativeActionGateSummary,
+    NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary,
+    NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary, APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -61,6 +61,18 @@ pub struct RuntimeIntegrationSummary {
     pub cef_download_sample_decision: String,
     #[serde(default)]
     pub cef_download_sample_reason: String,
+    #[serde(default)]
+    pub cef_permission_gate_available: bool,
+    #[serde(default)]
+    pub cef_permission_sample_decision: String,
+    #[serde(default)]
+    pub cef_permission_sample_reason: String,
+    #[serde(default)]
+    pub cef_protocol_gate_available: bool,
+    #[serde(default)]
+    pub cef_protocol_sample_decision: String,
+    #[serde(default)]
+    pub cef_protocol_sample_reason: String,
     pub cef_sdk_layout_valid: bool,
     pub cef_start_page_source: String,
     pub cef_start_page_load_mode: String,
@@ -128,6 +140,43 @@ impl RuntimeIntegrationSummary {
                 }
             });
 
+        let cef_permission = CefPermissionGateAdapter::default_placeholder_summary()
+            .unwrap_or_else(|_| crate::CefPermissionGateSummary {
+                tor_readiness_state: readiness.readiness_state.clone(),
+                tor_can_browse: false,
+                browsing_locked: true,
+                placeholder_only: true,
+                sample_geolocation_decision: "block".to_string(),
+                sample_geolocation_reason: "sensitive_permission_blocked".to_string(),
+                sample_camera_decision: "block".to_string(),
+                sample_camera_reason: "sensitive_permission_blocked".to_string(),
+                sample_popup_decision: "block".to_string(),
+                sample_popup_reason: "popup_blocked".to_string(),
+                sample_unknown_decision: "block".to_string(),
+                sample_unknown_reason: "permission_denied_by_default".to_string(),
+                sample_local_dev_decision: "defer".to_string(),
+                sample_local_dev_reason: "local_dev_permission_placeholder".to_string(),
+            });
+        let cef_protocol =
+            CefProtocolGateAdapter::default_placeholder_summary().unwrap_or_else(|_| {
+                crate::CefProtocolGateSummary {
+                    tor_readiness_state: readiness.readiness_state.clone(),
+                    tor_can_browse: false,
+                    browsing_locked: true,
+                    placeholder_only: true,
+                    sample_mailto_decision: "block".to_string(),
+                    sample_mailto_reason: "external_protocol_blocked".to_string(),
+                    sample_magnet_decision: "block".to_string(),
+                    sample_magnet_reason: "external_protocol_blocked".to_string(),
+                    sample_javascript_decision: "block".to_string(),
+                    sample_javascript_reason: "unsafe_scheme".to_string(),
+                    sample_file_decision: "block".to_string(),
+                    sample_file_reason: "unsafe_file_url".to_string(),
+                    sample_unknown_scheme_decision: "block".to_string(),
+                    sample_unknown_scheme_reason: "external_protocol_blocked".to_string(),
+                }
+            });
+
         Ok(Self::from_components(
             &policy,
             &readiness,
@@ -139,6 +188,8 @@ impl RuntimeIntegrationSummary {
             &cef_start_page,
             &cef_navigation,
             &cef_download,
+            &cef_permission,
+            &cef_protocol,
         ))
     }
 
@@ -153,6 +204,8 @@ impl RuntimeIntegrationSummary {
         cef_start_page: &CefStartPagePlan,
         cef_navigation: &crate::CefNavigationGateSummary,
         cef_download: &crate::CefDownloadGateSummary,
+        cef_permission: &crate::CefPermissionGateSummary,
+        cef_protocol: &crate::CefProtocolGateSummary,
     ) -> Self {
         Self {
             project_name: APP_NAME.to_string(),
@@ -193,6 +246,12 @@ impl RuntimeIntegrationSummary {
             cef_download_gate_available: true,
             cef_download_sample_decision: cef_download.sample_https_decision.clone(),
             cef_download_sample_reason: cef_download.sample_https_reason.clone(),
+            cef_permission_gate_available: true,
+            cef_permission_sample_decision: cef_permission.sample_geolocation_decision.clone(),
+            cef_permission_sample_reason: cef_permission.sample_geolocation_reason.clone(),
+            cef_protocol_gate_available: true,
+            cef_protocol_sample_decision: cef_protocol.sample_mailto_decision.clone(),
+            cef_protocol_sample_reason: cef_protocol.sample_mailto_reason.clone(),
             cef_sdk_layout_valid: false,
             cef_start_page_source: cef_start_page.source.as_str().to_string(),
             cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
@@ -321,6 +380,22 @@ impl RuntimeIntegrationSummary {
         output.push_str(&format!(
             "  cef_download_sample: {} ({})\n",
             self.cef_download_sample_decision, self.cef_download_sample_reason
+        ));
+        output.push_str(&format!(
+            "  cef_permission_gate_available: {}\n",
+            self.cef_permission_gate_available
+        ));
+        output.push_str(&format!(
+            "  cef_permission_sample: {} ({})\n",
+            self.cef_permission_sample_decision, self.cef_permission_sample_reason
+        ));
+        output.push_str(&format!(
+            "  cef_protocol_gate_available: {}\n",
+            self.cef_protocol_gate_available
+        ));
+        output.push_str(&format!(
+            "  cef_protocol_sample: {} ({})\n",
+            self.cef_protocol_sample_decision, self.cef_protocol_sample_reason
         ));
         output.push_str(&format!(
             "  cef_sdk_layout_valid: {}\n",
@@ -492,8 +567,20 @@ mod tests {
         )
         .build_summary();
         let cef_download = CefDownloadGateAdapter::from_action_gate(
-            adapter,
+            adapter.clone(),
             ltor_download_policy::DownloadPolicy::from_app_config(&app_policy.config),
+            readiness.readiness_state.clone(),
+            false,
+        )
+        .build_summary();
+        let cef_permission = CefPermissionGateAdapter::from_action_gate(
+            adapter.clone(),
+            readiness.readiness_state.clone(),
+            false,
+        )
+        .build_summary();
+        let cef_protocol = CefProtocolGateAdapter::from_action_gate(
+            adapter,
             readiness.readiness_state.clone(),
             false,
         )
@@ -509,6 +596,8 @@ mod tests {
             &cef_start_page,
             &cef_navigation,
             &cef_download,
+            &cef_permission,
+            &cef_protocol,
         );
 
         let _ = fs::remove_file(path);
@@ -524,6 +613,14 @@ mod tests {
         assert_eq!(
             summary.cef_download_sample_reason,
             "cef_enforcement_placeholder"
+        );
+        assert_eq!(
+            summary.cef_permission_sample_reason,
+            "sensitive_permission_blocked"
+        );
+        assert_eq!(
+            summary.cef_protocol_sample_reason,
+            "external_protocol_blocked"
         );
     }
 
