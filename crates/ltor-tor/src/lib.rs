@@ -1,9 +1,11 @@
 pub mod bootstrap;
+pub mod error;
 pub mod process;
 pub mod proxy;
 
 pub use bootstrap::TorBootstrapStatus;
-pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager};
+pub use error::{TorError, TorResult};
+pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::SocksProxyConfig;
 
 #[cfg(test)]
@@ -19,10 +21,43 @@ mod tests {
     }
 
     #[test]
-    fn process_manager_start_is_only_a_placeholder() {
-        let mut manager = TorProcessManager::new(TorProcessConfig::system_default());
-        let status = manager.start_placeholder().expect("placeholder can plan start");
+    fn app_managed_start_requires_binary_path() {
+        let mut manager =
+            TorProcessManager::new(TorProcessConfig::app_managed_without_binary("configs/tor/torrc"));
+        let result = manager.start();
 
-        assert_eq!(status, TorBootstrapStatus::Starting);
+        assert_eq!(result, Err(TorError::MissingBinaryPath));
+        assert!(matches!(
+            manager.status(),
+            TorRuntimeState::Failed { reason } if reason.contains("binary path")
+        ));
+    }
+
+    #[test]
+    fn process_manager_does_not_fake_successful_start() {
+        let mut manager = TorProcessManager::new(TorProcessConfig::system_default());
+        let result = manager.start();
+
+        assert!(matches!(result, Err(TorError::StartNotImplemented(_))));
+        assert!(matches!(manager.status(), TorRuntimeState::Failed { .. }));
+    }
+
+    #[test]
+    fn manager_reports_socks_proxy_address() {
+        let manager = TorProcessManager::new(TorProcessConfig::system_default());
+
+        assert_eq!(manager.socks_proxy_addr(), "127.0.0.1:9050");
+    }
+
+    #[test]
+    fn non_loopback_socks_proxy_is_rejected() {
+        let mut config = TorProcessConfig::system_default();
+        config.socks_proxy = SocksProxyConfig::new("192.0.2.10", 9050);
+        let mut manager = TorProcessManager::new(config);
+
+        assert!(matches!(
+            manager.start(),
+            Err(TorError::InvalidSocksProxy(_))
+        ));
     }
 }

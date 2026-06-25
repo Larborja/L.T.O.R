@@ -1,6 +1,4 @@
-use ltor_core::LtorResult;
-
-use crate::{SocksProxyConfig, TorBootstrapStatus};
+use crate::{SocksProxyConfig, TorBootstrapStatus, TorError, TorResult};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TorLaunchMode {
@@ -11,7 +9,7 @@ pub enum TorLaunchMode {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TorProcessConfig {
     pub launch_mode: TorLaunchMode,
-    pub tor_binary: Option<String>,
+    pub tor_binary_path: Option<String>,
     pub torrc_path: Option<String>,
     pub socks_proxy: SocksProxyConfig,
 }
@@ -20,7 +18,7 @@ impl TorProcessConfig {
     pub fn system_default() -> Self {
         Self {
             launch_mode: TorLaunchMode::SystemDaemon,
-            tor_binary: None,
+            tor_binary_path: None,
             torrc_path: None,
             socks_proxy: SocksProxyConfig::default(),
         }
@@ -29,24 +27,62 @@ impl TorProcessConfig {
     pub fn app_managed(tor_binary: impl Into<String>, torrc_path: impl Into<String>) -> Self {
         Self {
             launch_mode: TorLaunchMode::AppManaged,
-            tor_binary: Some(tor_binary.into()),
+            tor_binary_path: Some(tor_binary.into()),
             torrc_path: Some(torrc_path.into()),
             socks_proxy: SocksProxyConfig::default(),
         }
     }
+
+    pub fn app_managed_without_binary(torrc_path: impl Into<String>) -> Self {
+        Self {
+            launch_mode: TorLaunchMode::AppManaged,
+            tor_binary_path: None,
+            torrc_path: Some(torrc_path.into()),
+            socks_proxy: SocksProxyConfig::default(),
+        }
+    }
+
+    pub fn validate_for_start(&self) -> TorResult<()> {
+        self.socks_proxy.validate_loopback()?;
+
+        if self.launch_mode == TorLaunchMode::AppManaged
+            && self
+                .tor_binary_path
+                .as_ref()
+                .map(|path| path.trim().is_empty())
+                .unwrap_or(true)
+        {
+            return Err(TorError::MissingBinaryPath);
+        }
+
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TorRuntimeState {
+    NotStarted,
+    Starting,
+    WaitingForBootstrap,
+    Ready,
+    Stopping,
+    Stopped,
+    Failed { reason: String },
 }
 
 #[derive(Debug, Clone)]
 pub struct TorProcessManager {
     config: TorProcessConfig,
-    status: TorBootstrapStatus,
+    runtime_state: TorRuntimeState,
+    bootstrap_status: TorBootstrapStatus,
 }
 
 impl TorProcessManager {
     pub fn new(config: TorProcessConfig) -> Self {
         Self {
             config,
-            status: TorBootstrapStatus::NotStarted,
+            runtime_state: TorRuntimeState::NotStarted,
+            bootstrap_status: TorBootstrapStatus::NotStarted,
         }
     }
 
@@ -54,24 +90,57 @@ impl TorProcessManager {
         &self.config
     }
 
-    pub fn status(&self) -> &TorBootstrapStatus {
-        &self.status
+    pub fn status(&self) -> &TorRuntimeState {
+        &self.runtime_state
     }
 
-    pub fn start_placeholder(&mut self) -> LtorResult<TorBootstrapStatus> {
-        self.config.socks_proxy.validate_loopback()?;
+    pub fn bootstrap_status(&self) -> &TorBootstrapStatus {
+        &self.bootstrap_status
+    }
+
+    pub fn socks_proxy_addr(&self) -> String {
+        self.config.socks_proxy.endpoint()
+    }
+
+    pub fn start(&mut self) -> TorResult<()> {
+        if let Err(error) = self.config.validate_for_start() {
+            self.mark_failed(error.to_string());
+            return Err(error);
+        }
+
+        self.runtime_state = TorRuntimeState::Starting;
+        self.bootstrap_status = TorBootstrapStatus::Starting;
 
         // Placeholder only: this must not spawn Tor until process supervision,
         // bootstrap parsing, and shutdown cleanup are implemented.
-        self.status = TorBootstrapStatus::Starting;
-        Ok(self.status.clone())
+        let error = TorError::StartNotImplemented(match self.config.launch_mode {
+            TorLaunchMode::SystemDaemon => {
+                "probing an existing system Tor daemon is not wired yet".to_string()
+            }
+            TorLaunchMode::AppManaged => {
+                "spawning and supervising an app-managed Tor process is not wired yet".to_string()
+            }
+        });
+        self.mark_failed(error.to_string());
+        Err(error)
+    }
+
+    pub fn stop(&mut self) -> TorResult<()> {
+        self.runtime_state = TorRuntimeState::Stopping;
+        self.bootstrap_status = TorBootstrapStatus::NotStarted;
+        self.runtime_state = TorRuntimeState::Stopped;
+        Ok(())
     }
 
     pub fn mark_ready_for_tests(&mut self) {
-        self.status = TorBootstrapStatus::Ready;
+        self.runtime_state = TorRuntimeState::Ready;
+        self.bootstrap_status = TorBootstrapStatus::Ready;
     }
 
-    pub fn stop_placeholder(&mut self) {
-        self.status = TorBootstrapStatus::NotStarted;
+    fn mark_failed(&mut self, reason: String) {
+        self.runtime_state = TorRuntimeState::Failed {
+            reason: reason.clone(),
+        };
+        self.bootstrap_status = TorBootstrapStatus::failed(reason);
     }
 }

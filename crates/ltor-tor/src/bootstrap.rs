@@ -11,4 +11,10 @@ impl TorBootstrapStatus {
     pub fn is_ready(&self) -> bool {
         matches!(self, Self::Ready)
     }
+
+    pub fn failed(reason: impl Into<String>) -> Self {
+        Self::Failed {
+            reason: reason.into(),
+        }
+    }
 }

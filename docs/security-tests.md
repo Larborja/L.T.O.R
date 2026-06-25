@@ -14,6 +14,20 @@ Planned checks:
 - Configure with a fake `LTOR_CEF_ROOT` and confirm CMake warns but still builds the placeholder.
 - Configure with a real CEF SDK path and confirm future CEF wiring is selected only when implemented.
 
+## Tor Process Manager Unit Tests
+
+Goal: verify the Tor runtime model does not claim startup success before real Tor supervision exists.
+
+Planned and current checks:
+
+- Default SOCKS proxy is `127.0.0.1:9050`.
+- Non-loopback SOCKS proxy config is rejected.
+- App-managed startup without a binary path returns a missing-binary error.
+- `start()` returns a not-implemented error instead of marking Tor ready.
+- `socks_proxy_addr()` reports the configured SOCKS endpoint.
+- Future test: app-managed startup spawns Tor only when a binary path and torrc are configured.
+- Future test: bootstrap parsing updates `TorBootstrapStatus` from progress events.
+
 ## DNS Leaks
 
 Goal: verify that page loads do not trigger direct DNS resolution outside Tor.

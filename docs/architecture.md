@@ -78,8 +78,8 @@ The lifecycle shape exists so later CEF and Tor work has a clear place to attach
 Rust modules hold policy and lifecycle logic that should remain testable outside the UI and native host.
 
 - `ltor-core`: shared types, application configuration, policy loading interfaces, and error types.
-- `ltor-tor`: Tor process management placeholders, bootstrap status placeholders, and SOCKS proxy configuration placeholders.
-- `ltor-network-policy`: rules for forcing traffic through Tor, proxy policy models, and no-clear-net-fallback placeholders.
+- `ltor-tor`: Tor process configuration, runtime state, bootstrap status, clear Tor startup errors, and SOCKS proxy configuration placeholders.
+- `ltor-network-policy`: rules for requiring Tor, forbidding clear-net fallback, SOCKS proxy models, and planned DNS/WebRTC leak controls.
 - `ltor-storage-policy`: ephemeral profile policy, cookie/cache/history cleanup model, and session wipe interface placeholder.
 - `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, and window-size normalization.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
@@ -92,6 +92,24 @@ The initial Tor integration should support either:
 - launching an app-managed Tor process using a controlled torrc and an ephemeral data directory.
 
 The browser must treat Tor readiness as a prerequisite for browsing. A future native bridge should observe bootstrap status and prevent navigation until Tor is ready.
+
+Current Rust behavior:
+
+```text
+TorProcessConfig
+  -> launch_mode: SystemDaemon or AppManaged
+  -> optional tor_binary_path
+  -> optional torrc_path
+  -> SOCKS proxy default: 127.0.0.1:9050
+
+TorProcessManager::start()
+  -> validates loopback SOCKS proxy
+  -> rejects app-managed startup without a Tor binary path
+  -> returns a not-implemented startup error instead of faking success
+  -> records Failed runtime state until real startup is implemented
+```
+
+`TorRuntimeState` is separate from `TorBootstrapStatus` so the app can later distinguish process lifecycle from Tor bootstrap progress.
 
 ## Browser Session Lifecycle
 
@@ -115,6 +133,14 @@ Launch app
 ```
 
 Current native implementation only models this lifecycle. It does not yet start Tor, initialize CEF, browse, or wipe a real browser profile.
+
+Current Rust session states are:
+
+```text
+Created -> WaitingForTor -> Ready -> Wiping -> Closed
+```
+
+`NewIdentity` currently enters the `Wiping` placeholder state. Future work must clear CEF state and request a new Tor circuit through the Tor control port.
 
 ## Storage Lifecycle
 
@@ -143,6 +169,14 @@ Load policy: tor_required = true, clearnet_fallback_allowed = false
 ```
 
 Network routing enforcement is not implemented yet. The current repository contains only the policy model and build skeleton.
+
+Current network policy model includes:
+
+- Tor required by default.
+- Clear-net fallback forbidden by default.
+- SOCKS proxy endpoint configuration.
+- Planned DNS leak prevention control.
+- Planned WebRTC blocking control.
 
 ## CEF SDK Layout
 
