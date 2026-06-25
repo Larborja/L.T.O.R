@@ -12,4 +12,7 @@ node_modules/
 tor-data/
 profiles/
 
+# Local-only third-party SDKs (never commit CEF binaries)
+third_party_local/cef/
+
 *.tsbuildinfo

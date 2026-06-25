@@ -1,5 +1,7 @@
 add_library(ltor_cef_support INTERFACE)
 
+# Placeholder builds never link libcef. LTOR_CEF_ROOT is optional and local-only.
+# See docs/cef-local-build.md and third_party_local/README.md.
 target_compile_definitions(ltor_cef_support INTERFACE LTOR_CEF_PLACEHOLDER=1)
 
 if(LTOR_CEF_ROOT)

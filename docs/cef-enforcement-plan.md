@@ -35,7 +35,7 @@ Rust policy crates
        -> browser context + request context configuration
 ```
 
-CEF binaries must **not** be vendored into this repository. Developers provide `LTOR_CEF_ROOT` locally when the SDK is available.
+CEF binaries must **not** be vendored into this repository. Developers unpack the SDK locally under `third_party_local/cef/` or another path outside Git and set `LTOR_CEF_ROOT` when building. See `docs/cef-local-build.md`. CI does not require the CEF SDK.
 
 ## Tor / Network
 

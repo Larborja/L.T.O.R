@@ -182,6 +182,17 @@ CI does **not** yet run:
 
 Future CI work should add gated jobs only when real CEF/Tor integration exists locally in CI (without vendoring CEF binaries into the repository).
 
+## Optional Local CEF SDK Check
+
+Goal: help developers verify a local-only CEF unpack path without affecting CI.
+
+Script: `scripts/check-cef-local.sh` (not part of `check-all.sh` or GitHub Actions)
+
+- Does **not** download CEF binaries
+- Checks `LTOR_CEF_ROOT` and `third_party_local/cef/cef_binary_*` for expected layout (`include/`, `Resources/`, `Release/`)
+- Prints setup instructions from `docs/cef-local-build.md` when the SDK is missing
+- Native placeholder validation (`check-native-placeholder.sh`) remains independent and does not require CEF
+
 ## Native Shell Smoke Tests
 
 Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.
