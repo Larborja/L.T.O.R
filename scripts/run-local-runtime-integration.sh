@@ -74,8 +74,34 @@ validate_report() {
     "tor_spawned: false" \
     "cef_runtime_active: false" \
     "cef_first_window_attempt_available: false" \
+    "cef_start_page_source: about_blank" \
+    "cef_start_page_load_mode: placeholder_only" \
     "cef_action_gate_before_start_page: true" \
+    "cef_navigation_gate_available: true" \
+    "cef_navigation_sample: defer (tor_not_ready)" \
+    "cef_download_gate_available: true" \
+    "cef_download_sample: defer (tor_not_ready)" \
+    "cef_permission_gate_available: true" \
+    "cef_permission_sample: block (sensitive_permission_blocked)" \
+    "cef_protocol_gate_available: true" \
+    "cef_protocol_sample: block (external_protocol_blocked)" \
+    "cef_proxy_settings_available: true" \
+    "cef_proxy_mode: tor_socks_planned (proxy_not_configured)" \
+    "cef_proxy_clearnet_fallback_allowed: false" \
+    "storage_isolation_available: true" \
+    "storage_mode: ephemeral_session" \
+    "storage_secure_deletion_claimed: false" \
+    "storage_new_identity_cleanup_available: true" \
+    "fingerprint_runtime_preferences_available: true" \
+    "fingerprint_mode: standard (webrtc: disabled)" \
+    "fingerprint_complete_protection_claimed: false" \
+    "fingerprint_runtime_enforcement_active: false" \
+    "runtime_leak_validation_available: true" \
+    "leak_validation_anonymity_guaranteed: false" \
+    "leak_validation_leak_free_claimed: false" \
+    "leak_validation_ci_static_count:" \
     "browsing_locked: true" \
+    "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \
     "action_gate: available"
   do

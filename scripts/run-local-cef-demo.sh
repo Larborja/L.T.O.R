@@ -12,25 +12,39 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 
 DOC="docs/cef-local-build.md"
 BUILD_DIR="$ROOT/build/local-cef-demo"
+LINK_CHECK_BUILD_DIR="$ROOT/build/local-cef-link-check"
+ATTEMPT_WINDOW_BUILD_DIR="$ROOT/build/local-cef-attempt-window"
 MODE="--check-only"
 ATTEMPT_WINDOW=0
+START_PAGE_MODE=0
 LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window|--help]
 
 Modes:
-  --check-only      Validate scaffold + explain requirements (default, CI-safe)
-  --build           Configure and build ltor-cef-runtime (requires local CEF SDK)
-  --run             Build (if needed) and run the local CEF runtime demo scaffold
-  --attempt-window  Build with libcef linking (if SDK complete) and opt-in window attempt
-  --help            Show this help
+  --check-only          Validate scaffold + explain requirements (default, CI-safe)
+  --prepare-start-page  Generate Tor-gated local start page HTML (CI-safe, no CEF SDK)
+  --start-page          Prepare start page + run scaffold with generated_static target
+  --navigation-check    Print CEF navigation action-gate dry-run report (CI-safe)
+  --download-check      Print CEF download action-gate dry-run report (CI-safe)
+  --permission-check    Print CEF permission/popup action-gate dry-run report (CI-safe)
+  --protocol-check      Print CEF external protocol action-gate dry-run report (CI-safe)
+  --proxy-check         Print CEF Tor proxy settings dry-run report (CI-safe)
+  --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
+  --link-check          Build with libcef linked and verify libcef_linked: true (local only)
+  --run                 Build (if needed) and run the local CEF runtime demo scaffold
+  --attempt-window      Linked build + opt-in first CEF window (generated local start page only)
+  --help                Show this help
 
 Environment:
-  LTOR_CEF_ROOT                 Path to unpacked CEF SDK
-  LTOR_CEF_LINK_LIBCEF          ON to link libcef during --build/--attempt-window
-  LTOR_CEF_ATTEMPT_FIRST_WINDOW Set to 1 during --run/--attempt-window to try a window
+  LTOR_CEF_ROOT                      Path to unpacked CEF SDK
+  LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--link-check/--attempt-window
+  LTOR_CEF_ATTEMPT_FIRST_WINDOW      Set to 1 during --run/--attempt-window to try a window
+  LTOR_CEF_START_PAGE_MODE           about_blank (default), generated_static, local_file, local_ui_dev_server
+  LTOR_CEF_GENERATED_START_PAGE_PATH Output path for generated static start page HTML
+  LTOR_CEF_UI_DEV_SERVER_URL         Explicit localhost UI dev-server URL (developer mode only)
 
 No Tor, backend, or database required. This is not a fully functional browser.
 See docs/local-demo.md and $DOC
@@ -41,7 +55,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -61,6 +75,223 @@ if [ "$MODE" = "--attempt-window" ]; then
   LINK_LIBCEF=ON
 fi
 
+if [ "$MODE" = "--start-page" ]; then
+  START_PAGE_MODE=1
+fi
+
+prepare_start_page() {
+  echo "==> Preparing local CEF Tor-gated start page HTML"
+  ltor_prepare_cef_start_page "$ROOT"
+  echo
+  echo "Generated start page:"
+  echo "  $(ltor_cef_generated_start_page_path "$ROOT")"
+  echo
+  echo "OK: local start page prepared (CI-safe static output)."
+}
+
+run_navigation_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: navigation-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF navigation action-gate report"
+  report="$(ltor_run_cef_navigation_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF navigation action-gate report" \
+    "does not guarantee anonymity" \
+    "https://example.com \[address_bar\]: defer (tor_not_ready)" \
+    "about:blank \[startup_page\]: allow (internal_start_page)" \
+    "file:///etc/passwd \[address_bar\]: block (unsafe_file_url)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: navigation report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: navigation report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF navigation action-gate dry-run completed."
+}
+
+run_download_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: download-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF download action-gate report"
+  report="$(ltor_run_cef_download_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF download action-gate report" \
+    "does not guarantee anonymity" \
+    "auto_open_allowed: false" \
+    "metadata_persistence_allowed: false" \
+    "https://example.com/report.pdf \[user_gesture\]: defer (tor_not_ready)" \
+    "file:///etc/passwd \[user_gesture\]: block (unsafe_file_url)" \
+    "internal generated asset \[internal\]: allow (internal_local_asset)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: download report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: download report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF download action-gate dry-run completed."
+}
+
+run_permission_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: permission-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF permission action-gate report"
+  report="$(ltor_run_cef_permission_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF permission action-gate report" \
+    "does not guarantee anonymity" \
+    "geolocation \[https://example.com\]: block (sensitive_permission_blocked)" \
+    "camera \[https://example.com\]: block (sensitive_permission_blocked)" \
+    "https://example.com/popup \[external\]: block (popup_blocked)" \
+    "clipboard-read \[local dev\]: defer (local_dev_permission_placeholder)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: permission report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: permission report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF permission action-gate dry-run completed."
+}
+
+run_protocol_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: protocol-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF external protocol action-gate report"
+  report="$(ltor_run_cef_protocol_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF external protocol action-gate report" \
+    "does not guarantee anonymity" \
+    "mailto:test@example.com: block (external_protocol_blocked)" \
+    "magnet:?xt=urn:btih:example: block (external_protocol_blocked)" \
+    "javascript:alert(1): block (unsafe_scheme)" \
+    "file:///etc/passwd: block (unsafe_file_url)" \
+    "custom://handler: block (external_protocol_blocked)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: protocol report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: protocol report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF external protocol action-gate dry-run completed."
+}
+
+run_proxy_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: proxy-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF Tor proxy settings report"
+  report="$(ltor_run_cef_proxy_settings_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF Tor proxy settings report" \
+    "does not guarantee anonymity" \
+    "proxy_mode: tor_socks_planned" \
+    "reason_code: proxy_not_configured" \
+    "clearnet_fallback_allowed: false" \
+    "socks_host: 127.0.0.1" \
+    "socks_port: 9050" \
+    "proxy_bypass_list: (empty)" \
+    "dns_over_socks: true" \
+    "browsing_locked: true" \
+    "external_browsing_allowed: false" \
+    "intended_proxy_server_flag: --proxy-server=socks5://127.0.0.1:9050" \
+    "intended_proxy_enforcement: placeholder_only"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: proxy report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: proxy report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF Tor proxy settings dry-run completed."
+}
+
 run_check_only() {
   ltor_print_local_cef_demo_intro
   echo
@@ -73,6 +304,10 @@ run_check_only() {
   fi
 
   echo
+  echo "==> Preparing start page (CI-safe dry-run)"
+  prepare_start_page
+
+  echo
   if CEF_ROOT="$(ltor_find_cef_root "$ROOT")"; then
     echo "Local CEF SDK detected:"
     echo "  $CEF_ROOT"
@@ -82,8 +317,9 @@ run_check_only() {
     fi
     echo
     echo "Next steps (developer machine only):"
+    echo "  ./scripts/run-local-cef-demo.sh --start-page"
     echo "  ./scripts/run-local-cef-demo.sh --build"
-    echo "  ./scripts/run-local-cef-demo.sh --run"
+    echo "  ./scripts/run-local-cef-demo.sh --link-check       # verify libcef link (local only)"
     echo "  ./scripts/run-local-cef-demo.sh --attempt-window   # requires complete SDK + libcef link"
   else
     echo "Local CEF SDK: not detected"
@@ -110,25 +346,69 @@ require_cef_sdk() {
 
 build_runtime() {
   require_cef_sdk
+  _ltor_build_runtime_dir="$BUILD_DIR"
+  _ltor_build_link_libcef="$LINK_LIBCEF"
+  _ltor_do_build_runtime
+}
+
+build_linked_runtime() {
+  require_cef_sdk
+  _ltor_build_runtime_dir="${1:-$LINK_CHECK_BUILD_DIR}"
+  _ltor_build_link_libcef=ON
+  _ltor_do_build_runtime
+}
+
+ltor_stage_macos_cef_runtime_for_binary() {
+  binary="$1"
+  cef_root="$2"
+  binary_dir="$(CDPATH= cd -- "$(dirname -- "$binary")" && pwd)"
+  framework_src="$cef_root/Release/Chromium Embedded Framework.framework"
+  framework_dst="$binary_dir/Chromium Embedded Framework.framework"
+
+  if [ ! -d "$framework_src" ]; then
+    return 0
+  fi
+
+  if [ -e "$framework_dst" ]; then
+    rm -rf "$framework_dst"
+  fi
+  ln -s "$framework_src" "$framework_dst"
+  echo "Staged macOS CEF framework symlink for local runtime:"
+  echo "  $framework_dst -> $framework_src"
+}
+
+_ltor_do_build_runtime() {
   ltor_print_local_cef_demo_intro
   echo
   echo "==> Configuring local CEF runtime demo"
   echo "LTOR_CEF_ROOT=$LTOR_CEF_ROOT"
-  echo "LTOR_CEF_LINK_LIBCEF=$LINK_LIBCEF"
-  echo "Build directory: $BUILD_DIR"
+  echo "LTOR_CEF_LINK_LIBCEF=$_ltor_build_link_libcef"
+  echo "Build directory: $_ltor_build_runtime_dir"
   echo
 
-  ltor_validate_cef_sdk_layout "$LTOR_CEF_ROOT" || true
+  if ! ltor_validate_cef_sdk_layout "$LTOR_CEF_ROOT"; then
+    if [ "$_ltor_build_link_libcef" = "ON" ]; then
+      echo "error: CEF SDK layout is incomplete for libcef linking." >&2
+      exit 1
+    fi
+    echo "warning: CEF SDK layout incomplete; runtime may report local_launch_unavailable."
+  elif [ "$_ltor_build_link_libcef" = "ON" ] && [ "${LTOR_CEF_SDK_LINK_READY:-0}" -ne 1 ]; then
+    echo "error: libcef linking prerequisites are not met." >&2
+    echo "  layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND:-unknown}" >&2
+    echo "  required: libcef_dll/, cmake/, and libcef binary under Release/" >&2
+    exit 1
+  fi
   echo
 
-  rm -rf "$BUILD_DIR"
-  cmake -S "$ROOT" -B "$BUILD_DIR" \
+  rm -rf "$_ltor_build_runtime_dir"
+  cmake -S "$ROOT" -B "$_ltor_build_runtime_dir" \
     -DLTOR_ENABLE_LOCAL_CEF=ON \
     -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT" \
-    -DLTOR_CEF_LINK_LIBCEF="$LINK_LIBCEF"
-  cmake --build "$BUILD_DIR" --target ltor-cef-runtime
+    -DLTOR_CEF_LINK_LIBCEF="$_ltor_build_link_libcef" \
+    -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$_ltor_build_runtime_dir" --target ltor-cef-runtime
 
-  BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
+  BINARY="$(ltor_cef_runtime_binary_path "$_ltor_build_runtime_dir")"
   if [ ! -x "$BINARY" ]; then
     echo "error: expected executable at $BINARY" >&2
     exit 1
@@ -138,7 +418,192 @@ build_runtime() {
   echo "OK: built ltor-cef-runtime at $BINARY"
 }
 
+run_link_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: link-check (local developer machine only; requires LTOR_CEF_ROOT)"
+  echo
+
+  build_linked_runtime
+
+  BINARY="$(ltor_cef_runtime_binary_path "$LINK_CHECK_BUILD_DIR")"
+  LOG="$LINK_CHECK_BUILD_DIR/link-check.log"
+
+  echo
+  echo "==> Running libcef link validation (no window attempt)"
+  echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW is not set; CefInitialize remains a placeholder."
+  echo
+
+  unset LTOR_CEF_ATTEMPT_FIRST_WINDOW
+  set +e
+  "$BINARY" >"$LOG" 2>&1
+  exit_code=$?
+  set -e
+
+  cat "$LOG"
+
+  case "$exit_code" in
+    0|4)
+      ;;
+    *)
+      echo "error: ltor-cef-runtime exited with status $exit_code during link-check." >&2
+      exit 1
+      ;;
+  esac
+
+  for pattern in \
+    "libcef_linked: true" \
+    "sdk_layout_valid: true" \
+    "CEF init placeholder: CefInitialize is not called in this scaffold." \
+    "runtime_privacy_enforcement: not_complete" \
+    "does not guarantee anonymity"
+  do
+    if ! grep -q "$pattern" "$LOG"; then
+      echo "error: link-check output missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if grep -q "local_launch_attempted" "$LOG"; then
+    echo "error: link-check must not attempt a real browser window." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: local libcef link validation completed."
+  echo "  libcef_linked: true"
+  echo "  CefInitialize: intentionally skipped (placeholder scaffold)"
+  echo "  browser window: intentionally skipped"
+  echo "Note: experimental prototype — manual validation required; not production ready."
+}
+
+run_attempt_window() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: attempt-window (local developer machine only; requires LTOR_CEF_ROOT)"
+  echo
+  echo "This path attempts a first local CEF window with the generated Tor-gated start page."
+  echo "External browsing is not enabled. Tor is not launched."
+  echo "Runtime privacy enforcement remains incomplete."
+  echo
+
+  prepare_start_page
+  GENERATED_START_PAGE="$(ltor_cef_generated_start_page_path "$ROOT")"
+  if [ ! -f "$GENERATED_START_PAGE" ]; then
+    echo "error: generated start page missing at $GENERATED_START_PAGE" >&2
+    exit 1
+  fi
+
+  build_linked_runtime "$ATTEMPT_WINDOW_BUILD_DIR"
+
+  BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
+  LOG="$ATTEMPT_WINDOW_BUILD_DIR/attempt-window.log"
+
+  ltor_stage_macos_cef_runtime_for_binary "$BINARY" "$LTOR_CEF_ROOT"
+
+  echo
+  echo "==> Running opt-in first CEF window attempt"
+  echo "first_window_attempt_requested: true"
+  echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW=1"
+  echo "LTOR_CEF_START_PAGE_MODE=generated_static"
+  echo "Generated start page: $GENERATED_START_PAGE"
+  echo
+
+  export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+  export LTOR_CEF_START_PAGE_MODE=generated_static
+  export LTOR_CEF_GENERATED_START_PAGE_PATH="$GENERATED_START_PAGE"
+
+  set +e
+  "$BINARY" >"$LOG" 2>&1
+  exit_code=$?
+  set -e
+
+  cat "$LOG"
+
+  attempt_window_crash=0
+  case "$exit_code" in
+    0|4)
+      ;;
+    139)
+      attempt_window_crash=1
+      echo ""
+      echo "error: ltor-cef-runtime crashed with SIGSEGV (exit 139) during first-window attempt." >&2
+      echo "Likely macOS blocker: CefInitialize expects a proper .app bundle with CEF Helper" >&2
+      echo "processes; a framework symlink beside the bare binary is not sufficient yet." >&2
+      echo "Next branch: wire macOS Helper app bundles / app layout (no signing/notarization hack)." >&2
+      ;;
+    *)
+      echo "error: ltor-cef-runtime exited with status $exit_code during attempt-window." >&2
+      exit 1
+      ;;
+  esac
+
+  for pattern in \
+    "libcef_linked: true" \
+    "start_page_source: generated_static" \
+    "does not guarantee anonymity"
+  do
+    if ! grep -q "$pattern" "$LOG"; then
+      echo "error: attempt-window output missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if [ "$attempt_window_crash" -eq 0 ]; then
+    for pattern in \
+      "first_window_attempt_requested: true" \
+      "runtime_privacy_enforcement: not_complete"
+    do
+      if ! grep -q "$pattern" "$LOG"; then
+        echo "error: attempt-window output missing expected line: $pattern" >&2
+        exit 1
+      fi
+    done
+  fi
+
+  echo
+  echo "==> First-window attempt summary"
+  echo "  local_launch_attempted: $(grep -q 'browser_window_launch: local_launch_attempted' "$LOG" && echo true || echo false)"
+  if grep -q "cef_initialize_called: true" "$LOG"; then
+    echo "  cef_initialize_called: true"
+  else
+    echo "  cef_initialize_called: false"
+  fi
+  if grep -q "browser_window_created: true" "$LOG"; then
+    echo "  browser_window_created: true"
+  else
+    echo "  browser_window_created: false"
+  fi
+  if grep -q "browser_window_launch: local_launch_attempted" "$LOG"; then
+    echo "  browser_window_launch: local_launch_attempted"
+  elif grep -q "browser_window_launch: local_launch_unavailable" "$LOG"; then
+    echo "  browser_window_launch: local_launch_unavailable"
+    grep "First window attempt:" "$LOG" || true
+  else
+    grep "browser_window_launch:" "$LOG" || true
+  fi
+  if grep -q "resolved_start_page_target:" "$LOG"; then
+    grep "resolved_start_page_target:" "$LOG" | head -n 1
+  fi
+
+  echo
+  echo "Note: experimental prototype — not a fully functional browser."
+  echo "External browsing remains disabled/deferred. Manual validation required."
+
+  if [ "$attempt_window_crash" -eq 1 ]; then
+    exit 1
+  fi
+}
+
 run_runtime() {
+  if [ "$START_PAGE_MODE" -eq 1 ]; then
+    prepare_start_page
+    export LTOR_CEF_START_PAGE_MODE=generated_static
+    export LTOR_CEF_GENERATED_START_PAGE_PATH="$(ltor_cef_generated_start_page_path "$ROOT")"
+  fi
+
   BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
   if [ ! -x "$BINARY" ]; then
     build_runtime
@@ -152,6 +617,9 @@ run_runtime() {
     export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
   else
     echo "No real browser window by default. Set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try."
+  fi
+  if [ "$START_PAGE_MODE" -eq 1 ]; then
+    echo "Start page mode: generated_static (local Tor-gated status page)."
   fi
   echo "Tor is not launched. Runtime privacy enforcement is not complete."
   echo
@@ -177,7 +645,9 @@ run_runtime() {
     "CEF runtime config summary" \
     "runtime_privacy_enforcement: not_complete" \
     "does not guarantee anonymity" \
-    "action_gate_before_start_page: true"
+    "action_gate_before_start_page: true" \
+    "start_page_source:" \
+    "start_page_load_mode:"
   do
     if ! grep -q "$pattern" "$BUILD_DIR/run-local-cef-demo.log"; then
       echo "error: demo output missing expected line: $pattern" >&2
@@ -200,12 +670,36 @@ case "$MODE" in
   --check-only)
     run_check_only
     ;;
+  --navigation-check)
+    run_navigation_check
+    ;;
+  --download-check)
+    run_download_check
+    ;;
+  --permission-check)
+    run_permission_check
+    ;;
+  --protocol-check)
+    run_protocol_check
+    ;;
+  --proxy-check)
+    run_proxy_check
+    ;;
+  --prepare-start-page)
+    prepare_start_page
+    ;;
   --build)
     build_runtime
     ;;
-  --run | --attempt-window)
-    if [ "$MODE" = "--attempt-window" ]; then
-      ATTEMPT_WINDOW=1
+  --link-check)
+    run_link_check
+    ;;
+  --attempt-window)
+    run_attempt_window
+    ;;
+  --run | --start-page)
+    if [ "$MODE" = "--start-page" ]; then
+      START_PAGE_MODE=1
     fi
     run_runtime
     ;;

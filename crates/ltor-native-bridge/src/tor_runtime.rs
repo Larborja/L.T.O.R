@@ -8,7 +8,9 @@ use ltor_tor::runtime::{
 use ltor_tor::TorBootstrapStatus;
 use serde::{Deserialize, Serialize};
 
-use crate::{repo_root_from_manifest, safe_path_label, NativeBridgeError};
+use crate::{
+    repo_root_from_manifest, safe_path_label, wire_local_tor_readiness, NativeBridgeError,
+};
 
 pub const DEFAULT_TOR_RUNTIME_SUMMARY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/tor_runtime_summary.json";
@@ -161,11 +163,41 @@ impl NativeTorRuntimeSummary {
         ));
 
         output.push_str("== Browsing readiness ==\n");
-        output.push_str("  tor_status.json: still governs can_browse in placeholder builds\n");
-        output.push_str("  action_gate: navigation deferred until Tor is ready\n");
-        output.push_str(
-            "  future: wire live readiness from Tor supervision into the action gate\n\n",
-        );
+        match wire_local_tor_readiness() {
+            Ok((readiness, tor_status)) => {
+                output.push_str(&format!(
+                    "  readiness_state: {}\n",
+                    readiness.readiness_state
+                ));
+                output.push_str(&format!("  can_browse: {}\n", readiness.can_browse));
+                output.push_str(&format!(
+                    "  browsing_locked: {}\n",
+                    readiness.browsing_locked
+                ));
+                output.push_str(&format!(
+                    "  status_file_present: {}\n",
+                    readiness.status_file_present
+                ));
+                output.push_str(&format!(
+                    "  status_file_label: {}\n",
+                    readiness.status_file_label
+                ));
+                output.push_str(&format!(
+                    "  readiness_source: {}\n",
+                    readiness.readiness_source
+                ));
+                output.push_str(&format!("  tor_status: {}\n", tor_status.tor_status));
+                output.push_str("  action_gate: wired from local readiness resolver\n");
+                output.push_str(
+                    "  opt_in: LTOR_TOR_READINESS_FROM_STATUS=1 with LTOR_TOR_STATUS_PATH\n\n",
+                );
+            }
+            Err(error) => {
+                output.push_str(&format!("  readiness_resolver_error: {error}\n"));
+                output.push_str("  can_browse: false\n");
+                output.push_str("  browsing_locked: true\n\n");
+            }
+        }
 
         output.push_str("== Safe next steps ==\n");
         match self.internal_reason_code.as_str() {

@@ -19,6 +19,32 @@ Usage: $0 <command>
 Commands:
   status, --status       Print prototype capability summary (default)
   check, --check         Run CI-safe demo dry-runs (no UI dev server)
+  storage, --storage     Print storage isolation runtime report (CI-safe)
+  fingerprint, --fingerprint  Print fingerprint runtime preferences report (CI-safe)
+  leak-check, --leak-check, leaks, --leaks  Print runtime leak validation report (CI-safe)
+  threat-model, --threat-model, security, --security  Print alpha security threat model excerpt
+  release-prep, --release-prep  Print prototype release prep excerpt (CI-safe)
+  macos-packaging, --macos-packaging  Validate macOS packaging scaffold doc (CI-safe)
+  package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
+  governance, --governance  Validate open-source governance docs (CI-safe)
+  alpha-hardening, --alpha-hardening  Validate alpha hardening checklist (CI-safe)
+  local-alpha-check, --local-alpha-check  Validate local alpha runtime validation docs (CI-safe)
+  local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
+  local-alpha-detect, --local-alpha-detect  Detect local CEF SDK and Tor presence (informational)
+  local-macos-package-check, --local-macos-package-check  Validate local macOS alpha package docs (CI-safe)
+  local-cef-app-launcher-check, --local-cef-app-launcher-check  Validate local CEF app launcher package (CI-safe)
+  brand-icons-check, --brand-icons-check  Validate brand icon assets (CI-safe)
+  generate-brand-icons, --generate-brand-icons  Generate brand icon PNG variants (local; uses sips)
+  local-macos-package-plan, --local-macos-package-plan  Print local unsigned macOS package build plan
+  build-local-macos-app, --build-local-macos-app  Build local unsigned L.T.O.R.app (opt-in)
+  zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
+  clean-local-macos-package, --clean-local-macos-package  Remove build/local-macos-alpha-package/
+  private-alpha-release-check, --private-alpha-release-check  Validate private alpha release prep (CI-safe)
+  private-alpha-artifact-check, --private-alpha-artifact-check  Validate private alpha artifact workflow (CI-safe)
+  private-alpha-artifact-plan, --private-alpha-artifact-plan  Print private alpha artifact build plan
+  build-private-alpha-artifact, --build-private-alpha-artifact  Stage private alpha release artifacts (opt-in)
+  private-alpha-release-notes, --private-alpha-release-notes  Print private alpha release notes template
+  private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -43,6 +69,84 @@ normalize_command() {
       ;;
     check | --check)
       printf '%s\n' check
+      ;;
+    storage | --storage)
+      printf '%s\n' storage
+      ;;
+    fingerprint | --fingerprint)
+      printf '%s\n' fingerprint
+      ;;
+    leak-check | --leak-check | leaks | --leaks)
+      printf '%s\n' leak-check
+      ;;
+    threat-model | --threat-model | security | --security)
+      printf '%s\n' threat-model
+      ;;
+    release-prep | --release-prep)
+      printf '%s\n' release-prep
+      ;;
+    macos-packaging | --macos-packaging)
+      printf '%s\n' macos-packaging
+      ;;
+    package-macos-scaffold | --package-macos-scaffold)
+      printf '%s\n' package-macos-scaffold
+      ;;
+    governance | --governance)
+      printf '%s\n' governance
+      ;;
+    alpha-hardening | --alpha-hardening)
+      printf '%s\n' alpha-hardening
+      ;;
+    local-alpha-check | --local-alpha-check)
+      printf '%s\n' local-alpha-check
+      ;;
+    local-alpha-plan | --local-alpha-plan)
+      printf '%s\n' local-alpha-plan
+      ;;
+    local-alpha-detect | --local-alpha-detect)
+      printf '%s\n' local-alpha-detect
+      ;;
+    local-macos-package-check | --local-macos-package-check)
+      printf '%s\n' local-macos-package-check
+      ;;
+    local-cef-app-launcher-check | --local-cef-app-launcher-check)
+      printf '%s\n' local-cef-app-launcher-check
+      ;;
+    brand-icons-check | --brand-icons-check)
+      printf '%s\n' brand-icons-check
+      ;;
+    generate-brand-icons | --generate-brand-icons)
+      printf '%s\n' generate-brand-icons
+      ;;
+    local-macos-package-plan | --local-macos-package-plan)
+      printf '%s\n' local-macos-package-plan
+      ;;
+    build-local-macos-app | --build-local-macos-app)
+      printf '%s\n' build-local-macos-app
+      ;;
+    zip-local-macos-app | --zip-local-macos-app)
+      printf '%s\n' zip-local-macos-app
+      ;;
+    clean-local-macos-package | --clean-local-macos-package)
+      printf '%s\n' clean-local-macos-package
+      ;;
+    private-alpha-release-check | --private-alpha-release-check)
+      printf '%s\n' private-alpha-release-check
+      ;;
+    private-alpha-artifact-check | --private-alpha-artifact-check)
+      printf '%s\n' private-alpha-artifact-check
+      ;;
+    private-alpha-artifact-plan | --private-alpha-artifact-plan)
+      printf '%s\n' private-alpha-artifact-plan
+      ;;
+    build-private-alpha-artifact | --build-private-alpha-artifact)
+      printf '%s\n' build-private-alpha-artifact
+      ;;
+    private-alpha-release-notes | --private-alpha-release-notes)
+      printf '%s\n' private-alpha-release-notes
+      ;;
+    private-alpha-artifact-checklist | --private-alpha-artifact-checklist)
+      printf '%s\n' private-alpha-artifact-checklist
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -104,6 +208,20 @@ run_check() {
   run_step "Local demo prerequisites" "$ROOT/scripts/run-local-demo.sh" --check-only
   run_step "Local CEF runtime dry-run" "$ROOT/scripts/run-local-cef-demo.sh" --check-only
   run_step "Local Tor runtime dry-run" "$ROOT/scripts/run-local-tor-demo.sh" --check-only
+  run_step "Storage isolation dry-run" "$ROOT/scripts/run-local-storage-demo.sh" --check-only
+  run_step "Fingerprint runtime preferences dry-run" "$ROOT/scripts/run-local-fingerprint-demo.sh" --check-only
+  run_step "Runtime leak validation dry-run" "$ROOT/scripts/run-runtime-leak-validation.sh" --check-only
+  run_step "Alpha security threat model" "$ROOT/scripts/check-security-threat-model.sh"
+  run_step "Prototype release prep" "$ROOT/scripts/check-prototype-release-prep.sh"
+  run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+  run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
+  run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
+  run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
+  run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+  run_step "Local CEF app launcher package" "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
+  run_step "Brand icon assets" "$ROOT/scripts/check-brand-icon-assets.sh"
+  run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
+  run_step "Private alpha release artifact" "$ROOT/scripts/check-private-alpha-artifact.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -123,6 +241,106 @@ case "$COMMAND" in
     ;;
   check)
     run_check
+    ;;
+  storage)
+    exec "$ROOT/scripts/run-local-storage-demo.sh" --summary
+    ;;
+  fingerprint)
+    exec "$ROOT/scripts/run-local-fingerprint-demo.sh" --summary
+    ;;
+  leak-check)
+    exec "$ROOT/scripts/run-runtime-leak-validation.sh" --summary
+    ;;
+  threat-model)
+    sed -n '1,80p' "$ROOT/docs/security-threat-model-alpha.md"
+    echo ""
+    echo "Full document: docs/security-threat-model-alpha.md"
+    echo "Validate: ./scripts/check-security-threat-model.sh"
+    ;;
+  release-prep)
+    sed -n '1,90p' "$ROOT/docs/prototype-release-prep.md"
+    echo ""
+    echo "Full document: docs/prototype-release-prep.md"
+    echo "Validate: ./scripts/check-prototype-release-prep.sh"
+    ;;
+  macos-packaging)
+    exec "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+    ;;
+  package-macos-scaffold)
+    exec "$ROOT/scripts/package-macos-scaffold.sh"
+    ;;
+  governance)
+    exec "$ROOT/scripts/check-open-source-governance.sh"
+    ;;
+  alpha-hardening)
+    exec "$ROOT/scripts/check-alpha-hardening-checklist.sh"
+    ;;
+  local-alpha-check)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
+    ;;
+  local-alpha-plan)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --manual-plan
+    ;;
+  local-alpha-detect)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --detect
+    ;;
+  local-macos-package-check)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+    ;;
+  local-cef-app-launcher-check)
+    exec "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
+    ;;
+  brand-icons-check)
+    exec "$ROOT/scripts/check-brand-icon-assets.sh"
+    ;;
+  generate-brand-icons)
+    exec "$ROOT/scripts/generate-brand-icon-assets.sh"
+    ;;
+  local-macos-package-plan)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --plan
+    ;;
+  build-local-macos-app)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --build-app
+    ;;
+  zip-local-macos-app)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --zip
+    ;;
+  clean-local-macos-package)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --clean
+    ;;
+  private-alpha-release-check)
+    exec "$ROOT/scripts/check-private-alpha-release-prep.sh"
+    ;;
+  private-alpha-artifact-check)
+    exec "$ROOT/scripts/check-private-alpha-artifact.sh"
+    ;;
+  private-alpha-artifact-plan)
+    exec "$ROOT/scripts/build-private-alpha-artifact.sh" --plan
+    ;;
+  build-private-alpha-artifact)
+    exec "$ROOT/scripts/build-private-alpha-artifact.sh" --build
+    ;;
+  private-alpha-release-notes)
+    template="$ROOT/docs/templates/private-alpha-release-notes.md"
+    if [ ! -f "$template" ]; then
+      echo "error: missing release notes template: $template" >&2
+      exit 1
+    fi
+    echo "$template"
+    echo ""
+    echo "Private alpha release notes template — copy and customize for manual private GitHub Release."
+    echo "Does not guarantee anonymity. Not production ready. Not signed. Not notarized."
+    ;;
+  private-alpha-artifact-checklist)
+    template="$ROOT/docs/templates/private-alpha-artifact-checklist.md"
+    if [ ! -f "$template" ]; then
+      echo "error: missing artifact checklist template: $template" >&2
+      exit 1
+    fi
+    echo "$template"
+    echo ""
+    echo "Private alpha artifact checklist — complete before manual upload to private GitHub Release."
+    echo "No automated upload. No tags created by repo scripts."
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

@@ -38,11 +38,21 @@ Run locally:
 
 - Tor lifecycle
 - Tor runtime planning
+- Tor readiness state (`not_configured` by default; opt-in status file for local demos)
 - CEF runtime (`cef_runtime_active: false`)
 - Tor-gated start page / browsing lock
 - Security & privacy defaults
 - Enforcement state
 - Action gate navigation sample
+- CEF navigation gate sample (`cef_navigation_sample`: defer / `tor_not_ready` by default)
+- CEF download gate sample (`cef_download_sample`: defer / `tor_not_ready` by default; auto-open and metadata persistence disabled)
+- CEF permission gate sample (`cef_permission_sample`: block / `sensitive_permission_blocked` by default)
+- CEF protocol gate sample (`cef_protocol_sample`: block / `external_protocol_blocked` by default)
+- CEF Tor proxy settings (`cef_proxy_mode`: `tor_socks_planned` by default; `cef_proxy_clearnet_fallback_allowed: false`)
+- Storage isolation (`storage_mode`: `ephemeral_session`; `storage_secure_deletion_claimed: false`)
+- Fingerprint preferences (`fingerprint_mode`: `standard`; `fingerprint_complete_protection_claimed: false`)
+- Runtime leak validation (`leak_validation_anonymity_guaranteed: false`; manual plan documented)
+- Prototype release prep (`not production ready`; safe release wording documented)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones
@@ -76,7 +86,7 @@ Developers with a local CEF SDK can run the **local-only CEF runtime demo** sepa
 ./scripts/run-local-cef-demo.sh --run    # requires SDK
 ```
 
-The `ltor-cef-runtime` scaffold prints a **CEF runtime config summary** (SDK path, layout validation, resources/subprocess placeholders, action gate before start page, `browser_window_launch` status). This is the first browser-window path — not a fully functional browser. See `docs/cef-local-build.md`.
+The `ltor-cef-runtime` scaffold prints a **CEF runtime config summary** (SDK path, start page source/mode, action gate before start page, `browser_window_launch` status). This is the first browser-window path — not a fully functional browser. See `docs/cef-local-build.md`.
 
 ## Safe wording
 

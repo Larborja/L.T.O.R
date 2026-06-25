@@ -28,6 +28,50 @@ name = "ltor-runtime-integration"
 path = "src/bin/runtime_integration_demo.rs"
 
 [[bin]]
+name = "ltor-prepare-tor-readiness-demo"
+path = "src/bin/prepare_tor_readiness_demo.rs"
+
+[[bin]]
+name = "ltor-tor-readiness-demo"
+path = "src/bin/tor_readiness_demo.rs"
+
+[[bin]]
+name = "ltor-prepare-cef-start-page"
+path = "src/bin/prepare_cef_start_page.rs"
+
+[[bin]]
+name = "ltor-cef-navigation-demo"
+path = "src/bin/cef_navigation_demo.rs"
+
+[[bin]]
+name = "ltor-cef-download-demo"
+path = "src/bin/cef_download_demo.rs"
+
+[[bin]]
+name = "ltor-cef-permission-demo"
+path = "src/bin/cef_permission_demo.rs"
+
+[[bin]]
+name = "ltor-cef-protocol-demo"
+path = "src/bin/cef_protocol_demo.rs"
+
+[[bin]]
+name = "ltor-cef-proxy-demo"
+path = "src/bin/cef_proxy_demo.rs"
+
+[[bin]]
+name = "ltor-storage-isolation-demo"
+path = "src/bin/storage_isolation_demo.rs"
+
+[[bin]]
+name = "ltor-fingerprint-runtime-demo"
+path = "src/bin/fingerprint_runtime_demo.rs"
+
+[[bin]]
+name = "ltor-runtime-leak-validation-demo"
+path = "src/bin/runtime_leak_validation_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 
@@ -54,8 +98,11 @@ path = "src/bin/generate_action_gate_summary.rs"
 [dependencies]
 ltor-core = { path = "../ltor-core" }
 ltor-download-policy = { path = "../ltor-download-policy" }
+ltor-fingerprint-policy = { path = "../ltor-fingerprint-policy" }
 ltor-navigation-policy = { path = "../ltor-navigation-policy" }
+ltor-security-policy = { path = "../ltor-security-policy" }
 ltor-session = { path = "../ltor-session" }
+ltor-storage-policy = { path = "../ltor-storage-policy" }
 ltor-tor = { path = "../ltor-tor" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

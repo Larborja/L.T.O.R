@@ -1,10 +1,20 @@
 mod action_gate;
+mod cef_download_gate;
+mod cef_navigation_gate;
+mod cef_permission_gate;
+mod cef_protocol_gate;
+mod cef_start_page;
+mod cef_tor_proxy;
 mod download;
 mod enforcement_state;
+mod fingerprint_runtime_preferences;
 mod navigation;
 mod new_identity;
 mod runtime_integration;
+mod runtime_leak_validation;
 mod start_page;
+mod storage_isolation;
+mod tor_readiness;
 mod tor_runtime;
 mod tor_status;
 
@@ -25,6 +35,32 @@ pub use action_gate::{
     PolicyReloadGateRequest, PolicyReloadGateResponse, ShutdownGateRequest, ShutdownGateResponse,
     DEFAULT_ACTION_GATE_RELATIVE_PATH,
 };
+pub use cef_download_gate::{
+    CefDownloadGateAdapter, CefDownloadGateDecision, CefDownloadGateSummary, CefDownloadRequest,
+    DEFAULT_CEF_DOWNLOAD_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_navigation_gate::{
+    CefNavigationGateAdapter, CefNavigationGateDecision, CefNavigationGateSummary,
+    CefNavigationRequest, CefNavigationTransition, DEFAULT_CEF_NAVIGATION_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_permission_gate::{
+    CefPermissionGateAdapter, CefPermissionGateDecision, CefPermissionGateSummary,
+    CefPermissionRequest, CefPopupRequest, DEFAULT_CEF_PERMISSION_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_protocol_gate::{
+    CefProtocolGateAdapter, CefProtocolGateDecision, CefProtocolGateSummary, CefProtocolRequest,
+    DEFAULT_CEF_PROTOCOL_SUMMARY_RELATIVE_PATH,
+};
+pub use cef_start_page::{
+    classify_start_page_gate, is_about_blank, is_external_navigation_url,
+    is_local_ui_dev_server_url, is_ltor_local_start_page_url, path_to_file_url,
+    render_locked_start_page_html, CefStartPageLoadMode, CefStartPagePlan, CefStartPageSource,
+    DEFAULT_CEF_GENERATED_START_PAGE_RELATIVE_PATH,
+};
+pub use cef_tor_proxy::{
+    CefTorProxyAdapter, CefTorProxyMode, CefTorProxySettings, CefTorProxySummary,
+    DEFAULT_CEF_TOR_PROXY_SUMMARY_RELATIVE_PATH,
+};
 pub use download::{
     NativeDownloadBridge, NativeDownloadDecisionSummary, NativeDownloadFfiPlaceholder,
     DEFAULT_DOWNLOAD_POLICY_RELATIVE_PATH,
@@ -34,6 +70,12 @@ pub use enforcement_state::{
     EnforcementInternalReason, EnforcementState, EnforcementTransitionError,
     NativeEnforcementStateBridge, NativeEnforcementStateMachine, NativeEnforcementStateSummary,
     DEFAULT_ENFORCEMENT_STATE_RELATIVE_PATH,
+};
+pub use fingerprint_runtime_preferences::{
+    build_summary_for_security_level, control_as_policy_label, sensitive_permission_policy_label,
+    surface_reduction_enabled, FingerprintRuntimeEnforcementPhase,
+    FingerprintRuntimePreferencesAdapter, FingerprintRuntimePreferencesSummary,
+    DEFAULT_FINGERPRINT_RUNTIME_PREFERENCES_RELATIVE_PATH,
 };
 pub use navigation::{
     NativeNavigationBridge, NativeNavigationDecisionSummary, NativeNavigationFfiPlaceholder,
@@ -46,9 +88,28 @@ pub use new_identity::{
 pub use runtime_integration::{
     RuntimeIntegrationSummary, DEFAULT_RUNTIME_INTEGRATION_RELATIVE_PATH, PROJECT_VERSION,
 };
+pub use runtime_leak_validation::{
+    report_avoids_prohibited_claim_phrases, LeakCheckType, LeakValidationCategory,
+    LeakValidationCheck, LeakValidationStatus, RuntimeLeakValidationAdapter,
+    RuntimeLeakValidationSummary, DEFAULT_RUNTIME_LEAK_VALIDATION_RELATIVE_PATH,
+    PROHIBITED_CLAIM_PHRASES,
+};
 pub use start_page::{
     NativeStartPageBridge, NativeStartPageSummary, StartPageNavigationSample, StartPageState,
     DEFAULT_START_PAGE_SUMMARY_RELATIVE_PATH,
+};
+pub use storage_isolation::{
+    default_session_id, is_approved_runtime_cleanup_root, plan_ephemeral_session_paths,
+    plan_new_identity_cleanup, refuse_unapproved_cleanup_path, PlannedStoragePaths,
+    StorageIsolationAdapter, StorageIsolationError, StorageIsolationMode, StorageIsolationSummary,
+    CLEANUP_METHOD_BEST_EFFORT, DEFAULT_STORAGE_ISOLATION_SUMMARY_RELATIVE_PATH,
+    RUNTIME_CEF_STORAGE_RELATIVE_ROOT, RUNTIME_STORAGE_RELATIVE_ROOT,
+    RUNTIME_STORAGE_SESSION_PREFIX,
+};
+pub use tor_readiness::{
+    default_local_readiness_demo_status_path, prepare_ready_status_file, wire_local_tor_readiness,
+    TorReadinessResolver, TorReadinessState, TorReadinessSummary,
+    DEFAULT_LOCAL_TOR_READINESS_STATUS_RELATIVE_PATH,
 };
 pub use tor_runtime::{
     NativeTorRuntimeBridge, NativeTorRuntimeFfiPlaceholder, NativeTorRuntimeSummary,

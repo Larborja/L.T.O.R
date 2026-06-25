@@ -39,10 +39,19 @@ struct CefBrowserRuntimeConfig {
   std::string app_name;
   std::string app_version;
   std::string start_page_url;
+  std::string configured_start_page;
+  std::string resolved_start_page_target;
+  std::string start_page_source;
+  std::string start_page_load_mode;
+  std::string start_page_gate_decision;
+  std::string start_page_gate_reason;
   std::string ui_entry_point;
   bool tor_can_browse;
   bool tor_required;
   bool session_wipe_in_progress;
+  std::string socks_host;
+  int socks_port;
+  std::string tor_readiness_state;
 };
 
 /// Snapshot for startup reporting (local demo / developer diagnostics).
@@ -51,11 +60,34 @@ struct CefRuntimeConfigSummary {
   bool runtime_target_enabled;
   bool cef_headers_compiled;
   bool sdk_layout_valid;
+  const char* sdk_layout_kind;
   bool first_window_attempt_available;
+  bool first_window_attempt_requested;
+  bool cef_initialize_called;
+  bool browser_window_created;
   bool action_gate_before_start_page;
   bool libcef_linked;
   const char* browser_window_launch;
+  const char* configured_start_page;
+  const char* resolved_start_page_target;
+  const char* start_page_source;
+  const char* start_page_load_mode;
+  const char* start_page_gate_decision;
   const char* runtime_privacy_enforcement;
+  std::string proxy_mode;
+  std::string proxy_reason_code;
+  std::string proxy_socks_endpoint;
+  bool proxy_clearnet_fallback_allowed;
+  std::string storage_mode;
+  std::string storage_profile_path_label;
+  std::string storage_cache_path_label;
+  bool persist_session_cookies;
+  bool download_metadata_persistence;
+  bool storage_secure_deletion_claimed;
+  std::string fingerprint_mode;
+  std::string fingerprint_webrtc_policy;
+  bool fingerprint_complete_protection_claimed;
+  bool fingerprint_runtime_enforcement_active;
   NavigationGatePlaceholderResult start_page_gate;
 };
 
@@ -93,6 +125,10 @@ class CefBrowserRuntime {
   bool hook_interface_connected_placeholder_;
   bool shutdown_complete_;
   std::string browser_window_launch_status_;
+  std::string start_page_load_mode_status_;
+  bool first_window_attempt_requested_;
+  bool cef_initialize_called_;
+  bool browser_window_created_;
 };
 
 CefBrowserRuntimeConfig default_runtime_config();

@@ -17,6 +17,24 @@
 #include "ltor_desktop/action_gate_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
 #endif
+#ifdef LTOR_CEF_DOWNLOAD_GATE_WIRED
+#include "ltor_desktop/download_gate.hpp"
+#endif
+#ifdef LTOR_CEF_PERMISSION_GATE_WIRED
+#include "ltor_desktop/permission_gate.hpp"
+#endif
+#ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
+#include "ltor_desktop/protocol_gate.hpp"
+#endif
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+#include "ltor_cef/cef_proxy_settings.hpp"
+#endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+#include "ltor_cef/cef_storage_settings.hpp"
+#endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+#include "ltor_cef/cef_fingerprint_preferences.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -93,17 +111,28 @@ CefBrowserRuntimeConfig default_runtime_config() {
   config.app_name = "L.T.O.R";
   config.app_version = LTOR_APP_VERSION;
   config.start_page_url = "about:blank";
+  config.configured_start_page = "about:blank";
+  config.resolved_start_page_target = "about:blank";
+  config.start_page_source = "about_blank";
+  config.start_page_load_mode = "placeholder_only";
+  config.start_page_gate_decision = "allow";
+  config.start_page_gate_reason = "internal_start_page";
   config.ui_entry_point = "apps/desktop/ui/dist/index.html";
   config.tor_can_browse = false;
   config.tor_required = true;
   config.session_wipe_in_progress = false;
+  config.socks_host = "127.0.0.1";
+  config.socks_port = 9050;
+  config.tor_readiness_state = "not_configured";
   resolve_runtime_paths(config);
   return config;
 }
 
 void resolve_runtime_paths(CefBrowserRuntimeConfig& config) {
   if (config.resources_path.empty() && !config.cef_root.empty()) {
-    config.resources_path = config.cef_root + "/Resources";
+    const std::string resolved = resolve_cef_resources_path(config.cef_root);
+    config.resources_path =
+        resolved.empty() ? config.cef_root + "/Resources" : resolved;
   }
   if (config.subprocess_path.empty() && !config.cef_root.empty()) {
     config.subprocess_path = config.cef_root + "/Release/ltor-cef-subprocess";
@@ -117,7 +146,11 @@ CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
       window_created_placeholder_(false),
       hook_interface_connected_placeholder_(false),
       shutdown_complete_(false),
-      browser_window_launch_status_("placeholder_only") {}
+      browser_window_launch_status_("placeholder_only"),
+      start_page_load_mode_status_("placeholder_only"),
+      first_window_attempt_requested_(false),
+      cef_initialize_called_(false),
+      browser_window_created_(false) {}
 
 int CefBrowserRuntime::run(int argc, char** argv) {
   print_scaffold_report(std::cout);
@@ -150,8 +183,13 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   const ltor_desktop::NavigationGate navigation_gate(gate_summary);
   ltor_desktop::print_sample_navigation_gate_decisions(std::cout, gate_summary);
 
+  const std::string& start_page_target = config_.resolved_start_page_target.empty()
+                                             ? config_.start_page_url
+                                             : config_.resolved_start_page_target;
   const auto gate_decision =
-      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+      navigation_gate.handle_start_page_navigation_placeholder(start_page_target);
+  config_.start_page_gate_decision = ltor_desktop::cef_hook_decision_label(gate_decision.decision);
+  config_.start_page_gate_reason = gate_decision.reason_code;
   std::cout << "Navigation gate (start page): "
             << ltor_desktop::cef_hook_decision_label(gate_decision.decision) << " ("
             << gate_decision.reason_code << ") — " << gate_decision.user_safe_message << '\n';
@@ -177,10 +215,52 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   }
 #endif
 
+#ifdef LTOR_CEF_DOWNLOAD_GATE_WIRED
+  const auto download_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_download_gate_decisions(std::cout, download_gate_summary);
+#endif
+#ifdef LTOR_CEF_PERMISSION_GATE_WIRED
+  const auto permission_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_permission_gate_decisions(std::cout, permission_gate_summary);
+#endif
+#ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
+  const auto protocol_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_protocol_gate_decisions(std::cout, protocol_gate_summary);
+#endif
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+  const CefTorProxyBuildInput proxy_input{
+      config_.socks_host,
+      config_.socks_port,
+      "default",
+      config_.tor_readiness_state,
+      config_.tor_can_browse,
+  };
+  const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
+  print_tor_proxy_settings_report(std::cout, proxy_summary);
+#endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+  const CefStorageBuildInput storage_input{
+      "ltor-session-placeholder",
+      config_.session_wipe_in_progress,
+  };
+  const auto storage_summary = build_storage_settings_summary(storage_input);
+  print_storage_settings_report(std::cout, storage_summary);
+#endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+  const CefFingerprintBuildInput fingerprint_input{"standard", "standard"};
+  const auto fingerprint_summary = build_fingerprint_preferences_summary(fingerprint_input);
+  print_fingerprint_preferences_report(std::cout, fingerprint_summary);
+#endif
+
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
     shutdown_placeholder();
     return 7;
+  }
+
+  if (config_.start_page_load_mode == "local_static_ready") {
+    start_page_load_mode_status_ = "local_static_ready";
+    std::cout << "Start page load mode: local_static_ready (Tor-gated status page target resolved).\n";
   }
 
   const CefSdkLayoutSummary sdk_layout = inspect_cef_sdk_layout(config_.cef_root);
@@ -195,11 +275,23 @@ int CefBrowserRuntime::run(int argc, char** argv) {
       sdk_layout, libcef_linked, attempt_requested);
 
   if (attempt_requested) {
+    first_window_attempt_requested_ = true;
+    std::cout << "first_window_attempt_requested: true\n";
     std::cout << "First window attempt requested (LTOR_CEF_ATTEMPT_FIRST_WINDOW=1).\n";
+    std::cout.flush();
     const auto attempt = maybe_attempt_first_browser_window(config_, argc, argv);
+    cef_initialize_called_ = attempt.cef_initialize_called;
+    browser_window_created_ = attempt.browser_window_created;
+    std::cout << "cef_initialize_called: "
+              << (cef_initialize_called_ ? "true" : "false") << '\n';
+    std::cout << "browser_window_created: "
+              << (browser_window_created_ ? "true" : "false") << '\n';
     if (attempt.requested) {
       if (attempt.launch_status != nullptr) {
         browser_window_launch_status_ = attempt.launch_status;
+      }
+      if (attempt.succeeded) {
+        start_page_load_mode_status_ = "local_load_attempted";
       }
       if (!attempt.detail.empty()) {
         std::cout << "First window attempt: " << attempt.detail << '\n';
@@ -211,7 +303,7 @@ int CefBrowserRuntime::run(int argc, char** argv) {
     }
   } else if (cef_first_window_attempt_available(sdk_layout, libcef_linked)) {
     std::cout << "First window attempt available: set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try "
-                 "(about:blank only; action gate already evaluated).\n";
+                 "(safe local start page only; action gate already evaluated).\n";
   }
 
   phase_ = CefBrowserRuntimePhase::ReadyForFutureNavigation;
@@ -229,7 +321,16 @@ int CefBrowserRuntime::run(int argc, char** argv) {
 
 bool CefBrowserRuntime::initialize_cef_placeholder() {
   phase_ = CefBrowserRuntimePhase::CefInitPlaceholder;
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  if (first_window_attempt_requested_from_environment()) {
+    std::cout << "CEF init placeholder: scaffold phase only; opt-in CefInitialize may run "
+                 "later in this process.\n";
+  } else {
+    std::cout << "CEF init placeholder: CefInitialize is not called in this scaffold.\n";
+  }
+#else
   std::cout << "CEF init placeholder: CefInitialize is not called in this scaffold.\n";
+#endif
   if (local_cef_scaffold_enabled()) {
     std::cout << "Local CEF SDK path: " << config_.cef_root << '\n';
   } else {
@@ -317,10 +418,20 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
 
   phase_ = CefBrowserRuntimePhase::ActionGatePlaceholder;
   std::cout << "CEF hook interface connection placeholder:\n";
-  std::cout << "  - before_navigation -> future CefRequestHandler::OnBeforeBrowse\n";
+  std::cout << "  - before_navigation -> NavigationGate::on_before_browse_navigation_placeholder "
+               "(future CefRequestHandler::OnBeforeBrowse)\n";
   std::cout << "  - before_resource_request -> future OnBeforeResourceLoad\n";
-  std::cout << "  - before_download -> future CefDownloadHandler::OnBeforeDownload\n";
-  std::cout << "  - on_new_identity_request -> native shell action gate adapter (not wired)\n";
+  std::cout << "  - before_download -> DownloadGate::on_before_download_placeholder "
+               "(future CefDownloadHandler::OnBeforeDownload)\n";
+  std::cout << "  - before_popup -> PermissionGate::on_before_popup_placeholder "
+               "(future CefLifeSpanHandler::OnBeforePopup)\n";
+  std::cout << "  - before_permission_request -> PermissionGate::on_before_permission_placeholder "
+               "(future CefPermissionHandler)\n";
+  std::cout << "  - before_external_protocol -> ProtocolGate::on_before_external_protocol_placeholder "
+               "(future CefRequestHandler::OnProtocolExecution)\n";
+  std::cout << "  - proxy_settings -> CefTorProxySettings (future CefInitialize proxy flags)\n";
+  std::cout << "  - storage_settings -> CefStorageSettings (future CefInitialize user-data/cache flags)\n";
+  std::cout << "  - fingerprint_preferences -> CefFingerprintPreferences (future Chromium privacy flags)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;
   return true;
@@ -328,8 +439,17 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
 
 bool CefBrowserRuntime::load_start_page_placeholder() {
   phase_ = CefBrowserRuntimePhase::StartPagePlaceholder;
-  std::cout << "Start page placeholder: " << config_.start_page_url << '\n';
-  std::cout << "No real page load occurs in this scaffold.\n";
+  std::cout << "Configured start page: " << config_.configured_start_page << '\n';
+  std::cout << "Resolved start page target: " << config_.resolved_start_page_target << '\n';
+  std::cout << "Start page source: " << config_.start_page_source << '\n';
+  std::cout << "Start page load mode: " << config_.start_page_load_mode << '\n';
+  std::cout << "Start page gate decision: " << config_.start_page_gate_decision << " ("
+            << config_.start_page_gate_reason << ")\n";
+  if (config_.start_page_load_mode == "placeholder_only") {
+    std::cout << "No real page load occurs in this scaffold.\n";
+  } else {
+    std::cout << "Local start page target is ready; real CEF load requires libcef link + opt-in.\n";
+  }
   return true;
 }
 
@@ -349,8 +469,6 @@ bool CefBrowserRuntime::local_cef_scaffold_enabled() const {
   return local_cef_runtime_scaffold_compiled();
 }
 
-bool CefBrowserRuntime::cef_headers_compiled() const;
-
 const CefBrowserRuntimeConfig& CefBrowserRuntime::config() const {
   return config_;
 }
@@ -369,20 +487,96 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.runtime_target_enabled = local_cef_scaffold_enabled();
   summary.cef_headers_compiled = cef_headers_compiled();
   summary.sdk_layout_valid = sdk_layout.layout_valid;
+  summary.sdk_layout_kind = sdk_layout.layout_kind != nullptr ? sdk_layout.layout_kind
+                                                              : "unknown";
   summary.first_window_attempt_available =
       cef_first_window_attempt_available(sdk_layout, libcef_linked);
+  summary.first_window_attempt_requested = first_window_attempt_requested_;
+  summary.cef_initialize_called = cef_initialize_called_;
+  summary.browser_window_created = browser_window_created_;
   summary.action_gate_before_start_page = true;
   summary.libcef_linked = libcef_linked;
   summary.browser_window_launch = browser_window_launch_status_.empty()
                                       ? default_browser_window_launch_status(
                                             sdk_layout, libcef_linked, attempt_requested)
                                       : browser_window_launch_status_.c_str();
+  summary.configured_start_page = config_.configured_start_page.empty()
+                                      ? config_.start_page_url.c_str()
+                                      : config_.configured_start_page.c_str();
+  summary.resolved_start_page_target =
+      config_.resolved_start_page_target.empty() ? config_.start_page_url.c_str()
+                                                 : config_.resolved_start_page_target.c_str();
+  summary.start_page_source = config_.start_page_source.empty() ? "about_blank"
+                                                                : config_.start_page_source.c_str();
+  summary.start_page_load_mode =
+      start_page_load_mode_status_.empty() ? config_.start_page_load_mode.c_str()
+                                           : start_page_load_mode_status_.c_str();
+  summary.start_page_gate_decision = config_.start_page_gate_decision.empty()
+                                         ? "pending"
+                                         : config_.start_page_gate_decision.c_str();
   summary.runtime_privacy_enforcement = "not_complete";
-  summary.start_page_gate = evaluate_action_gate_before_navigation(config_.start_page_url);
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+  const CefTorProxyBuildInput proxy_input{
+      config_.socks_host,
+      config_.socks_port,
+      "default",
+      config_.tor_readiness_state,
+      config_.tor_can_browse,
+  };
+  const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
+  summary.proxy_mode = cef_tor_proxy_mode_label(proxy_summary.proxy_mode);
+  summary.proxy_reason_code = proxy_summary.reason_code;
+  summary.proxy_socks_endpoint = proxy_summary.socks_endpoint;
+  summary.proxy_clearnet_fallback_allowed = proxy_summary.clearnet_fallback_allowed;
+#else
+  summary.proxy_mode = "tor_socks_planned";
+  summary.proxy_reason_code = "proxy_not_configured";
+  summary.proxy_socks_endpoint = "127.0.0.1:9050";
+  summary.proxy_clearnet_fallback_allowed = false;
+#endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+  const CefStorageBuildInput storage_input{
+      "ltor-session-placeholder",
+      config_.session_wipe_in_progress,
+  };
+  const auto storage_summary = build_storage_settings_summary(storage_input);
+  summary.storage_mode = cef_storage_isolation_mode_label(storage_summary.storage_mode);
+  summary.storage_profile_path_label = storage_summary.profile_root_path_label;
+  summary.storage_cache_path_label = storage_summary.cache_path_label;
+  summary.persist_session_cookies = storage_summary.persist_session_cookies;
+  summary.download_metadata_persistence = storage_summary.download_metadata_persistence;
+  summary.storage_secure_deletion_claimed = storage_summary.secure_deletion_claimed;
+#else
+  summary.storage_mode = "ephemeral_session";
+  summary.storage_profile_path_label =
+      "build/local-cef-demo/sessions/ltor-session-placeholder/profile";
+  summary.storage_cache_path_label =
+      "build/local-cef-demo/sessions/ltor-session-placeholder/cache";
+  summary.persist_session_cookies = false;
+  summary.download_metadata_persistence = false;
+  summary.storage_secure_deletion_claimed = false;
+#endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+  const CefFingerprintBuildInput fingerprint_input{"standard", "standard"};
+  const auto fingerprint_summary = build_fingerprint_preferences_summary(fingerprint_input);
+  summary.fingerprint_mode = fingerprint_summary.fingerprint_mode;
+  summary.fingerprint_webrtc_policy = fingerprint_summary.webrtc_policy;
+  summary.fingerprint_complete_protection_claimed = fingerprint_summary.complete_protection_claimed;
+  summary.fingerprint_runtime_enforcement_active = fingerprint_summary.runtime_enforcement_active;
+#else
+  summary.fingerprint_mode = "standard";
+  summary.fingerprint_webrtc_policy = "disabled";
+  summary.fingerprint_complete_protection_claimed = false;
+  summary.fingerprint_runtime_enforcement_active = false;
+#endif
+  summary.start_page_gate = evaluate_action_gate_before_navigation(
+      config_.resolved_start_page_target.empty() ? config_.start_page_url
+                                                 : config_.resolved_start_page_target);
 #ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
   const ltor_desktop::NavigationGate navigation_gate(action_gate_summary_from_config(config_));
-  const auto gate_decision =
-      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+  const auto gate_decision = navigation_gate.handle_start_page_navigation_placeholder(
+      config_.resolved_start_page_target.empty() ? config_.start_page_url
+                                                 : config_.resolved_start_page_target);
   summary.start_page_gate = from_navigation_gate_decision(gate_decision);
 #endif
   return summary;
@@ -410,10 +604,22 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  cef_headers_compiled: "
          << (summary.cef_headers_compiled ? "true" : "false") << '\n';
   output << "  sdk_layout_valid: " << (summary.sdk_layout_valid ? "true" : "false") << '\n';
+  output << "  sdk_layout_kind: " << summary.sdk_layout_kind << '\n';
   output << "  first_window_attempt_available: "
          << (summary.first_window_attempt_available ? "true" : "false") << '\n';
+  output << "  first_window_attempt_requested: "
+         << (summary.first_window_attempt_requested ? "true" : "false") << '\n';
+  output << "  cef_initialize_called: "
+         << (summary.cef_initialize_called ? "true" : "false") << '\n';
+  output << "  browser_window_created: "
+         << (summary.browser_window_created ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
   output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
+  output << "  configured_start_page: " << summary.configured_start_page << '\n';
+  output << "  resolved_start_page_target: " << summary.resolved_start_page_target << '\n';
+  output << "  start_page_source: " << summary.start_page_source << '\n';
+  output << "  start_page_load_mode: " << summary.start_page_load_mode << '\n';
+  output << "  start_page_gate_decision: " << summary.start_page_gate_decision << '\n';
   output << "  start_page_url: " << config_.start_page_url << '\n';
   output << "  ui_entry_point: " << config_.ui_entry_point << '\n';
   output << "  action_gate_before_start_page: "
@@ -432,6 +638,26 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  tor_required: " << (config_.tor_required ? "true" : "false") << '\n';
   output << "  tor_can_browse (placeholder): "
          << (config_.tor_can_browse ? "true" : "false") << '\n';
+  output << "  proxy_mode: " << summary.proxy_mode << " (" << summary.proxy_reason_code
+         << ")\n";
+  output << "  proxy_socks_endpoint: " << summary.proxy_socks_endpoint << '\n';
+  output << "  clearnet_fallback_allowed: "
+         << (summary.proxy_clearnet_fallback_allowed ? "true" : "false") << '\n';
+  output << "  storage_mode: " << summary.storage_mode << '\n';
+  output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
+  output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
+  output << "  persist_session_cookies: "
+         << (summary.persist_session_cookies ? "true" : "false") << '\n';
+  output << "  download_metadata_persistence: "
+         << (summary.download_metadata_persistence ? "true" : "false") << '\n';
+  output << "  storage_secure_deletion_claimed: "
+         << (summary.storage_secure_deletion_claimed ? "true" : "false") << '\n';
+  output << "  fingerprint_mode: " << summary.fingerprint_mode << " (webrtc: "
+         << summary.fingerprint_webrtc_policy << ")\n";
+  output << "  fingerprint_complete_protection_claimed: "
+         << (summary.fingerprint_complete_protection_claimed ? "true" : "false") << '\n';
+  output << "  fingerprint_runtime_enforcement_active: "
+         << (summary.fingerprint_runtime_enforcement_active ? "true" : "false") << '\n';
   output << "  Privacy note: experimental prototype — does not guarantee anonymity.\n";
   output << "  Future runtime enforcement: see docs/cef-enforcement-plan.md\n";
 }

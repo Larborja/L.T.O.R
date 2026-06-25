@@ -1,6 +1,9 @@
 #include "ltor_cef/cef_browser_runtime_window.hpp"
 
+#include "ltor_cef/cef_start_page.hpp"
+
 #include <cstdlib>
+#include <iostream>
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_app.h"
@@ -16,6 +19,8 @@ namespace {
 FirstWindowAttemptResult unavailable_result(const char* detail) {
   return FirstWindowAttemptResult{
       true,
+      false,
+      false,
       false,
       false,
       "local_launch_unavailable",
@@ -36,6 +41,20 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
   CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override {
     return this;
   }
+
+  void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
+    browser_ = browser;
+  }
+
+  void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
+    if (browser_ && browser_->IsSame(browser)) {
+      browser_ = nullptr;
+      CefQuitMessageLoop();
+    }
+  }
+
+ private:
+  CefRefPtr<CefBrowser> browser_;
 };
 #endif
 
@@ -78,6 +97,15 @@ int handle_cef_subprocess_if_needed(int argc, char** argv) {
     return -1;
   }
 
+#if defined(__APPLE__)
+  // macOS CEF expects Helper app bundles for CefExecuteProcess subprocess routing.
+  // Until dedicated Helper binaries are wired, defer subprocess routing for the local
+  // first-window attempt so the browser process can report a clearer runtime blocker.
+  std::cerr << "macOS CEF subprocess routing deferred: Helper app bundles not wired yet.\n";
+  std::cerr << "Proceeding with browser-process-only local first-window attempt.\n";
+  return -1;
+#endif
+
   if (argc < 1 || argv == nullptr || argv[0] == nullptr) {
     return -1;
   }
@@ -97,15 +125,16 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
         false,
         false,
         false,
+        false,
+        false,
         nullptr,
         "",
     };
   }
 
-  if (config.start_page_url != "about:blank") {
+  if (!is_safe_local_cef_start_page_target(config.start_page_url)) {
     return unavailable_result(
-        "First window attempt is limited to about:blank; non-empty start pages require "
-        "action gate evaluation first.");
+        "First window attempt is limited to safe local start pages after action gate evaluation.");
   }
 
 #ifndef LTOR_CEF_LIBCEF_LINKED
@@ -116,7 +145,15 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
       "CEF SDK. See docs/cef-local-build.md.");
 #else
   if (argc < 1 || argv == nullptr || argv[0] == nullptr) {
-    return unavailable_result("Missing argv[0] for CEF subprocess routing.");
+    return FirstWindowAttemptResult{
+        true,
+        true,
+        false,
+        false,
+        false,
+        "local_launch_unavailable",
+        "Missing argv[0] for CEF subprocess routing.",
+    };
   }
 
   CefMainArgs main_args(argc, argv);
@@ -128,19 +165,42 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   CefString(&settings.browser_subprocess_path).FromASCII(argv[0]);
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {
-    return unavailable_result("CefInitialize failed.");
+    return FirstWindowAttemptResult{
+        true,
+        true,
+        false,
+        false,
+        false,
+        "local_launch_unavailable",
+        "CefInitialize failed.",
+    };
   }
 
   CefWindowInfo window_info;
-  window_info.SetAsPopup(nullptr, config.app_name.c_str());
+#if defined(__APPLE__)
+  window_info.SetAsChild(nullptr, CefRect(0, 0, 800, 600));
+#else
+  window_info.bounds = CefRect(0, 0, 800, 600);
+  window_info.hidden = false;
+#endif
 
   CefBrowserSettings browser_settings;
   CefRefPtr<LtorFirstWindowClient> client(new LtorFirstWindowClient());
 
-  if (!CefBrowserHost::CreateBrowser(window_info, client, config.start_page_url,
-                                     browser_settings, nullptr, nullptr)) {
+  const bool browser_created = CefBrowserHost::CreateBrowser(
+      window_info, client, config.start_page_url, browser_settings, nullptr, nullptr);
+  if (!browser_created) {
     CefShutdown();
-    return unavailable_result("CefBrowserHost::CreateBrowser failed.");
+    FirstWindowAttemptResult failed{
+        true,
+        true,
+        false,
+        true,
+        false,
+        "local_launch_unavailable",
+        "CefBrowserHost::CreateBrowser failed.",
+    };
+    return failed;
   }
 
   CefRunMessageLoop();
@@ -150,8 +210,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
       true,
       true,
       true,
+      true,
+      true,
       "local_launch_attempted",
-      "Minimal local CEF window attempt completed (about:blank only).",
+      "Minimal local CEF window attempt completed (safe local start page only).",
   };
 #endif
 }

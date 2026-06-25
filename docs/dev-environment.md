@@ -175,8 +175,22 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 | `scripts/run-local-demo.sh` | local prototype runner (`--all`, `--native`, `--ui`, `--check-only`) | see `docs/local-demo.md` |
-| `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--build`, `--run`, `--attempt-window`) | see `docs/cef-local-build.md` |
-| `scripts/run-local-tor-demo.sh` | local Tor runtime demo (`--check-only`, `--plan`, `--with-binary`) | see `docs/tor-runtime.md` |
+| `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--navigation-check`, `--download-check`, `--permission-check`, `--protocol-check`, `--proxy-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`) | see `docs/cef-local-build.md` |
+| `scripts/run-local-tor-demo.sh` | local Tor runtime demo (`--check-only`, `--plan`, `--with-binary`, `--readiness`) | see `docs/tor-runtime.md` |
+| `scripts/run-local-storage-demo.sh` | storage isolation demo (`--check-only`, `--summary`) | see `docs/storage-isolation.md` |
+| `scripts/run-local-fingerprint-demo.sh` | fingerprint runtime preferences demo (`--check-only`, `--summary`) | see `docs/fingerprint-runtime-preferences.md` |
+| `scripts/run-runtime-leak-validation.sh` | runtime leak validation plan (`--check-only`, `--summary`, `--manual-plan`) | see `docs/runtime-leak-validation.md` |
+| `scripts/check-security-threat-model.sh` | alpha security threat model validator | see `docs/security-threat-model-alpha.md` |
+| `scripts/check-prototype-release-prep.sh` | prototype release prep validator | see `docs/prototype-release-prep.md` |
+| `scripts/check-macos-packaging-scaffold.sh` | macOS packaging scaffold validator | see `docs/macos-packaging-scaffold.md` |
+| `scripts/check-open-source-governance.sh` | open-source governance validator | see `docs/open-source-governance.md` |
+| `scripts/check-alpha-hardening-checklist.sh` | alpha hardening checklist validator | see `docs/alpha-hardening-checklist.md` |
+| `scripts/check-local-alpha-runtime-validation.sh` | local alpha runtime validation validator | see `docs/local-alpha-runtime-validation.md` |
+| `scripts/run-local-alpha-runtime-validation.sh` | local alpha validation runner (`--check-only`, `--manual-plan`, `--detect`) | see `docs/local-alpha-runtime-validation.md` |
+| `scripts/check-local-macos-alpha-package.sh` | local macOS alpha package validator | see `docs/local-macos-alpha-package.md` |
+| `scripts/build-local-macos-alpha-package.sh` | local unsigned macOS package builder (`--plan`, `--build-app`, `--zip`) | see `docs/local-macos-alpha-package.md` |
+| `scripts/check-private-alpha-release-prep.sh` | private alpha release prep validator | see `docs/private-alpha-release-prep.md` |
+| `scripts/package-macos-scaffold.sh` | local unsigned macOS scaffold generator | see `docs/macos-packaging-scaffold.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
 | `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |
@@ -241,8 +255,13 @@ Requires a local CEF SDK for `--build` and `--run`. `--check-only` is CI-safe:
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
-./scripts/run-local-cef-demo.sh --run
-./scripts/run-local-cef-demo.sh --attempt-window   # opt-in first window (complete SDK + libcef link)
+./scripts/run-local-cef-demo.sh --navigation-check
+./scripts/run-local-cef-demo.sh --download-check
+./scripts/run-local-cef-demo.sh --permission-check
+./scripts/run-local-cef-demo.sh --protocol-check
+./scripts/run-local-cef-demo.sh --proxy-check
+./scripts/run-local-cef-demo.sh --prepare-start-page
+./scripts/run-local-cef-demo.sh --start-page
 ```
 
 Make scripts executable if needed:
@@ -403,6 +422,7 @@ For manual validation of Tor binary detection and launch planning (no spawn):
 ```sh
 ./scripts/run-local-tor-demo.sh --check-only   # CI-safe developer demo
 ./scripts/run-local-tor-demo.sh --plan
+./scripts/run-local-tor-demo.sh --readiness   # local readiness wiring demo (no spawn)
 LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
 ./scripts/check-tor-runtime.sh
 # Enabled integration tests:

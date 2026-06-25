@@ -41,11 +41,14 @@ if(LTOR_ENABLE_LOCAL_CEF)
 
   message(STATUS "Building local-only CEF browser runtime scaffold: ltor-cef-runtime")
   if(LTOR_CEF_SDK_LAYOUT_VALID)
-    message(STATUS "L.T.O.R CEF SDK layout valid (include/, Resources/, Release/)")
+    message(STATUS "L.T.O.R CEF SDK layout valid (layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND})")
+    if(LTOR_CEF_SDK_RESOURCES_RESOLVED_PATH)
+      message(STATUS "L.T.O.R CEF SDK resources path: ${LTOR_CEF_SDK_RESOURCES_RESOLVED_PATH}")
+    endif()
   else()
     message(WARNING
-      "L.T.O.R CEF SDK layout incomplete. include/ is present but Resources/ and/or Release/ "
-      "are missing. browser_window_launch will report local_launch_unavailable until fixed.")
+      "L.T.O.R CEF SDK layout incomplete (layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND}). "
+      "browser_window_launch will report local_launch_unavailable until fixed.")
   endif()
 
   set(LTOR_NATIVE_DIR "${CMAKE_SOURCE_DIR}/apps/desktop/native")
@@ -55,24 +58,42 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_browser_runtime_local.cpp
     src/cef_browser_runtime_window.cpp
     src/cef_sdk_validation.cpp
+    src/cef_start_page.cpp
+    src/cef_proxy_settings.cpp
+    src/cef_storage_settings.cpp
+    src/cef_fingerprint_preferences.cpp
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/download_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/permission_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/protocol_gate.cpp
     ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp
     ${LTOR_NATIVE_DIR}/src/action_gate_bridge.cpp
   )
 
-  target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
+  if(LTOR_CEF_LINK_LIBCEF)
+    target_compile_features(ltor-cef-runtime PRIVATE cxx_std_20)
+  else()
+    target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
+  endif()
 
   target_include_directories(ltor-cef-runtime
     PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/include
       ${LTOR_NATIVE_DIR}/include
+      "${LTOR_CEF_ROOT}"
       "${LTOR_CEF_ROOT}/include"
   )
 
   set(_ltor_cef_runtime_defs
     LTOR_CEF_LOCAL_RUNTIME_SCAFFOLD=1
     LTOR_CEF_NAVIGATION_GATE_WIRED=1
+    LTOR_CEF_DOWNLOAD_GATE_WIRED=1
+    LTOR_CEF_PERMISSION_GATE_WIRED=1
+    LTOR_CEF_PROTOCOL_GATE_WIRED=1
+    LTOR_CEF_PROXY_SETTINGS_WIRED=1
+    LTOR_CEF_STORAGE_SETTINGS_WIRED=1
+    LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED=1
     LTOR_CEF_ROOT_PATH="${LTOR_CEF_ROOT}"
     LTOR_APP_VERSION="${PROJECT_VERSION}"
   )

@@ -203,7 +203,7 @@ impl NativeActionGateSummary {
     }
 
     pub fn default_placeholder_summary() -> Result<Self, NativeBridgeError> {
-        let adapter = NativeActionGateAdapter::from_default_startup()?;
+        let adapter = NativeActionGateAdapter::from_wired_local_readiness()?;
         Ok(Self::from_adapter(&adapter))
     }
 
@@ -260,6 +260,15 @@ impl NativeActionGateAdapter {
         Ok(Self::new(
             NativeEnforcementStateMachine::from_default_startup_placeholder()?,
         ))
+    }
+
+    pub fn from_wired_local_readiness() -> Result<Self, NativeBridgeError> {
+        let (_readiness, tor_status) = crate::wire_local_tor_readiness()?;
+        let mut machine = NativeEnforcementStateMachine::from_default_startup_placeholder()?;
+        machine
+            .update_tor_status(tor_status.to_tor_status())
+            .map_err(|error| NativeBridgeError::enforcement(error.to_string()))?;
+        Ok(Self::new(machine))
     }
 
     pub fn machine(&self) -> &NativeEnforcementStateMachine {
@@ -571,6 +580,59 @@ mod tests {
         ] {
             assert!(gate.does_not_claim_guaranteed_anonymity(), "{gate:?}");
         }
+    }
+
+    #[test]
+    fn wired_readiness_advances_navigation_past_tor_not_ready() {
+        use std::fs;
+
+        let temp =
+            std::env::temp_dir().join(format!("ltor-action-gate-readiness-{}", std::process::id()));
+        let _ = fs::create_dir_all(&temp);
+        let path = temp.join("tor_status_ready.json");
+        let summary =
+            crate::prepare_ready_status_file(&path).expect("ready status should be written");
+
+        let mut machine =
+            NativeEnforcementStateMachine::from_default_startup_placeholder().expect("startup");
+        machine
+            .update_tor_status(summary.to_tor_status())
+            .expect("tor status should apply");
+        let adapter = NativeActionGateAdapter::new(machine);
+        let response = adapter.gate_navigation("https://example.com");
+
+        let _ = fs::remove_file(path);
+        let _ = fs::remove_dir_all(temp);
+
+        assert_eq!(response.gate.decision, "defer");
+        assert_eq!(response.gate.internal_reason, "cef_enforcement_placeholder");
+        assert!(!response.gate.tor_readiness_required);
+    }
+
+    #[test]
+    fn wired_readiness_still_blocks_unsafe_file_urls() {
+        use std::fs;
+
+        let temp =
+            std::env::temp_dir().join(format!("ltor-action-gate-file-{}", std::process::id()));
+        let _ = fs::create_dir_all(&temp);
+        let path = temp.join("tor_status_ready.json");
+        let summary =
+            crate::prepare_ready_status_file(&path).expect("ready status should be written");
+
+        let mut machine =
+            NativeEnforcementStateMachine::from_default_startup_placeholder().expect("startup");
+        machine
+            .update_tor_status(summary.to_tor_status())
+            .expect("tor status should apply");
+        let adapter = NativeActionGateAdapter::new(machine);
+        let response = adapter.gate_navigation("file:///etc/passwd");
+
+        let _ = fs::remove_file(path);
+        let _ = fs::remove_dir_all(temp);
+
+        assert_eq!(response.gate.decision, "block");
+        assert_eq!(response.gate.internal_reason, "file_url_blocked");
     }
 
     #[test]

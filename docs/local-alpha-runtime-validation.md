@@ -1,0 +1,240 @@
+# L.T.O.R Local Alpha Runtime Validation
+
+L.T.O.R is a **Tor-first experimental privacy browser prototype**. This document describes how developers validate runtime behavior on **local machines** with developer-installed CEF SDK and Tor. This is **local/manual validation**, **not normal CI**.
+
+**What this phase is:** a structured workflow to exercise existing CEF/Tor/demo paths, record pass/fail/not-run results, and document failures honestly.
+
+**What this phase is not:** proof of anonymity. It does not claim leak-free behavior. It does not claim fingerprint-proofing. It does not provide secure deletion. It is not production ready.
+
+**Claim boundaries:** Passing local validation **does not guarantee anonymity**. It **does not prove leak-free behavior**. It **does not prove fingerprint-proofing**. Storage cleanup remains **best-effort cleanup**. The browser is **not production ready** and is **not intended for high-risk browsing**.
+
+Normal CI remains **static/dry-run only** — no CEF SDK, Tor runtime, live DNS checks, live external network calls, or browser runtime execution in default checks.
+
+Validated by `./scripts/check-local-alpha-runtime-validation.sh` (CI-safe).  
+Run locally via `./scripts/run-local-alpha-runtime-validation.sh` (default: `--check-only`).
+
+## Purpose
+
+After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:
+
+- Confirm local prerequisites (CEF SDK, Tor) without vendoring binaries.
+- Run existing CEF/Tor/demo/integration scripts where available.
+- Follow the manual runtime leak validation plan.
+- Record results using `docs/templates/local-alpha-runtime-validation-results.md`.
+- Handle failures without overclaiming protection.
+
+This phase prepares for `feature/local-macos-alpha-package` — packaging only after local runtime validation.
+
+## What This Phase Proves and Does Not Prove
+
+| May help demonstrate (locally) | Does not prove |
+|--------------------------------|----------------|
+| CEF SDK layout and demo scaffold run | Does not claim to be untraceable |
+| Tor readiness wiring and proxy settings intent | Does not claim leak-free behavior |
+| Gate dry-runs and placeholder enforcement | Does not claim fingerprint-proofing |
+| Storage/fingerprint preference scaffolds | Does not provide secure deletion |
+| Manual observation of DNS/WebRTC/proxy behavior | Not production ready |
+| Recorded pass/fail/not-run checklist | High-risk browsing safety |
+
+**Manual validation required.** Local results are developer observations on a specific machine — not audited or formally verified.
+
+## Local Prerequisites
+
+Developers performing full validation need:
+
+| Prerequisite | Expectation |
+|--------------|-------------|
+| **Local CEF SDK** | Installed **outside the repo** or configured via `LTOR_CEF_ROOT` / `third_party_local/cef/` convention — see `apps/desktop/cef/README.md`, `docs/cef-local-build.md` |
+| **Local Tor** | Installed **outside the repo** or available on `PATH` — see `docs/tor-runtime.md` |
+| **No vendored CEF SDK** | CEF binaries are never committed to this repository |
+| **No vendored Tor binaries** | Tor is never committed to this repository |
+| **Local developer machine only** | Validation runs on your machine; not CI |
+| **No secrets/tokens required** | Do not commit credentials, signing keys, or Tor control passwords |
+
+Missing CEF or Tor on a machine is **not a normal CI failure**. CI-safe modes skip live runtime steps.
+
+## CI-Safe Checks
+
+These run without CEF, Tor, network, or signing:
+
+- `./scripts/check-local-alpha-runtime-validation.sh`
+- `./scripts/ltor-prototype.sh local-alpha-check`
+- `./scripts/ltor-prototype.sh check`
+
+Default runner mode: `./scripts/run-local-alpha-runtime-validation.sh --check-only`
+
+## Manual Runtime Validation Flow
+
+Perform on a machine with local CEF and Tor when exercising runtime behavior:
+
+1. **Check local dependency presence** — `./scripts/run-local-alpha-runtime-validation.sh --detect`
+2. **Run local CEF demo/status path** if available — `scripts/run-local-cef-demo.sh` (`--check-only`, `--prepare-start-page`, `--proxy-check`, `--run` with SDK)
+3. **Run local Tor readiness path** if available — `scripts/run-local-tor-demo.sh` (`--check-only`, `--readiness`)
+4. **Run runtime integration report** — `./scripts/run-local-runtime-integration.sh --summary`
+5. **Run runtime leak validation manual plan** — `./scripts/run-runtime-leak-validation.sh --manual-plan`
+6. **Record pass/fail/not-run** for each category in the results template
+7. **Document local environment and limitations** — OS, commit, SDK/Tor paths, failures observed
+
+Optional opt-in live orchestration: `./scripts/run-local-alpha-runtime-validation.sh --run-local` (writes summary under `build/local-alpha-validation/`; gitignored).
+
+## CEF Runtime Validation
+
+Reference docs and scripts:
+
+- `apps/desktop/cef/README.md` — local CEF SDK convention
+- `docs/local-demo.md` — prototype launcher and CEF demo commands
+- `docs/runtime-integration.md` — cross-component integration summary
+- `docs/cef-local-build.md` — SDK layout and build flags
+
+Suggested local steps:
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only          # CI-safe scaffold check
+./scripts/run-local-cef-demo.sh --prepare-start-page  # generate Tor-gated start page HTML
+./scripts/run-local-cef-demo.sh --proxy-check         # Tor SOCKS proxy settings dry-run
+# With LTOR_CEF_ROOT set and SDK complete:
+./scripts/run-local-cef-demo.sh --run                 # local CEF runtime scaffold
+./scripts/run-local-cef-demo.sh --attempt-window      # opt-in first-window attempt
+```
+
+Record: CEF SDK detected/not detected, window/start page result, limitations.
+
+## Tor Runtime Validation
+
+Reference docs and scripts:
+
+- `docs/tor-runtime.md` — Tor runtime scaffold
+- `docs/tor-proxy-settings.md` — Tor SOCKS proxy settings
+- `docs/runtime-leak-validation.md` — manual leak categories
+- `scripts/run-local-tor-demo.sh` — local Tor demo (`--check-only`, `--readiness`, `--plan`)
+
+Suggested local steps:
+
+```sh
+./scripts/run-local-tor-demo.sh --check-only
+./scripts/run-local-tor-demo.sh --readiness
+```
+
+Record: Tor detected/not detected, readiness result, SOCKS endpoint observed.
+
+## Proxy and Clearnet Fallback Validation
+
+Align with `docs/runtime-leak-validation.md` and `docs/tor-proxy-settings.md`:
+
+- Confirm intended Tor SOCKS proxy settings via `./scripts/run-local-cef-demo.sh --proxy-check`
+- Manually observe whether clearnet fallback is disabled in configuration summaries
+- Record pass/fail/not-run — does not prove leak-free behavior
+
+## DNS and Host Resolver Validation
+
+Align with `docs/runtime-leak-validation.md` and `docs/security-threat-model-alpha.md`:
+
+- Manually observe DNS/host resolver behavior when CEF/Chromium runs locally
+- Confirm whether system resolver paths are avoided (observation only)
+- Record results and limitations — **manual validation required**
+
+## WebRTC Exposure Validation
+
+Align with `docs/runtime-leak-validation.md`:
+
+- Manually check WebRTC/local IP exposure when running local CEF
+- Record pass/fail/not-run — reduces fingerprinting surface intent only; does not prove fingerprint-proofing
+
+## Gate Behavior Validation
+
+Align with `docs/runtime-integration.md` and `docs/runtime-leak-validation.md`:
+
+```sh
+./scripts/run-local-cef-demo.sh --navigation-check
+./scripts/run-local-cef-demo.sh --download-check
+./scripts/run-local-cef-demo.sh --permission-check
+./scripts/run-local-cef-demo.sh --protocol-check
+```
+
+Record navigation, download, permission, and protocol gate results. Dry-runs validate policy wiring; live runtime enforcement may still be incomplete.
+
+## Storage and New Identity Validation
+
+Align with `docs/storage-isolation.md` and `docs/runtime-leak-validation.md`:
+
+```sh
+./scripts/run-local-storage-demo.sh --check-only
+./scripts/run-local-storage-demo.sh --summary
+```
+
+- Observe storage/cookie/session cleanup behavior locally
+- Test New Identity cleanup planning — **best-effort cleanup** only; does not provide secure deletion
+- Record failures and scoped paths only; do not run destructive cleanup outside project/profile paths
+
+## Fingerprint Preference Validation
+
+Align with `docs/fingerprint-runtime-preferences.md`:
+
+```sh
+./scripts/run-local-fingerprint-demo.sh --check-only
+./scripts/run-local-fingerprint-demo.sh --summary
+```
+
+Record fingerprint preference scaffold results. Reduces fingerprinting surface — not fingerprint-proof.
+
+## Recording Results
+
+Copy `docs/templates/local-alpha-runtime-validation-results.md` and fill in:
+
+- Date, machine/OS, git commit
+- CEF SDK and Tor detection status
+- Per-category pass/fail/not-run
+- Failures observed and follow-up issues
+- Claim boundary reminder
+
+Store completed results locally or in issue notes — **do not commit** generated validation output under `build/local-alpha-validation/`.
+
+Print template path: `./scripts/run-local-alpha-runtime-validation.sh --results-template`
+
+## Known Limitations
+
+- CEF enforcement remains scaffolded/incomplete unless proven on your machine.
+- Tor and CEF SDK are not bundled; local install required for full validation.
+- Normal CI does not perform live network leak tests.
+- **Manual validation required** for DNS, WebRTC, proxy, and live gate behavior.
+- Storage cleanup is **best-effort cleanup** — not secure deletion.
+- Fingerprint protections **reduce fingerprinting surface** — not fingerprint-proof.
+- Local OS compromise, malware, and global passive adversaries are out of scope.
+- **Not intended for high-risk browsing.**
+- **Not production ready.** Not audited. Not formally verified.
+
+## Failure Handling
+
+When local validation fails or is blocked:
+
+1. **Record honestly** — pass/fail/not-run; do not rewrite as success.
+2. **Capture environment** — OS, commit, CEF/Tor paths, script commands run.
+3. **File follow-up issues** — link to category (proxy, DNS, gate, storage, etc.).
+4. **Do not overclaim** — a failure does not mean the prototype is useless; a pass does not guarantee anonymity.
+5. **Prefer existing scripts** — fix runtime issues in code, then re-run the same validation step.
+6. **Skip unavailable pieces** — missing CEF/Tor should be `not-run`, not a CI failure.
+
+## Recommended Next Phase
+
+After local alpha runtime validation is recorded on at least one developer machine:
+
+Package an **unsigned local macOS build** with the **local CEF launcher path** (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md#local-cef-launcher-path`). The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
+
+See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md`, `docs/local-macos-alpha-package.md`, `docs/prototype-roadmap.md`.
+
+## Related Documents
+
+- `docs/alpha-hardening-checklist.md` — docs/scaffold roadmap completion
+- `docs/runtime-leak-validation.md` — leak validation categories and manual plan
+- `docs/security-threat-model-alpha.md` — threat model and claim boundaries
+- `docs/prototype-release-prep.md` — release prep boundaries
+- `docs/macos-packaging-scaffold.md` — unsigned packaging scaffold
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
+- `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
+- `docs/open-source-governance.md` — governance and safe wording
+- `docs/local-demo.md` — prototype launcher commands
+- `docs/dev-environment.md` — developer setup and script index
+
+## Checker
+
+CI-safe validation: `./scripts/check-local-alpha-runtime-validation.sh`

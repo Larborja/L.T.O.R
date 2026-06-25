@@ -26,13 +26,35 @@ apps/desktop/cef/include/ltor_cef/cef_sdk_validation.hpp
 apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp
 apps/desktop/cef/src/cef_browser_runtime.cpp
 apps/desktop/cef/src/cef_browser_runtime_local.cpp
+apps/desktop/cef/include/ltor_cef/cef_start_page.hpp
+apps/desktop/cef/src/cef_start_page.cpp
 apps/desktop/cef/src/cef_browser_runtime_window.cpp
 apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
 apps/desktop/cef/cmake/LtorCefSdk.cmake
+crates/ltor-native-bridge/src/cef_start_page.rs
+crates/ltor-native-bridge/src/cef_navigation_gate.rs
+crates/ltor-native-bridge/src/cef_download_gate.rs
+crates/ltor-native-bridge/src/cef_permission_gate.rs
+crates/ltor-native-bridge/src/cef_protocol_gate.rs
+crates/ltor-native-bridge/src/cef_tor_proxy.rs
+crates/ltor-native-bridge/src/storage_isolation.rs
+crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
+apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
+apps/desktop/cef/src/cef_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
+apps/desktop/cef/src/cef_storage_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
+apps/desktop/cef/src/cef_fingerprint_preferences.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
+apps/desktop/native/include/ltor_desktop/download_gate.hpp
+apps/desktop/native/include/ltor_desktop/permission_gate.hpp
+apps/desktop/native/include/ltor_desktop/protocol_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
+apps/desktop/native/src/download_gate.cpp
+apps/desktop/native/src/permission_gate.cpp
+apps/desktop/native/src/protocol_gate.cpp
 scripts/run-local-cef-demo.sh
 scripts/lib/cef-common.sh
 "
@@ -66,6 +88,26 @@ if ! grep -q "LTOR_CEF_NAVIGATION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_DOWNLOAD_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing download gate wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_PERMISSION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing permission gate wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_PROTOCOL_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing protocol gate wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_PROXY_SETTINGS_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing proxy settings wiring define." >&2
+  exit 1
+fi
+
 if ! grep -q "LTOR_CEF_LINK_LIBCEF" "$ROOT/CMakeLists.txt"; then
   echo "error: root CMakeLists.txt missing LTOR_CEF_LINK_LIBCEF option." >&2
   exit 1
@@ -86,8 +128,179 @@ if ! grep -q "first_window_attempt_available" "$ROOT/apps/desktop/cef/include/lt
   exit 1
 fi
 
+if ! grep -q "start_page_source" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing start_page_source reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-navigation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-navigation-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-download-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-download-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-permission-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-permission-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-protocol-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-protocol-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-proxy-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-proxy-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_STORAGE_SETTINGS_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing storage settings wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-storage-isolation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-storage-isolation-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing fingerprint preferences wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-fingerprint-runtime-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-fingerprint-runtime-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "complete_protection_claimed" "$ROOT/crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs"; then
+  echo "error: fingerprint runtime scaffold missing complete_protection_claimed field." >&2
+  exit 1
+fi
+
+if ! grep -q "clearnet_fallback_allowed" "$ROOT/crates/ltor-native-bridge/src/cef_tor_proxy.rs"; then
+  echo "error: CEF Tor proxy scaffold missing clearnet_fallback_allowed field." >&2
+  exit 1
+fi
+
+if ! grep -q "secure_deletion_claimed" "$ROOT/crates/ltor-native-bridge/src/storage_isolation.rs"; then
+  echo "error: storage isolation scaffold missing secure_deletion_claimed field." >&2
+  exit 1
+fi
+
+if ! grep -q "proxy_mode" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp"; then
+  echo "error: CEF proxy settings header missing proxy_mode." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_browse_navigation_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/navigation_gate.hpp"; then
+  echo "error: navigation gate missing OnBeforeBrowse placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_download_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/download_gate.hpp"; then
+  echo "error: download gate missing OnBeforeDownload placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_permission_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/permission_gate.hpp"; then
+  echo "error: permission gate missing OnBeforePermission placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_external_protocol_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/protocol_gate.hpp"; then
+  echo "error: protocol gate missing OnBeforeExternalProtocol placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-prepare-cef-start-page" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-prepare-cef-start-page binary." >&2
+  exit 1
+fi
+
 if ! grep -q "resources_path" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
   echo "error: CEF runtime config missing resources_path field." >&2
+  exit 1
+fi
+
+CEF_RUNTIME_CPP="$ROOT/apps/desktop/cef/src/cef_browser_runtime.cpp"
+CEF_RUNTIME_LOCAL="$ROOT/apps/desktop/cef/src/cef_browser_runtime_local.cpp"
+
+if grep -E 'bool CefBrowserRuntime::cef_headers_compiled\(\) const;' "$CEF_RUNTIME_CPP" >/dev/null 2>&1; then
+  echo "error: cef_browser_runtime.cpp has declaration-only cef_headers_compiled (define in cef_browser_runtime_local.cpp)." >&2
+  exit 1
+fi
+
+if ! grep -q 'bool CefBrowserRuntime::cef_headers_compiled() const {' "$CEF_RUNTIME_LOCAL"; then
+  echo "error: cef_browser_runtime_local.cpp missing cef_headers_compiled definition." >&2
+  exit 1
+fi
+
+CEF_FINGERPRINT_CPP="$ROOT/apps/desktop/cef/src/cef_fingerprint_preferences.cpp"
+if grep -q 'print_fingerprint_preferences_report' "$CEF_FINGERPRINT_CPP"; then
+  if ! grep -qE '#include <(ostream|iostream|sstream)>' "$CEF_FINGERPRINT_CPP"; then
+    echo "error: cef_fingerprint_preferences.cpp uses std::ostream but missing stream header include." >&2
+    exit 1
+  fi
+fi
+
+if ! grep -q "Chromium Embedded Framework.framework" "$ROOT/apps/desktop/cef/src/cef_sdk_validation.cpp"; then
+  echo "error: cef_sdk_validation.cpp must handle macOS Chromium Embedded Framework.framework layout." >&2
+  exit 1
+fi
+
+if ! grep -q "layout_kind" "$ROOT/apps/desktop/cef/src/cef_sdk_validation.cpp"; then
+  echo "error: cef_sdk_validation.cpp must report sdk layout_kind." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor_cef_find_macos_framework_resources_path" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must detect macOS framework resources path." >&2
+  exit 1
+fi
+
+if ! grep -q "\-\-link-check" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh must expose --link-check for local libcef link validation." >&2
+  exit 1
+fi
+
+if ! grep -q "run_attempt_window" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh must implement run_attempt_window for first-window validation." >&2
+  exit 1
+fi
+
+if ! grep -q "first_window_attempt_requested" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing first_window_attempt_requested reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_initialize_called" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp"; then
+  echo "error: CEF window attempt header missing cef_initialize_called reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "attempt-window" "$ROOT/docs/cef-local-build.md"; then
+  echo "error: docs/cef-local-build.md must document --attempt-window." >&2
+  exit 1
+fi
+
+if ! grep -q "CEF_ROOT" "$ROOT/apps/desktop/cef/cmake/LtorCefSdk.cmake"; then
+  echo "error: LtorCefSdk.cmake must map LTOR_CEF_ROOT to CEF_ROOT for find_package(CEF)." >&2
+  exit 1
+fi
+
+if ! grep -q "CEF_LIBCEF_DLL_WRAPPER_PATH" "$ROOT/apps/desktop/cef/cmake/LtorCefSdk.cmake"; then
+  echo "error: LtorCefSdk.cmake must use CEF_LIBCEF_DLL_WRAPPER_PATH for libcef_dll wrapper." >&2
+  exit 1
+fi
+
+if ! grep -q "sdk_layout_kind" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing sdk_layout_kind reporting." >&2
   exit 1
 fi
 
@@ -121,6 +334,14 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "Local demo runner:"
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --link-check  # local libcef link validation"
+  echo "  ./scripts/run-local-cef-demo.sh --navigation-check  # CI-safe navigation gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --download-check    # CI-safe download gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --permission-check  # CI-safe permission gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --protocol-check      # CI-safe protocol gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --proxy-check         # CI-safe Tor proxy settings dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
+  echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"
   echo "  ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in window attempt"
   echo ""
@@ -179,7 +400,16 @@ for pattern in \
   "CEF runtime config summary" \
   "runtime_privacy_enforcement: not_complete" \
   "does not guarantee anonymity" \
-  "action_gate_before_start_page: true"
+  "action_gate_before_start_page: true" \
+  "start_page_source:" \
+  "start_page_load_mode:" \
+  "proxy_mode: tor_socks_planned" \
+  "clearnet_fallback_allowed: false" \
+  "storage_mode: ephemeral_session" \
+  "storage_secure_deletion_claimed: false" \
+  "fingerprint_mode: standard" \
+  "fingerprint_complete_protection_claimed: false" \
+  "fingerprint_runtime_enforcement_active: false"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2

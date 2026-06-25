@@ -23,7 +23,10 @@ From the repository root:
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only   # CI-safe (no SDK required)
+./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe Tor-gated HTML generation
+./scripts/run-local-cef-demo.sh --start-page          # prepare + run with generated_static
 ./scripts/run-local-cef-demo.sh --build        # requires local SDK
+./scripts/run-local-cef-demo.sh --link-check   # local libcef link validation (requires SDK)
 ./scripts/run-local-cef-demo.sh --run          # build + run scaffold output
 ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link)
 ```
@@ -49,6 +52,27 @@ third_party_local/cef/
     Release/
     cmake/
     ...
+```
+
+macOS standard distributions may omit a top-level `Resources/` directory. Framework
+resources are often under `Release/Chromium Embedded Framework.framework/Resources`
+(or `Versions/A/Resources` inside the framework bundle). L.T.O.R layout detection
+accepts this **macOS framework layout** when `include/`, `libcef_dll/`, `cmake/`,
+`Release/Chromium Embedded Framework.framework`, and framework resources are present.
+
+```text
+third_party_local/cef/
+  cef_binary_149.0.5+..._macosarm64/
+    include/
+    libcef_dll/
+    cmake/
+    Release/
+      Chromium Embedded Framework.framework/
+        Resources/
+        ...
+    Debug/
+      Chromium Embedded Framework.framework/
+        ...
 ```
 
 The `third_party_local/cef/` tree is listed in `.gitignore`. Only `third_party_local/README.md` (this convention doc) is tracked.
@@ -112,6 +136,91 @@ cmake --build build-local-cef --target ltor-cef-runtime
 
 This builds `ltor-cef-runtime`, a **local-only CEF runtime demo scaffold**. It is not a fully functional browser. CEF headers may compile when the SDK is present, but `CefInitialize`, real browser windows, and policy enforcement callbacks are not wired yet.
 
+### Local libcef link validation (developer machine only)
+
+After a valid CEF SDK is detected (generic or macOS framework layout), developers can opt in to **link validation** without opening a browser window:
+
+```sh
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+./scripts/run-local-cef-demo.sh --link-check
+```
+
+This command:
+
+- requires `LTOR_CEF_ROOT` and a complete SDK layout (`libcef_dll/`, `cmake/`, `Release/` libcef or macOS framework)
+- configures with `-DLTOR_ENABLE_LOCAL_CEF=ON` and `-DLTOR_CEF_LINK_LIBCEF=ON`
+- builds `ltor-cef-runtime` into `build/local-cef-link-check/`
+- runs the scaffold **without** `LTOR_CEF_ATTEMPT_FIRST_WINDOW`
+- expects runtime summary output including `libcef_linked: true`
+
+Expected success lines:
+
+```text
+libcef_linked: true
+sdk_layout_valid: true
+CEF init placeholder: CefInitialize is not called in this scaffold.
+```
+
+**Intentionally skipped during `--link-check`:** real `CefInitialize`, browser window creation, and runtime privacy enforcement.
+
+**Possible failure modes:**
+
+| Symptom | Likely cause |
+|---------|----------------|
+| `Must specify a CEF_ROOT value` | CMake could not map `LTOR_CEF_ROOT` to CEF's upstream `CEF_ROOT` |
+| `libcef linking prerequisites are not met` | Missing `libcef_dll/`, `cmake/`, or libcef binary under `Release/` |
+| Linker errors for `Chromium Embedded Framework.framework` | Incomplete macOS CEF unpack or wrong architecture |
+| C++20 / `std::derived_from` compile errors in CEF headers | Rebuild with `-DLTOR_CEF_LINK_LIBCEF=ON` (uses C++20 for linked target) |
+| `libcef_linked: false` in output | Build did not pass `-DLTOR_CEF_LINK_LIBCEF=ON` |
+
+This path is **not** part of CI or `./scripts/ltor-prototype.sh check` default validation.
+
+### Local first CEF window attempt (developer machine only)
+
+After `--link-check` succeeds, developers can opt in to a **first local CEF window** that loads only the generated Tor-gated static start page:
+
+```sh
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+./scripts/run-local-cef-demo.sh --attempt-window
+```
+
+This command:
+
+- requires `LTOR_CEF_ROOT` and a complete SDK layout (generic or macOS framework)
+- prepares `build/local-cef-demo/generated/ltor-start-page.html` (CI-safe Rust generator)
+- builds a linked `ltor-cef-runtime` into `build/local-cef-attempt-window/`
+- sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_START_PAGE_MODE=generated_static`
+- attempts `CefInitialize` and a minimal local browser window
+- does **not** launch Tor or enable external browsing
+
+Expected diagnostic lines (success or partial success):
+
+```text
+first_window_attempt_requested: true
+libcef_linked: true
+cef_initialize_called: true|false
+browser_window_created: true|false
+start_page_source: generated_static
+browser_window_launch: local_launch_attempted|local_launch_unavailable
+runtime_privacy_enforcement: not_complete
+```
+
+**Safe boundaries:** this is not a fully functional browser, not standalone macOS app packaging, and does not guarantee anonymity. Runtime privacy enforcement remains incomplete.
+
+**Likely macOS failure modes:**
+
+| Symptom | Likely cause |
+|---------|----------------|
+| `CefInitialize failed.` | Framework/resources not discoverable next to the binary; Helper/subprocess layout missing |
+| `CefBrowserHost::CreateBrowser failed.` | macOS requires valid window parent/view setup; app bundle helpers not wired yet |
+| Window opens blank or exits immediately | Generated `file://` start page path or CEF resource staging incomplete |
+| Crash on launch | Unsigned local binary loading CEF framework outside a proper `.app` bundle |
+| Exit code `139` (SIGSEGV) before `cef_initialize_called` | macOS CEF Helper app bundles not wired; subprocess routing deferred; `CefInitialize` may crash without proper app layout |
+
+**Observed on macOS (local validation):** `--attempt-window` may reach scaffold output with `libcef_linked: true` and `start_page_source: generated_static`, then crash with exit `139` before printing `cef_initialize_called`. This is a documented blocker — not a success claim.
+
+**Not in scope for this branch:** signed/notarized `.app` bundles, CEF Helper apps, standalone release packaging, or external HTTPS navigation.
+
 ### Runtime configuration (local demo)
 
 When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
@@ -119,15 +228,17 @@ When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
 | Field | Default / source |
 |-------|------------------|
 | `cef_root` | `LTOR_CEF_ROOT` at configure time |
-| `resources_path` | `{cef_root}/Resources` |
+| `resources_path` | `{cef_root}/Resources` or macOS framework resources path |
 | `subprocess_path_placeholder` | `{cef_root}/Release/ltor-cef-subprocess` (future helper binary) |
 | `app_name` | `L.T.O.R` |
 | `app_version` | CMake project version (`0.1.0`) |
-| `start_page_url` | `about:blank` (action-gate checked before load) |
-| `browser_window_launch` | `placeholder_only` (default CI), `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
-| `sdk_layout_valid` | `true` when `include/`, `Resources/`, and `Release/` exist under `cef_root` |
-| `first_window_attempt_available` | `true` when SDK layout is complete and libcef link prerequisites are met (or libcef is linked) |
-| `action_gate_before_start_page` | always `true` — gate evaluated before any start page load |
+| `start_page_url` | `about:blank` (default) or resolved local target |
+| `configured_start_page` | Requested start page mode/path |
+| `resolved_start_page_target` | Safe local URL after resolution (`about:blank`, `file://.../ltor-start-page.html`, etc.) |
+| `start_page_source` | `about_blank`, `generated_static`, `local_file`, or `local_ui_dev_server` |
+| `start_page_load_mode` | `placeholder_only`, `local_static_ready`, `local_load_attempted`, or `local_load_unavailable` |
+| `start_page_gate_decision` | Action gate decision before load (`allow` for safe local pages) |
+| `action_gate_before_start_page` | always `true` |
 | `runtime_privacy_enforcement` | `not_complete` |
 
 Optional environment overrides at run time:
@@ -138,9 +249,67 @@ Optional environment overrides at run time:
 - `LTOR_CEF_APP_NAME`
 - `LTOR_CEF_APP_VERSION`
 - `LTOR_CEF_TOR_CAN_BROWSE` (`1` to simulate Tor-ready placeholder state)
-- `LTOR_CEF_ATTEMPT_FIRST_WINDOW` (`1` to opt in to a minimal local window attempt — `about:blank` only; requires `-DLTOR_CEF_LINK_LIBCEF=ON`)
+- `LTOR_CEF_ATTEMPT_FIRST_WINDOW` (`1` to opt in to a minimal local window attempt; requires `-DLTOR_CEF_LINK_LIBCEF=ON`)
+- `LTOR_CEF_START_PAGE_MODE` (`about_blank` default, `generated_static`, `local_file`, `local_ui_dev_server`)
+- `LTOR_CEF_GENERATED_START_PAGE_PATH` (path to generated Tor-gated HTML)
+- `LTOR_CEF_UI_DEV_SERVER_URL` (explicit localhost URL for developer mode only)
 
 Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
+
+### CEF navigation action-gate dry-run (CI-safe)
+
+Rust `CefNavigationGateAdapter` (`crates/ltor-native-bridge/src/cef_navigation_gate.rs`) simulates future `OnBeforeBrowse` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --navigation-check
+cargo run -p ltor-native-bridge --bin ltor-cef-navigation-demo
+```
+
+C++ `NavigationGate::on_before_browse_navigation_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_NAVIGATION_GATE_WIRED`).
+
+### CEF download action-gate dry-run (CI-safe)
+
+Rust `CefDownloadGateAdapter` (`crates/ltor-native-bridge/src/cef_download_gate.rs`) simulates future `OnBeforeDownload` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --download-check
+cargo run -p ltor-native-bridge --bin ltor-cef-download-demo
+```
+
+C++ `DownloadGate::on_before_download_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_DOWNLOAD_GATE_WIRED`). Auto-open after download and persistent metadata remain disabled by default.
+
+### CEF permission action-gate dry-run (CI-safe)
+
+Rust `CefPermissionGateAdapter` (`crates/ltor-native-bridge/src/cef_permission_gate.rs`) simulates future permission and popup decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --permission-check
+cargo run -p ltor-native-bridge --bin ltor-cef-permission-demo
+```
+
+C++ `PermissionGate::on_before_permission_placeholder()` and `on_before_popup_placeholder()` mirror the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_PERMISSION_GATE_WIRED`). Sensitive permissions remain blocked by default even when Tor is ready.
+
+### CEF external protocol action-gate dry-run (CI-safe)
+
+Rust `CefProtocolGateAdapter` (`crates/ltor-native-bridge/src/cef_protocol_gate.rs`) simulates future `OnProtocolExecution` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --protocol-check
+cargo run -p ltor-native-bridge --bin ltor-cef-protocol-demo
+```
+
+C++ `ProtocolGate::on_before_external_protocol_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_PROTOCOL_GATE_WIRED`). External application handlers are not launched.
+
+### CEF Tor proxy settings dry-run (CI-safe)
+
+Rust `CefTorProxyAdapter` (`crates/ltor-native-bridge/src/cef_tor_proxy.rs`) reports intended Chromium SOCKS proxy settings without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --proxy-check
+cargo run -p ltor-native-bridge --bin ltor-cef-proxy-demo
+```
+
+C++ `build_tor_proxy_settings_summary()` mirrors the same fields for local `ltor-cef-runtime` builds (`LTOR_CEF_PROXY_SETTINGS_WIRED`). Proxy command-line flags are not applied until `CefInitialize` wiring exists. See `docs/tor-proxy-settings.md`.
 
 Optional path checks:
 
@@ -191,14 +360,15 @@ Today (placeholder shell)
 Current (local CEF runtime demo scaffold)
   -> LTOR_ENABLE_LOCAL_CEF=ON + LTOR_CEF_ROOT
   -> builds ltor-cef-runtime with lifecycle placeholders + config summary
-  -> SDK layout validated (include/, Resources/, Release/)
+  -> SDK layout validated (generic or macOS framework layout)
   -> action gate checks start page (about:blank) before load placeholder
   -> browser_window_launch: local_build_ready when layout valid
 
 Current (opt-in first window attempt — local developer only)
-  -> -DLTOR_CEF_LINK_LIBCEF=ON + complete SDK (libcef_dll/, cmake/, Release/libcef*)
-  -> LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 at run time
-  -> minimal CefInitialize + about:blank popup attempt
+  -> ./scripts/run-local-cef-demo.sh --attempt-window
+  -> linked build in build/local-cef-attempt-window/
+  -> generated_static Tor-gated local start page only
+  -> CefInitialize + minimal window attempt when macOS runtime layout permits
   -> runtime privacy enforcement still not complete
 
 Future (basic CEF browser window)

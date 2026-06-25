@@ -1,10 +1,43 @@
 # L.T.O.R
 
+<p align="center">
+  <img src="assets/brand/ltor-icon-128.png" alt="L.T.O.R brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
+</p>
+
 ![CI](https://github.com/Larborja/L.T.O.R/actions/workflows/ci.yml/badge.svg)
 
 L.T.O.R is an experimental Tor-first privacy browser project for cybersecurity research. The v0.1 direction is a Linux desktop browser shell that uses CEF / Chromium Embedded Framework for rendering, C++ for native integration, Rust for policy modules, and TypeScript + React for browser chrome.
 
+The logo above is a **brand asset only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity.
+
 L.T.O.R is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
+
+## Governance
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution workflow and repository boundaries
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community conduct expectations
+- [SECURITY.md](SECURITY.md) — responsible disclosure policy
+- [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
+- [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
+- [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
+- [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
+- [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
+- [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (manual upload only)
+- [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
+- [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
+- [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
+- [docs/templates/private-alpha-artifact-checklist.md](docs/templates/private-alpha-artifact-checklist.md) — private alpha artifact checklist template
+
+Validate governance docs: `./scripts/check-open-source-governance.sh`  
+Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
+Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
+Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
+Validate local CEF app launcher package: `./scripts/check-local-cef-app-launcher-package.sh`  
+Validate brand icon assets: `./scripts/check-brand-icon-assets.sh`  
+Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies. Brand icons copy into package resources when present (`assets/brand/`).
+Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`  
+Validate private alpha artifact workflow: `./scripts/check-private-alpha-artifact.sh`  
+Stage private alpha release artifacts locally: `./scripts/build-private-alpha-artifact.sh --build` → `build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip` (**manual private GitHub Release upload only** — unsigned, not notarized, private testing).
 
 ## Current Status
 
@@ -38,9 +71,18 @@ Implemented now:
 - Local-only CEF browser runtime scaffold (`ltor-cef-runtime`) behind `LTOR_ENABLE_LOCAL_CEF` (not built in CI).
 - Local CEF first-window attempt path (opt-in via `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` when libcef is linked).
 - Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
+- CEF navigation action-gate adapter (`CefNavigationGateAdapter`) for future OnBeforeBrowse callbacks (CI-safe dry-run; no CEF headers in normal builds).
+- Placeholder download gate wiring from native shell / CEF runtime scaffold through hook stubs to the download policy / action gate adapter.
+- CEF download action-gate adapter (`CefDownloadGateAdapter`) for future OnBeforeDownload callbacks (CI-safe dry-run; no CEF headers in normal builds).
+- CEF permission/popup action-gate adapter (`CefPermissionGateAdapter`) for future permission and new-window callbacks (CI-safe dry-run; sensitive permissions blocked by default).
+- CEF external protocol action-gate adapter (`CefProtocolGateAdapter`) for future OnProtocolExecution callbacks (CI-safe dry-run; external handlers blocked by default).
+- CEF Tor SOCKS proxy settings scaffold (`CefTorProxyAdapter`) for future Chromium proxy flags (CI-safe dry-run; clearnet fallback disabled by default).
+- Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
+- Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
+- Local Tor readiness wiring (`TorReadinessResolver`) feeding start page, integration, and action-gate summaries without spawning Tor by default.
 
 Still placeholder:
 
@@ -49,7 +91,8 @@ Still placeholder:
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Live Tor status updates from the process manager to the native shell and UI.
 - Real filesystem deletion, CEF storage clearing, or Tor control port circuit rotation for New Identity.
-- Real CEF navigation request interception.
+- Real CEF navigation request interception (OnBeforeBrowse placeholder wired; runtime enforcement still incomplete).
+- Real CEF download request interception (OnBeforeDownload placeholder wired; runtime enforcement still incomplete).
 - Real CEF download handler and file writing.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
@@ -89,10 +132,19 @@ configs/
 rust-toolchain.toml
 rustfmt.toml
 docs/
+  alpha-hardening-checklist.md
+  local-alpha-runtime-validation.md
+  local-macos-alpha-package.md
+  private-alpha-release-prep.md
+  templates/local-alpha-runtime-validation-results.md
+  templates/private-alpha-release-notes.md
+  templates/private-alpha-artifact-checklist.md
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
   local-demo.md
+  macos-packaging-scaffold.md
+  open-source-governance.md
   prototype-roadmap.md
   releases.md
   runtime-integration.md
@@ -147,6 +199,25 @@ Individual checks:
 ./scripts/run-local-demo.sh            # optional: local prototype runner (see docs/local-demo.md)
 ./scripts/run-local-cef-demo.sh --check-only  # optional: CEF runtime demo scaffold (CI-safe)
 ./scripts/run-local-tor-demo.sh --check-only  # optional: Tor runtime demo (CI-safe)
+./scripts/run-local-storage-demo.sh --check-only  # optional: storage isolation demo (CI-safe)
+./scripts/run-local-fingerprint-demo.sh --check-only  # optional: fingerprint preferences demo (CI-safe)
+./scripts/run-runtime-leak-validation.sh --check-only  # optional: runtime leak validation plan (CI-safe)
+./scripts/check-security-threat-model.sh              # optional: alpha threat model validator (CI-safe)
+./scripts/check-prototype-release-prep.sh             # optional: prototype release prep validator (CI-safe)
+./scripts/check-macos-packaging-scaffold.sh           # optional: macOS packaging scaffold validator (CI-safe)
+./scripts/check-open-source-governance.sh           # optional: open-source governance validator (CI-safe)
+./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
+./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
+./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)
+./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
+./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
+./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
+./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
+./scripts/ltor-prototype.sh brand-icons-check
+./scripts/build-local-macos-alpha-package.sh --plan # optional: local unsigned macOS package build plan
+./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app targeting CEF path (opt-in)
+./scripts/check-private-alpha-release-prep.sh      # optional: private alpha release prep validator (CI-safe)
+./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 
 **Local Tor runtime demo** (developer check; does not spawn Tor):
@@ -154,13 +225,29 @@ Individual checks:
 ```sh
 ./scripts/run-local-tor-demo.sh --check-only
 ./scripts/run-local-tor-demo.sh --plan
+./scripts/run-local-tor-demo.sh --readiness   # local readiness demo (no spawn)
 # LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
+```
+
+**Local Tor readiness** (explicit opt-in status file; does not spawn Tor):
+
+```sh
+export LTOR_TOR_READINESS_FROM_STATUS=1
+export LTOR_TOR_STATUS_PATH=build/local-tor-demo/tor_status_ready.json
+./scripts/run-local-tor-demo.sh --readiness
 ```
 
 **Local CEF runtime demo** (requires local SDK for `--build` / `--run`; not CI):
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --navigation-check   # CI-safe CEF navigation gate dry-run
+./scripts/run-local-cef-demo.sh --download-check     # CI-safe CEF download gate dry-run
+./scripts/run-local-cef-demo.sh --permission-check   # CI-safe CEF permission gate dry-run
+./scripts/run-local-cef-demo.sh --protocol-check     # CI-safe CEF protocol gate dry-run
+./scripts/run-local-cef-demo.sh --proxy-check        # CI-safe CEF Tor proxy settings dry-run
+./scripts/run-local-cef-demo.sh --prepare-start-page   # CI-safe Tor-gated HTML
+./scripts/run-local-cef-demo.sh --start-page           # generated static start page + run
 ./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md
 ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link + env)
 ```

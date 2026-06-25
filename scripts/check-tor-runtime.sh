@@ -20,6 +20,7 @@ if [ "${LTOR_RUN_TOR_RUNTIME_TESTS:-0}" != "1" ]; then
   echo "This script does not download Tor and is not part of normal CI."
   echo ""
   echo "Local developer demo (CI-safe): ./scripts/run-local-tor-demo.sh --check-only"
+  echo "Local readiness wiring demo: ./scripts/run-local-tor-demo.sh --readiness"
   exit 0
 fi
 

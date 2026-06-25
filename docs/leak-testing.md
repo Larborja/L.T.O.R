@@ -76,4 +76,6 @@ LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 cargo test -p ltor-policy-tests --test tor_con
 ## Related documents
 
 - `docs/security-tests.md` — full security test matrix
+- `docs/runtime-leak-validation.md` — manual/runtime leak validation plan (native bridge)
+- `docs/security-threat-model-alpha.md` — alpha security threat model and claim boundaries
 - `docs/cef-enforcement-plan.md` — future CEF hook mapping

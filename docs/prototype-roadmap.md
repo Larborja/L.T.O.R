@@ -32,7 +32,27 @@ What you can run and inspect today:
 | Native dashboard | `./scripts/ltor-prototype.sh native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
 | React dashboard | `./scripts/ltor-prototype.sh ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, SDK layout validation, action gate before start page |
-| CEF first window (opt-in) | `./scripts/run-local-cef-demo.sh --attempt-window` | libcef link + `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` (`about:blank` only) |
+| CEF navigation gate (CI-safe) | `./scripts/run-local-cef-demo.sh --navigation-check` | OnBeforeBrowse placeholder decisions via `CefNavigationGateAdapter` |
+| CEF download gate (CI-safe) | `./scripts/run-local-cef-demo.sh --download-check` | OnBeforeDownload placeholder decisions via `CefDownloadGateAdapter` |
+| CEF permission gate (CI-safe) | `./scripts/run-local-cef-demo.sh --permission-check` | Permission/popup placeholder decisions via `CefPermissionGateAdapter` |
+| CEF protocol gate (CI-safe) | `./scripts/run-local-cef-demo.sh --protocol-check` | External protocol placeholder decisions via `CefProtocolGateAdapter` |
+| CEF Tor proxy settings (CI-safe) | `./scripts/run-local-cef-demo.sh --proxy-check` | Intended SOCKS proxy settings via `CefTorProxyAdapter` |
+| Storage isolation (CI-safe) | `./scripts/run-local-storage-demo.sh --check-only` | Ephemeral profile/cache paths via `StorageIsolationAdapter` |
+| Fingerprint preferences (CI-safe) | `./scripts/run-local-fingerprint-demo.sh --check-only` | Planned CEF fingerprint settings via `FingerprintRuntimePreferencesAdapter` |
+| Runtime leak validation (CI-safe) | `./scripts/run-runtime-leak-validation.sh --check-only` | Manual/runtime leak checklist via `RuntimeLeakValidationAdapter` |
+| Alpha security threat model (CI-safe) | `./scripts/check-security-threat-model.sh` | Claim boundaries and mitigation map in `docs/security-threat-model-alpha.md` |
+| Prototype release prep (CI-safe) | `./scripts/check-prototype-release-prep.sh` | Alpha release-readiness checklist in `docs/prototype-release-prep.md` |
+| macOS packaging scaffold (CI-safe) | `./scripts/check-macos-packaging-scaffold.sh` | Unsigned local packaging placeholder in `docs/macos-packaging-scaffold.md` |
+| Open-source governance (CI-safe) | `./scripts/check-open-source-governance.sh` | Contribution, conduct, security, and safe wording policy |
+| Alpha hardening checklist (CI-safe) | `./scripts/check-alpha-hardening-checklist.sh` | Final serious-alpha docs/scaffold consolidation |
+| Local alpha runtime validation (CI-safe) | `./scripts/run-local-alpha-runtime-validation.sh --check-only` | Local manual validation workflow and results template |
+| Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app` targets local CEF launcher path (not Safari); opt-in build |
+| Local CEF app launcher package (CI-safe) | `./scripts/check-local-cef-app-launcher-package.sh` | Validates launcher targets CEF path not Safari |
+| Brand icon assets (CI-safe) | `./scripts/check-brand-icon-assets.sh` | PNG brand icons for README/docs/local macOS package |
+| Private alpha release artifact (CI-safe) | `./scripts/check-private-alpha-artifact.sh` | Local artifact staging for manual private GitHub Release |
+| Private alpha release prep (CI-safe) | `./scripts/check-private-alpha-release-prep.sh` | Private GitHub Release prep templates and checklist |
+| CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
+| CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
 | Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |
 
@@ -48,14 +68,28 @@ See `docs/local-demo.md` for run instructions.
 ## Needed before local browser window
 
 - [x] SDK layout validation (`include/`, `Resources/`, `Release/`)
-- [x] Opt-in `libcef` link path (`-DLTOR_CEF_LINK_LIBCEF=ON`) and minimal `CefInitialize` attempt (`LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`)
+- [x] Tor-gated local start page HTML generation (`ltor-prepare-cef-start-page`, `generated_static` mode)
+- [x] Action gate before local start page load (external URLs still deferred)
 - [ ] Copy `Resources/` + `Release/` artifacts next to executables (platform helpers)
 - [ ] Dedicated CEF subprocess binary (`ltor-cef-subprocess`)
-- [ ] Connect CEF hook stubs to `NativeActionGateAdapter` decisions
+- [x] Connect CEF OnBeforeBrowse placeholder to navigation gate / action gate decisions (CI-safe dry-run)
+- [x] Connect CEF OnBeforeDownload placeholder to download gate / action gate decisions (CI-safe dry-run)
+- [x] Connect CEF permission/popup and external protocol placeholders to blocking gates (CI-safe dry-run)
+- [x] CEF Tor SOCKS proxy settings scaffold with no-clearnet-fallback defaults (CI-safe dry-run)
+- [x] Storage isolation runtime scaffold with ephemeral session paths and best-effort New Identity cleanup planning (CI-safe dry-run)
+- [x] Fingerprint runtime preferences scaffold with planned CEF/Chromium privacy settings (CI-safe dry-run)
+- [x] Runtime leak validation plan with CI-safe static checklist and manual CEF/Tor steps (no live leak tests in CI)
+- [x] Alpha security threat model with claim boundaries and CI-safe checker (`docs/security-threat-model-alpha.md`)
+- [x] Prototype release prep checklist with safe release wording (`docs/prototype-release-prep.md`)
+- [x] macOS packaging scaffold with CI-safe checker and local placeholder generator (`docs/macos-packaging-scaffold.md`)
+- [x] Open-source governance docs with CI-safe checker (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `docs/open-source-governance.md`)
+- [x] Alpha hardening checklist — final serious-alpha docs/scaffold milestone (`docs/alpha-hardening-checklist.md`)
+- [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
 - [ ] Tor process spawn/supervision behind explicit opt-in (not CI default)
 - [x] Local Tor runtime demo with safe binary/SOCKS reporting (`run-local-tor-demo.sh`)
+- [x] Wire local Tor readiness from explicit status files into summaries and action-gate decisions (no spawn by default)
 - [ ] Wire live Tor readiness from supervision into `tor_status.json` and the action gate
 - [ ] Replace static UI snapshots with runtime bridge (incremental)
 
@@ -69,6 +103,7 @@ See `docs/local-demo.md` for run instructions.
 
 ## Needed before alpha release
 
+- [x] Prototype release prep checklist and safe release wording (`docs/prototype-release-prep.md`)
 - [ ] Enforced navigation through CEF hooks (not JSON samples only)
 - [ ] Storage wipe and New Identity with real CEF storage clearing
 - [ ] Tor bootstrap monitoring and browsing unlock when ready
@@ -78,7 +113,7 @@ See `docs/local-demo.md` for run instructions.
 
 ## Needed before open-source release
 
-- [ ] Documented threat model aligned with implemented enforcement
+- [x] Documented threat model aligned with implemented enforcement (`docs/security-threat-model-alpha.md`)
 - [ ] CI that stays honest about placeholder vs active protection
 - [ ] Contributor guide and code-of-conduct-appropriate issue templates
 - [ ] Reproducible release builds and signed GitHub Release artifacts
@@ -100,10 +135,32 @@ Avoid:
 - guaranteed anonymous
 - military-grade / unbreakable claims
 
+## Future roadmap branches
+
+- [x] `feature/open-source-governance-docs` — contributing guide, conduct, security disclosure, governance checker
+- [x] `feature/alpha-hardening-checklist` — final serious-alpha docs/scaffold checklist and CI-safe checker
+- [x] `feature/local-alpha-runtime-validation` — local CEF/Tor runtime validation workflow (manual validation required)
+- [x] `feature/local-macos-alpha-package` — local unsigned macOS alpha package for developer testing
+- [x] `feature/local-cef-app-launcher-package` — macOS package launcher targets local CEF runtime path (not Safari/default browser)
+- [x] `feature/brand-icon-assets` — L.T.O.R brand/logo PNG variants and local macOS package icon resources
+- [x] `feature/private-alpha-release-artifact` — local private alpha artifact staging (zip, checksum, release notes)
+- [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
+- `feature/linux-alpha-package-scaffold` — Linux package research (future)
+- `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
+- Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)
+
 ## Related docs
 
 - `docs/local-demo.md` — how to run the current prototype
 - `docs/visible-prototype.md` — dashboard panels
 - `docs/releases.md` — future GitHub Releases plan
+- `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder
+- `docs/open-source-governance.md` — open-source governance overview
+- `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
+- `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package (local CEF launcher path)
+- `assets/brand/README.md` — brand icon assets (experimental prototype)
+- `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
+- `docs/private-alpha-artifact-build.md` — local private alpha artifact staging
 - `docs/cef-enforcement-plan.md` — CEF hook mapping
 - `docs/tor-runtime.md` — Tor runtime scaffold

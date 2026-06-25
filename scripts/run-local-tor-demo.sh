@@ -14,20 +14,23 @@ MODE="--check-only"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--plan|--with-binary|--help]
+Usage: $0 [--check-only|--plan|--with-binary|--readiness|--help]
 
 Modes:
   --check-only  Print runtime demo report from current env (default, CI-safe)
   --plan        Regenerate tor_runtime_summary.json and print demo report
   --with-binary Require LTOR_TOR_BINARY; print binary-aware planning report
+  --readiness   Prepare demo ready status file and print readiness wiring report
   --help        Show this help
 
 Environment:
-  LTOR_RUN_TOR_RUNTIME_TESTS   Opt in to launch planning (1, true, yes)
-  LTOR_TOR_BINARY              Path to developer-installed Tor binary
-  LTOR_TOR_SOCKS_HOST          Default 127.0.0.1
-  LTOR_TOR_SOCKS_PORT          Default 9050
-  LTOR_TOR_DATA_DIR            Approved temp path only (see $DOC)
+  LTOR_RUN_TOR_RUNTIME_TESTS      Opt in to launch planning (1, true, yes)
+  LTOR_TOR_BINARY                 Path to developer-installed Tor binary
+  LTOR_TOR_SOCKS_HOST             Default 127.0.0.1
+  LTOR_TOR_SOCKS_PORT             Default 9050
+  LTOR_TOR_DATA_DIR               Approved temp path only (see $DOC)
+  LTOR_TOR_READINESS_FROM_STATUS  Opt in to load readiness from status file (1, true, yes)
+  LTOR_TOR_STATUS_PATH            Tor status JSON path (default generated/tor_status.json)
 
 Tor is never spawned by this scaffold. See $DOC and docs/local-demo.md.
 EOF
@@ -37,7 +40,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --plan | --with-binary)
+    --check-only | --plan | --with-binary | --readiness)
       MODE="$1"
       ;;
     --help | -h)
@@ -59,7 +62,8 @@ validate_demo_report() {
     "local-only Tor runtime demo" \
     "does not guarantee anonymity" \
     "tor_spawn_enabled: false" \
-    "socks_endpoint: 127.0.0.1:9050"
+    "socks_endpoint: 127.0.0.1:9050" \
+    "readiness_state:"
   do
     if ! printf '%s' "$report" | grep -q "$pattern"; then
       echo "error: demo report missing expected line: $pattern" >&2
@@ -152,6 +156,43 @@ run_with_binary() {
   echo "Tor was not spawned. Process supervision is future work."
 }
 
+run_readiness() {
+  ltor_print_local_tor_demo_intro
+  echo
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> Preparing local Tor readiness demo status (no spawn)"
+  ltor_prepare_tor_readiness_demo_status "$ROOT"
+
+  echo
+  echo "==> Tor readiness wiring report (opt-in status file)"
+  export LTOR_TOR_READINESS_FROM_STATUS=1
+  export LTOR_TOR_STATUS_PATH="$ROOT/build/local-tor-demo/tor_status_ready.json"
+  report="$(ltor_run_tor_readiness_demo_report "$ROOT")"
+  unset LTOR_TOR_READINESS_FROM_STATUS
+  unset LTOR_TOR_STATUS_PATH
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "local Tor readiness wiring report" \
+    "readiness_state: ready_from_opt_in_check" \
+    "can_browse: true" \
+    "tor_spawned: false"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: readiness report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  echo
+  echo "OK: local Tor readiness demo completed (Tor was not spawned)."
+  echo "To wire readiness in other demos:"
+  echo "  export LTOR_TOR_READINESS_FROM_STATUS=1"
+  echo "  export LTOR_TOR_STATUS_PATH=$ROOT/build/local-tor-demo/tor_status_ready.json"
+}
+
 case "$MODE" in
   --check-only)
     run_check_only
@@ -161,5 +202,8 @@ case "$MODE" in
     ;;
   --with-binary)
     run_with_binary
+    ;;
+  --readiness)
+    run_readiness
     ;;
 esac

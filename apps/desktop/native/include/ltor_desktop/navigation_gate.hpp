@@ -27,6 +27,10 @@ struct NavigationGateRequest {
   std::string normalized_url;
   NavigationRequestSource source;
   bool user_initiated;
+  bool is_main_frame = true;
+  std::string tor_readiness_state = "not_configured";
+  bool is_local_start_page = false;
+  bool local_dev_mode_enabled = false;
 };
 
 /// Decision returned from placeholder navigation gating (not active CEF enforcement).
@@ -56,10 +60,16 @@ class NavigationGate {
   NavigationGateDecision handle_start_page_navigation_placeholder(
       const std::string& url) const;
 
+  /// Future CefRequestHandler::OnBeforeBrowse entry point (placeholder; no CEF headers).
+  NavigationGateDecision on_before_browse_navigation_placeholder(
+      const NavigationGateRequest& request) const;
+
   const ActionGateSummary& gate_summary() const;
 
   static std::string normalize_url(const std::string& url);
   static bool is_internal_browser_url(const std::string& normalized_url);
+  static bool is_ltor_local_start_page_url(const std::string& normalized_url);
+  static bool is_local_ui_dev_server_url(const std::string& normalized_url);
 
  private:
   NavigationGateDecision from_hook_result(const CefHookDecisionResult& hook_result,

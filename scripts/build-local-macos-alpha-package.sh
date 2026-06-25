@@ -1,0 +1,358 @@
+#!/bin/sh
+# Local unsigned macOS alpha package builder.
+# Default --check-only is CI-safe. --build-app and --zip are explicit opt-in local actions.
+# Does not sign, notarize, upload, tag, vendor CEF/Tor, or use the network.
+
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+DOC="$ROOT/docs/local-macos-alpha-package.md"
+OUTPUT_ROOT="$ROOT/build/local-macos-alpha-package"
+APP_ROOT="$OUTPUT_ROOT/L.T.O.R.app"
+ZIP_PATH="$OUTPUT_ROOT/LTOR-local-macos-alpha.zip"
+LTOR_CEF_LAUNCHER_TEMPLATE="$ROOT/scripts/templates/macos/ltor-local-cef-launcher.sh"
+BRAND_DIR="$ROOT/assets/brand"
+
+usage() {
+  cat <<EOF
+Usage: $0 [--check-only|--plan|--build-app|--zip|--clean|--help]
+
+Modes:
+  --check-only   Run CI-safe doc/build validator (default)
+  --plan         Print local unsigned package build plan
+  --build-app    Build local unsigned L.T.O.R.app under build/local-macos-alpha-package/
+  --zip          Build .app if needed, then create local LTOR-local-macos-alpha.zip
+  --clean        Remove build/local-macos-alpha-package/ only (normal file removal)
+  --help         Show this help
+
+Local unsigned package — private/developer testing only.
+Not signed. Not notarized. Not production ready. Does not guarantee anonymity.
+No network calls. No upload. No tags/releases. CEF/Tor not bundled.
+
+See $DOC
+EOF
+}
+
+ltor_read_version() {
+  if [ -f "$ROOT/Cargo.toml" ]; then
+    sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n 1
+  else
+    printf '%s\n' "0.1.0-local-alpha"
+  fi
+}
+
+ltor_print_safe_footer() {
+  cat <<'EOF'
+
+Local unsigned package — manual validation required.
+Does not guarantee anonymity. Not production ready.
+Not intended for high-risk browsing. Not signed. Not notarized.
+Output is gitignored under build/local-macos-alpha-package/
+EOF
+}
+
+ltor_print_plan() {
+  cat <<EOF
+L.T.O.R local unsigned macOS alpha package — build plan
+=======================================================
+Experimental prototype — does not guarantee anonymity.
+Local unsigned package for private/developer testing only.
+
+Recommended before --build-app:
+  1. ./scripts/run-local-alpha-runtime-validation.sh --check-only
+  2. ./scripts/run-local-alpha-runtime-validation.sh --detect
+  3. ./scripts/run-local-alpha-runtime-validation.sh --manual-plan
+  4. Record results in docs/templates/local-alpha-runtime-validation-results.md
+
+Build steps (--build-app):
+  1. Create build/local-macos-alpha-package/L.T.O.R.app/
+  2. Write Contents/Info.plist (unsigned local alpha identifiers)
+  3. Write Contents/MacOS/ltor entry (exec Resources/ltor-local-cef-launcher.sh)
+  4. Install Contents/Resources/ltor-local-cef-launcher.sh (local CEF path)
+  5. Write Contents/Resources/README-LOCAL-ALPHA.txt
+  6. Copy or generate Contents/Resources/start.html
+  7. Copy brand icon assets (ltor-icon-1024.png, favicon.png; optional ltor-icon.icns)
+  8. Write CEF/Tor dependency notes (not bundled)
+  9. Write BUILD-NOTES.txt
+
+Launcher behavior:
+  - Attempts scripts/run-local-cef-demo.sh --start-page (local CEF runtime path)
+  - Does NOT open Safari/default browser for start.html
+  - Fails with instructions if CEF SDK is missing
+
+Optional (--zip):
+  Create build/local-macos-alpha-package/LTOR-local-macos-alpha.zip
+
+Boundaries:
+  - Not signed. Not notarized. Not a public release.
+  - No DMG. No upload. No tags. No network calls.
+  - CEF SDK and Tor are not vendored.
+
+See: $DOC
+EOF
+}
+
+ltor_resolve_start_html() {
+  dest="$1"
+  generated="$ROOT/build/local-cef-demo/generated/start_page.html"
+  if [ -f "$generated" ]; then
+    cp "$generated" "$dest"
+    echo "start.html: copied from build/local-cef-demo/generated/start_page.html"
+    return 0
+  fi
+  cat >"$dest" <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>L.T.O.R Local Alpha</title>
+</head>
+<body>
+  <h1>L.T.O.R local unsigned macOS alpha package</h1>
+  <p>Experimental prototype — does not guarantee anonymity.</p>
+  <p>Local testing only. Not signed. Not notarized. Not production ready.</p>
+  <p>Manual validation required. Install CEF and Tor separately.</p>
+  <p>See docs/local-macos-alpha-package.md</p>
+</body>
+</html>
+EOF
+  echo "start.html: generated local alpha placeholder"
+}
+
+ltor_install_cef_launcher() {
+  dest="$1"
+  if [ ! -f "$LTOR_CEF_LAUNCHER_TEMPLATE" ]; then
+    echo "error: missing CEF launcher template: $LTOR_CEF_LAUNCHER_TEMPLATE" >&2
+    exit 1
+  fi
+  cp "$LTOR_CEF_LAUNCHER_TEMPLATE" "$dest"
+  chmod +x "$dest"
+}
+
+ltor_install_brand_assets() {
+  resources="$1"
+  installed=0
+
+  if [ -f "$BRAND_DIR/ltor-icon-1024.png" ]; then
+    cp "$BRAND_DIR/ltor-icon-1024.png" "$resources/ltor-icon-1024.png"
+    installed=1
+  fi
+  if [ -f "$BRAND_DIR/favicon.png" ]; then
+    cp "$BRAND_DIR/favicon.png" "$resources/favicon.png"
+    installed=1
+  fi
+  if [ -f "$BRAND_DIR/ltor-icon.icns" ]; then
+    cp "$BRAND_DIR/ltor-icon.icns" "$resources/ltor-icon.icns"
+    installed=1
+  fi
+
+  if [ "$installed" -eq 1 ]; then
+    echo "brand assets: copied from assets/brand/ (brand asset only; not a security guarantee)"
+  else
+    echo "brand assets: none found in assets/brand/ (optional)"
+  fi
+}
+
+ltor_write_info_plist() {
+  version="$1"
+  resources="$2"
+  dest="$3"
+  {
+    cat <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>L.T.O.R</string>
+  <key>CFBundleDisplayName</key>
+  <string>L.T.O.R (Local Alpha)</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.ltor.prototype.local-alpha</string>
+  <key>CFBundleVersion</key>
+  <string>${version}-local-alpha</string>
+  <key>CFBundleShortVersionString</key>
+  <string>${version}-local-alpha</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>ltor</string>
+EOF
+    if [ -f "$resources/ltor-icon.icns" ]; then
+      cat <<'EOF'
+  <key>CFBundleIconFile</key>
+  <string>ltor-icon</string>
+EOF
+    fi
+    cat <<'EOF'
+  <key>LTORLocalAlphaNotice</key>
+  <string>Unsigned local alpha test package — not a public release.</string>
+</dict>
+</plist>
+EOF
+  } >"$dest"
+}
+
+ltor_build_app() {
+  version="$(ltor_read_version)"
+  commit="unknown"
+  if command -v git >/dev/null 2>&1; then
+    commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  fi
+
+  ALPHA_NOTICE="L.T.O.R local unsigned macOS alpha package.
+Experimental prototype — does not guarantee anonymity.
+Local unsigned package for private/developer testing only.
+Not signed. Not notarized. Not App Store ready. Not production ready.
+Manual validation required. Best-effort cleanup only — not secure deletion.
+Does not claim leak-free behavior or fingerprint-proofing.
+CEF SDK and Tor are NOT bundled. Install separately.
+See docs/local-macos-alpha-package.md"
+
+  mkdir -p \
+    "$APP_ROOT/Contents/MacOS" \
+    "$APP_ROOT/Contents/Resources/cef" \
+    "$APP_ROOT/Contents/Resources/tor"
+
+  ltor_install_brand_assets "$APP_ROOT/Contents/Resources"
+  ltor_write_info_plist "$version" "$APP_ROOT/Contents/Resources" "$APP_ROOT/Contents/Info.plist"
+
+  cat >"$APP_ROOT/Contents/MacOS/ltor" <<'EOF'
+#!/bin/sh
+# Local unsigned alpha app entry — delegates to CEF launcher in Resources.
+# Does not open Safari/default browser. See ltor-local-cef-launcher.sh.
+RES="$(CDPATH= cd -- "$(dirname -- "$0")/../Resources" && pwd)"
+LAUNCHER="$RES/ltor-local-cef-launcher.sh"
+if [ ! -x "$LAUNCHER" ]; then
+  echo "error: missing CEF launcher script: $LAUNCHER" >&2
+  echo "Rebuild: ./scripts/build-local-macos-alpha-package.sh --build-app" >&2
+  exit 1
+fi
+exec "$LAUNCHER"
+EOF
+  chmod +x "$APP_ROOT/Contents/MacOS/ltor"
+
+  ltor_install_cef_launcher "$APP_ROOT/Contents/Resources/ltor-local-cef-launcher.sh"
+  printf '%s\n' "$ROOT" >"$APP_ROOT/Contents/Resources/LTOR_REPO_ROOT_hint.txt"
+
+  cat >"$APP_ROOT/Contents/Resources/README-LOCAL-ALPHA.txt" <<EOF
+$ALPHA_NOTICE
+
+Built from commit: $commit
+Version: $version-local-alpha
+
+macOS may warn when opening unsigned local apps — use right-click -> Open if needed.
+
+App launcher: Contents/Resources/ltor-local-cef-launcher.sh
+  - Attempts local CEF runtime via scripts/run-local-cef-demo.sh --start-page
+  - Does NOT open Safari/default browser for start.html
+  - Fails with instructions if CEF SDK is missing (not bundled)
+
+Validate docs: ./scripts/check-local-macos-alpha-package.sh
+CEF launcher check: ./scripts/check-local-cef-app-launcher-package.sh
+Brand icons: assets/brand/ (ltor-icon-1024.png, favicon.png; brand asset only)
+Runtime validation: docs/local-alpha-runtime-validation.md
+EOF
+
+  ltor_resolve_start_html "$APP_ROOT/Contents/Resources/start.html"
+
+  cat >"$APP_ROOT/Contents/Resources/cef/DEPENDENCY-NOTES.txt" <<EOF
+$ALPHA_NOTICE
+
+CEF SDK is NOT vendored or bundled in this local unsigned package.
+Install locally and set LTOR_CEF_ROOT when building linked runtime binaries.
+See apps/desktop/cef/README.md and docs/cef-local-build.md
+EOF
+
+  cat >"$APP_ROOT/Contents/Resources/tor/DEPENDENCY-NOTES.txt" <<EOF
+$ALPHA_NOTICE
+
+Tor is NOT bundled in this local unsigned package.
+Install Tor separately for local runtime validation.
+See docs/tor-runtime.md and docs/local-alpha-runtime-validation.md
+EOF
+
+  cat >"$OUTPUT_ROOT/BUILD-NOTES.txt" <<EOF
+$ALPHA_NOTICE
+
+Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date)
+Output: $APP_ROOT
+Git commit: $commit
+
+This directory is gitignored. Do not commit package output.
+Not a public release. Not signed. Not notarized.
+EOF
+
+  echo "Built local unsigned app bundle: $APP_ROOT"
+}
+
+ltor_build_zip() {
+  if [ ! -d "$APP_ROOT" ]; then
+    echo "App bundle missing — building first..."
+    ltor_build_app
+  fi
+  if ! command -v zip >/dev/null 2>&1; then
+    echo "error: zip command not found (required for --zip)" >&2
+    exit 1
+  fi
+  (
+    cd "$OUTPUT_ROOT" || exit 1
+    rm -f "$(basename "$ZIP_PATH")"
+    zip -r -q "$(basename "$ZIP_PATH")" "L.T.O.R.app" BUILD-NOTES.txt
+  )
+  echo "Created local private test archive: $ZIP_PATH"
+  echo "Local/private test output only — not a public release."
+}
+
+ltor_clean() {
+  if [ -d "$OUTPUT_ROOT" ]; then
+    rm -rf "$OUTPUT_ROOT"
+    echo "Removed $OUTPUT_ROOT (normal file removal only; not secure deletion)."
+  else
+    echo "Nothing to clean: $OUTPUT_ROOT does not exist."
+  fi
+}
+
+if [ "$#" -eq 0 ]; then
+  MODE="--check-only"
+else
+  case "$1" in
+    --check-only | --plan | --build-app | --zip | --clean)
+      MODE="$1"
+      ;;
+    --help | -h)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "error: unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+  esac
+fi
+
+case "$MODE" in
+  --check-only)
+    exec "$ROOT/scripts/check-local-macos-alpha-package.sh"
+    ;;
+  --plan)
+    ltor_print_plan
+    ltor_print_safe_footer
+    ;;
+  --build-app)
+    echo "Building local unsigned macOS alpha package..."
+    echo "Not signed. Not notarized. Local testing only."
+    ltor_build_app
+    ltor_print_safe_footer
+    ;;
+  --zip)
+    echo "Creating local unsigned macOS alpha zip..."
+    echo "Local/private test output only — not a public release."
+    ltor_build_zip
+    ltor_print_safe_footer
+    ;;
+  --clean)
+    ltor_clean
+    ;;
+esac
