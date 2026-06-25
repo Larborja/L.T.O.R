@@ -1,5 +1,6 @@
 #include "ltor_cef/cef_browser_runtime.hpp"
 #include "ltor_cef/cef_browser_runtime_window.hpp"
+#include "ltor_cef/cef_start_page.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -17,7 +18,6 @@ void apply_env_override(const char* name, std::string& target) {
 ltor_cef::CefBrowserRuntimeConfig config_from_environment() {
   ltor_cef::CefBrowserRuntimeConfig config = ltor_cef::default_runtime_config();
 
-  apply_env_override("LTOR_CEF_START_PAGE", config.start_page_url);
   apply_env_override("LTOR_CEF_RESOURCES_PATH", config.resources_path);
   apply_env_override("LTOR_CEF_SUBPROCESS_PATH", config.subprocess_path);
   apply_env_override("LTOR_CEF_APP_NAME", config.app_name);
@@ -28,6 +28,18 @@ ltor_cef::CefBrowserRuntimeConfig config_from_environment() {
   }
 
   ltor_cef::resolve_runtime_paths(config);
+
+  const auto start_page_resolution = ltor_cef::resolve_cef_start_page_from_environment();
+  ltor_cef::apply_start_page_resolution(config, start_page_resolution);
+
+  if (const char* explicit_page = std::getenv("LTOR_CEF_START_PAGE");
+      explicit_page != nullptr && explicit_page[0] != '\0' &&
+      std::getenv("LTOR_CEF_START_PAGE_MODE") == nullptr) {
+    config.configured_start_page = explicit_page;
+    config.resolved_start_page_target = explicit_page;
+    config.start_page_url = explicit_page;
+  }
+
   return config;
 }
 

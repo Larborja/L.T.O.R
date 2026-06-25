@@ -26,11 +26,14 @@ apps/desktop/cef/include/ltor_cef/cef_sdk_validation.hpp
 apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp
 apps/desktop/cef/src/cef_browser_runtime.cpp
 apps/desktop/cef/src/cef_browser_runtime_local.cpp
+apps/desktop/cef/include/ltor_cef/cef_start_page.hpp
+apps/desktop/cef/src/cef_start_page.cpp
 apps/desktop/cef/src/cef_browser_runtime_window.cpp
 apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
 apps/desktop/cef/cmake/LtorCefSdk.cmake
+crates/ltor-native-bridge/src/cef_start_page.rs
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 scripts/run-local-cef-demo.sh
@@ -86,6 +89,16 @@ if ! grep -q "first_window_attempt_available" "$ROOT/apps/desktop/cef/include/lt
   exit 1
 fi
 
+if ! grep -q "start_page_source" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing start_page_source reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-prepare-cef-start-page" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-prepare-cef-start-page binary." >&2
+  exit 1
+fi
+
 if ! grep -q "resources_path" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
   echo "error: CEF runtime config missing resources_path field." >&2
   exit 1
@@ -121,6 +134,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "Local demo runner:"
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
+  echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"
   echo "  ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in window attempt"
   echo ""
@@ -179,7 +194,9 @@ for pattern in \
   "CEF runtime config summary" \
   "runtime_privacy_enforcement: not_complete" \
   "does not guarantee anonymity" \
-  "action_gate_before_start_page: true"
+  "action_gate_before_start_page: true" \
+  "start_page_source:" \
+  "start_page_load_mode:"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2

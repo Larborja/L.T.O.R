@@ -74,6 +74,8 @@ validate_report() {
     "tor_spawned: false" \
     "cef_runtime_active: false" \
     "cef_first_window_attempt_available: false" \
+    "cef_start_page_source: about_blank" \
+    "cef_start_page_load_mode: placeholder_only" \
     "cef_action_gate_before_start_page: true" \
     "browsing_locked: true" \
     "native_policy_bridge: available" \

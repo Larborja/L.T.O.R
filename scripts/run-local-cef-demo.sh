@@ -14,23 +14,29 @@ DOC="docs/cef-local-build.md"
 BUILD_DIR="$ROOT/build/local-cef-demo"
 MODE="--check-only"
 ATTEMPT_WINDOW=0
+START_PAGE_MODE=0
 LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--build|--run|--attempt-window|--help]
 
 Modes:
-  --check-only      Validate scaffold + explain requirements (default, CI-safe)
-  --build           Configure and build ltor-cef-runtime (requires local CEF SDK)
-  --run             Build (if needed) and run the local CEF runtime demo scaffold
-  --attempt-window  Build with libcef linking (if SDK complete) and opt-in window attempt
-  --help            Show this help
+  --check-only          Validate scaffold + explain requirements (default, CI-safe)
+  --prepare-start-page  Generate Tor-gated local start page HTML (CI-safe, no CEF SDK)
+  --start-page          Prepare start page + run scaffold with generated_static target
+  --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
+  --run                 Build (if needed) and run the local CEF runtime demo scaffold
+  --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
+  --help                Show this help
 
 Environment:
-  LTOR_CEF_ROOT                 Path to unpacked CEF SDK
-  LTOR_CEF_LINK_LIBCEF          ON to link libcef during --build/--attempt-window
-  LTOR_CEF_ATTEMPT_FIRST_WINDOW Set to 1 during --run/--attempt-window to try a window
+  LTOR_CEF_ROOT                      Path to unpacked CEF SDK
+  LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--attempt-window
+  LTOR_CEF_ATTEMPT_FIRST_WINDOW      Set to 1 during --run/--attempt-window to try a window
+  LTOR_CEF_START_PAGE_MODE           about_blank (default), generated_static, local_file, local_ui_dev_server
+  LTOR_CEF_GENERATED_START_PAGE_PATH Output path for generated static start page HTML
+  LTOR_CEF_UI_DEV_SERVER_URL         Explicit localhost UI dev-server URL (developer mode only)
 
 No Tor, backend, or database required. This is not a fully functional browser.
 See docs/local-demo.md and $DOC
@@ -41,7 +47,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -61,6 +67,20 @@ if [ "$MODE" = "--attempt-window" ]; then
   LINK_LIBCEF=ON
 fi
 
+if [ "$MODE" = "--start-page" ]; then
+  START_PAGE_MODE=1
+fi
+
+prepare_start_page() {
+  echo "==> Preparing local CEF Tor-gated start page HTML"
+  ltor_prepare_cef_start_page "$ROOT"
+  echo
+  echo "Generated start page:"
+  echo "  $(ltor_cef_generated_start_page_path "$ROOT")"
+  echo
+  echo "OK: local start page prepared (CI-safe static output)."
+}
+
 run_check_only() {
   ltor_print_local_cef_demo_intro
   echo
@@ -73,6 +93,10 @@ run_check_only() {
   fi
 
   echo
+  echo "==> Preparing start page (CI-safe dry-run)"
+  prepare_start_page
+
+  echo
   if CEF_ROOT="$(ltor_find_cef_root "$ROOT")"; then
     echo "Local CEF SDK detected:"
     echo "  $CEF_ROOT"
@@ -82,8 +106,8 @@ run_check_only() {
     fi
     echo
     echo "Next steps (developer machine only):"
+    echo "  ./scripts/run-local-cef-demo.sh --start-page"
     echo "  ./scripts/run-local-cef-demo.sh --build"
-    echo "  ./scripts/run-local-cef-demo.sh --run"
     echo "  ./scripts/run-local-cef-demo.sh --attempt-window   # requires complete SDK + libcef link"
   else
     echo "Local CEF SDK: not detected"
@@ -139,6 +163,12 @@ build_runtime() {
 }
 
 run_runtime() {
+  if [ "$START_PAGE_MODE" -eq 1 ]; then
+    prepare_start_page
+    export LTOR_CEF_START_PAGE_MODE=generated_static
+    export LTOR_CEF_GENERATED_START_PAGE_PATH="$(ltor_cef_generated_start_page_path "$ROOT")"
+  fi
+
   BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
   if [ ! -x "$BINARY" ]; then
     build_runtime
@@ -152,6 +182,9 @@ run_runtime() {
     export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
   else
     echo "No real browser window by default. Set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try."
+  fi
+  if [ "$START_PAGE_MODE" -eq 1 ]; then
+    echo "Start page mode: generated_static (local Tor-gated status page)."
   fi
   echo "Tor is not launched. Runtime privacy enforcement is not complete."
   echo
@@ -177,7 +210,9 @@ run_runtime() {
     "CEF runtime config summary" \
     "runtime_privacy_enforcement: not_complete" \
     "does not guarantee anonymity" \
-    "action_gate_before_start_page: true"
+    "action_gate_before_start_page: true" \
+    "start_page_source:" \
+    "start_page_load_mode:"
   do
     if ! grep -q "$pattern" "$BUILD_DIR/run-local-cef-demo.log"; then
       echo "error: demo output missing expected line: $pattern" >&2
@@ -200,12 +235,18 @@ case "$MODE" in
   --check-only)
     run_check_only
     ;;
+  --prepare-start-page)
+    prepare_start_page
+    ;;
   --build)
     build_runtime
     ;;
-  --run | --attempt-window)
+  --run | --attempt-window | --start-page)
     if [ "$MODE" = "--attempt-window" ]; then
       ATTEMPT_WINDOW=1
+    fi
+    if [ "$MODE" = "--start-page" ]; then
+      START_PAGE_MODE=1
     fi
     run_runtime
     ;;

@@ -161,6 +161,8 @@ Individual checks:
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --prepare-start-page   # CI-safe Tor-gated HTML
+./scripts/run-local-cef-demo.sh --start-page           # generated static start page + run
 ./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md
 ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link + env)
 ```

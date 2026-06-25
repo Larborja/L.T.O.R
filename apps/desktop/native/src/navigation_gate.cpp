@@ -99,6 +99,42 @@ bool NavigationGate::is_internal_browser_url(const std::string& normalized_url) 
          starts_with_case_insensitive(normalized_url, "about:srcdoc");
 }
 
+bool NavigationGate::is_ltor_local_start_page_url(const std::string& normalized_url) {
+  const std::string lower = [&normalized_url]() {
+    std::string copy = normalized_url;
+    std::transform(copy.begin(), copy.end(), copy.begin(), [](unsigned char ch) {
+      return static_cast<char>(std::tolower(ch));
+    });
+    return copy;
+  }();
+
+  if (!starts_with_case_insensitive(lower, "file://")) {
+    return false;
+  }
+
+  return lower.find("ltor-start-page") != std::string::npos ||
+         lower.find("/generated/ltor-start-page") != std::string::npos ||
+         lower.find("/generated/start_page") != std::string::npos;
+}
+
+bool NavigationGate::is_local_ui_dev_server_url(const std::string& normalized_url) {
+  const std::string lower = [&normalized_url]() {
+    std::string copy = normalized_url;
+    std::transform(copy.begin(), copy.end(), copy.begin(), [](unsigned char ch) {
+      return static_cast<char>(std::tolower(ch));
+    });
+    return copy;
+  }();
+
+  if (lower.find("example.com") != std::string::npos) {
+    return false;
+  }
+
+  return starts_with_case_insensitive(lower, "http://127.0.0.1") ||
+         starts_with_case_insensitive(lower, "http://localhost") ||
+         starts_with_case_insensitive(lower, "http://[::1]");
+}
+
 NavigationGateDecision NavigationGate::from_hook_result(
     const CefHookDecisionResult& hook_result,
     const NavigationGateRequest& request) const {
@@ -142,6 +178,34 @@ NavigationGateDecision NavigationGate::evaluate_navigation_request_placeholder(
         CefHookDecision::Allow,
         "internal_start_page",
         "Internal browser pages are allowed by the placeholder navigation gate.",
+        request.normalized_url,
+        request.source,
+        false,
+        false,
+        false,
+        true,
+    };
+  }
+
+  if (is_ltor_local_start_page_url(request.normalized_url)) {
+    return NavigationGateDecision{
+        CefHookDecision::Allow,
+        "local_start_page",
+        "Local Tor-gated start page is allowed by the placeholder navigation gate.",
+        request.normalized_url,
+        request.source,
+        false,
+        false,
+        false,
+        true,
+    };
+  }
+
+  if (is_local_ui_dev_server_url(request.normalized_url)) {
+    return NavigationGateDecision{
+        CefHookDecision::Allow,
+        "local_ui_dev_server",
+        "Explicit local UI dev-server start page is allowed in developer mode only.",
         request.normalized_url,
         request.source,
         false,

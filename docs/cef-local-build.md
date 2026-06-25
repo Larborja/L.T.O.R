@@ -23,6 +23,8 @@ From the repository root:
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only   # CI-safe (no SDK required)
+./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe Tor-gated HTML generation
+./scripts/run-local-cef-demo.sh --start-page          # prepare + run with generated_static
 ./scripts/run-local-cef-demo.sh --build        # requires local SDK
 ./scripts/run-local-cef-demo.sh --run          # build + run scaffold output
 ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link)
@@ -123,11 +125,13 @@ When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
 | `subprocess_path_placeholder` | `{cef_root}/Release/ltor-cef-subprocess` (future helper binary) |
 | `app_name` | `L.T.O.R` |
 | `app_version` | CMake project version (`0.1.0`) |
-| `start_page_url` | `about:blank` (action-gate checked before load) |
-| `browser_window_launch` | `placeholder_only` (default CI), `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
-| `sdk_layout_valid` | `true` when `include/`, `Resources/`, and `Release/` exist under `cef_root` |
-| `first_window_attempt_available` | `true` when SDK layout is complete and libcef link prerequisites are met (or libcef is linked) |
-| `action_gate_before_start_page` | always `true` — gate evaluated before any start page load |
+| `start_page_url` | `about:blank` (default) or resolved local target |
+| `configured_start_page` | Requested start page mode/path |
+| `resolved_start_page_target` | Safe local URL after resolution (`about:blank`, `file://.../ltor-start-page.html`, etc.) |
+| `start_page_source` | `about_blank`, `generated_static`, `local_file`, or `local_ui_dev_server` |
+| `start_page_load_mode` | `placeholder_only`, `local_static_ready`, `local_load_attempted`, or `local_load_unavailable` |
+| `start_page_gate_decision` | Action gate decision before load (`allow` for safe local pages) |
+| `action_gate_before_start_page` | always `true` |
 | `runtime_privacy_enforcement` | `not_complete` |
 
 Optional environment overrides at run time:
@@ -138,7 +142,10 @@ Optional environment overrides at run time:
 - `LTOR_CEF_APP_NAME`
 - `LTOR_CEF_APP_VERSION`
 - `LTOR_CEF_TOR_CAN_BROWSE` (`1` to simulate Tor-ready placeholder state)
-- `LTOR_CEF_ATTEMPT_FIRST_WINDOW` (`1` to opt in to a minimal local window attempt — `about:blank` only; requires `-DLTOR_CEF_LINK_LIBCEF=ON`)
+- `LTOR_CEF_ATTEMPT_FIRST_WINDOW` (`1` to opt in to a minimal local window attempt; requires `-DLTOR_CEF_LINK_LIBCEF=ON`)
+- `LTOR_CEF_START_PAGE_MODE` (`about_blank` default, `generated_static`, `local_file`, `local_ui_dev_server`)
+- `LTOR_CEF_GENERATED_START_PAGE_PATH` (path to generated Tor-gated HTML)
+- `LTOR_CEF_UI_DEV_SERVER_URL` (explicit localhost URL for developer mode only)
 
 Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
 

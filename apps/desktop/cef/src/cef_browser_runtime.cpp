@@ -93,6 +93,12 @@ CefBrowserRuntimeConfig default_runtime_config() {
   config.app_name = "L.T.O.R";
   config.app_version = LTOR_APP_VERSION;
   config.start_page_url = "about:blank";
+  config.configured_start_page = "about:blank";
+  config.resolved_start_page_target = "about:blank";
+  config.start_page_source = "about_blank";
+  config.start_page_load_mode = "placeholder_only";
+  config.start_page_gate_decision = "allow";
+  config.start_page_gate_reason = "internal_start_page";
   config.ui_entry_point = "apps/desktop/ui/dist/index.html";
   config.tor_can_browse = false;
   config.tor_required = true;
@@ -117,7 +123,8 @@ CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
       window_created_placeholder_(false),
       hook_interface_connected_placeholder_(false),
       shutdown_complete_(false),
-      browser_window_launch_status_("placeholder_only") {}
+      browser_window_launch_status_("placeholder_only"),
+      start_page_load_mode_status_("placeholder_only") {}
 
 int CefBrowserRuntime::run(int argc, char** argv) {
   print_scaffold_report(std::cout);
@@ -150,8 +157,13 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   const ltor_desktop::NavigationGate navigation_gate(gate_summary);
   ltor_desktop::print_sample_navigation_gate_decisions(std::cout, gate_summary);
 
+  const std::string& start_page_target = config_.resolved_start_page_target.empty()
+                                             ? config_.start_page_url
+                                             : config_.resolved_start_page_target;
   const auto gate_decision =
-      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+      navigation_gate.handle_start_page_navigation_placeholder(start_page_target);
+  config_.start_page_gate_decision = ltor_desktop::cef_hook_decision_label(gate_decision.decision);
+  config_.start_page_gate_reason = gate_decision.reason_code;
   std::cout << "Navigation gate (start page): "
             << ltor_desktop::cef_hook_decision_label(gate_decision.decision) << " ("
             << gate_decision.reason_code << ") — " << gate_decision.user_safe_message << '\n';
@@ -183,6 +195,11 @@ int CefBrowserRuntime::run(int argc, char** argv) {
     return 7;
   }
 
+  if (config_.start_page_load_mode == "local_static_ready") {
+    start_page_load_mode_status_ = "local_static_ready";
+    std::cout << "Start page load mode: local_static_ready (Tor-gated status page target resolved).\n";
+  }
+
   const CefSdkLayoutSummary sdk_layout = inspect_cef_sdk_layout(config_.cef_root);
 #ifdef LTOR_CEF_LIBCEF_LINKED
   const bool libcef_linked = true;
@@ -201,6 +218,9 @@ int CefBrowserRuntime::run(int argc, char** argv) {
       if (attempt.launch_status != nullptr) {
         browser_window_launch_status_ = attempt.launch_status;
       }
+      if (attempt.succeeded) {
+        start_page_load_mode_status_ = "local_load_attempted";
+      }
       if (!attempt.detail.empty()) {
         std::cout << "First window attempt: " << attempt.detail << '\n';
       }
@@ -211,7 +231,7 @@ int CefBrowserRuntime::run(int argc, char** argv) {
     }
   } else if (cef_first_window_attempt_available(sdk_layout, libcef_linked)) {
     std::cout << "First window attempt available: set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try "
-                 "(about:blank only; action gate already evaluated).\n";
+                 "(safe local start page only; action gate already evaluated).\n";
   }
 
   phase_ = CefBrowserRuntimePhase::ReadyForFutureNavigation;
@@ -328,8 +348,17 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
 
 bool CefBrowserRuntime::load_start_page_placeholder() {
   phase_ = CefBrowserRuntimePhase::StartPagePlaceholder;
-  std::cout << "Start page placeholder: " << config_.start_page_url << '\n';
-  std::cout << "No real page load occurs in this scaffold.\n";
+  std::cout << "Configured start page: " << config_.configured_start_page << '\n';
+  std::cout << "Resolved start page target: " << config_.resolved_start_page_target << '\n';
+  std::cout << "Start page source: " << config_.start_page_source << '\n';
+  std::cout << "Start page load mode: " << config_.start_page_load_mode << '\n';
+  std::cout << "Start page gate decision: " << config_.start_page_gate_decision << " ("
+            << config_.start_page_gate_reason << ")\n";
+  if (config_.start_page_load_mode == "placeholder_only") {
+    std::cout << "No real page load occurs in this scaffold.\n";
+  } else {
+    std::cout << "Local start page target is ready; real CEF load requires libcef link + opt-in.\n";
+  }
   return true;
 }
 
@@ -377,12 +406,29 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
                                       ? default_browser_window_launch_status(
                                             sdk_layout, libcef_linked, attempt_requested)
                                       : browser_window_launch_status_.c_str();
+  summary.configured_start_page = config_.configured_start_page.empty()
+                                      ? config_.start_page_url.c_str()
+                                      : config_.configured_start_page.c_str();
+  summary.resolved_start_page_target =
+      config_.resolved_start_page_target.empty() ? config_.start_page_url.c_str()
+                                                 : config_.resolved_start_page_target.c_str();
+  summary.start_page_source = config_.start_page_source.empty() ? "about_blank"
+                                                                : config_.start_page_source.c_str();
+  summary.start_page_load_mode =
+      start_page_load_mode_status_.empty() ? config_.start_page_load_mode.c_str()
+                                           : start_page_load_mode_status_.c_str();
+  summary.start_page_gate_decision = config_.start_page_gate_decision.empty()
+                                         ? "pending"
+                                         : config_.start_page_gate_decision.c_str();
   summary.runtime_privacy_enforcement = "not_complete";
-  summary.start_page_gate = evaluate_action_gate_before_navigation(config_.start_page_url);
+  summary.start_page_gate = evaluate_action_gate_before_navigation(
+      config_.resolved_start_page_target.empty() ? config_.start_page_url
+                                                 : config_.resolved_start_page_target);
 #ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
   const ltor_desktop::NavigationGate navigation_gate(action_gate_summary_from_config(config_));
-  const auto gate_decision =
-      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+  const auto gate_decision = navigation_gate.handle_start_page_navigation_placeholder(
+      config_.resolved_start_page_target.empty() ? config_.start_page_url
+                                                 : config_.resolved_start_page_target);
   summary.start_page_gate = from_navigation_gate_decision(gate_decision);
 #endif
   return summary;
@@ -414,6 +460,11 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.first_window_attempt_available ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
   output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
+  output << "  configured_start_page: " << summary.configured_start_page << '\n';
+  output << "  resolved_start_page_target: " << summary.resolved_start_page_target << '\n';
+  output << "  start_page_source: " << summary.start_page_source << '\n';
+  output << "  start_page_load_mode: " << summary.start_page_load_mode << '\n';
+  output << "  start_page_gate_decision: " << summary.start_page_gate_decision << '\n';
   output << "  start_page_url: " << config_.start_page_url << '\n';
   output << "  ui_entry_point: " << config_.ui_entry_point << '\n';
   output << "  action_gate_before_start_page: "

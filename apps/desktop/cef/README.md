@@ -20,7 +20,7 @@ Current status:
 
 - `./scripts/check-cef-local.sh` — SDK path layout (does not download; not part of CI)
 - `./scripts/check-cef-runtime-scaffold.sh` — CI-safe dry-run by default; `--build` requires local SDK
-- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--build`, `--run`, `--attempt-window`)
+- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`)
 
 ## Local-only CEF runtime demo
 
@@ -35,7 +35,9 @@ apps/desktop/cef/src/cef_browser_runtime_local.cpp
 apps/desktop/cef/src/cef_browser_runtime_window.cpp
 apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp
-apps/desktop/cef/cmake/LtorCefSdk.cmake
+apps/desktop/cef/include/ltor_cef/cef_start_page.hpp
+apps/desktop/cef/src/cef_start_page.cpp
+crates/ltor-native-bridge/src/cef_start_page.rs
 ```
 
 `ltor-cef-runtime` is the **first browser-window path** scaffold. It is an experimental local-only demo — not a fully functional browser.
@@ -45,7 +47,7 @@ Lifecycle placeholders:
 - CEF init placeholder (or opt-in `CefInitialize` when libcef is linked)
 - browser window create placeholder (or opt-in minimal popup)
 - Tor-gated loading placeholder
-- action gate check before start page load (`about:blank` by default)
+- action gate check before start page load (`about:blank` default or `generated_static` local HTML)
 - CEF hook interface connection placeholder
 - start page load placeholder (no real navigation unless opt-in window attempt)
 - shutdown cleanup placeholder
@@ -58,7 +60,12 @@ At startup the demo prints a **CEF runtime config summary**:
 | `resources_path` | `{cef_root}/Resources` |
 | `subprocess_path_placeholder` | Future helper binary under `{cef_root}/Release/` |
 | `app_name` / `app_version` | `L.T.O.R` / project version |
-| `start_page_url` | Default `about:blank` |
+| `start_page_url` | Resolved local target (`about:blank` or `file://.../ltor-start-page.html`) |
+| `configured_start_page` | Requested mode/path |
+| `resolved_start_page_target` | Safe URL used after resolution |
+| `start_page_source` | `about_blank`, `generated_static`, `local_file`, `local_ui_dev_server` |
+| `start_page_load_mode` | `placeholder_only`, `local_static_ready`, `local_load_attempted`, `local_load_unavailable` |
+| `start_page_gate_decision` | Action gate result before load |
 | `sdk_layout_valid` | `include/`, `Resources/`, `Release/` present |
 | `first_window_attempt_available` | SDK link prerequisites met or libcef linked |
 | `action_gate_before_start_page` | Always `true` |
@@ -71,6 +78,8 @@ Build and run (local machine with SDK):
 
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --prepare-start-page
+./scripts/run-local-cef-demo.sh --start-page
 ./scripts/run-local-cef-demo.sh --build
 ./scripts/run-local-cef-demo.sh --run
 ./scripts/run-local-cef-demo.sh --attempt-window   # libcef link + opt-in window

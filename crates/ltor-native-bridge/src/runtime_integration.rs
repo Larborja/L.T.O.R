@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
-    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, APP_NAME,
+    CefStartPagePlan, NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary,
+    NativePolicySummary, NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary,
+    APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -42,6 +43,9 @@ pub struct RuntimeIntegrationSummary {
     pub cef_first_window_attempt_available: bool,
     pub cef_action_gate_before_start_page: bool,
     pub cef_sdk_layout_valid: bool,
+    pub cef_start_page_source: String,
+    pub cef_start_page_load_mode: String,
+    pub cef_start_page_configured: String,
     pub start_page_state: String,
     pub enforcement_state: String,
     pub navigation_sample_decision: String,
@@ -60,6 +64,17 @@ impl RuntimeIntegrationSummary {
         let action_gate = NativeActionGateSummary::default_placeholder_summary()?;
         let start_page = NativeStartPageSummary::default_placeholder_summary()?;
         let new_identity = NativeNewIdentitySummary::default_placeholder_summary()?;
+        let cef_start_page =
+            CefStartPagePlan::default_about_blank_plan().unwrap_or_else(|_| CefStartPagePlan {
+                configured_start_page: "about:blank".to_string(),
+                resolved_target: "about:blank".to_string(),
+                source: crate::CefStartPageSource::AboutBlank,
+                gate_decision: "allow".to_string(),
+                gate_reason: "internal_start_page".to_string(),
+                load_mode: crate::CefStartPageLoadMode::PlaceholderOnly,
+                browsing_locked: true,
+                action_gate_before_start_page: true,
+            });
 
         Ok(Self {
             project_name: APP_NAME.to_string(),
@@ -92,6 +107,9 @@ impl RuntimeIntegrationSummary {
             cef_first_window_attempt_available: false,
             cef_action_gate_before_start_page: true,
             cef_sdk_layout_valid: false,
+            cef_start_page_source: cef_start_page.source.as_str().to_string(),
+            cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
+            cef_start_page_configured: cef_start_page.configured_start_page.clone(),
             start_page_state: start_page.page_state.clone(),
             enforcement_state: start_page.enforcement_state.enforcement_state.clone(),
             navigation_sample_decision: action_gate.sample_navigation_https_decision.clone(),
@@ -193,6 +211,18 @@ impl RuntimeIntegrationSummary {
             "  cef_sdk_layout_valid: {}\n",
             self.cef_sdk_layout_valid
         ));
+        output.push_str(&format!(
+            "  cef_start_page_source: {}\n",
+            self.cef_start_page_source
+        ));
+        output.push_str(&format!(
+            "  cef_start_page_load_mode: {}\n",
+            self.cef_start_page_load_mode
+        ));
+        output.push_str(&format!(
+            "  cef_start_page_configured: {}\n",
+            self.cef_start_page_configured
+        ));
         output.push_str(&format!("  start_page_state: {}\n", self.start_page_state));
         output.push_str(&format!("  start_page_title: {}\n", self.start_page_title));
         output.push_str(&format!(
@@ -252,6 +282,9 @@ mod tests {
         assert!(!summary.cef_first_window_attempt_available);
         assert!(summary.cef_action_gate_before_start_page);
         assert!(!summary.cef_sdk_layout_valid);
+        assert_eq!(summary.cef_start_page_source, "about_blank");
+        assert_eq!(summary.cef_start_page_load_mode, "placeholder_only");
+        assert_eq!(summary.cef_start_page_configured, "about:blank");
         assert!(!summary.backend_required);
         assert!(!summary.database_required);
     }
