@@ -1,6 +1,7 @@
 pub mod config;
 pub mod error;
 pub mod policy;
+pub mod policy_config;
 
 pub use config::{
     AppConfig, PrivacyDefaults, DEFAULT_AUTOFILL_ENABLED, DEFAULT_CLEARNET_FALLBACK_ALLOWED,
@@ -26,7 +27,13 @@ pub use config::{
     DEFAULT_USER_RULES_ENABLED, DEFAULT_WEBRTC_ENABLED, DEFAULT_WIPE_ON_CLOSE,
 };
 pub use error::{LtorError, LtorResult};
-pub use policy::{load_default_policy, PolicyDocument, PolicyLoadRequest, PolicySource};
+pub use policy::{
+    load_default_policy, load_policy_from_path, PolicyDocument, PolicyLoadRequest, PolicySource,
+};
+pub use policy_config::{
+    PolicyConfig, PolicyConfigError, PolicyConfigLoader, PolicyOverridePlaceholder,
+    DEFAULT_POLICY_RELATIVE_PATH,
+};
 
 #[cfg(test)]
 mod tests {
@@ -95,7 +102,19 @@ mod tests {
     fn default_policy_validates() {
         let policy = load_default_policy().expect("default policy should be valid");
 
-        assert_eq!(policy.source, PolicySource::BuiltInDefault);
+        assert!(matches!(
+            policy.source,
+            PolicySource::FilePath(ref label) if label == "default-policy.json"
+        ));
         assert!(policy.config.tor_required);
+        assert_eq!(policy.config.security_level, DEFAULT_SECURITY_LEVEL);
+    }
+
+    #[test]
+    fn default_policy_matches_privacy_defaults() {
+        let loaded = load_default_policy().expect("default policy should load");
+        let defaults = AppConfig::privacy_defaults();
+
+        assert_eq!(loaded.config, defaults);
     }
 }

@@ -290,6 +290,35 @@ Planned checks:
 - UI placeholder: confirm the shell shows Standard as active and Safer/Safest as disabled placeholder options until runtime switching exists.
 - Documentation: confirm the policy and docs state clearly that security levels reduce risk but do not guarantee anonymity.
 
+## Policy Configuration Loading
+
+Goal: verify browser policy JSON is loaded, parsed, and validated before runtime enforcement exists.
+
+Implemented now in `ltor-core`:
+
+- `PolicyConfig`, `PolicyConfigLoader`, and `PolicyConfigError`.
+- `load_default_policy()` and `load_policy_from_path(path)`.
+- Parsing of `configs/browser/default-policy.json` into typed `AppConfig`.
+- Validation of Tor-required, no-persistence, tracker-blocking, site-isolation, and Standard security-level defaults.
+- Rejection of unsafe values such as disabled Tor, enabled clear-net fallback, persistence flags, telemetry, extensions, and disabled wipe-on-close.
+- Unit tests for successful default load, malformed JSON, missing fields, unsafe values, and non-leaking error messages.
+
+Still placeholder:
+
+- runtime policy override support
+- CEF/Chromium application of loaded policy values
+- live reload while the browser is running
+
+Planned checks:
+
+- Default load: confirm `configs/browser/default-policy.json` loads and validates successfully.
+- Malformed JSON: confirm invalid JSON returns a parse error without crashing.
+- Missing fields: confirm incomplete policy files are rejected.
+- Unsafe values: confirm dangerous persistence, telemetry, extension, and routing values are rejected.
+- Typed conversion: confirm loaded `PolicyConfig` maps cleanly to `AppConfig` and coordinated policy crates.
+- Error hygiene: confirm loader errors do not expose absolute user paths or secrets.
+- Runtime path: confirm future native startup loads policy before CEF initialization and refuses to browse when validation fails.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

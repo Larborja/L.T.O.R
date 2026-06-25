@@ -186,6 +186,37 @@ impl AppConfig {
             ));
         }
 
+        if self.extensions_enabled {
+            return Err(LtorError::Policy(
+                "extensions must stay disabled by default".to_string(),
+            ));
+        }
+
+        if !self.tracker_blocking_enabled {
+            return Err(LtorError::Policy(
+                "tracker blocking must stay enabled by default".to_string(),
+            ));
+        }
+
+        if !self.site_isolation_enabled {
+            return Err(LtorError::Policy(
+                "site isolation must stay enabled by default".to_string(),
+            ));
+        }
+
+        if self.security_level.trim().is_empty() {
+            return Err(LtorError::Policy(
+                "security_level must be set for the default L.T.O.R policy".to_string(),
+            ));
+        }
+
+        if self.fingerprint_protection_level.trim().is_empty() {
+            return Err(LtorError::Policy(
+                "fingerprint protection must be configured for the default L.T.O.R policy"
+                    .to_string(),
+            ));
+        }
+
         Ok(())
     }
 }

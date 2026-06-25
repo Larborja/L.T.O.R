@@ -80,7 +80,7 @@ The lifecycle shape exists so later CEF and Tor work has a clear place to attach
 
 Rust modules hold policy and lifecycle logic that should remain testable outside the UI and native host.
 
-- `ltor-core`: shared types, application configuration, policy loading interfaces, and error types.
+- `ltor-core`: shared types, application configuration, JSON policy loading and validation, and error types.
 - `ltor-tor`: Tor process configuration, runtime state, bootstrap status, clear Tor startup errors, and SOCKS proxy configuration placeholders.
 - `ltor-network-policy`: rules for requiring Tor, forbidding clear-net fallback, SOCKS proxy models, and planned DNS/WebRTC leak controls.
 - `ltor-storage-policy`: ephemeral profile policy, storage categories, safe app-root wipe planning, and session wipe interface placeholder.
@@ -89,6 +89,53 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-isolation-policy`: planned controls for first-party site isolation, third-party storage isolation, per-site storage partitions, session-only permissions, New Identity reset behavior, and future Tor circuit isolation placeholders.
 - `ltor-security-policy`: unified `Standard`, `Safer`, and `Safest` security levels that coordinate Tor, storage, fingerprint, tracker-blocking, and site-isolation policy layers.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
+
+## Policy Configuration Loading
+
+```text
+Startup
+  -> PolicyConfigLoader::load_default()
+  -> read configs/browser/default-policy.json
+  -> parse JSON into PolicyConfig
+  -> validate privacy/security baseline
+  -> convert to AppConfig inside PolicyDocument
+  -> pass typed config to policy crates and future native bridge
+```
+
+Policy loading is implemented in `ltor-core` using `serde` and `serde_json`.
+
+Current loader behavior:
+
+- `load_default_policy()` reads `configs/browser/default-policy.json` from the repository root.
+- `load_policy_from_path(path)` reads a caller-supplied JSON policy file.
+- `PolicyConfigLoader::parse_json()` supports tests and future inline loading.
+- `PolicyConfigError` reports malformed JSON, missing fields, unsafe values, and validation failures using file basenames instead of absolute paths where possible.
+- `PolicyOverridePlaceholder` documents that runtime override support is not implemented yet.
+
+Validated privacy baseline includes:
+
+- Tor required and no clear-net fallback
+- no persistent history, cookies, cache, localStorage, IndexedDB, or service workers
+- no saved passwords, autofill, or telemetry
+- extensions disabled and wipe-on-close enabled
+- fingerprint protection configured, tracker blocking enabled, and site isolation enabled
+- default security level set to `standard`
+
+Still placeholder:
+
+- applying loaded policy to CEF/Chromium runtime settings
+- runtime policy overrides or per-user custom policy files outside validated research defaults
+- hot-reloading policy while the browser is running
+
+Future runtime enforcement path:
+
+```text
+PolicyDocument
+  -> SecurityPolicy::from_app_config()
+  -> FingerprintPolicy / TrackerPolicy / IsolationPolicy / StoragePolicy / NetworkPolicy
+  -> native policy bridge
+  -> CEF/Chromium flags, request interception, storage partitions, and proxy settings
+```
 
 ## Role of Tor Daemon
 
