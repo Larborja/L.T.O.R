@@ -53,7 +53,7 @@ The Rust `RuntimeIntegrationSummary` composes existing bridge summaries:
 - `NativeStartPageSummary` — Tor-gated start page
 - `NativeNewIdentitySummary` — storage wipe planning
 
-CEF runtime state is reported as scaffold-only (`cef_runtime_plan_available: true`, `cef_runtime_active: false`, `cef_runtime_launch: placeholder_only`).
+CEF runtime state is reported as scaffold-only (`cef_runtime_plan_available: true`, `cef_runtime_active: false`, `cef_runtime_launch: placeholder_only`, `cef_first_window_attempt_available: false`, `cef_action_gate_before_start_page: true`).
 
 ## Safe wording
 

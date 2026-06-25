@@ -39,6 +39,9 @@ pub struct RuntimeIntegrationSummary {
     pub tor_status: String,
     pub tor_runtime_phase: String,
     pub cef_runtime_launch: String,
+    pub cef_first_window_attempt_available: bool,
+    pub cef_action_gate_before_start_page: bool,
+    pub cef_sdk_layout_valid: bool,
     pub start_page_state: String,
     pub enforcement_state: String,
     pub navigation_sample_decision: String,
@@ -86,6 +89,9 @@ impl RuntimeIntegrationSummary {
             tor_status: tor_status.tor_status.clone(),
             tor_runtime_phase: tor_runtime.launch_phase.clone(),
             cef_runtime_launch: "placeholder_only".to_string(),
+            cef_first_window_attempt_available: false,
+            cef_action_gate_before_start_page: true,
+            cef_sdk_layout_valid: false,
             start_page_state: start_page.page_state.clone(),
             enforcement_state: start_page.enforcement_state.enforcement_state.clone(),
             navigation_sample_decision: action_gate.sample_navigation_https_decision.clone(),
@@ -175,6 +181,18 @@ impl RuntimeIntegrationSummary {
             "  cef_runtime_launch: {}\n",
             self.cef_runtime_launch
         ));
+        output.push_str(&format!(
+            "  cef_first_window_attempt_available: {}\n",
+            self.cef_first_window_attempt_available
+        ));
+        output.push_str(&format!(
+            "  cef_action_gate_before_start_page: {}\n",
+            self.cef_action_gate_before_start_page
+        ));
+        output.push_str(&format!(
+            "  cef_sdk_layout_valid: {}\n",
+            self.cef_sdk_layout_valid
+        ));
         output.push_str(&format!("  start_page_state: {}\n", self.start_page_state));
         output.push_str(&format!("  start_page_title: {}\n", self.start_page_title));
         output.push_str(&format!(
@@ -231,6 +249,9 @@ mod tests {
         assert!(!summary.tor_spawned);
         assert!(!summary.cef_runtime_active);
         assert_eq!(summary.cef_runtime_launch, "placeholder_only");
+        assert!(!summary.cef_first_window_attempt_available);
+        assert!(summary.cef_action_gate_before_start_page);
+        assert!(!summary.cef_sdk_layout_valid);
         assert!(!summary.backend_required);
         assert!(!summary.database_required);
     }

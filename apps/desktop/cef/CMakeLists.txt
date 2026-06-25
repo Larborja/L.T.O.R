@@ -1,3 +1,5 @@
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/LtorCefSdk.cmake")
+
 add_library(ltor_cef_support INTERFACE)
 
 # Placeholder builds never link libcef. LTOR_CEF_ROOT is optional and local-only.
@@ -35,13 +37,24 @@ if(LTOR_ENABLE_LOCAL_CEF)
     message(FATAL_ERROR "LTOR_CEF_ROOT is missing include/: ${LTOR_CEF_ROOT}")
   endif()
 
+  ltor_cef_validate_sdk_layout("${LTOR_CEF_ROOT}")
+
   message(STATUS "Building local-only CEF browser runtime scaffold: ltor-cef-runtime")
+  if(LTOR_CEF_SDK_LAYOUT_VALID)
+    message(STATUS "L.T.O.R CEF SDK layout valid (include/, Resources/, Release/)")
+  else()
+    message(WARNING
+      "L.T.O.R CEF SDK layout incomplete. include/ is present but Resources/ and/or Release/ "
+      "are missing. browser_window_launch will report local_launch_unavailable until fixed.")
+  endif()
 
   set(LTOR_NATIVE_DIR "${CMAKE_SOURCE_DIR}/apps/desktop/native")
 
   add_executable(ltor-cef-runtime
     src/cef_browser_runtime.cpp
     src/cef_browser_runtime_local.cpp
+    src/cef_browser_runtime_window.cpp
+    src/cef_sdk_validation.cpp
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
     ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp
@@ -68,9 +81,13 @@ if(LTOR_ENABLE_LOCAL_CEF)
     list(APPEND _ltor_cef_runtime_defs LTOR_CEF_HEADERS_AVAILABLE=1)
   endif()
 
+  if(LTOR_CEF_SDK_LAYOUT_VALID)
+    list(APPEND _ltor_cef_runtime_defs LTOR_CEF_SDK_LAYOUT_VALID=1)
+  endif()
+
   target_compile_definitions(ltor-cef-runtime PRIVATE ${_ltor_cef_runtime_defs})
 
-  # Future local runtime work: link libcef, libcef_dll_wrapper, copy Resources/ and Release/.
+  ltor_cef_try_link_libcef(ltor-cef-runtime "${LTOR_CEF_ROOT}")
 else()
   message(STATUS "LTOR_ENABLE_LOCAL_CEF is OFF. CEF browser runtime target (ltor-cef-runtime) is disabled.")
 endif()

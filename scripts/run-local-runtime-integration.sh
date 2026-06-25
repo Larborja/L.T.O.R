@@ -73,6 +73,8 @@ validate_report() {
     "does not guarantee anonymity" \
     "tor_spawned: false" \
     "cef_runtime_active: false" \
+    "cef_first_window_attempt_available: false" \
+    "cef_action_gate_before_start_page: true" \
     "browsing_locked: true" \
     "native_policy_bridge: available" \
     "action_gate: available"

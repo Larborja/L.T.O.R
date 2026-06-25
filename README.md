@@ -36,6 +36,7 @@ Implemented now:
 - Native shell runtime scaffold centralizing startup sequencing, bridge summaries, and future CEF/Tor wiring points.
 - Local CEF SDK build documentation and `third_party_local/cef/` convention (SDK not vendored; optional local path only).
 - Local-only CEF browser runtime scaffold (`ltor-cef-runtime`) behind `LTOR_ENABLE_LOCAL_CEF` (not built in CI).
+- Local CEF first-window attempt path (opt-in via `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` when libcef is linked).
 - Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
@@ -161,6 +162,7 @@ Individual checks:
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
 ./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md
+./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link + env)
 ```
 
 The React UI and native placeholder shell both expose a **prototype status dashboard** (Tor lifecycle, runtime planning, browsing lock, policy defaults, action gate samples, CEF runtime inactive, readiness checklist). See `docs/visible-prototype.md` and `docs/local-demo.md`.
@@ -452,6 +454,7 @@ Optional verification (not part of CI or `check-all.sh`):
 ./scripts/run-local-cef-demo.sh --check-only   # dry-run + setup guidance
 ./scripts/check-cef-runtime-scaffold.sh --build    # requires local SDK
 ./scripts/run-local-cef-demo.sh --run            # requires local SDK
+./scripts/run-local-cef-demo.sh --attempt-window # opt-in first window attempt
 ```
 
 Local CEF runtime demo (developer machine only — first browser-window path, not fully functional):
@@ -467,7 +470,10 @@ Manual CMake equivalent:
 cmake -S . -B build-local-cef \
   -DLTOR_ENABLE_LOCAL_CEF=ON \
   -DLTOR_CEF_ROOT=/path/to/cef_binary
+# Optional libcef link for first window attempt:
+#   -DLTOR_CEF_LINK_LIBCEF=ON
 cmake --build build-local-cef --target ltor-cef-runtime
+LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 ./build-local-cef/apps/desktop/cef/ltor-cef-runtime
 ```
 
 Placeholder native shell (default — no CEF required):
@@ -477,7 +483,7 @@ cmake -S . -B build -DLTOR_ENABLE_LOCAL_CEF=OFF
 cmake --build build
 ```
 
-If `LTOR_CEF_ROOT` is missing or `LTOR_ENABLE_LOCAL_CEF` is `OFF`, the placeholder shell still builds. Real CEF wiring (linking libcef, `CefInitialize`, browser window, policy handler registration) remains future work.
+If `LTOR_CEF_ROOT` is missing or `LTOR_ENABLE_LOCAL_CEF` is `OFF`, the placeholder shell still builds. Real CEF wiring (linking libcef with `-DLTOR_CEF_LINK_LIBCEF=ON`, opt-in `CefInitialize`, browser window, policy handler registration) is partially scaffolded — runtime privacy enforcement is not complete.
 
 ## v0.1 Roadmap
 

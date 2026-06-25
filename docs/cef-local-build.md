@@ -12,7 +12,7 @@ This document describes the **local-only** setup path. It does not change CI beh
 | CI requirement | **No** — GitHub Actions does not download or use CEF |
 | Native placeholder without CEF | **Yes** — `scripts/check-native-placeholder.sh` passes without `LTOR_CEF_ROOT` |
 | Local CEF runtime demo | **Scaffold only** — `ltor-cef-runtime` with `LTOR_ENABLE_LOCAL_CEF=ON` (local builds; not CI) |
-| Real browser window | **Not yet** — `CefInitialize` and `libcef` linking are future work |
+| Real browser window | **Opt-in attempt** — `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` with `-DLTOR_CEF_LINK_LIBCEF=ON` (local only) |
 | Privacy enforcement in browser | **Placeholder** — policy models and hook stubs exist; runtime enforcement is not complete |
 
 L.T.O.R reduces fingerprinting and tracking risk through policy design but **does not guarantee anonymity** against all adversaries. A local CEF SDK path alone does not make the browser privacy-enforcing.
@@ -25,6 +25,7 @@ From the repository root:
 ./scripts/run-local-cef-demo.sh --check-only   # CI-safe (no SDK required)
 ./scripts/run-local-cef-demo.sh --build        # requires local SDK
 ./scripts/run-local-cef-demo.sh --run          # build + run scaffold output
+./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link)
 ```
 
 `--check-only` validates scaffold files and CMake guardrails. `--build` / `--run` require a local SDK at `LTOR_CEF_ROOT` or under `third_party_local/cef/`.
@@ -78,6 +79,7 @@ The root `CMakeLists.txt` exposes optional cache variables:
 |----------|---------|------------------------------|
 | `LTOR_CEF_ROOT` | Path to unpacked CEF binary distribution root | **No** |
 | `LTOR_ENABLE_LOCAL_CEF` | Build `ltor-cef-runtime` local-only browser window scaffold | **No** (default `OFF`) |
+| `LTOR_CEF_LINK_LIBCEF` | Link `libcef` + `libcef_dll_wrapper` for opt-in first window attempt | **No** (default `OFF`) |
 
 ### Placeholder shell (default — CI-safe)
 
@@ -122,7 +124,10 @@ When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
 | `app_name` | `L.T.O.R` |
 | `app_version` | CMake project version (`0.1.0`) |
 | `start_page_url` | `about:blank` (action-gate checked before load) |
-| `browser_window_launch` | `placeholder_only` |
+| `browser_window_launch` | `placeholder_only` (default CI), `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
+| `sdk_layout_valid` | `true` when `include/`, `Resources/`, and `Release/` exist under `cef_root` |
+| `first_window_attempt_available` | `true` when SDK layout is complete and libcef link prerequisites are met (or libcef is linked) |
+| `action_gate_before_start_page` | always `true` — gate evaluated before any start page load |
 | `runtime_privacy_enforcement` | `not_complete` |
 
 Optional environment overrides at run time:
@@ -133,6 +138,7 @@ Optional environment overrides at run time:
 - `LTOR_CEF_APP_NAME`
 - `LTOR_CEF_APP_VERSION`
 - `LTOR_CEF_TOR_CAN_BROWSE` (`1` to simulate Tor-ready placeholder state)
+- `LTOR_CEF_ATTEMPT_FIRST_WINDOW` (`1` to opt in to a minimal local window attempt — `about:blank` only; requires `-DLTOR_CEF_LINK_LIBCEF=ON`)
 
 Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
 
@@ -185,13 +191,18 @@ Today (placeholder shell)
 Current (local CEF runtime demo scaffold)
   -> LTOR_ENABLE_LOCAL_CEF=ON + LTOR_CEF_ROOT
   -> builds ltor-cef-runtime with lifecycle placeholders + config summary
-  -> CEF headers may compile; no CefInitialize / real window yet
+  -> SDK layout validated (include/, Resources/, Release/)
   -> action gate checks start page (about:blank) before load placeholder
+  -> browser_window_launch: local_build_ready when layout valid
+
+Current (opt-in first window attempt — local developer only)
+  -> -DLTOR_CEF_LINK_LIBCEF=ON + complete SDK (libcef_dll/, cmake/, Release/libcef*)
+  -> LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 at run time
+  -> minimal CefInitialize + about:blank popup attempt
+  -> runtime privacy enforcement still not complete
 
 Future (basic CEF browser window)
-  -> link libcef + libcef_dll_wrapper
-  -> copy Resources/ and Release/ artifacts
-  -> CefInitialize + minimal browser view
+  -> dedicated subprocess binary + resource copy helpers
   -> load React UI from apps/desktop/ui/dist
 
 Future (runtime privacy enforcement)

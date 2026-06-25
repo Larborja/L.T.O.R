@@ -50,6 +50,9 @@ struct CefRuntimeConfigSummary {
   bool local_cef_root_detected;
   bool runtime_target_enabled;
   bool cef_headers_compiled;
+  bool sdk_layout_valid;
+  bool first_window_attempt_available;
+  bool action_gate_before_start_page;
   bool libcef_linked;
   const char* browser_window_launch;
   const char* runtime_privacy_enforcement;
@@ -62,7 +65,7 @@ class CefBrowserRuntime {
   explicit CefBrowserRuntime(CefBrowserRuntimeConfig config);
 
   /// Run scaffold lifecycle placeholders. Does not start a fully functional browser.
-  int run();
+  int run(int argc = 0, char** argv = nullptr);
 
   bool initialize_cef_placeholder();
   bool create_browser_window_placeholder();
@@ -89,6 +92,7 @@ class CefBrowserRuntime {
   bool window_created_placeholder_;
   bool hook_interface_connected_placeholder_;
   bool shutdown_complete_;
+  std::string browser_window_launch_status_;
 };
 
 CefBrowserRuntimeConfig default_runtime_config();
