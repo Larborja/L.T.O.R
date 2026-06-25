@@ -22,6 +22,7 @@ class BrowserShell {
   void print_policy_summary() const;
   void print_tor_status_summary() const;
   void print_enforcement_state_summary() const;
+  void print_action_gate_summary() const;
   void print_cef_policy_enforcement_summary() const;
   void print_new_identity_plan() const;
 

@@ -19,6 +19,7 @@ int BrowserShell::run() {
   print_policy_summary();
   print_tor_status_summary();
   print_enforcement_state_summary();
+  print_action_gate_summary();
   print_cef_policy_enforcement_summary();
 
   if (!is_safe_default_policy(config_)) {
@@ -275,6 +276,27 @@ void BrowserShell::print_enforcement_state_summary() const {
   std::cout << "Enforcement message: " << enforcement.user_safe_message << '\n';
   if (enforcement.placeholder_only) {
     std::cout << "Native enforcement coordination: placeholder only (CEF hooks not active).\n";
+  }
+}
+
+void BrowserShell::print_action_gate_summary() const {
+  const auto& gate = config_.action_gate_summary;
+
+  std::cout << "Action gate bridge source: "
+            << (gate.loaded_from_bridge ? "action_gate_summary.json"
+                                        : "cpp_fallback_defaults")
+            << '\n';
+  std::cout << "Sample navigation (HTTPS): " << gate.sample_navigation_https_decision
+            << " (" << gate.sample_navigation_https_reason << ")\n";
+  std::cout << "Sample navigation (file URL): " << gate.sample_navigation_file_decision
+            << " (" << gate.sample_navigation_file_reason << ")\n";
+  std::cout << "Sample download: " << gate.sample_download_decision << " ("
+            << gate.sample_download_reason << ")\n";
+  std::cout << "Sample New Identity: " << gate.sample_new_identity_decision << '\n';
+  std::cout << "Sample shutdown: " << gate.sample_shutdown_decision << '\n';
+  std::cout << "Sample policy reload: " << gate.sample_policy_reload_decision << '\n';
+  if (gate.placeholder_only) {
+    std::cout << "Action gate adapter: placeholder only (CEF hooks not active).\n";
   }
 }
 

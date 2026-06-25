@@ -1,0 +1,187 @@
+{
+  "context": {
+    "enforcement_state": "waiting_for_tor",
+    "policy_loaded": true,
+    "policy_failed": false,
+    "tor_required": true,
+    "tor_status": "stopped",
+    "tor_can_browse": false,
+    "new_identity_state": "idle",
+    "session_wipe_in_progress": false
+  },
+  "enforcement_state": "waiting_for_tor",
+  "policy_loaded": true,
+  "policy_failed": false,
+  "tor_status": "stopped",
+  "tor_can_browse": false,
+  "navigation_https_example": {
+    "requested_url": "https://example.com",
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "navigation",
+      "decision": "defer",
+      "internal_reason": "tor_not_ready",
+      "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+      "can_retry": true,
+      "tor_readiness_required": true,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "navigation_file_url_example": {
+    "requested_url": "file:///etc/passwd",
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "navigation",
+      "decision": "defer",
+      "internal_reason": "tor_not_ready",
+      "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+      "can_retry": true,
+      "tor_readiness_required": true,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "download_https_example": {
+    "requested_url": "https://example.com/file.zip",
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "download",
+      "decision": "defer",
+      "internal_reason": "tor_not_ready",
+      "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+      "can_retry": true,
+      "tor_readiness_required": true,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "new_identity_example": {
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "new_identity",
+      "decision": "allow",
+      "internal_reason": "new_identity_eligible",
+      "user_safe_message": "New Identity can be requested. Session wipe planning is placeholder-only until CEF integration is wired.",
+      "can_retry": false,
+      "tor_readiness_required": false,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "shutdown_example": {
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "shutdown",
+      "decision": "allow",
+      "internal_reason": "shutdown_eligible",
+      "user_safe_message": "Browser shutdown can proceed.",
+      "can_retry": false,
+      "tor_readiness_required": false,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "policy_reload_example": {
+    "context": {
+      "enforcement_state": "waiting_for_tor",
+      "policy_loaded": true,
+      "policy_failed": false,
+      "tor_required": true,
+      "tor_status": "stopped",
+      "tor_can_browse": false,
+      "new_identity_state": "idle",
+      "session_wipe_in_progress": false
+    },
+    "gate": {
+      "action": "policy_reload",
+      "decision": "defer",
+      "internal_reason": "tor_not_ready",
+      "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+      "can_retry": true,
+      "tor_readiness_required": true,
+      "session_wipe_blocks_action": false,
+      "requires_user_confirmation": false,
+      "placeholder_only": true,
+      "bridge_mode": "json_file_placeholder"
+    }
+  },
+  "tor_status_snapshot": {
+    "tor_required": true,
+    "tor_status": "stopped",
+    "bootstrap_percent": 0,
+    "bootstrap_phase": "idle",
+    "socks_host": "127.0.0.1",
+    "socks_port": 9050,
+    "error_message": "",
+    "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+    "can_browse": false,
+    "bridge_mode": "json_file_placeholder"
+  },
+  "sample_navigation_https_decision": "defer",
+  "sample_navigation_https_reason": "tor_not_ready",
+  "sample_navigation_file_decision": "defer",
+  "sample_navigation_file_reason": "tor_not_ready",
+  "sample_download_decision": "defer",
+  "sample_download_reason": "tor_not_ready",
+  "sample_new_identity_decision": "allow",
+  "sample_shutdown_decision": "allow",
+  "sample_policy_reload_decision": "defer",
+  "placeholder_only": true,
+  "bridge_mode": "json_file_placeholder"
+}

@@ -24,6 +24,10 @@
 #define LTOR_ENFORCEMENT_STATE_PATH "apps/desktop/native/generated/enforcement_state.json"
 #endif
 
+#ifndef LTOR_ACTION_GATE_SUMMARY_PATH
+#define LTOR_ACTION_GATE_SUMMARY_PATH "apps/desktop/native/generated/action_gate_summary.json"
+#endif
+
 namespace ltor_desktop {
 
 namespace {
@@ -71,6 +75,7 @@ AppConfig load_default_app_config() {
       default_tor_status_summary(),
       default_new_identity_summary(),
       default_enforcement_state_summary(),
+      default_action_gate_summary(),
   };
 
   const auto bridge = load_policy_summary(LTOR_POLICY_SUMMARY_PATH);
@@ -84,6 +89,9 @@ AppConfig load_default_app_config() {
 
   const auto enforcement_bridge = load_enforcement_state_summary(LTOR_ENFORCEMENT_STATE_PATH);
   config.enforcement_state_summary = enforcement_bridge.summary;
+
+  const auto action_gate_bridge = load_action_gate_summary(LTOR_ACTION_GATE_SUMMARY_PATH);
+  config.action_gate_summary = action_gate_bridge.summary;
   return config;
 }
 
