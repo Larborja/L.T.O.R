@@ -35,8 +35,11 @@ apps/desktop/cef/CMakeLists.txt
 apps/desktop/cef/cmake/LtorCefSdk.cmake
 crates/ltor-native-bridge/src/cef_start_page.rs
 crates/ltor-native-bridge/src/cef_navigation_gate.rs
+crates/ltor-native-bridge/src/cef_download_gate.rs
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
+apps/desktop/native/include/ltor_desktop/download_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
+apps/desktop/native/src/download_gate.cpp
 scripts/run-local-cef-demo.sh
 scripts/lib/cef-common.sh
 "
@@ -70,6 +73,11 @@ if ! grep -q "LTOR_CEF_NAVIGATION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_DOWNLOAD_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing download gate wiring define." >&2
+  exit 1
+fi
+
 if ! grep -q "LTOR_CEF_LINK_LIBCEF" "$ROOT/CMakeLists.txt"; then
   echo "error: root CMakeLists.txt missing LTOR_CEF_LINK_LIBCEF option." >&2
   exit 1
@@ -100,8 +108,18 @@ if ! grep -q "ltor-cef-navigation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.t
   exit 1
 fi
 
+if ! grep -q "ltor-cef-download-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-download-demo binary." >&2
+  exit 1
+fi
+
 if ! grep -q "on_before_browse_navigation_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/navigation_gate.hpp"; then
   echo "error: navigation gate missing OnBeforeBrowse placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_download_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/download_gate.hpp"; then
+  echo "error: download gate missing OnBeforeDownload placeholder entry point." >&2
   exit 1
 fi
 
@@ -146,6 +164,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
   echo "  ./scripts/run-local-cef-demo.sh --navigation-check  # CI-safe navigation gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --download-check    # CI-safe download gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
   echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"

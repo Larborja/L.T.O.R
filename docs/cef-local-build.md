@@ -160,6 +160,17 @@ cargo run -p ltor-native-bridge --bin ltor-cef-navigation-demo
 
 C++ `NavigationGate::on_before_browse_navigation_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_NAVIGATION_GATE_WIRED`).
 
+### CEF download action-gate dry-run (CI-safe)
+
+Rust `CefDownloadGateAdapter` (`crates/ltor-native-bridge/src/cef_download_gate.rs`) simulates future `OnBeforeDownload` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --download-check
+cargo run -p ltor-native-bridge --bin ltor-cef-download-demo
+```
+
+C++ `DownloadGate::on_before_download_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_DOWNLOAD_GATE_WIRED`). Auto-open after download and persistent metadata remain disabled by default.
+
 Optional path checks:
 
 ```sh

@@ -53,9 +53,10 @@ The Rust `RuntimeIntegrationSummary` composes existing bridge summaries:
 - `NativeActionGateSummary` — navigation/download gate samples
 - `NativeStartPageSummary` — Tor-gated start page
 - `CefNavigationGateSummary` — CEF OnBeforeBrowse placeholder decisions (`ltor-cef-navigation-demo`)
+- `CefDownloadGateSummary` — CEF OnBeforeDownload placeholder decisions (`ltor-cef-download-demo`)
 - `NativeNewIdentitySummary` — storage wipe planning
 
-CEF runtime state is reported as scaffold-only (`cef_runtime_active: false`, `cef_start_page_source: about_blank`, `cef_start_page_load_mode: placeholder_only`, `cef_action_gate_before_start_page: true`, `cef_navigation_gate_available: true`).
+CEF runtime state is reported as scaffold-only (`cef_runtime_active: false`, `cef_start_page_source: about_blank`, `cef_start_page_load_mode: placeholder_only`, `cef_action_gate_before_start_page: true`, `cef_navigation_gate_available: true`, `cef_download_gate_available: true`).
 
 ## Safe wording
 

@@ -19,13 +19,14 @@ LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--build|--run|--attempt-window|--help]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
   --prepare-start-page  Generate Tor-gated local start page HTML (CI-safe, no CEF SDK)
   --start-page          Prepare start page + run scaffold with generated_static target
   --navigation-check    Print CEF navigation action-gate dry-run report (CI-safe)
+  --download-check      Print CEF download action-gate dry-run report (CI-safe)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
@@ -48,7 +49,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --prepare-start-page | --start-page | --navigation-check | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -118,6 +119,46 @@ run_navigation_check() {
 
   echo
   echo "OK: CEF navigation action-gate dry-run completed."
+}
+
+run_download_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: download-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF download action-gate report"
+  report="$(ltor_run_cef_download_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF download action-gate report" \
+    "does not guarantee anonymity" \
+    "auto_open_allowed: false" \
+    "metadata_persistence_allowed: false" \
+    "https://example.com/report.pdf \[user_gesture\]: defer (tor_not_ready)" \
+    "file:///etc/passwd \[user_gesture\]: block (unsafe_file_url)" \
+    "internal generated asset \[internal\]: allow (internal_local_asset)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: download report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: download report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF download action-gate dry-run completed."
 }
 
 run_check_only() {
@@ -276,6 +317,9 @@ case "$MODE" in
     ;;
   --navigation-check)
     run_navigation_check
+    ;;
+  --download-check)
+    run_download_check
     ;;
   --prepare-start-page)
     prepare_start_page

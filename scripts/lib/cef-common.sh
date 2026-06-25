@@ -123,6 +123,18 @@ ltor_run_cef_navigation_gate_report() {
   )
 }
 
+ltor_run_cef_download_gate_report() {
+  root="$1"
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "error: cargo is required for the CEF download gate report." >&2
+    return 1
+  fi
+  (
+    cd "$root" || exit 1
+    cargo run -q -p ltor-native-bridge --bin ltor-cef-download-demo
+  )
+}
+
 ltor_print_cef_sdk_missing() {
   doc="${1:-docs/cef-local-build.md}"
   cat <<EOF

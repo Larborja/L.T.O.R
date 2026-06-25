@@ -73,6 +73,9 @@ std::string user_safe_message_for_reason(const std::string& reason) {
   if (reason == "cef_enforcement_placeholder") {
     return "Navigation is permitted by policy but deferred until CEF enforcement is implemented.";
   }
+  if (reason == "download_enforcement_placeholder") {
+    return "Download is permitted by policy but deferred until CEF download enforcement is implemented.";
+  }
   if (reason == "shutdown_eligible") {
     return "Browser shutdown can proceed.";
   }
@@ -156,7 +159,7 @@ std::vector<PlannedCefHookInterface> planned_cef_hook_interfaces() {
                         "action_gate_summary.navigation_* (placeholder mapping)", false),
       make_planned_hook(CefHookKind::BeforeDownload, "before_download",
                         "CefDownloadHandler::CanDownload / OnBeforeDownload",
-                        "action_gate_summary.sample_download_*", false),
+                        "download_gate.on_before_download_placeholder", true),
       make_planned_hook(CefHookKind::BeforePopup, "before_popup",
                         "CefLifeSpanHandler::OnBeforePopup",
                         "action_gate_summary.navigation_* (placeholder mapping)", false),
@@ -508,6 +511,14 @@ void print_cef_hook_interface_summary(std::ostream& output,
   const CefBeforeDownloadRequest download_request{
       "https://example.com/file.zip",
       true,
+      "file.zip",
+      "application/octet-stream",
+      -1,
+      true,
+      "not_configured",
+      false,
+      false,
+      "user_chosen_destination",
       context,
   };
 

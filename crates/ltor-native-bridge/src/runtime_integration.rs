@@ -1,9 +1,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    wire_local_tor_readiness, CefNavigationGateAdapter, CefStartPagePlan, NativeActionGateSummary,
-    NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary,
-    NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary, APP_NAME,
+    wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter, CefStartPagePlan,
+    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
+    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary,
+    APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -54,6 +55,12 @@ pub struct RuntimeIntegrationSummary {
     pub cef_navigation_sample_decision: String,
     #[serde(default)]
     pub cef_navigation_sample_reason: String,
+    #[serde(default)]
+    pub cef_download_gate_available: bool,
+    #[serde(default)]
+    pub cef_download_sample_decision: String,
+    #[serde(default)]
+    pub cef_download_sample_reason: String,
     pub cef_sdk_layout_valid: bool,
     pub cef_start_page_source: String,
     pub cef_start_page_load_mode: String,
@@ -102,6 +109,24 @@ impl RuntimeIntegrationSummary {
                 sample_local_start_page_decision: "allow".to_string(),
                 sample_local_start_page_reason: "local_start_page".to_string(),
             });
+        let cef_download =
+            CefDownloadGateAdapter::default_placeholder_summary().unwrap_or_else(|_| {
+                crate::CefDownloadGateSummary {
+                    tor_readiness_state: readiness.readiness_state.clone(),
+                    tor_can_browse: false,
+                    browsing_locked: true,
+                    placeholder_only: true,
+                    auto_open_allowed: false,
+                    metadata_persistence_allowed: false,
+                    resume_mode: "same_session_only".to_string(),
+                    sample_https_decision: "defer".to_string(),
+                    sample_https_reason: "tor_not_ready".to_string(),
+                    sample_file_decision: "block".to_string(),
+                    sample_file_reason: "unsafe_file_url".to_string(),
+                    sample_internal_asset_decision: "allow".to_string(),
+                    sample_internal_asset_reason: "internal_local_asset".to_string(),
+                }
+            });
 
         Ok(Self::from_components(
             &policy,
@@ -113,6 +138,7 @@ impl RuntimeIntegrationSummary {
             &new_identity,
             &cef_start_page,
             &cef_navigation,
+            &cef_download,
         ))
     }
 
@@ -126,6 +152,7 @@ impl RuntimeIntegrationSummary {
         new_identity: &NativeNewIdentitySummary,
         cef_start_page: &CefStartPagePlan,
         cef_navigation: &crate::CefNavigationGateSummary,
+        cef_download: &crate::CefDownloadGateSummary,
     ) -> Self {
         Self {
             project_name: APP_NAME.to_string(),
@@ -163,6 +190,9 @@ impl RuntimeIntegrationSummary {
             cef_navigation_gate_available: true,
             cef_navigation_sample_decision: cef_navigation.sample_https_decision.clone(),
             cef_navigation_sample_reason: cef_navigation.sample_https_reason.clone(),
+            cef_download_gate_available: true,
+            cef_download_sample_decision: cef_download.sample_https_decision.clone(),
+            cef_download_sample_reason: cef_download.sample_https_reason.clone(),
             cef_sdk_layout_valid: false,
             cef_start_page_source: cef_start_page.source.as_str().to_string(),
             cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
@@ -283,6 +313,14 @@ impl RuntimeIntegrationSummary {
         output.push_str(&format!(
             "  cef_navigation_sample: {} ({})\n",
             self.cef_navigation_sample_decision, self.cef_navigation_sample_reason
+        ));
+        output.push_str(&format!(
+            "  cef_download_gate_available: {}\n",
+            self.cef_download_gate_available
+        ));
+        output.push_str(&format!(
+            "  cef_download_sample: {} ({})\n",
+            self.cef_download_sample_decision, self.cef_download_sample_reason
         ));
         output.push_str(&format!(
             "  cef_sdk_layout_valid: {}\n",
@@ -417,6 +455,7 @@ mod tests {
             .with_status_path(&path);
         let readiness = resolver.resolve();
         let policy = NativePolicySummary::load_from_default_policy().expect("policy");
+        let app_policy = ltor_core::load_default_policy().expect("app policy");
         let tor_runtime = NativeTorRuntimeSummary::from_current_env();
         let mut machine = crate::NativeEnforcementStateMachine::from_default_startup_placeholder()
             .expect("startup");
@@ -447,7 +486,14 @@ mod tests {
                 action_gate_before_start_page: true,
             });
         let cef_navigation = CefNavigationGateAdapter::from_action_gate(
+            adapter.clone(),
+            readiness.readiness_state.clone(),
+            false,
+        )
+        .build_summary();
+        let cef_download = CefDownloadGateAdapter::from_action_gate(
             adapter,
+            ltor_download_policy::DownloadPolicy::from_app_config(&app_policy.config),
             readiness.readiness_state.clone(),
             false,
         )
@@ -462,6 +508,7 @@ mod tests {
             &new_identity,
             &cef_start_page,
             &cef_navigation,
+            &cef_download,
         );
 
         let _ = fs::remove_file(path);
@@ -472,6 +519,10 @@ mod tests {
         assert!(!summary.browsing_locked);
         assert_eq!(
             summary.cef_navigation_sample_reason,
+            "cef_enforcement_placeholder"
+        );
+        assert_eq!(
+            summary.cef_download_sample_reason,
             "cef_enforcement_placeholder"
         );
     }

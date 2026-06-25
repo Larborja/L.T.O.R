@@ -17,6 +17,9 @@
 #include "ltor_desktop/action_gate_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
 #endif
+#ifdef LTOR_CEF_DOWNLOAD_GATE_WIRED
+#include "ltor_desktop/download_gate.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -189,6 +192,11 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   }
 #endif
 
+#ifdef LTOR_CEF_DOWNLOAD_GATE_WIRED
+  const auto download_gate_summary = action_gate_summary_from_config(config_);
+  ltor_desktop::print_sample_download_gate_decisions(std::cout, download_gate_summary);
+#endif
+
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
     shutdown_placeholder();
@@ -340,7 +348,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   std::cout << "  - before_navigation -> NavigationGate::on_before_browse_navigation_placeholder "
                "(future CefRequestHandler::OnBeforeBrowse)\n";
   std::cout << "  - before_resource_request -> future OnBeforeResourceLoad\n";
-  std::cout << "  - before_download -> future CefDownloadHandler::OnBeforeDownload\n";
+  std::cout << "  - before_download -> DownloadGate::on_before_download_placeholder "
+               "(future CefDownloadHandler::OnBeforeDownload)\n";
   std::cout << "  - on_new_identity_request -> native shell action gate adapter (not wired)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;

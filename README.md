@@ -39,6 +39,8 @@ Implemented now:
 - Local CEF first-window attempt path (opt-in via `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` when libcef is linked).
 - Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
 - CEF navigation action-gate adapter (`CefNavigationGateAdapter`) for future OnBeforeBrowse callbacks (CI-safe dry-run; no CEF headers in normal builds).
+- Placeholder download gate wiring from native shell / CEF runtime scaffold through hook stubs to the download policy / action gate adapter.
+- CEF download action-gate adapter (`CefDownloadGateAdapter`) for future OnBeforeDownload callbacks (CI-safe dry-run; no CEF headers in normal builds).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
@@ -52,6 +54,7 @@ Still placeholder:
 - Live Tor status updates from the process manager to the native shell and UI.
 - Real filesystem deletion, CEF storage clearing, or Tor control port circuit rotation for New Identity.
 - Real CEF navigation request interception (OnBeforeBrowse placeholder wired; runtime enforcement still incomplete).
+- Real CEF download request interception (OnBeforeDownload placeholder wired; runtime enforcement still incomplete).
 - Real CEF download handler and file writing.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
@@ -173,6 +176,7 @@ export LTOR_TOR_STATUS_PATH=build/local-tor-demo/tor_status_ready.json
 ```sh
 ./scripts/run-local-cef-demo.sh --check-only
 ./scripts/run-local-cef-demo.sh --navigation-check   # CI-safe CEF navigation gate dry-run
+./scripts/run-local-cef-demo.sh --download-check     # CI-safe CEF download gate dry-run
 ./scripts/run-local-cef-demo.sh --prepare-start-page   # CI-safe Tor-gated HTML
 ./scripts/run-local-cef-demo.sh --start-page           # generated static start page + run
 ./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md
