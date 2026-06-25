@@ -194,87 +194,62 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
   const auto& gate = config_.action_gate_summary;
   const auto cef_plan = build_cef_policy_enforcement_plan(config_);
 
-  output << config_.app_name << " native runtime scaffold " << config_.version << '\n';
-  output << "Target: Linux desktop first; macOS development compatible where practical.\n";
-  output << "Runtime phase: " << runtime_shell_phase_label(status_.phase) << '\n';
-  output << "Launch mode: " << runtime_launch_mode_label(status_.launch_mode) << '\n';
-  output << "Internal reason: " << status_.internal_reason_code << '\n';
-  output << "Status: " << status_.user_safe_message << '\n';
+  output << config_.app_name << " prototype status dashboard " << config_.version << '\n';
+  output << "Experimental prototype — does not guarantee anonymity.\n";
+  output << "Runtime phase: " << runtime_shell_phase_label(status_.phase)
+         << " · launch_mode: " << runtime_launch_mode_label(status_.launch_mode)
+         << " · placeholder_only: " << bool_label(status_.placeholder_only) << '\n';
   output << '\n';
 
-  output << "Bridge summaries:\n";
-  output << "  policy: "
-         << (policy.loaded_from_bridge ? "policy_summary.json" : "cpp_fallback_defaults")
-         << " (security=" << policy.security_level << ", tor_required="
-         << bool_label(policy.tor_required) << ")\n";
-  output << "  tor: "
-         << (tor.loaded_from_bridge ? "tor_status.json" : "cpp_fallback_defaults") << " ("
-         << tor_status_display_label(tor) << ", can_browse=" << bool_label(tor.can_browse)
-         << ")\n";
-  output << "  tor runtime plan: "
-         << (tor_runtime.loaded_from_bridge ? "tor_runtime_summary.json"
-                                            : "cpp_fallback_defaults")
-         << " (" << tor_runtime_display_label(tor_runtime) << ", reason="
+  output << "== Tor & browsing ==\n";
+  output << "  Tor lifecycle: " << tor_status_display_label(tor) << " (can_browse="
+         << bool_label(tor.can_browse) << ")\n";
+  output << "  Tor message: " << tor.user_safe_message << '\n';
+  output << "  Tor runtime planning: " << tor_runtime_display_label(tor_runtime) << " ("
          << tor_runtime.internal_reason_code << ")\n";
-  output << "  start page: "
-         << (start_page.loaded_from_bridge ? "start_page_summary.json"
-                                           : "cpp_fallback_defaults")
-         << " (" << start_page_display_label(start_page) << ", reason="
-         << start_page.internal_reason_code << ", locked="
-         << bool_label(start_page.browsing_locked) << ")\n";
-  output << "  enforcement: "
-         << (enforcement.loaded_from_bridge ? "enforcement_state.json"
-                                            : "cpp_fallback_defaults")
-         << " (" << enforcement_state_display_label(enforcement) << ")\n";
-  output << "  action gate: "
-         << (gate.loaded_from_bridge ? "action_gate_summary.json" : "cpp_fallback_defaults")
-         << " (placeholder_only=" << bool_label(gate.placeholder_only) << ")\n";
-  output << "  CEF hook stubs: " << planned_cef_hook_interfaces().size()
-         << " planned boundaries (not wired)\n";
+  output << "  Browsing: "
+         << (start_page.browsing_locked ? "locked" : "ready_placeholder") << " — "
+         << start_page.user_facing_title << '\n';
+  output << "  Start page reason: " << start_page.internal_reason_code << '\n';
+  output << "  Start page: " << start_page.user_facing_message << '\n';
+  output << "  Next safe actions: " << start_page.primary_action_label << " · "
+         << start_page.secondary_action_label << '\n';
   output << '\n';
 
-  output << "Runtime flags:\n";
+  output << "== Policy & enforcement ==\n";
+  output << "  Security level: " << policy.security_level << " (tor_required="
+         << bool_label(policy.tor_required) << ")\n";
+  output << "  Enforcement: " << enforcement_state_display_label(enforcement) << '\n';
+  output << "  Action gate sample (https://example.com): "
+         << gate.sample_navigation_https_decision << " ("
+         << gate.sample_navigation_https_reason << ")\n";
+  output << "  Action gate file URL sample: " << gate.sample_navigation_file_decision
+         << " (" << gate.sample_navigation_file_reason << ")\n";
+  output << '\n';
+
+  output << "== CEF runtime ==\n";
+  output << "  cef_runtime_active: " << bool_label(status_.cef_runtime_active) << '\n';
+  output << "  cef_runtime_required: " << bool_label(status_.cef_runtime_required) << '\n';
+  output << "  CEF enforcement: "
+         << (cef_plan.enforcement_active ? "active" : "not active yet") << '\n';
+  output << "  CEF hook stubs planned: " << planned_cef_hook_interfaces().size() << '\n';
+  if (config_.cef_sdk_configured) {
+    output << "  CEF SDK path configured (CefInitialize not wired).\n";
+  } else {
+    output << "  CEF SDK not configured. Placeholder shell runs without Chromium.\n";
+  }
+  output << '\n';
+
+  output << "== Readiness ==\n";
   output << "  policy_loaded: " << bool_label(status_.policy_loaded) << '\n';
   output << "  enforcement_loaded: " << bool_label(status_.enforcement_loaded) << '\n';
   output << "  action_gate_loaded: " << bool_label(status_.action_gate_loaded) << '\n';
-  output << "  cef_hooks_available: " << bool_label(status_.cef_hooks_available) << '\n';
   output << "  tor_runtime_required: " << bool_label(status_.tor_runtime_required) << '\n';
-  output << "  cef_runtime_required: " << bool_label(status_.cef_runtime_required) << '\n';
-  output << "  cef_runtime_active: " << bool_label(status_.cef_runtime_active) << '\n';
   output << "  can_open_real_browser_window: "
          << bool_label(status_.can_open_real_browser_window) << '\n';
-  output << "  placeholder_only: " << bool_label(status_.placeholder_only) << '\n';
+  output << "  Privacy note: " << policy.privacy_disclaimer << '\n';
   output << '\n';
 
-  output << "CEF integration point: real CEF runtime is not active yet.\n";
-  if (config_.cef_sdk_configured) {
-    output << "CEF SDK path configured: " << config_.cef_root
-           << " (CefInitialize wiring not implemented).\n";
-  } else {
-    output << "CEF SDK path not configured. Placeholder shell runs without Chromium.\n";
-  }
-  output << "CEF enforcement plan: " << cef_plan.hooks.size()
-         << " planned hooks, enforcement_active="
-         << bool_label(cef_plan.enforcement_active) << '\n';
-
-  if (status_.tor_runtime_required) {
-    output << "Tor runtime: pending — " << tor.user_safe_message << '\n';
-    output << "Tor runtime planning: " << tor_runtime_display_label(tor_runtime) << " ("
-           << tor_runtime.internal_reason_code << ") — " << tor_runtime.user_safe_message
-           << '\n';
-    output << "Start page: " << start_page.user_facing_title << " — "
-           << start_page.user_facing_message << '\n';
-    output << "Next safe actions: " << start_page.primary_action_label << " · "
-           << start_page.secondary_action_label << '\n';
-    output << "Browsing locked until Tor bootstrap completes in a future runtime build.\n";
-  } else {
-    output << "Tor runtime: not required for placeholder lifecycle in this build.\n";
-  }
-
-  output << "Browser window: placeholder only (no real Chromium view).\n";
-  output << "Privacy note: " << policy.privacy_disclaimer << '\n';
-  output << "L.T.O.R is not fully enforcing browser privacy in this placeholder build.\n";
-  output << '\n';
   print_sample_navigation_gate_decisions(output, gate);
 }
 

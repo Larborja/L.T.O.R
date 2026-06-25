@@ -91,10 +91,12 @@ docs/
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
+  visible-prototype.md
 scripts/
   check-ui.sh
   check-rust.sh
   check-native-placeholder.sh
+  run-visible-shell-demo.sh
   check-all.sh
 tests/
 ```
@@ -116,7 +118,10 @@ Individual checks:
 ./scripts/check-ui.sh                  # Node.js + npm required
 ./scripts/check-rust.sh                # cargo required (uses rust-toolchain.toml)
 ./scripts/check-native-placeholder.sh  # CMake or C++ compiler required
+./scripts/run-visible-shell-demo.sh    # optional: prints native status dashboard
 ```
+
+The React UI and native placeholder shell both expose a **prototype status dashboard** (Tor lifecycle, runtime planning, browsing lock, policy defaults, action gate samples, CEF runtime inactive, readiness checklist). See `docs/visible-prototype.md`.
 
 Scripts do not install system packages, do not require CEF, and do not require Tor. A healthy full checkout should pass all three checks when Rust, Node.js, and CMake (or a C++ compiler) are installed.
 
@@ -472,6 +477,7 @@ Manual equivalents:
 ./scripts/check-ui.sh
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
+./scripts/run-visible-shell-demo.sh   # optional native dashboard demo
 ```
 
 Or run commands directly:
