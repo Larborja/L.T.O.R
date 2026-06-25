@@ -60,6 +60,10 @@ name = "ltor-cef-proxy-demo"
 path = "src/bin/cef_proxy_demo.rs"
 
 [[bin]]
+name = "ltor-storage-isolation-demo"
+path = "src/bin/storage_isolation_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 
@@ -88,6 +92,7 @@ ltor-core = { path = "../ltor-core" }
 ltor-download-policy = { path = "../ltor-download-policy" }
 ltor-navigation-policy = { path = "../ltor-navigation-policy" }
 ltor-session = { path = "../ltor-session" }
+ltor-storage-policy = { path = "../ltor-storage-policy" }
 ltor-tor = { path = "../ltor-tor" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

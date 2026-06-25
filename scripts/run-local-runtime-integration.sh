@@ -88,6 +88,10 @@ validate_report() {
     "cef_proxy_settings_available: true" \
     "cef_proxy_mode: tor_socks_planned (proxy_not_configured)" \
     "cef_proxy_clearnet_fallback_allowed: false" \
+    "storage_isolation_available: true" \
+    "storage_mode: ephemeral_session" \
+    "storage_secure_deletion_claimed: false" \
+    "storage_new_identity_cleanup_available: true" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \

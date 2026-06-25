@@ -29,6 +29,9 @@
 #ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
 #include "ltor_cef/cef_proxy_settings.hpp"
 #endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+#include "ltor_cef/cef_storage_settings.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -227,6 +230,14 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
   print_tor_proxy_settings_report(std::cout, proxy_summary);
 #endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+  const CefStorageBuildInput storage_input{
+      "ltor-session-placeholder",
+      config_.session_wipe_in_progress,
+  };
+  const auto storage_summary = build_storage_settings_summary(storage_input);
+  print_storage_settings_report(std::cout, storage_summary);
+#endif
 
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
@@ -388,6 +399,7 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   std::cout << "  - before_external_protocol -> ProtocolGate::on_before_external_protocol_placeholder "
                "(future CefRequestHandler::OnProtocolExecution)\n";
   std::cout << "  - proxy_settings -> CefTorProxySettings (future CefInitialize proxy flags)\n";
+  std::cout << "  - storage_settings -> CefStorageSettings (future CefInitialize user-data/cache flags)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;
   return true;
@@ -487,6 +499,28 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.proxy_socks_endpoint = "127.0.0.1:9050";
   summary.proxy_clearnet_fallback_allowed = false;
 #endif
+#ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+  const CefStorageBuildInput storage_input{
+      "ltor-session-placeholder",
+      config_.session_wipe_in_progress,
+  };
+  const auto storage_summary = build_storage_settings_summary(storage_input);
+  summary.storage_mode = cef_storage_isolation_mode_label(storage_summary.storage_mode);
+  summary.storage_profile_path_label = storage_summary.profile_root_path_label;
+  summary.storage_cache_path_label = storage_summary.cache_path_label;
+  summary.persist_session_cookies = storage_summary.persist_session_cookies;
+  summary.download_metadata_persistence = storage_summary.download_metadata_persistence;
+  summary.storage_secure_deletion_claimed = storage_summary.secure_deletion_claimed;
+#else
+  summary.storage_mode = "ephemeral_session";
+  summary.storage_profile_path_label =
+      "build/local-cef-demo/sessions/ltor-session-placeholder/profile";
+  summary.storage_cache_path_label =
+      "build/local-cef-demo/sessions/ltor-session-placeholder/cache";
+  summary.persist_session_cookies = false;
+  summary.download_metadata_persistence = false;
+  summary.storage_secure_deletion_claimed = false;
+#endif
   summary.start_page_gate = evaluate_action_gate_before_navigation(
       config_.resolved_start_page_target.empty() ? config_.start_page_url
                                                  : config_.resolved_start_page_target);
@@ -554,6 +588,15 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  proxy_socks_endpoint: " << summary.proxy_socks_endpoint << '\n';
   output << "  clearnet_fallback_allowed: "
          << (summary.proxy_clearnet_fallback_allowed ? "true" : "false") << '\n';
+  output << "  storage_mode: " << summary.storage_mode << '\n';
+  output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
+  output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
+  output << "  persist_session_cookies: "
+         << (summary.persist_session_cookies ? "true" : "false") << '\n';
+  output << "  download_metadata_persistence: "
+         << (summary.download_metadata_persistence ? "true" : "false") << '\n';
+  output << "  storage_secure_deletion_claimed: "
+         << (summary.storage_secure_deletion_claimed ? "true" : "false") << '\n';
   output << "  Privacy note: experimental prototype — does not guarantee anonymity.\n";
   output << "  Future runtime enforcement: see docs/cef-enforcement-plan.md\n";
 }

@@ -178,6 +178,7 @@ dependencies = [
  "ltor-download-policy",
  "ltor-navigation-policy",
  "ltor-session",
+ "ltor-storage-policy",
  "ltor-tor",
  "serde",
  "serde_json",

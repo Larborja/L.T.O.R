@@ -4,8 +4,8 @@ use crate::{
     wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter,
     CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, CefTorProxyAdapter,
     NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
-    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary,
-    APP_NAME,
+    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary,
+    StorageIsolationAdapter, TorReadinessSummary, APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -84,6 +84,18 @@ pub struct RuntimeIntegrationSummary {
     pub cef_proxy_socks_endpoint: String,
     #[serde(default)]
     pub cef_proxy_clearnet_fallback_allowed: bool,
+    #[serde(default)]
+    pub storage_isolation_available: bool,
+    #[serde(default)]
+    pub storage_mode: String,
+    #[serde(default)]
+    pub storage_profile_path_label: String,
+    #[serde(default)]
+    pub storage_download_metadata_policy: String,
+    #[serde(default)]
+    pub storage_secure_deletion_claimed: bool,
+    #[serde(default)]
+    pub storage_new_identity_cleanup_available: bool,
     pub cef_sdk_layout_valid: bool,
     pub cef_start_page_source: String,
     pub cef_start_page_load_mode: String,
@@ -219,6 +231,31 @@ impl RuntimeIntegrationSummary {
                 }
             });
 
+        let storage_isolation = StorageIsolationAdapter::default_placeholder_summary()
+            .unwrap_or_else(|_| crate::StorageIsolationSummary {
+                storage_mode: "ephemeral_session".to_string(),
+                profile_root_path_label: "build/local-storage-demo/sessions/placeholder/profile"
+                    .to_string(),
+                cache_path_label: "build/local-storage-demo/sessions/placeholder/cache".to_string(),
+                cookies_storage_policy: "session_only_not_persisted".to_string(),
+                local_storage_policy: "ephemeral_not_persisted".to_string(),
+                history_policy: "not_persisted".to_string(),
+                download_metadata_policy: "not_persisted".to_string(),
+                session_resume_policy: "session_only_disabled".to_string(),
+                new_identity_cleanup_available: true,
+                cleanup_method: crate::CLEANUP_METHOD_BEST_EFFORT.to_string(),
+                secure_deletion_claimed: false,
+                persistent_storage_disabled: true,
+                placeholder_only: true,
+                session_wipe_in_progress: false,
+                user_data_path_label: "build/local-storage-demo/sessions/placeholder/profile"
+                    .to_string(),
+                persist_session_cookies: false,
+                persist_user_preferences: false,
+                download_metadata_persistence: false,
+                new_identity_planned_steps: Vec::new(),
+            });
+
         Ok(Self::from_components(
             &policy,
             &readiness,
@@ -233,6 +270,7 @@ impl RuntimeIntegrationSummary {
             &cef_permission,
             &cef_protocol,
             &cef_tor_proxy,
+            &storage_isolation,
         ))
     }
 
@@ -250,6 +288,7 @@ impl RuntimeIntegrationSummary {
         cef_permission: &crate::CefPermissionGateSummary,
         cef_protocol: &crate::CefProtocolGateSummary,
         cef_tor_proxy: &crate::CefTorProxySummary,
+        storage_isolation: &crate::StorageIsolationSummary,
     ) -> Self {
         Self {
             project_name: APP_NAME.to_string(),
@@ -301,6 +340,13 @@ impl RuntimeIntegrationSummary {
             cef_proxy_reason_code: cef_tor_proxy.reason_code.clone(),
             cef_proxy_socks_endpoint: cef_tor_proxy.socks_endpoint.clone(),
             cef_proxy_clearnet_fallback_allowed: cef_tor_proxy.clearnet_fallback_allowed,
+            storage_isolation_available: true,
+            storage_mode: storage_isolation.storage_mode.clone(),
+            storage_profile_path_label: storage_isolation.profile_root_path_label.clone(),
+            storage_download_metadata_policy: storage_isolation.download_metadata_policy.clone(),
+            storage_secure_deletion_claimed: storage_isolation.secure_deletion_claimed,
+            storage_new_identity_cleanup_available: storage_isolation
+                .new_identity_cleanup_available,
             cef_sdk_layout_valid: false,
             cef_start_page_source: cef_start_page.source.as_str().to_string(),
             cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
@@ -463,6 +509,27 @@ impl RuntimeIntegrationSummary {
             self.cef_proxy_clearnet_fallback_allowed
         ));
         output.push_str(&format!(
+            "  storage_isolation_available: {}\n",
+            self.storage_isolation_available
+        ));
+        output.push_str(&format!("  storage_mode: {}\n", self.storage_mode));
+        output.push_str(&format!(
+            "  storage_profile_path_label: {}\n",
+            self.storage_profile_path_label
+        ));
+        output.push_str(&format!(
+            "  storage_download_metadata_policy: {}\n",
+            self.storage_download_metadata_policy
+        ));
+        output.push_str(&format!(
+            "  storage_secure_deletion_claimed: {}\n",
+            self.storage_secure_deletion_claimed
+        ));
+        output.push_str(&format!(
+            "  storage_new_identity_cleanup_available: {}\n",
+            self.storage_new_identity_cleanup_available
+        ));
+        output.push_str(&format!(
             "  cef_sdk_layout_valid: {}\n",
             self.cef_sdk_layout_valid
         ));
@@ -551,6 +618,9 @@ mod tests {
         assert_eq!(summary.cef_proxy_mode, "tor_socks_planned");
         assert!(!summary.cef_proxy_clearnet_fallback_allowed);
         assert_eq!(summary.cef_proxy_reason_code, "proxy_not_configured");
+        assert_eq!(summary.storage_mode, "ephemeral_session");
+        assert!(!summary.storage_secure_deletion_claimed);
+        assert!(summary.storage_new_identity_cleanup_available);
     }
 
     #[test]
@@ -659,6 +729,8 @@ mod tests {
             &tor_runtime,
         )
         .build_summary();
+        let storage_isolation =
+            StorageIsolationAdapter::default_placeholder_summary().expect("storage summary");
         let summary = RuntimeIntegrationSummary::from_components(
             &policy,
             &readiness,
@@ -673,6 +745,7 @@ mod tests {
             &cef_permission,
             &cef_protocol,
             &cef_tor_proxy,
+            &storage_isolation,
         );
 
         let _ = fs::remove_file(path);

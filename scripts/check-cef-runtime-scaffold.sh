@@ -39,8 +39,11 @@ crates/ltor-native-bridge/src/cef_download_gate.rs
 crates/ltor-native-bridge/src/cef_permission_gate.rs
 crates/ltor-native-bridge/src/cef_protocol_gate.rs
 crates/ltor-native-bridge/src/cef_tor_proxy.rs
+crates/ltor-native-bridge/src/storage_isolation.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
+apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
 apps/desktop/native/include/ltor_desktop/permission_gate.hpp
@@ -152,8 +155,23 @@ if ! grep -q "ltor-cef-proxy-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml";
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_STORAGE_SETTINGS_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing storage settings wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-storage-isolation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-storage-isolation-demo binary." >&2
+  exit 1
+fi
+
 if ! grep -q "clearnet_fallback_allowed" "$ROOT/crates/ltor-native-bridge/src/cef_tor_proxy.rs"; then
   echo "error: CEF Tor proxy scaffold missing clearnet_fallback_allowed field." >&2
+  exit 1
+fi
+
+if ! grep -q "secure_deletion_claimed" "$ROOT/crates/ltor-native-bridge/src/storage_isolation.rs"; then
+  echo "error: storage isolation scaffold missing secure_deletion_claimed field." >&2
   exit 1
 fi
 
@@ -291,7 +309,9 @@ for pattern in \
   "start_page_source:" \
   "start_page_load_mode:" \
   "proxy_mode: tor_socks_planned" \
-  "clearnet_fallback_allowed: false"
+  "clearnet_fallback_allowed: false" \
+  "storage_mode: ephemeral_session" \
+  "storage_secure_deletion_claimed: false"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2
