@@ -36,6 +36,7 @@ ltor-core -> shared config, policy, and errors
 ltor-tor -> Tor lifecycle and SOCKS proxy model
 ltor-network-policy -> Tor-only routing policy
 ltor-navigation-policy -> navigation allow/block/defer decisions
+ltor-download-policy -> download allow/block/defer decisions and metadata rules
 ltor-storage-policy -> ephemeral profile and wipe model
 ltor-fingerprint-policy -> planned fingerprint controls
 ltor-tracker-policy -> planned tracker and content blocking controls
@@ -347,6 +348,32 @@ Still placeholder:
 - site-isolation context binding during navigation
 - download manager handoff
 - external scheme user-confirmation UI
+
+## Download Policy
+
+```text
+DownloadRequest + DownloadContext
+  -> DownloadPolicy::evaluate()
+  -> DownloadDecision (Allow | Block | DeferUntilTorReady | WarnThenAllow | RequireUserConfirmation)
+  -> future CEF download handler
+  -> user-chosen destination may retain completed file
+  -> partial metadata and partial files wiped on New Identity / close
+```
+
+Default privacy behavior:
+
+- downloads deferred until Tor is Ready
+- no persistent download metadata, referrers, cookies, headers, or resume tokens
+- resume mode `SameSessionOnly` by default; `CrossSessionOptIn` is explicit opt-in only
+- partial-download tracking included in New Identity and close wipe plans
+- navigation policy hands off `is_download_placeholder` requests to download policy evaluation
+
+Still placeholder:
+
+- real CEF download handler and filesystem writes
+- malware/phishing scanning integration
+- download history UI
+- cross-session resume UX
 
 ## Storage Lifecycle
 

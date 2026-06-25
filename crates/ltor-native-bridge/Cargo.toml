@@ -23,8 +23,13 @@ path = "src/bin/generate_new_identity_summary.rs"
 name = "ltor-navigation-summary"
 path = "src/bin/generate_navigation_summary.rs"
 
+[[bin]]
+name = "ltor-download-summary"
+path = "src/bin/generate_download_summary.rs"
+
 [dependencies]
 ltor-core = { path = "../ltor-core" }
+ltor-download-policy = { path = "../ltor-download-policy" }
 ltor-navigation-policy = { path = "../ltor-navigation-policy" }
 ltor-session = { path = "../ltor-session" }
 ltor-tor = { path = "../ltor-tor" }

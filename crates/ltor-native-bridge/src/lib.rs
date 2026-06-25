@@ -1,3 +1,4 @@
+mod download;
 mod navigation;
 mod new_identity;
 mod tor_status;
@@ -12,6 +13,10 @@ use ltor_core::{
 };
 use serde::{Deserialize, Serialize};
 
+pub use download::{
+    NativeDownloadBridge, NativeDownloadDecisionSummary, NativeDownloadFfiPlaceholder,
+    DEFAULT_DOWNLOAD_POLICY_RELATIVE_PATH,
+};
 pub use navigation::{
     NativeNavigationBridge, NativeNavigationDecisionSummary, NativeNavigationFfiPlaceholder,
     DEFAULT_NAVIGATION_POLICY_RELATIVE_PATH,
@@ -212,6 +217,7 @@ pub enum NativeBridgeError {
     UnsafeSummaryValue { field: &'static str, reason: String },
     Session { reason: String },
     Navigation { reason: String },
+    Download { reason: String },
 }
 
 impl NativeBridgeError {
@@ -257,6 +263,12 @@ impl NativeBridgeError {
             reason: reason.into(),
         }
     }
+
+    fn download(reason: impl Into<String>) -> Self {
+        Self::Download {
+            reason: reason.into(),
+        }
+    }
 }
 
 impl Display for NativeBridgeError {
@@ -278,6 +290,7 @@ impl Display for NativeBridgeError {
             }
             Self::Session { reason } => write!(formatter, "session bridge error: {reason}"),
             Self::Navigation { reason } => write!(formatter, "navigation bridge error: {reason}"),
+            Self::Download { reason } => write!(formatter, "download bridge error: {reason}"),
         }
     }
 }
