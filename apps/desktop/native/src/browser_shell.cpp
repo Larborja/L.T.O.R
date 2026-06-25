@@ -1,6 +1,7 @@
 #include "ltor_desktop/browser_shell.hpp"
 
 #include "ltor_desktop/download_bridge.hpp"
+#include "ltor_desktop/navigation_gate.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -86,25 +87,32 @@ bool BrowserShell::navigate(const std::string& url) {
     return false;
   }
 
-  const NavigationEvaluationInput input{
-      config_.tor_status_summary.can_browse,
-      new_identity_wipe_in_progress_,
-  };
-  const auto decision = evaluate_navigation_policy(url, input);
+  ActionGateSummary gate_summary = config_.action_gate_summary;
+  gate_summary.tor_can_browse = config_.tor_status_summary.can_browse;
+  gate_summary.session_wipe_in_progress = new_identity_wipe_in_progress_;
 
-  std::cout << "Navigation policy decision: " << decision.decision << '\n';
-  if (!decision.block_reason.empty()) {
-    std::cout << "Navigation block reason: " << decision.block_reason << '\n';
-  }
-  std::cout << "Navigation message: " << decision.user_safe_message << '\n';
+  const NavigationGate navigation_gate(gate_summary);
+  const bool startup_navigation = url == config_.default_url;
+  const NavigationGateDecision decision =
+      startup_navigation ? navigation_gate.handle_start_page_navigation_placeholder(url)
+                         : navigation_gate.handle_address_bar_navigation_placeholder(url);
 
-  if (!navigation_is_permitted(decision) && decision.decision != "defer") {
+  std::cout << "Navigation gate decision: " << cef_hook_decision_label(decision.decision)
+            << " (" << decision.reason_code << ")\n";
+  std::cout << "Navigation gate message: " << decision.user_safe_message << '\n';
+
+  if (decision.decision == CefHookDecision::Block) {
     std::cerr << decision.user_safe_message << '\n';
     return false;
   }
 
-  if (decision.decision == "defer") {
-    std::cout << "Navigation deferred by policy placeholder.\n";
+  if (decision.decision == CefHookDecision::Defer) {
+    std::cout << "Navigation deferred by placeholder action gate.\n";
+    return false;
+  }
+
+  if (decision.decision == CefHookDecision::RequireUserConfirmation) {
+    std::cout << "Navigation requires future user confirmation placeholder.\n";
     return false;
   }
 

@@ -23,6 +23,8 @@ apps/desktop/cef/src/cef_browser_runtime.cpp
 apps/desktop/cef/src/cef_browser_runtime_local.cpp
 apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
+apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
+apps/desktop/native/src/navigation_gate.cpp
 "
 
 missing=0
@@ -46,6 +48,11 @@ fi
 
 if ! grep -q "ltor-cef-runtime" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
   echo "error: apps/desktop/cef/CMakeLists.txt missing ltor-cef-runtime target." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_NAVIGATION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing navigation gate wiring define." >&2
   exit 1
 fi
 

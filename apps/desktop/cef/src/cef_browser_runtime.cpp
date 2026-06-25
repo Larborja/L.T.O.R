@@ -6,7 +6,47 @@
 #define LTOR_CEF_ROOT_PATH ""
 #endif
 
+#ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
+#include "ltor_desktop/action_gate_bridge.hpp"
+#include "ltor_desktop/navigation_gate.hpp"
+#endif
+
 namespace ltor_cef {
+
+namespace {
+
+#ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
+ltor_desktop::ActionGateSummary action_gate_summary_from_config(
+    const CefBrowserRuntimeConfig& config) {
+  ltor_desktop::ActionGateSummary summary = ltor_desktop::default_action_gate_summary();
+  summary.policy_loaded = true;
+  summary.tor_can_browse = config.tor_can_browse;
+  summary.session_wipe_in_progress = config.session_wipe_in_progress;
+  summary.sample_navigation_https_decision = "defer";
+  summary.sample_navigation_https_reason =
+      config.tor_can_browse ? "cef_enforcement_placeholder" : "tor_not_ready";
+  summary.sample_navigation_file_decision =
+      config.tor_can_browse ? "block" : "defer";
+  summary.sample_navigation_file_reason =
+      config.tor_can_browse ? "file_url_blocked" : "tor_not_ready";
+  return summary;
+}
+
+NavigationGatePlaceholderResult from_navigation_gate_decision(
+    const ltor_desktop::NavigationGateDecision& decision) {
+  return NavigationGatePlaceholderResult{
+      decision.decision == ltor_desktop::CefHookDecision::Allow,
+      decision.decision == ltor_desktop::CefHookDecision::Defer,
+      decision.decision == ltor_desktop::CefHookDecision::Block,
+      decision.reason_code,
+      decision.user_safe_message,
+      decision.placeholder_only,
+      decision.tor_readiness_required,
+  };
+}
+#endif
+
+}  // namespace
 
 const char* cef_browser_runtime_phase_label(CefBrowserRuntimePhase phase) {
   switch (phase) {
@@ -75,9 +115,8 @@ int CefBrowserRuntime::run() {
 
   phase_ = CefBrowserRuntimePhase::TorGatePlaceholder;
   if (!tor_gate_allows_loading()) {
-    std::cout << "Tor gate placeholder: browsing locked until Tor is ready.\n";
-    shutdown_placeholder();
-    return 4;
+    std::cout << "Tor gate placeholder: general browsing locked until Tor is ready.\n";
+    std::cout << "Internal start pages may still pass the navigation gate placeholder.\n";
   }
 
   if (!connect_hook_interface_placeholder()) {
@@ -86,6 +125,27 @@ int CefBrowserRuntime::run() {
     return 5;
   }
 
+#ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
+  const auto gate_summary = action_gate_summary_from_config(config_);
+  const ltor_desktop::NavigationGate navigation_gate(gate_summary);
+  ltor_desktop::print_sample_navigation_gate_decisions(std::cout, gate_summary);
+
+  const auto gate_decision =
+      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+  std::cout << "Navigation gate (start page): "
+            << ltor_desktop::cef_hook_decision_label(gate_decision.decision) << " ("
+            << gate_decision.reason_code << ") — " << gate_decision.user_safe_message << '\n';
+
+  if (gate_decision.decision == ltor_desktop::CefHookDecision::Block) {
+    shutdown_placeholder();
+    return 6;
+  }
+
+  if (gate_decision.decision == ltor_desktop::CefHookDecision::Defer) {
+    shutdown_placeholder();
+    return 4;
+  }
+#else
   const auto gate = evaluate_action_gate_before_navigation(config_.start_page_url);
   std::cout << "Action gate placeholder (before navigation): "
             << gate.reason_code << " — " << gate.user_safe_message << '\n';
@@ -94,6 +154,7 @@ int CefBrowserRuntime::run() {
     shutdown_placeholder();
     return 6;
   }
+#endif
 
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
@@ -147,6 +208,12 @@ bool CefBrowserRuntime::tor_gate_allows_loading() const {
 
 NavigationGatePlaceholderResult CefBrowserRuntime::evaluate_action_gate_before_navigation(
     const std::string& url) const {
+#ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
+  const ltor_desktop::NavigationGate navigation_gate(action_gate_summary_from_config(config_));
+  return from_navigation_gate_decision(
+      navigation_gate.handle_address_bar_navigation_placeholder(url));
+#endif
+
   NavigationGatePlaceholderResult result{
       false,
       false,

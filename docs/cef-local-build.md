@@ -144,6 +144,7 @@ Future (basic CEF browser window)
 
 Future (policy enforcement)
   -> wire CefActionGateHookAdapter into real CEF callbacks
+  -> placeholder navigation gate already routes shell requests through hook stubs
   -> Tor SOCKS proxy, storage partitions, fingerprint switches
   -> see docs/cef-enforcement-plan.md
 ```

@@ -3,6 +3,7 @@
 #include "ltor_desktop/cef_hook_interfaces.hpp"
 #include "ltor_desktop/cef_policy_enforcement.hpp"
 #include "ltor_desktop/enforcement_state_bridge.hpp"
+#include "ltor_desktop/navigation_gate.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 
 #include <iostream>
@@ -251,6 +252,8 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
   output << "Browser window: placeholder only (no real Chromium view).\n";
   output << "Privacy note: " << policy.privacy_disclaimer << '\n';
   output << "L.T.O.R is not fully enforcing browser privacy in this placeholder build.\n";
+  output << '\n';
+  print_sample_navigation_gate_decisions(output, gate);
 }
 
 }  // namespace ltor_desktop
