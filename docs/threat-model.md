@@ -8,7 +8,7 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Personal browsing history, cookies, cache, saved passwords, autofill data, and other local browsing residue.
 - Session linkage across browsing sessions when wipe-on-close and New Identity behavior are correctly implemented.
 - Accidental direct network access outside the configured Tor SOCKS proxy.
-- Browser-exposed surfaces that commonly contribute to fingerprinting, including WebRTC, WebGL, canvas, audio, fonts, timezone, language, and window dimensions.
+- Browser-exposed surfaces that commonly contribute to fingerprinting, including WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen and window dimensions, hardware concurrency, device memory, media devices, permissions API responses, battery status APIs, and other navigator properties.
 
 ## Adversaries Considered
 
@@ -26,6 +26,7 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Wipe-on-close cleanup for cookies, cache, history, IndexedDB, service workers, and other persistent web storage.
 - New Identity behavior that clears active session state and requests a new Tor circuit when the Tor control integration exists.
 - Policy files that make privacy-sensitive defaults explicit and testable.
+- A fingerprint policy model with Standard, Safer, and Safest protection levels that aims to keep users in a common low-entropy cohort.
 - Leak-test documentation for DNS, WebRTC, proxy bypass, storage persistence, and fingerprinting.
 
 ## Protections Out Of Scope
@@ -51,5 +52,6 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - L.T.O.R is a research browser and may contain bugs that leak identifying information.
 - Tor routing must be tested continuously; a UI indicator is not proof that traffic is routed through Tor.
 - Browser fingerprinting is difficult to prevent. Reducing fingerprinting surface is not the same as eliminating fingerprintability.
+- Fingerprint policy defaults reduce some identifying browser APIs, but they do not guarantee anonymity against all adversaries.
 - Installing extensions, changing proxy settings, enabling WebRTC, or persisting profiles can weaken the privacy model.
 - For high-risk real-world anonymity needs, use Tor Browser and follow Tor Project guidance.

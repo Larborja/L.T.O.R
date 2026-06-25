@@ -20,6 +20,9 @@ pub const DEFAULT_PERSIST_CRASH_REPORTS: bool = false;
 pub const DEFAULT_SAVE_PASSWORDS: bool = false;
 pub const DEFAULT_AUTOFILL_ENABLED: bool = false;
 pub const DEFAULT_WEBRTC_ENABLED: bool = false;
+pub const DEFAULT_FINGERPRINT_PROTECTION_LEVEL: &str = "standard";
+pub const DEFAULT_NORMALIZED_TIMEZONE: &str = "UTC";
+pub const DEFAULT_NORMALIZED_LANGUAGE: &str = "en-US";
 pub const DEFAULT_TELEMETRY_ENABLED: bool = false;
 pub const DEFAULT_EXTENSIONS_ENABLED: bool = false;
 pub const DEFAULT_WIPE_ON_CLOSE: bool = true;
@@ -44,6 +47,7 @@ pub struct AppConfig {
     pub save_passwords: bool,
     pub autofill_enabled: bool,
     pub webrtc_enabled: bool,
+    pub fingerprint_protection_level: String,
     pub telemetry_enabled: bool,
     pub extensions_enabled: bool,
     pub wipe_on_close: bool,
@@ -70,6 +74,7 @@ impl AppConfig {
             save_passwords: DEFAULT_SAVE_PASSWORDS,
             autofill_enabled: DEFAULT_AUTOFILL_ENABLED,
             webrtc_enabled: DEFAULT_WEBRTC_ENABLED,
+            fingerprint_protection_level: DEFAULT_FINGERPRINT_PROTECTION_LEVEL.to_string(),
             telemetry_enabled: DEFAULT_TELEMETRY_ENABLED,
             extensions_enabled: DEFAULT_EXTENSIONS_ENABLED,
             wipe_on_close: DEFAULT_WIPE_ON_CLOSE,

@@ -10,9 +10,10 @@ pub use config::{
     DEFAULT_PERSIST_HISTORY, DEFAULT_PERSIST_INDEXED_DB, DEFAULT_PERSIST_LOCAL_STORAGE,
     DEFAULT_PERSIST_PARTIAL_DOWNLOAD_TRACKING,
     DEFAULT_PERSIST_SERVICE_WORKERS, DEFAULT_PERSIST_SITE_PERMISSIONS, DEFAULT_SAVE_PASSWORDS,
-    DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS, DEFAULT_TELEMETRY_ENABLED, DEFAULT_TOR_REQUIRED,
-    DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT, DEFAULT_WEBRTC_ENABLED,
-    DEFAULT_WIPE_ON_CLOSE,
+    DEFAULT_FINGERPRINT_PROTECTION_LEVEL, DEFAULT_NORMALIZED_LANGUAGE,
+    DEFAULT_NORMALIZED_TIMEZONE, DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS,
+    DEFAULT_TELEMETRY_ENABLED, DEFAULT_TOR_REQUIRED, DEFAULT_TOR_SOCKS_HOST,
+    DEFAULT_TOR_SOCKS_PORT, DEFAULT_WEBRTC_ENABLED, DEFAULT_WIPE_ON_CLOSE,
 };
 pub use error::{LtorError, LtorResult};
 pub use policy::{load_default_policy, PolicyDocument, PolicyLoadRequest, PolicySource};
@@ -43,6 +44,10 @@ mod tests {
         assert!(!config.save_passwords);
         assert!(!config.autofill_enabled);
         assert!(!config.webrtc_enabled);
+        assert_eq!(
+            config.fingerprint_protection_level,
+            DEFAULT_FINGERPRINT_PROTECTION_LEVEL
+        );
         assert!(!config.telemetry_enabled);
         assert!(!config.extensions_enabled);
         assert!(config.wipe_on_close);

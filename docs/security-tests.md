@@ -147,12 +147,39 @@ Planned checks:
 
 ## Fingerprinting
 
-Goal: track fingerprinting surface changes and verify planned controls.
+Goal: track fingerprinting surface changes and verify planned controls after CEF integration exists.
+
+Implemented now in `ltor-fingerprint-policy`:
+
+- Policy model for `Standard`, `Safer`, and `Safest` protection levels.
+- Per-surface controls for WebRTC, WebGL, canvas, audio, timezone, language, user agent, fonts, screen size, window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
+- Default Standard policy disables WebRTC, restricts WebGL/canvas/audio/fonts, normalizes timezone to UTC and language to en-US, blocks media devices, and plans window letterboxing buckets.
+- `planned_controls()` summaries for future CEF wiring.
+- Unit tests for privacy-preserving defaults, level ordering, and the no-guaranteed-anonymity disclaimer.
+
+Still placeholder:
+
+- Real CEF/Chromium flag and API enforcement.
+- Automated browser-based fingerprint collection.
+- Cross-session stability comparisons against a live renderer.
 
 Planned checks:
 
+- WebRTC: confirm peer connection APIs stay disabled with default policy and that no local or public IP addresses leak when a leak-test page is loaded.
+- WebGL: confirm vendor/renderer strings and shader probes are constrained at Standard and blocked at Safer/Safest where policy requires it.
+- Canvas: confirm readback values are restricted or permission-gated and do not expose stable per-user noise patterns outside the intended cohort.
+- Audio: confirm AudioContext fingerprinting is restricted or blocked according to the active protection level.
+- Fonts: confirm font enumeration is limited to the common cohort set for the platform.
+- Timezone: confirm JavaScript and Intl APIs report the normalized UTC value by default.
+- Language: confirm `navigator.language`, `navigator.languages`, and `Accept-Language` align with the stable `en-US` default unless policy changes.
+- Screen and window size: confirm outer/inner window metrics and screen dimensions are bucketed or letterboxed instead of exposing exact monitor geometry.
+- Navigator properties: confirm high-entropy properties such as platform, plugins, and hardware values are normalized or restricted.
+- Media devices: confirm `enumerateDevices` is blocked unless an explicit future policy enables it.
+- Permissions API: confirm permission states are coarse and cohort-consistent.
+- Battery status: confirm Battery Status API exposure is disabled where Chromium still allows it.
+- Protection levels: confirm Safer and Safest never relax controls below Standard for any modeled surface.
+- Documentation: confirm the policy and docs state clearly that fingerprint resistance reduces risk but does not guarantee anonymity.
 - Capture baseline values for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, viewport, and screen metrics.
-- Confirm default policy disables or normalizes planned surfaces where implemented.
 - Compare repeated sessions for unwanted stable identifiers.
 - Document any remaining high-entropy surfaces rather than hiding them.
 
