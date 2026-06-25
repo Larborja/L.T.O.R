@@ -11,6 +11,7 @@ OUTPUT_ROOT="$ROOT/build/local-macos-alpha-package"
 APP_ROOT="$OUTPUT_ROOT/L.T.O.R.app"
 ZIP_PATH="$OUTPUT_ROOT/LTOR-local-macos-alpha.zip"
 LTOR_CEF_LAUNCHER_TEMPLATE="$ROOT/scripts/templates/macos/ltor-local-cef-launcher.sh"
+BRAND_DIR="$ROOT/assets/brand"
 
 usage() {
   cat <<EOF
@@ -70,8 +71,9 @@ Build steps (--build-app):
   4. Install Contents/Resources/ltor-local-cef-launcher.sh (local CEF path)
   5. Write Contents/Resources/README-LOCAL-ALPHA.txt
   6. Copy or generate Contents/Resources/start.html
-  7. Write CEF/Tor dependency notes (not bundled)
-  8. Write BUILD-NOTES.txt
+  7. Copy brand icon assets (ltor-icon-1024.png, favicon.png; optional ltor-icon.icns)
+  8. Write CEF/Tor dependency notes (not bundled)
+  9. Write BUILD-NOTES.txt
 
 Launcher behavior:
   - Attempts scripts/run-local-cef-demo.sh --start-page (local CEF runtime path)
@@ -127,6 +129,70 @@ ltor_install_cef_launcher() {
   chmod +x "$dest"
 }
 
+ltor_install_brand_assets() {
+  resources="$1"
+  installed=0
+
+  if [ -f "$BRAND_DIR/ltor-icon-1024.png" ]; then
+    cp "$BRAND_DIR/ltor-icon-1024.png" "$resources/ltor-icon-1024.png"
+    installed=1
+  fi
+  if [ -f "$BRAND_DIR/favicon.png" ]; then
+    cp "$BRAND_DIR/favicon.png" "$resources/favicon.png"
+    installed=1
+  fi
+  if [ -f "$BRAND_DIR/ltor-icon.icns" ]; then
+    cp "$BRAND_DIR/ltor-icon.icns" "$resources/ltor-icon.icns"
+    installed=1
+  fi
+
+  if [ "$installed" -eq 1 ]; then
+    echo "brand assets: copied from assets/brand/ (brand asset only; not a security guarantee)"
+  else
+    echo "brand assets: none found in assets/brand/ (optional)"
+  fi
+}
+
+ltor_write_info_plist() {
+  version="$1"
+  resources="$2"
+  dest="$3"
+  {
+    cat <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key>
+  <string>L.T.O.R</string>
+  <key>CFBundleDisplayName</key>
+  <string>L.T.O.R (Local Alpha)</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.ltor.prototype.local-alpha</string>
+  <key>CFBundleVersion</key>
+  <string>${version}-local-alpha</string>
+  <key>CFBundleShortVersionString</key>
+  <string>${version}-local-alpha</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleExecutable</key>
+  <string>ltor</string>
+EOF
+    if [ -f "$resources/ltor-icon.icns" ]; then
+      cat <<'EOF'
+  <key>CFBundleIconFile</key>
+  <string>ltor-icon</string>
+EOF
+    fi
+    cat <<'EOF'
+  <key>LTORLocalAlphaNotice</key>
+  <string>Unsigned local alpha test package — not a public release.</string>
+</dict>
+</plist>
+EOF
+  } >"$dest"
+}
+
 ltor_build_app() {
   version="$(ltor_read_version)"
   commit="unknown"
@@ -148,30 +214,8 @@ See docs/local-macos-alpha-package.md"
     "$APP_ROOT/Contents/Resources/cef" \
     "$APP_ROOT/Contents/Resources/tor"
 
-  cat >"$APP_ROOT/Contents/Info.plist" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleName</key>
-  <string>L.T.O.R</string>
-  <key>CFBundleDisplayName</key>
-  <string>L.T.O.R (Local Alpha)</string>
-  <key>CFBundleIdentifier</key>
-  <string>org.ltor.prototype.local-alpha</string>
-  <key>CFBundleVersion</key>
-  <string>${version}-local-alpha</string>
-  <key>CFBundleShortVersionString</key>
-  <string>${version}-local-alpha</string>
-  <key>CFBundlePackageType</key>
-  <string>APPL</string>
-  <key>CFBundleExecutable</key>
-  <string>ltor</string>
-  <key>LTORLocalAlphaNotice</key>
-  <string>Unsigned local alpha test package — not a public release.</string>
-</dict>
-</plist>
-EOF
+  ltor_install_brand_assets "$APP_ROOT/Contents/Resources"
+  ltor_write_info_plist "$version" "$APP_ROOT/Contents/Resources" "$APP_ROOT/Contents/Info.plist"
 
   cat >"$APP_ROOT/Contents/MacOS/ltor" <<'EOF'
 #!/bin/sh
@@ -206,6 +250,7 @@ App launcher: Contents/Resources/ltor-local-cef-launcher.sh
 
 Validate docs: ./scripts/check-local-macos-alpha-package.sh
 CEF launcher check: ./scripts/check-local-cef-app-launcher-package.sh
+Brand icons: assets/brand/ (ltor-icon-1024.png, favicon.png; brand asset only)
 Runtime validation: docs/local-alpha-runtime-validation.md
 EOF
 
