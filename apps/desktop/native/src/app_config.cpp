@@ -16,6 +16,10 @@
 #define LTOR_TOR_STATUS_PATH "apps/desktop/native/generated/tor_status.json"
 #endif
 
+#ifndef LTOR_TOR_RUNTIME_SUMMARY_PATH
+#define LTOR_TOR_RUNTIME_SUMMARY_PATH "apps/desktop/native/generated/tor_runtime_summary.json"
+#endif
+
 #ifndef LTOR_NEW_IDENTITY_SUMMARY_PATH
 #define LTOR_NEW_IDENTITY_SUMMARY_PATH "apps/desktop/native/generated/new_identity_summary.json"
 #endif
@@ -73,6 +77,7 @@ AppConfig load_default_app_config() {
       cef_sdk_configured(),
       default_policy_summary(),
       default_tor_status_summary(),
+      default_tor_runtime_summary(),
       default_new_identity_summary(),
       default_enforcement_state_summary(),
       default_action_gate_summary(),
@@ -83,6 +88,9 @@ AppConfig load_default_app_config() {
 
   const auto tor_bridge = load_tor_status_summary(LTOR_TOR_STATUS_PATH);
   config.tor_status_summary = tor_bridge.summary;
+
+  const auto tor_runtime_bridge = load_tor_runtime_summary(LTOR_TOR_RUNTIME_SUMMARY_PATH);
+  config.tor_runtime_summary = tor_runtime_bridge.summary;
 
   const auto identity_bridge = load_new_identity_summary(LTOR_NEW_IDENTITY_SUMMARY_PATH);
   config.new_identity_summary = identity_bridge.summary;

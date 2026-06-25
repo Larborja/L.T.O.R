@@ -5,6 +5,7 @@
 #include "ltor_desktop/policy_bridge.hpp"
 #include "ltor_desktop/new_identity_bridge.hpp"
 #include "ltor_desktop/navigation_bridge.hpp"
+#include "ltor_desktop/tor_runtime_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 #include "ltor_desktop/enforcement_state_bridge.hpp"
 #include "ltor_desktop/action_gate_bridge.hpp"
@@ -31,6 +32,7 @@ struct AppConfig {
   bool cef_sdk_configured;
   PolicySummary policy_summary;
   TorStatusSummary tor_status_summary;
+  TorRuntimeSummary tor_runtime_summary;
   NewIdentitySummary new_identity_summary;
   EnforcementStateSummary enforcement_state_summary;
   ActionGateSummary action_gate_summary;

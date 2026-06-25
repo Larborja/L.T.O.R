@@ -4,6 +4,7 @@
 #include "ltor_desktop/cef_policy_enforcement.hpp"
 #include "ltor_desktop/enforcement_state_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
+#include "ltor_desktop/tor_runtime_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 
 #include <iostream>
@@ -186,6 +187,7 @@ RuntimeShellStatus NativeRuntimeShell::compose_status(RuntimeShellPhase phase) c
 void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
   const auto& policy = config_.policy_summary;
   const auto& tor = config_.tor_status_summary;
+  const auto& tor_runtime = config_.tor_runtime_summary;
   const auto& enforcement = config_.enforcement_state_summary;
   const auto& gate = config_.action_gate_summary;
   const auto cef_plan = build_cef_policy_enforcement_plan(config_);
@@ -207,6 +209,11 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
          << (tor.loaded_from_bridge ? "tor_status.json" : "cpp_fallback_defaults") << " ("
          << tor_status_display_label(tor) << ", can_browse=" << bool_label(tor.can_browse)
          << ")\n";
+  output << "  tor runtime plan: "
+         << (tor_runtime.loaded_from_bridge ? "tor_runtime_summary.json"
+                                            : "cpp_fallback_defaults")
+         << " (" << tor_runtime_display_label(tor_runtime) << ", reason="
+         << tor_runtime.internal_reason_code << ")\n";
   output << "  enforcement: "
          << (enforcement.loaded_from_bridge ? "enforcement_state.json"
                                             : "cpp_fallback_defaults")
@@ -244,6 +251,9 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
 
   if (status_.tor_runtime_required) {
     output << "Tor runtime: pending — " << tor.user_safe_message << '\n';
+    output << "Tor runtime planning: " << tor_runtime_display_label(tor_runtime) << " ("
+           << tor_runtime.internal_reason_code << ") — " << tor_runtime.user_safe_message
+           << '\n';
     output << "Browsing locked until Tor bootstrap completes in a future runtime build.\n";
   } else {
     output << "Tor runtime: not required for placeholder lifecycle in this build.\n";

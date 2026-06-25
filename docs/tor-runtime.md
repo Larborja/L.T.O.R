@@ -85,7 +85,25 @@ Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch test
 
 ## Native Shell
 
-The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor runtime: pending** during placeholder startup. Real process launch is not wired into normal native startup yet.
+The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor runtime: pending** during placeholder startup based on `tor_status.json` (`can_browse` remains false until Tor reaches `Ready`). Real process launch is not wired into normal native startup yet.
+
+### Native runtime planning summary
+
+`ltor-native-bridge` exposes `NativeTorRuntimeSummary` for Tor runtime **planning** state (distinct from live Tor lifecycle status in `tor_status.json`):
+
+- Generator: `cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary`
+- JSON output: `apps/desktop/native/generated/tor_runtime_summary.json`
+- C++ bridge: `tor_runtime_bridge.cpp` loads the summary at startup
+- Startup report includes `Tor runtime planning:` with `internal_reason_code` and a safe user message
+
+Default CI/checkout values:
+
+- `runtime_enabled_by_env: false`
+- `launch_phase: disabled`
+- `internal_reason_code: runtime_disabled`
+- `process_id_present: false`
+
+The shell does **not** mark Tor ready from this summary. Browsing lock remains governed by `tor_status.json` and enforcement state.
 
 ## Future Work
 
@@ -93,3 +111,4 @@ The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor run
 - parse bootstrap progress from Tor control port
 - connect `TorProcessManager::start()` to validated launch plans
 - stream live status to `tor_status.json` and the React UI
+- regenerate `tor_runtime_summary.json` during app startup when env-based planning is enabled

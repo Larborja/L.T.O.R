@@ -193,6 +193,30 @@ See `docs/tor-runtime.md` for approved data-directory rules and API details.
 
 GitHub Actions CI does **not** set `LTOR_RUN_TOR_RUNTIME_TESTS` and does not start a Tor daemon.
 
+## Native Tor Runtime Planning Summary
+
+Crate: `crates/ltor-native-bridge` (`NativeTorRuntimeSummary`)
+
+**Always generated for placeholder builds.** Reflects optional Tor runtime launch planning from `ltor_tor::runtime` without spawning Tor or requiring a Tor binary in CI.
+
+| JSON field | Purpose |
+|------------|---------|
+| `runtime_enabled_by_env` | `LTOR_RUN_TOR_RUNTIME_TESTS` opt-in |
+| `tor_binary_configured` | `LTOR_TOR_BINARY` set (path never included in JSON) |
+| `socks_host` / `socks_port` | Planned SOCKS endpoint |
+| `launch_phase` | `disabled`, `available`, `starting`, `ready_placeholder` |
+| `bootstrap_status` | Bootstrap placeholder label |
+| `process_id_present` | Always `false` until real supervision exists |
+| `user_safe_message` | Safe planning message (no path leaks) |
+| `internal_reason_code` | `runtime_disabled`, `runtime_missing_binary`, `runtime_planned`, etc. |
+| `no_guaranteed_anonymity_claim` | Wording check flag |
+
+Generator: `ltor-tor-runtime-summary` → `apps/desktop/native/generated/tor_runtime_summary.json`
+
+C++ bridge: `tor_runtime_bridge.cpp` — loaded by `load_default_app_config()` and printed in `NativeRuntimeShell::print_startup_report()`.
+
+Normal CI/checkout defaults: `runtime_disabled`, `can_browse` remains false via `tor_status.json`.
+
 ## Continuous Integration Smoke Checks
 
 GitHub Actions workflow `.github/workflows/ci.yml` runs on pull requests and pushes to `main`.
