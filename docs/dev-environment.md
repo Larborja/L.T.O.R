@@ -10,7 +10,7 @@ L.T.O.R v0.1 targets **Linux desktop** as the primary runtime. **macOS** is supp
 |------|--------------|-------|
 | Git | all contributors | Clone and branch workflow |
 | Node.js + npm | UI validation | Node.js 18+ recommended |
-| Rust toolchain (`cargo`, `rustfmt`) | Rust validation | Install via [rustup](https://rustup.rs/) |
+| Rust toolchain (`cargo`, `rustfmt`) | Rust validation | Pinned in `rust-toolchain.toml` via [rustup](https://rustup.rs/) |
 | CMake 3.20+ | native placeholder (preferred) | Optional if a C++ compiler is available |
 | C++17 compiler | native placeholder fallback | `c++`, `clang++`, or `g++` |
 
@@ -68,14 +68,23 @@ rustup-init
 
 ## Installing Rust
 
+L.T.O.R pins the Rust toolchain in `rust-toolchain.toml`:
+
+- channel: `stable`
+- components: `rustfmt`, `clippy`
+
+Workspace formatting defaults live in `rustfmt.toml` (edition 2021, max width 100).
+
 ### macOS / Linux (recommended)
 
 ```sh
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
-rustup component add rustfmt
+rustup show
 cargo --version
 ```
+
+The first `cargo` command in the repository installs the pinned toolchain automatically.
 
 The validation script runs:
 
@@ -83,6 +92,22 @@ The validation script runs:
 cargo fmt --all --check
 cargo test --workspace
 ```
+
+### Optional: Clippy
+
+Clippy is installed as a toolchain component but is **not** run by default in CI or `scripts/check-rust.sh`. Enable it locally when you want stricter lint checks:
+
+```sh
+LTOR_CLIPPY_CHECK=1 ./scripts/check-rust.sh
+```
+
+This runs:
+
+```sh
+cargo clippy --workspace --all-targets -- -D warnings
+```
+
+Clippy may be promoted to required CI once the workspace is verified clean under `-D warnings`.
 
 ## Installing CMake
 
@@ -144,7 +169,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | Script | What it checks | Required tools |
 |--------|----------------|----------------|
 | `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
-| `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace` | cargo, rustfmt |
+| `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace`; optional Clippy with `LTOR_CLIPPY_CHECK=1` | cargo, rustfmt (from `rust-toolchain.toml`) |
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, then smoke-run | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 
@@ -191,7 +216,7 @@ Jobs (Ubuntu latest, run in parallel):
 | CI job | Local equivalent | What it checks |
 |--------|------------------|----------------|
 | `ui` | `scripts/check-ui.sh` | Node.js 20, `npm ci`/`npm install`, `npm run build` |
-| `rust` | `scripts/check-rust.sh` | stable Rust + rustfmt, `cargo fmt --all --check`, `cargo test --workspace` |
+| `rust` | `scripts/check-rust.sh` | pinned stable Rust + rustfmt from `rust-toolchain.toml`, `cargo fmt --all --check`, `cargo test --workspace` |
 | `native-placeholder` | `scripts/check-native-placeholder.sh` | CMake + build-essential, placeholder build and smoke run |
 
 CI constraints:
@@ -285,6 +310,8 @@ cd apps/desktop/ui && npm ci && npm run build
 # Rust
 cargo fmt --all --check
 cargo test --workspace
+# Optional:
+# LTOR_CLIPPY_CHECK=1 ./scripts/check-rust.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 
 # Native placeholder

@@ -5,7 +5,7 @@ This file describes planned test coverage. The tests are not implemented yet.
 For repeatable local validation of the current scaffolding, use the scripts in `scripts/` (see `docs/dev-environment.md`):
 
 - `scripts/check-ui.sh` — UI build smoke check
-- `scripts/check-rust.sh` — `cargo fmt --all --check` and `cargo test --workspace`
+- `scripts/check-rust.sh` — `cargo fmt --all --check` and `cargo test --workspace` (pinned `rust-toolchain.toml`; optional Clippy with `LTOR_CLIPPY_CHECK=1`)
 - `scripts/check-native-placeholder.sh` — native placeholder build and smoke run
 - `scripts/check-all.sh` — runs all of the above
 
@@ -18,11 +18,12 @@ GitHub Actions workflow `.github/workflows/ci.yml` runs on pull requests and pus
 | CI job | Local script | Current coverage |
 |--------|--------------|------------------|
 | `ui` | `scripts/check-ui.sh` | UI production build succeeds |
-| `rust` | `scripts/check-rust.sh` | `cargo fmt --all --check` and `cargo test --workspace` |
+| `rust` | `scripts/check-rust.sh` | pinned stable toolchain, `cargo fmt --all --check`, `cargo test --workspace` |
 | `native-placeholder` | `scripts/check-native-placeholder.sh` | CMake placeholder build and smoke run without CEF or Tor |
 
 CI does **not** yet run:
 
+- `cargo clippy --workspace --all-targets -- -D warnings` (available locally with `LTOR_CLIPPY_CHECK=1`)
 - leak tests (DNS, WebRTC, proxy bypass)
 - CEF SDK builds or handler enforcement verification
 - Tor daemon or app-managed Tor startup tests
