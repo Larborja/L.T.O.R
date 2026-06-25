@@ -76,7 +76,7 @@ Acceptable **private alpha** artifacts (created **locally**, then uploaded **man
 #    build/local-macos-alpha-package/LTOR-macOS-private-alpha-unsigned.zip
 ```
 
-Contents: local unsigned `.app` from repo-owned scripts — **not signed**, **not notarized**, CEF/Tor **not bundled**.
+Contents: local unsigned `.app` from repo-owned scripts — **not signed**, **not notarized**, CEF/Tor **not bundled**. Launcher targets **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — not Safari/default browser. See `docs/local-macos-alpha-package.md#local-cef-launcher-path`.
 
 ## Required Validation Before Upload
 
@@ -84,6 +84,7 @@ Run before preparing a private GitHub Release (CEF/Tor live checks may be **not-
 
 - `./scripts/ltor-prototype.sh check`
 - `./scripts/check-local-macos-alpha-package.sh`
+- `./scripts/check-local-cef-app-launcher-package.sh`
 - `./scripts/check-local-alpha-runtime-validation.sh`
 - `./scripts/run-local-alpha-runtime-validation.sh --manual-plan`
 - `./scripts/build-local-macos-alpha-package.sh --zip` (local macOS maintainer machine)
@@ -212,7 +213,7 @@ Signing/notarization research remains a **separate future branch** — not signe
 
 ## Related Documents
 
-- `docs/local-macos-alpha-package.md` — build local unsigned `.app` / `.zip`
+- `docs/local-macos-alpha-package.md` — build local unsigned `.app` / `.zip` (local CEF launcher path)
 - `docs/local-alpha-runtime-validation.md` — validation before packaging
 - `docs/prototype-release-prep.md` — general release prep boundaries
 - `docs/templates/private-alpha-release-notes.md` — release notes template

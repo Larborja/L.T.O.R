@@ -32,6 +32,7 @@ Commands:
   local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
   local-alpha-detect, --local-alpha-detect  Detect local CEF SDK and Tor presence (informational)
   local-macos-package-check, --local-macos-package-check  Validate local macOS alpha package docs (CI-safe)
+  local-cef-app-launcher-check, --local-cef-app-launcher-check  Validate local CEF app launcher package (CI-safe)
   local-macos-package-plan, --local-macos-package-plan  Print local unsigned macOS package build plan
   build-local-macos-app, --build-local-macos-app  Build local unsigned L.T.O.R.app (opt-in)
   zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
@@ -102,6 +103,9 @@ normalize_command() {
       ;;
     local-macos-package-check | --local-macos-package-check)
       printf '%s\n' local-macos-package-check
+      ;;
+    local-cef-app-launcher-check | --local-cef-app-launcher-check)
+      printf '%s\n' local-cef-app-launcher-check
       ;;
     local-macos-package-plan | --local-macos-package-plan)
       printf '%s\n' local-macos-package-plan
@@ -194,6 +198,7 @@ run_check() {
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+  run_step "Local CEF app launcher package" "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
   run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
@@ -259,6 +264,9 @@ case "$COMMAND" in
     ;;
   local-macos-package-check)
     exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+    ;;
+  local-cef-app-launcher-check)
+    exec "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
     ;;
   local-macos-package-plan)
     exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --plan

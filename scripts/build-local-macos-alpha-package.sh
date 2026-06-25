@@ -6,11 +6,11 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+DOC="$ROOT/docs/local-macos-alpha-package.md"
 OUTPUT_ROOT="$ROOT/build/local-macos-alpha-package"
 APP_ROOT="$OUTPUT_ROOT/L.T.O.R.app"
 ZIP_PATH="$OUTPUT_ROOT/LTOR-local-macos-alpha.zip"
-DOC="docs/local-macos-alpha-package.md"
-MODE="--check-only"
+LTOR_CEF_LAUNCHER_TEMPLATE="$ROOT/scripts/templates/macos/ltor-local-cef-launcher.sh"
 
 usage() {
   cat <<EOF
@@ -66,11 +66,17 @@ Recommended before --build-app:
 Build steps (--build-app):
   1. Create build/local-macos-alpha-package/L.T.O.R.app/
   2. Write Contents/Info.plist (unsigned local alpha identifiers)
-  3. Write Contents/MacOS/ltor launcher script
-  4. Write Contents/Resources/README-LOCAL-ALPHA.txt
-  5. Copy or generate Contents/Resources/start.html
-  6. Write CEF/Tor dependency notes (not bundled)
-  7. Write BUILD-NOTES.txt
+  3. Write Contents/MacOS/ltor entry (exec Resources/ltor-local-cef-launcher.sh)
+  4. Install Contents/Resources/ltor-local-cef-launcher.sh (local CEF path)
+  5. Write Contents/Resources/README-LOCAL-ALPHA.txt
+  6. Copy or generate Contents/Resources/start.html
+  7. Write CEF/Tor dependency notes (not bundled)
+  8. Write BUILD-NOTES.txt
+
+Launcher behavior:
+  - Attempts scripts/run-local-cef-demo.sh --start-page (local CEF runtime path)
+  - Does NOT open Safari/default browser for start.html
+  - Fails with instructions if CEF SDK is missing
 
 Optional (--zip):
   Create build/local-macos-alpha-package/LTOR-local-macos-alpha.zip
@@ -109,6 +115,16 @@ ltor_resolve_start_html() {
 </html>
 EOF
   echo "start.html: generated local alpha placeholder"
+}
+
+ltor_install_cef_launcher() {
+  dest="$1"
+  if [ ! -f "$LTOR_CEF_LAUNCHER_TEMPLATE" ]; then
+    echo "error: missing CEF launcher template: $LTOR_CEF_LAUNCHER_TEMPLATE" >&2
+    exit 1
+  fi
+  cp "$LTOR_CEF_LAUNCHER_TEMPLATE" "$dest"
+  chmod +x "$dest"
 }
 
 ltor_build_app() {
@@ -159,23 +175,21 @@ EOF
 
   cat >"$APP_ROOT/Contents/MacOS/ltor" <<'EOF'
 #!/bin/sh
-# Local unsigned alpha launcher — not a linked CEF binary.
-# macOS may warn on first open (right-click -> Open).
+# Local unsigned alpha app entry — delegates to CEF launcher in Resources.
+# Does not open Safari/default browser. See ltor-local-cef-launcher.sh.
 RES="$(CDPATH= cd -- "$(dirname -- "$0")/../Resources" && pwd)"
-printf '%s\n' \
-  'L.T.O.R local unsigned macOS alpha package launcher.' \
-  'Experimental prototype — does not guarantee anonymity.' \
-  'Local testing only. Not signed. Not notarized. Not production ready.' \
-  'Manual validation required.' \
-  "Resources: $RES" \
-  "Start page: $RES/start.html" \
-  'See Contents/Resources/README-LOCAL-ALPHA.txt'
-if command -v open >/dev/null 2>&1 && [ -f "$RES/start.html" ]; then
-  open "$RES/start.html" 2>/dev/null || true
+LAUNCHER="$RES/ltor-local-cef-launcher.sh"
+if [ ! -x "$LAUNCHER" ]; then
+  echo "error: missing CEF launcher script: $LAUNCHER" >&2
+  echo "Rebuild: ./scripts/build-local-macos-alpha-package.sh --build-app" >&2
+  exit 1
 fi
-exit 0
+exec "$LAUNCHER"
 EOF
   chmod +x "$APP_ROOT/Contents/MacOS/ltor"
+
+  ltor_install_cef_launcher "$APP_ROOT/Contents/Resources/ltor-local-cef-launcher.sh"
+  printf '%s\n' "$ROOT" >"$APP_ROOT/Contents/Resources/LTOR_REPO_ROOT_hint.txt"
 
   cat >"$APP_ROOT/Contents/Resources/README-LOCAL-ALPHA.txt" <<EOF
 $ALPHA_NOTICE
@@ -185,7 +199,13 @@ Version: $version-local-alpha
 
 macOS may warn when opening unsigned local apps — use right-click -> Open if needed.
 
+App launcher: Contents/Resources/ltor-local-cef-launcher.sh
+  - Attempts local CEF runtime via scripts/run-local-cef-demo.sh --start-page
+  - Does NOT open Safari/default browser for start.html
+  - Fails with instructions if CEF SDK is missing (not bundled)
+
 Validate docs: ./scripts/check-local-macos-alpha-package.sh
+CEF launcher check: ./scripts/check-local-cef-app-launcher-package.sh
 Runtime validation: docs/local-alpha-runtime-validation.md
 EOF
 

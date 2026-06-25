@@ -46,7 +46,8 @@ What you can run and inspect today:
 | Open-source governance (CI-safe) | `./scripts/check-open-source-governance.sh` | Contribution, conduct, security, and safe wording policy |
 | Alpha hardening checklist (CI-safe) | `./scripts/check-alpha-hardening-checklist.sh` | Final serious-alpha docs/scaffold consolidation |
 | Local alpha runtime validation (CI-safe) | `./scripts/run-local-alpha-runtime-validation.sh --check-only` | Local manual validation workflow and results template |
-| Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app` / `.zip` builder (opt-in build) |
+| Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app` targets local CEF launcher path (not Safari); opt-in build |
+| Local CEF app launcher package (CI-safe) | `./scripts/check-local-cef-app-launcher-package.sh` | Validates launcher targets CEF path not Safari
 | Private alpha release prep (CI-safe) | `./scripts/check-private-alpha-release-prep.sh` | Private GitHub Release prep templates and checklist |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
@@ -138,6 +139,7 @@ Avoid:
 - [x] `feature/alpha-hardening-checklist` — final serious-alpha docs/scaffold checklist and CI-safe checker
 - [x] `feature/local-alpha-runtime-validation` — local CEF/Tor runtime validation workflow (manual validation required)
 - [x] `feature/local-macos-alpha-package` — local unsigned macOS alpha package for developer testing
+- [x] `feature/local-cef-app-launcher-package` — macOS package launcher targets local CEF runtime path (not Safari/default browser)
 - [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
@@ -152,7 +154,7 @@ Avoid:
 - `docs/open-source-governance.md` — open-source governance overview
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
-- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package (local CEF launcher path)
 - `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
 - `docs/cef-enforcement-plan.md` — CEF hook mapping
 - `docs/tor-runtime.md` — Tor runtime scaffold

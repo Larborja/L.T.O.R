@@ -193,7 +193,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 4. Run Tor readiness/proxy path
 5. Run manual leak validation per `docs/runtime-leak-validation.md`
 6. Fix real runtime issues found during manual validation
-7. Then package local unsigned macOS build (`feature/local-macos-alpha-package` — see `docs/local-macos-alpha-package.md`)
+7. Then package local unsigned macOS build with local CEF launcher path (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md`)
 8. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
 
 ## Future Hardening Work
@@ -203,11 +203,11 @@ The following may follow in later branches — **none are complete today**:
 - Deeper CEF enforcement implementation (live callbacks, not dry-run only)
 - Proxy verification automation (local/opt-in; not normal CI network tests)
 - Real local runtime leak testing with recorded results
-- macOS unsigned local package (after runtime validation)
+- macOS unsigned local package with CEF launcher path (after runtime validation — see `docs/local-macos-alpha-package.md#local-cef-launcher-path`)
 - Later signing/notarization research (not signed; not notarized today)
 - Linux package research (no Linux package today)
 - Windows portable package research (no Windows installer today)
 - Issue tracker cleanup and contributor onboarding polish
 - Private alpha release preparation with explicit non-production warnings
 
-See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `docs/private-alpha-release-prep.md`.
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `docs/local-macos-alpha-package.md#local-cef-launcher-path`, `docs/private-alpha-release-prep.md`.

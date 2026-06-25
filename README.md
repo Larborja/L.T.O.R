@@ -14,7 +14,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
-- [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package workflow
+- [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (manual upload only)
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
 - [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
@@ -24,6 +24,8 @@ Validate governance docs: `./scripts/check-open-source-governance.sh`
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
 Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
 Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
+Validate local CEF app launcher package: `./scripts/check-local-cef-app-launcher-package.sh`  
+Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies.
 Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`
 
 ## Current Status
@@ -197,8 +199,10 @@ Individual checks:
 ./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)
 ./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
+./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
+./scripts/ltor-prototype.sh local-cef-app-launcher-check
 ./scripts/build-local-macos-alpha-package.sh --plan # optional: local unsigned macOS package build plan
-./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app (opt-in)
+./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app targeting CEF path (opt-in)
 ./scripts/check-private-alpha-release-prep.sh      # optional: private alpha release prep validator (CI-safe)
 ./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```

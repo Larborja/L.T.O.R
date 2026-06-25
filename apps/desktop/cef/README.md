@@ -15,7 +15,7 @@ Current status:
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
 - runtime leak validation is documented but not automated in CI (see `docs/runtime-leak-validation.md`)
 - prototype release prep checklist defines alpha readiness boundaries (see `docs/prototype-release-prep.md`)
-- macOS packaging scaffold documents unsigned local `.app` placeholder layout (see `docs/macos-packaging-scaffold.md`)
+- macOS local unsigned alpha package targets local CEF launcher path (see `docs/local-macos-alpha-package.md#local-cef-launcher-path`; not Safari/default browser)
 - no browser storage policy is enforced at runtime yet
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
 
