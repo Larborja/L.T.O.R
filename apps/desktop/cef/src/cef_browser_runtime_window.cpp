@@ -4,12 +4,16 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <string>
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
 #include "include/cef_life_span_handler.h"
+#if defined(__APPLE__)
+#include "include/wrapper/cef_library_loader.h"
+#endif
 #endif
 
 namespace ltor_cef {
@@ -56,6 +60,34 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
  private:
   CefRefPtr<CefBrowser> browser_;
 };
+
+std::string environment_path_or_empty(const char* name) {
+  if (const char* value = std::getenv(name)) {
+    if (value[0] != '\0') {
+      return value;
+    }
+  }
+  return {};
+}
+
+void apply_macos_bundle_cef_settings(CefSettings& settings,
+                                     const CefBrowserRuntimeConfig& config) {
+  const std::string framework_dir = environment_path_or_empty("LTOR_CEF_FRAMEWORK_DIR_PATH");
+  const std::string main_bundle = environment_path_or_empty("LTOR_CEF_MAIN_BUNDLE_PATH");
+  const std::string resources_path = environment_path_or_empty("LTOR_CEF_RESOURCES_PATH");
+
+  if (!framework_dir.empty()) {
+    CefString(&settings.framework_dir_path).FromASCII(framework_dir.c_str());
+  }
+  if (!main_bundle.empty()) {
+    CefString(&settings.main_bundle_path).FromASCII(main_bundle.c_str());
+  }
+  if (!resources_path.empty()) {
+    CefString(&settings.resources_dir_path).FromASCII(resources_path.c_str());
+  } else if (!config.resources_path.empty()) {
+    CefString(&settings.resources_dir_path).FromASCII(config.resources_path.c_str());
+  }
+}
 #endif
 
 }  // namespace
@@ -63,6 +95,15 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
 bool first_window_attempt_requested_from_environment() {
   const char* value = std::getenv("LTOR_CEF_ATTEMPT_FIRST_WINDOW");
   return value != nullptr && value[0] == '1';
+}
+
+bool macos_app_bundle_mode_from_environment() {
+#if defined(__APPLE__)
+  const char* value = std::getenv("LTOR_CEF_MACOS_APP_BUNDLE");
+  return value != nullptr && value[0] == '1';
+#else
+  return false;
+#endif
 }
 
 const char* default_browser_window_launch_status(const CefSdkLayoutSummary& layout,
@@ -98,11 +139,13 @@ int handle_cef_subprocess_if_needed(int argc, char** argv) {
   }
 
 #if defined(__APPLE__)
-  // macOS CEF expects Helper app bundles for CefExecuteProcess subprocess routing.
-  // Until dedicated Helper binaries are wired, defer subprocess routing for the local
-  // first-window attempt so the browser process can report a clearer runtime blocker.
-  std::cerr << "macOS CEF subprocess routing deferred: Helper app bundles not wired yet.\n";
-  std::cerr << "Proceeding with browser-process-only local first-window attempt.\n";
+  if (macos_app_bundle_mode_from_environment()) {
+    // macOS subprocesses run from dedicated Helper .app bundles (ltor-cef-helper).
+    // The browser executable must not call CefExecuteProcess here.
+    return -1;
+  }
+  std::cerr << "macOS CEF subprocess routing deferred: staged .app bundle required.\n";
+  std::cerr << "Run ./scripts/run-local-cef-demo.sh --attempt-window to stage Helper apps.\n";
   return -1;
 #endif
 
@@ -156,13 +199,36 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     };
   }
 
+#if defined(__APPLE__)
+  CefScopedLibraryLoader library_loader;
+  if (macos_app_bundle_mode_from_environment()) {
+    if (!library_loader.LoadInMain()) {
+      return unavailable_result(
+          "Failed to load CEF framework from staged macOS .app bundle (LoadInMain).");
+    }
+    if (!prepare_macos_application_for_cef_window()) {
+      return unavailable_result("Failed to initialize NSApplication for local CEF window attempt.");
+    }
+    std::cout << "macOS staged .app bundle mode: Helper apps expected under Contents/Frameworks/.\n";
+  } else {
+    return unavailable_result(
+        "macOS first-window attempt requires a staged .app bundle with Helper apps. "
+        "Run ./scripts/run-local-cef-demo.sh --attempt-window.");
+  }
+#endif
+
   CefMainArgs main_args(argc, argv);
   CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
 
   CefSettings settings;
   settings.no_sandbox = true;
+
+#if defined(__APPLE__)
+  apply_macos_bundle_cef_settings(settings, config);
+#else
   CefString(&settings.resources_dir_path).FromASCII(config.resources_path.c_str());
   CefString(&settings.browser_subprocess_path).FromASCII(argv[0]);
+#endif
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {
     return FirstWindowAttemptResult{
@@ -175,6 +241,9 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
         "CefInitialize failed.",
     };
   }
+
+  std::cout << "cef_initialize_called: true\n";
+  std::cout.flush();
 
   CefWindowInfo window_info;
 #if defined(__APPLE__)
@@ -191,6 +260,8 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
       window_info, client, config.start_page_url, browser_settings, nullptr, nullptr);
   if (!browser_created) {
     CefShutdown();
+    std::cout << "browser_window_created: false\n";
+    std::cout.flush();
     FirstWindowAttemptResult failed{
         true,
         true,
@@ -202,6 +273,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     };
     return failed;
   }
+
+  std::cout << "browser_window_created: true\n";
+  std::cout << "Loading local start page: " << config.start_page_url << '\n';
+  std::cout.flush();
 
   CefRunMessageLoop();
   CefShutdown();

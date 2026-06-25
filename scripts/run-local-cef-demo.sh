@@ -406,7 +406,12 @@ _ltor_do_build_runtime() {
     -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT" \
     -DLTOR_CEF_LINK_LIBCEF="$_ltor_build_link_libcef" \
     -DCMAKE_BUILD_TYPE=Release
-  cmake --build "$_ltor_build_runtime_dir" --target ltor-cef-runtime
+
+  if [ "$(uname -s)" = "Darwin" ] && [ "$_ltor_build_link_libcef" = "ON" ]; then
+    cmake --build "$_ltor_build_runtime_dir" --target ltor-cef-runtime ltor-cef-helper
+  else
+    cmake --build "$_ltor_build_runtime_dir" --target ltor-cef-runtime
+  fi
 
   BINARY="$(ltor_cef_runtime_binary_path "$_ltor_build_runtime_dir")"
   if [ ! -x "$BINARY" ]; then
@@ -489,6 +494,8 @@ run_attempt_window() {
   echo "Runtime privacy enforcement remains incomplete."
   echo
 
+  STAGED_APP=""
+
   prepare_start_page
   GENERATED_START_PAGE="$(ltor_cef_generated_start_page_path "$ROOT")"
   if [ ! -f "$GENERATED_START_PAGE" ]; then
@@ -498,41 +505,106 @@ run_attempt_window() {
 
   build_linked_runtime "$ATTEMPT_WINDOW_BUILD_DIR"
 
-  BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
   LOG="$ATTEMPT_WINDOW_BUILD_DIR/attempt-window.log"
+  STAGED_APP="$(ltor_cef_macos_dev_app_dir "$ATTEMPT_WINDOW_BUILD_DIR")"
 
-  ltor_stage_macos_cef_runtime_for_binary "$BINARY" "$LTOR_CEF_ROOT"
+  if [ "$(uname -s)" = "Darwin" ]; then
+    APP_EXECUTABLE="$(ltor_stage_macos_cef_dev_app \
+      "$ATTEMPT_WINDOW_BUILD_DIR" "$LTOR_CEF_ROOT" "$GENERATED_START_PAGE")"
+    STAGED_START_PAGE="$STAGED_APP/Contents/Resources/ltor-start-page.html"
+    FRAMEWORK_DIR="$STAGED_APP/Contents/Frameworks/Chromium Embedded Framework.framework"
+    RESOURCES_PATH="$(ltor_cef_find_macos_framework_resources_path "$LTOR_CEF_ROOT")"
 
-  echo
-  echo "==> Running opt-in first CEF window attempt"
-  echo "first_window_attempt_requested: true"
-  echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW=1"
-  echo "LTOR_CEF_START_PAGE_MODE=generated_static"
-  echo "Generated start page: $GENERATED_START_PAGE"
-  echo
+    echo
+    echo "==> Running opt-in first CEF window attempt (staged macOS .app)"
+    echo "staged_app: $STAGED_APP"
+    echo "first_window_attempt_requested: true"
+    echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW=1"
+    echo "LTOR_CEF_MACOS_APP_BUNDLE=1"
+    echo "LTOR_CEF_START_PAGE_MODE=generated_static"
+    echo "Generated start page: $STAGED_START_PAGE"
+    echo
 
-  export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
-  export LTOR_CEF_START_PAGE_MODE=generated_static
-  export LTOR_CEF_GENERATED_START_PAGE_PATH="$GENERATED_START_PAGE"
+    export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+    export LTOR_CEF_MACOS_APP_BUNDLE=1
+    export LTOR_CEF_MAIN_BUNDLE_PATH="$STAGED_APP"
+    export LTOR_CEF_FRAMEWORK_DIR_PATH="$FRAMEWORK_DIR"
+    export LTOR_CEF_RESOURCES_PATH="$RESOURCES_PATH"
+    export LTOR_CEF_START_PAGE_MODE=generated_static
+    export LTOR_CEF_GENERATED_START_PAGE_PATH="$STAGED_START_PAGE"
 
-  set +e
-  "$BINARY" >"$LOG" 2>&1
-  exit_code=$?
-  set -e
+    attempt_timeout="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-45}"
+    echo "Attempt timeout: ${attempt_timeout}s (close the CEF window to finish earlier)."
+    echo
+
+    set +e
+    if command -v stdbuf >/dev/null 2>&1; then
+      stdbuf -oL -eL "$APP_EXECUTABLE" >"$LOG" 2>&1 &
+    else
+      "$APP_EXECUTABLE" >"$LOG" 2>&1 &
+    fi
+    attempt_pid=$!
+    attempt_elapsed=0
+    while kill -0 "$attempt_pid" 2>/dev/null; do
+      if [ "$attempt_elapsed" -ge "$attempt_timeout" ]; then
+        kill "$attempt_pid" 2>/dev/null
+        wait "$attempt_pid" 2>/dev/null
+        exit_code=142
+        break
+      fi
+      sleep 1
+      attempt_elapsed=$((attempt_elapsed + 1))
+    done
+    if [ "${exit_code:-}" != "142" ]; then
+      wait "$attempt_pid"
+      exit_code=$?
+    fi
+    set -e
+  else
+    BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
+    ltor_stage_macos_cef_runtime_for_binary "$BINARY" "$LTOR_CEF_ROOT"
+
+    echo
+    echo "==> Running opt-in first CEF window attempt"
+    echo "first_window_attempt_requested: true"
+    echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW=1"
+    echo "LTOR_CEF_START_PAGE_MODE=generated_static"
+    echo "Generated start page: $GENERATED_START_PAGE"
+    echo
+
+    export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+    export LTOR_CEF_START_PAGE_MODE=generated_static
+    export LTOR_CEF_GENERATED_START_PAGE_PATH="$GENERATED_START_PAGE"
+
+    set +e
+    "$BINARY" >"$LOG" 2>&1
+    exit_code=$?
+    set -e
+  fi
 
   cat "$LOG"
 
   attempt_window_crash=0
+  attempt_window_timeout=0
   case "$exit_code" in
     0|4)
+      ;;
+    142)
+      attempt_window_timeout=1
+      echo ""
+      echo "note: attempt-window reached ${attempt_timeout:-45}s timeout." >&2
+      echo "If a CEF window opened, close it manually on the next run or increase LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT." >&2
       ;;
     139)
       attempt_window_crash=1
       echo ""
       echo "error: ltor-cef-runtime crashed with SIGSEGV (exit 139) during first-window attempt." >&2
-      echo "Likely macOS blocker: CefInitialize expects a proper .app bundle with CEF Helper" >&2
-      echo "processes; a framework symlink beside the bare binary is not sufficient yet." >&2
-      echo "Next branch: wire macOS Helper app bundles / app layout (no signing/notarization hack)." >&2
+      if [ "$(uname -s)" = "Darwin" ]; then
+        echo "Review staged app layout at: $STAGED_APP" >&2
+        echo "Likely next blockers: NSWindow/view wiring, CEF runtime style, or framework load path." >&2
+      else
+        echo "Likely blocker: CEF subprocess or framework layout." >&2
+      fi
       ;;
     *)
       echo "error: ltor-cef-runtime exited with status $exit_code during attempt-window." >&2
@@ -557,6 +629,9 @@ run_attempt_window() {
       "runtime_privacy_enforcement: not_complete"
     do
       if ! grep -q "$pattern" "$LOG"; then
+        if [ "$attempt_window_timeout" -eq 1 ] && grep -q "cef_initialize_called: true" "$LOG"; then
+          continue
+        fi
         echo "error: attempt-window output missing expected line: $pattern" >&2
         exit 1
       fi
@@ -565,6 +640,10 @@ run_attempt_window() {
 
   echo
   echo "==> First-window attempt summary"
+  if [ "$(uname -s)" = "Darwin" ]; then
+    echo "  staged_app: $STAGED_APP"
+    echo "  helper_apps_staged: true"
+  fi
   echo "  local_launch_attempted: $(grep -q 'browser_window_launch: local_launch_attempted' "$LOG" && echo true || echo false)"
   if grep -q "cef_initialize_called: true" "$LOG"; then
     echo "  cef_initialize_called: true"
@@ -593,6 +672,9 @@ run_attempt_window() {
   echo "External browsing remains disabled/deferred. Manual validation required."
 
   if [ "$attempt_window_crash" -eq 1 ]; then
+    exit 1
+  fi
+  if [ "$attempt_window_timeout" -eq 1 ] && ! grep -q "cef_initialize_called: true" "$LOG"; then
     exit 1
   fi
 }

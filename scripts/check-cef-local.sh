@@ -31,7 +31,12 @@ if ! grep -q "attempt-window" "$ROOT/$DOC"; then
   exit 1
 fi
 
-echo "OK: local libcef link validation and first-window attempt commands documented."
+if ! grep -q "Helper" "$ROOT/docs/cef-local-build.md"; then
+  echo "error: $DOC must document macOS CEF Helper app bundle staging." >&2
+  exit 1
+fi
+
+echo "OK: local libcef link validation, first-window attempt, and macOS Helper staging documented."
 echo ""
 
 print_setup_instructions() {

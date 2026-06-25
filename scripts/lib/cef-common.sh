@@ -278,3 +278,216 @@ functional browser. Runtime privacy enforcement is not complete yet.
 CEF is not required for normal CI or ./scripts/check-all.sh.
 EOF
 }
+
+ltor_cef_helper_binary_path() {
+  build_dir="$1"
+  printf '%s/apps/desktop/cef/ltor-cef-helper\n' "$build_dir"
+}
+
+ltor_cef_macos_dev_app_dir() {
+  build_dir="$1"
+  printf '%s/L.T.O.R CEF Dev.app\n' "$build_dir"
+}
+
+ltor_cef_macos_main_executable_name() {
+  printf '%s\n' "ltor-cef-runtime"
+}
+
+ltor_cef_macos_helper_app_names() {
+  main_exe="$(ltor_cef_macos_main_executable_name)"
+  printf '%s\n' \
+    "$main_exe Helper" \
+    "$main_exe Helper (Alerts)" \
+    "$main_exe Helper (GPU)" \
+    "$main_exe Helper (Plugin)" \
+    "$main_exe Helper (Renderer)"
+}
+
+ltor_cef_macos_write_helper_info_plist() {
+  plist_path="$1"
+  helper_name="$2"
+  bundle_suffix="$3"
+  cat >"$plist_path" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>${helper_name}</string>
+  <key>CFBundleExecutable</key>
+  <string>${helper_name}</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.ltor.cef.dev.helper${bundle_suffix}</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>${helper_name}</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleSignature</key>
+  <string>????</string>
+  <key>CFBundleVersion</key>
+  <string>0.1.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>LSEnvironment</key>
+  <dict>
+    <key>MallocNanoZone</key>
+    <string>0</string>
+  </dict>
+  <key>LSMinimumSystemVersion</key>
+  <string>12.0</string>
+  <key>LSUIElement</key>
+  <string>1</string>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+</dict>
+</plist>
+EOF
+}
+
+ltor_cef_macos_write_main_info_plist() {
+  plist_path="$1"
+  main_exe="$2"
+  cat >"$plist_path" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleExecutable</key>
+  <string>${main_exe}</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.ltor.cef.dev</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>L.T.O.R CEF Dev</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleSignature</key>
+  <string>????</string>
+  <key>CFBundleVersion</key>
+  <string>0.1.0</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>12.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSPrincipalClass</key>
+  <string>NSApplication</string>
+</dict>
+</plist>
+EOF
+}
+
+ltor_stage_macos_cef_dev_app() {
+  build_dir="$1"
+  cef_root="$2"
+  start_page_path="$3"
+
+  main_exe="$(ltor_cef_macos_main_executable_name)"
+  runtime_src="$(ltor_cef_runtime_binary_path "$build_dir")"
+  helper_src="$(ltor_cef_helper_binary_path "$build_dir")"
+  app_dir="$(ltor_cef_macos_dev_app_dir "$build_dir")"
+  contents_dir="$app_dir/Contents"
+  macos_dir="$contents_dir/MacOS"
+  frameworks_dir="$contents_dir/Frameworks"
+  resources_dir="$contents_dir/Resources"
+  framework_src="$cef_root/Release/Chromium Embedded Framework.framework"
+  framework_dst="$frameworks_dir/Chromium Embedded Framework.framework"
+
+  if [ ! -x "$runtime_src" ]; then
+    echo "error: main runtime binary missing at $runtime_src" >&2
+    return 1
+  fi
+  if [ ! -x "$helper_src" ]; then
+    echo "error: helper binary missing at $helper_src (build ltor-cef-helper)" >&2
+    return 1
+  fi
+  if [ ! -d "$framework_src" ]; then
+    echo "error: CEF framework missing at $framework_src" >&2
+    return 1
+  fi
+  if [ ! -f "$start_page_path" ]; then
+    echo "error: start page missing at $start_page_path" >&2
+    return 1
+  fi
+
+  rm -rf "$app_dir"
+  mkdir -p "$macos_dir" "$frameworks_dir" "$resources_dir"
+
+  cp "$runtime_src" "$macos_dir/$main_exe"
+  chmod +x "$macos_dir/$main_exe"
+
+  if [ ! -f "$framework_src/Chromium Embedded Framework" ]; then
+    echo "warning: Release CEF framework binary missing at $framework_src/Chromium Embedded Framework" >&2
+    framework_src="$cef_root/Debug/Chromium Embedded Framework.framework"
+    if [ ! -f "$framework_src/Chromium Embedded Framework" ]; then
+      echo "error: CEF framework binary missing under Release/ and Debug/." >&2
+      echo "  Re-download or re-extract the local CEF SDK (see docs/cef-local-build.md)." >&2
+      return 1
+    fi
+    echo "warning: using Debug CEF framework for local unsigned dev staging only." >&2
+  fi
+
+  versions_a="$framework_dst/Versions/A"
+  rm -rf "$framework_dst"
+  mkdir -p "$versions_a"
+  cp -R "$framework_src/." "$versions_a/"
+  (
+    cd "$framework_dst" || exit 1
+    ln -sf "Versions/A/Chromium Embedded Framework" "Chromium Embedded Framework"
+    ln -sf "Versions/A/Libraries" "Libraries"
+    ln -sf "Versions/A/Resources" "Resources"
+    mkdir -p Versions
+    cd Versions || exit 1
+    ln -sf "A" "Current"
+  )
+
+  if [ ! -f "$framework_dst/Chromium Embedded Framework" ]; then
+    echo "error: staged CEF framework binary not found at $framework_dst/Chromium Embedded Framework" >&2
+    return 1
+  fi
+
+  ltor_cef_macos_write_main_info_plist "$contents_dir/Info.plist" "$main_exe"
+
+  ltor_cef_macos_create_helper_app() {
+    _helper_name="$1"
+    _bundle_suffix="$2"
+    _helper_app_dir="$frameworks_dir/${_helper_name}.app"
+    _helper_macos_dir="$_helper_app_dir/Contents/MacOS"
+    mkdir -p "$_helper_macos_dir"
+    cp "$helper_src" "$_helper_macos_dir/$_helper_name"
+    chmod +x "$_helper_macos_dir/$_helper_name"
+    ltor_cef_macos_write_helper_info_plist \
+      "$_helper_app_dir/Contents/Info.plist" "$_helper_name" "$_bundle_suffix"
+  }
+
+  ltor_cef_macos_create_helper_app "ltor-cef-runtime Helper" ""
+  ltor_cef_macos_create_helper_app "ltor-cef-runtime Helper (Alerts)" ".alerts"
+  ltor_cef_macos_create_helper_app "ltor-cef-runtime Helper (GPU)" ".gpu"
+  ltor_cef_macos_create_helper_app "ltor-cef-runtime Helper (Plugin)" ".plugin"
+  ltor_cef_macos_create_helper_app "ltor-cef-runtime Helper (Renderer)" ".renderer"
+
+  cp "$start_page_path" "$resources_dir/ltor-start-page.html"
+
+  {
+    echo "Staged local unsigned macOS CEF dev .app:"
+    echo "  $app_dir"
+    echo "  main executable: $macos_dir/$main_exe"
+    echo "  framework: $framework_dst (Versions/A layout)"
+    echo "  helper apps:"
+    ltor_cef_macos_helper_app_names | while IFS= read -r helper_name; do
+      [ -n "$helper_name" ] || continue
+      echo "    $frameworks_dir/${helper_name}.app"
+    done
+    echo "  start page: $resources_dir/ltor-start-page.html"
+  } >&2
+
+  printf '%s\n' "$macos_dir/$main_exe"
+}

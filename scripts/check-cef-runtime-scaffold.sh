@@ -284,6 +284,21 @@ if ! grep -q "cef_initialize_called" "$ROOT/apps/desktop/cef/include/ltor_cef/ce
   exit 1
 fi
 
+if ! grep -q "ltor_stage_macos_cef_dev_app" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must implement ltor_stage_macos_cef_dev_app for macOS Helper staging." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-helper" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: apps/desktop/cef/CMakeLists.txt must define ltor-cef-helper for macOS." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_MACOS_APP_BUNDLE" "$ROOT/apps/desktop/cef/src/cef_browser_runtime_window.cpp"; then
+  echo "error: CEF window runtime must support LTOR_CEF_MACOS_APP_BUNDLE mode." >&2
+  exit 1
+fi
+
 if ! grep -q "attempt-window" "$ROOT/docs/cef-local-build.md"; then
   echo "error: docs/cef-local-build.md must document --attempt-window." >&2
   exit 1
