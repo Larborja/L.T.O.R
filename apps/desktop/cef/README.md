@@ -14,6 +14,7 @@ Current status:
 - ephemeral session storage paths are planned but not enforced at runtime (see `docs/storage-isolation.md`)
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
 - runtime leak validation is documented but not automated in CI (see `docs/runtime-leak-validation.md`)
+- prototype release prep checklist defines alpha readiness boundaries (see `docs/prototype-release-prep.md`)
 - no browser storage policy is enforced at runtime yet
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
 

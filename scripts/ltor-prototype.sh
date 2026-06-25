@@ -23,6 +23,7 @@ Commands:
   fingerprint, --fingerprint  Print fingerprint runtime preferences report (CI-safe)
   leak-check, --leak-check, leaks, --leaks  Print runtime leak validation report (CI-safe)
   threat-model, --threat-model, security, --security  Print alpha security threat model excerpt
+  release-prep, --release-prep  Print prototype release prep excerpt (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -59,6 +60,9 @@ normalize_command() {
       ;;
     threat-model | --threat-model | security | --security)
       printf '%s\n' threat-model
+      ;;
+    release-prep | --release-prep)
+      printf '%s\n' release-prep
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -124,6 +128,7 @@ run_check() {
   run_step "Fingerprint runtime preferences dry-run" "$ROOT/scripts/run-local-fingerprint-demo.sh" --check-only
   run_step "Runtime leak validation dry-run" "$ROOT/scripts/run-runtime-leak-validation.sh" --check-only
   run_step "Alpha security threat model" "$ROOT/scripts/check-security-threat-model.sh"
+  run_step "Prototype release prep" "$ROOT/scripts/check-prototype-release-prep.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -158,6 +163,12 @@ case "$COMMAND" in
     echo ""
     echo "Full document: docs/security-threat-model-alpha.md"
     echo "Validate: ./scripts/check-security-threat-model.sh"
+    ;;
+  release-prep)
+    sed -n '1,90p' "$ROOT/docs/prototype-release-prep.md"
+    echo ""
+    echo "Full document: docs/prototype-release-prep.md"
+    echo "Validate: ./scripts/check-prototype-release-prep.sh"
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

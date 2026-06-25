@@ -176,6 +176,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/storage-isolation.md` — ephemeral storage and cleanup planning
 - `docs/local-demo.md` — prototype launcher and dry-run demos
 - `docs/prototype-roadmap.md` — milestone tracking
+- `docs/prototype-release-prep.md` — alpha release-readiness checklist and safe release wording
 
 ## Checker
 
