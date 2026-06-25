@@ -23,6 +23,7 @@ The desktop shell prints a summary at startup. The summary reports planned hooks
 ```text
 Rust policy crates
   -> ltor-native-bridge JSON summaries (dev/placeholder)
+  -> NativeEnforcementStateMachine coordinates policy/Tor/wipe gating (placeholder)
   -> future Rust/C++ FFI policy bundle
   -> CefPolicyEnforcementPlan (C++ scaffolding)
   -> CefInitialize / CefBrowserProcessHandler / handlers
@@ -158,6 +159,8 @@ cargo test -p ltor-policy-tests
 The harness (`crates/ltor-policy-tests`) verifies coordinated privacy defaults across navigation, downloads, tracker blocking, fingerprinting, storage, site isolation, Tor readiness gating, and New Identity planning. It does not require CEF binaries, Tor runtime, or live network access.
 
 Storage wipe verification (`storage_wipe_verification`) exercises session wipe planning and best-effort cleanup of scoped temporary test profiles. It does not perform OS-level secure deletion and does not replace future CEF storage handler enforcement.
+
+`NativeEnforcementStateMachine` in `ltor-native-bridge` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (navigation, downloads, New Identity, shutdown, policy reload placeholder). It gates browsing before CEF hooks are wired and exports `enforcement_state.json` for the native placeholder shell.
 
 See `docs/security-tests.md` for the expectation matrix.
 

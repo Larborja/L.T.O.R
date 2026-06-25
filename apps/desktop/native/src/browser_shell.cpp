@@ -18,6 +18,7 @@ BrowserShell::BrowserShell(AppConfig config)
 int BrowserShell::run() {
   print_policy_summary();
   print_tor_status_summary();
+  print_enforcement_state_summary();
   print_cef_policy_enforcement_summary();
 
   if (!is_safe_default_policy(config_)) {
@@ -249,6 +250,31 @@ void BrowserShell::print_tor_status_summary() const {
   std::cout << "Tor message: " << tor.user_safe_message << '\n';
   if (!tor.can_browse) {
     std::cout << "Browsing locked until Tor is ready.\n";
+  }
+}
+
+void BrowserShell::print_enforcement_state_summary() const {
+  const auto& enforcement = config_.enforcement_state_summary;
+
+  std::cout << "Enforcement state bridge source: "
+            << (enforcement.loaded_from_bridge ? "enforcement_state.json"
+                                               : "cpp_fallback_defaults")
+            << '\n';
+  std::cout << "Enforcement state: "
+            << enforcement_state_display_label(enforcement) << '\n';
+  std::cout << "Policy loaded: " << bool_label(enforcement.policy_loaded) << '\n';
+  std::cout << "Can browse: " << bool_label(enforcement.can_browse) << '\n';
+  std::cout << "Can navigate: " << bool_label(enforcement.can_navigate) << '\n';
+  std::cout << "Can download: " << bool_label(enforcement.can_download) << '\n';
+  std::cout << "New Identity allowed: "
+            << bool_label(enforcement.new_identity_allowed) << '\n';
+  std::cout << "Shutdown allowed: " << bool_label(enforcement.shutdown_allowed) << '\n';
+  if (!enforcement.failure_message.empty()) {
+    std::cout << "Enforcement failure: " << enforcement.failure_message << '\n';
+  }
+  std::cout << "Enforcement message: " << enforcement.user_safe_message << '\n';
+  if (enforcement.placeholder_only) {
+    std::cout << "Native enforcement coordination: placeholder only (CEF hooks not active).\n";
   }
 }
 

@@ -20,6 +20,10 @@
 #define LTOR_NEW_IDENTITY_SUMMARY_PATH "apps/desktop/native/generated/new_identity_summary.json"
 #endif
 
+#ifndef LTOR_ENFORCEMENT_STATE_PATH
+#define LTOR_ENFORCEMENT_STATE_PATH "apps/desktop/native/generated/enforcement_state.json"
+#endif
+
 namespace ltor_desktop {
 
 namespace {
@@ -66,6 +70,7 @@ AppConfig load_default_app_config() {
       default_policy_summary(),
       default_tor_status_summary(),
       default_new_identity_summary(),
+      default_enforcement_state_summary(),
   };
 
   const auto bridge = load_policy_summary(LTOR_POLICY_SUMMARY_PATH);
@@ -76,6 +81,9 @@ AppConfig load_default_app_config() {
 
   const auto identity_bridge = load_new_identity_summary(LTOR_NEW_IDENTITY_SUMMARY_PATH);
   config.new_identity_summary = identity_bridge.summary;
+
+  const auto enforcement_bridge = load_enforcement_state_summary(LTOR_ENFORCEMENT_STATE_PATH);
+  config.enforcement_state_summary = enforcement_bridge.summary;
   return config;
 }
 
