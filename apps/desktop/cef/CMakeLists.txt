@@ -53,7 +53,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
 
   set(LTOR_NATIVE_DIR "${CMAKE_SOURCE_DIR}/apps/desktop/native")
 
-  add_executable(ltor-cef-runtime
+  set(_ltor_cef_runtime_sources
     src/cef_browser_runtime.cpp
     src/cef_browser_runtime_local.cpp
     src/cef_browser_runtime_window.cpp
@@ -70,6 +70,11 @@ if(LTOR_ENABLE_LOCAL_CEF)
     ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp
     ${LTOR_NATIVE_DIR}/src/action_gate_bridge.cpp
   )
+  if(APPLE)
+    list(APPEND _ltor_cef_runtime_sources src/cef_browser_runtime_window_mac.mm)
+  endif()
+
+  add_executable(ltor-cef-runtime ${_ltor_cef_runtime_sources})
 
   if(LTOR_CEF_LINK_LIBCEF)
     target_compile_features(ltor-cef-runtime PRIVATE cxx_std_20)
@@ -108,7 +113,25 @@ if(LTOR_ENABLE_LOCAL_CEF)
 
   target_compile_definitions(ltor-cef-runtime PRIVATE ${_ltor_cef_runtime_defs})
 
+  if(APPLE)
+    target_link_libraries(ltor-cef-runtime PRIVATE "-framework Cocoa")
+  endif()
+
   ltor_cef_try_link_libcef(ltor-cef-runtime "${LTOR_CEF_ROOT}")
+
+  if(LTOR_CEF_LINK_LIBCEF AND APPLE)
+    add_executable(ltor-cef-helper src/cef_process_helper_mac.cc)
+    target_compile_features(ltor-cef-helper PRIVATE cxx_std_20)
+    target_include_directories(ltor-cef-helper
+      PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        "${LTOR_CEF_ROOT}"
+        "${LTOR_CEF_ROOT}/include"
+    )
+    target_compile_definitions(ltor-cef-helper PRIVATE LTOR_CEF_LIBCEF_LINKED=1)
+    ltor_cef_try_link_libcef(ltor-cef-helper "${LTOR_CEF_ROOT}")
+    message(STATUS "Building local-only macOS CEF helper executable: ltor-cef-helper")
+  endif()
 else()
   message(STATUS "LTOR_ENABLE_LOCAL_CEF is OFF. CEF browser runtime target (ltor-cef-runtime) is disabled.")
 endif()

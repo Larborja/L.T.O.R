@@ -33,4 +33,11 @@ const char* default_browser_window_launch_status(
     bool libcef_linked,
     bool attempt_requested);
 
+/// True when LTOR_CEF_MACOS_APP_BUNDLE=1 (staged local .app layout).
+bool macos_app_bundle_mode_from_environment();
+
+#if defined(__APPLE__)
+bool prepare_macos_application_for_cef_window();
+#endif
+
 }  // namespace ltor_cef

@@ -139,11 +139,11 @@ Compile-time guardrails:
 
 ### First window attempt (local only)
 
-`--attempt-window` builds a linked runtime in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`, and attempts `CefInitialize` plus a minimal local window. External browsing is not enabled. This is not standalone macOS app packaging and runtime privacy enforcement remains incomplete.
+`--attempt-window` builds linked `ltor-cef-runtime` and `ltor-cef-helper` in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, and on macOS stages an unsigned local dev `.app` (`L.T.O.R CEF Dev.app`) with CEF Helper app bundles under `Contents/Frameworks/`. It sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_MACOS_APP_BUNDLE=1`, then attempts `CefInitialize` plus a minimal local window loading only the staged start page. External browsing is not enabled. This is local unsigned developer validation — not standalone release packaging — and runtime privacy enforcement remains incomplete.
 
 ### Pending work (even with libcef linked)
 
-- dedicated subprocess binary and resource copy helpers per platform
+- macOS native window/view wiring (CEF Views or NSWindow parent) if `CreateBrowser` fails after `CefInitialize`
 - wire `CefActionGateHookAdapter` into real CEF callbacks
 - Tor SOCKS proxy, storage policy, and fingerprint preference enforcement
 - load React UI from `apps/desktop/ui/dist` instead of `about:blank` only

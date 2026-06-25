@@ -188,14 +188,50 @@ This command:
 
 - requires `LTOR_CEF_ROOT` and a complete SDK layout (generic or macOS framework)
 - prepares `build/local-cef-demo/generated/ltor-start-page.html` (CI-safe Rust generator)
-- builds a linked `ltor-cef-runtime` into `build/local-cef-attempt-window/`
-- sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_START_PAGE_MODE=generated_static`
+- builds linked `ltor-cef-runtime` and `ltor-cef-helper` into `build/local-cef-attempt-window/`
+- on macOS, stages an unsigned local dev `.app` at `build/local-cef-attempt-window/L.T.O.R CEF Dev.app/` with:
+  - `Contents/MacOS/ltor-cef-runtime`
+  - `Contents/Frameworks/Chromium Embedded Framework.framework`
+  - `Contents/Frameworks/ltor-cef-runtime Helper*.app` (Alerts, GPU, Plugin, Renderer)
+  - `Contents/Resources/ltor-start-page.html`
+- sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`, `LTOR_CEF_MACOS_APP_BUNDLE=1`, and `LTOR_CEF_START_PAGE_MODE=generated_static`
 - attempts `CefInitialize` and a minimal local browser window
 - does **not** launch Tor or enable external browsing
+
+**macOS Helper app bundle staging (local unsigned dev validation only):**
+
+```text
+build/local-cef-attempt-window/L.T.O.R CEF Dev.app/
+  Contents/
+    Info.plist
+    MacOS/ltor-cef-runtime
+    Frameworks/
+      Chromium Embedded Framework.framework
+      ltor-cef-runtime Helper.app
+      ltor-cef-runtime Helper (Alerts).app
+      ltor-cef-runtime Helper (GPU).app
+      ltor-cef-runtime Helper (Plugin).app
+      ltor-cef-runtime Helper (Renderer).app
+    Resources/ltor-start-page.html
+```
+
+Helper naming follows CEF macOS expectations: `<main-executable> Helper*.app` under `Contents/Frameworks/`.
+
+Environment variables used during `--attempt-window` on macOS:
+
+| Variable | Purpose |
+|----------|---------|
+| `LTOR_CEF_MACOS_APP_BUNDLE` | `1` when running from staged `.app` |
+| `LTOR_CEF_MAIN_BUNDLE_PATH` | Absolute path to staged `.app` |
+| `LTOR_CEF_FRAMEWORK_DIR_PATH` | Absolute path to staged CEF framework |
+| `LTOR_CEF_RESOURCES_PATH` | Framework Resources directory (absolute) |
+| `LTOR_CEF_ATTEMPT_FIRST_WINDOW` | Opt-in first window attempt |
+| `LTOR_CEF_GENERATED_START_PAGE_PATH` | Staged local start page inside `.app` Resources |
 
 Expected diagnostic lines (success or partial success):
 
 ```text
+macOS staged .app bundle mode: Helper apps expected under Contents/Frameworks/.
 first_window_attempt_requested: true
 libcef_linked: true
 cef_initialize_called: true|false
@@ -205,21 +241,20 @@ browser_window_launch: local_launch_attempted|local_launch_unavailable
 runtime_privacy_enforcement: not_complete
 ```
 
-**Safe boundaries:** this is not a fully functional browser, not standalone macOS app packaging, and does not guarantee anonymity. Runtime privacy enforcement remains incomplete.
+**Safe boundaries:** this is not a fully functional browser, not standalone release packaging, and does not guarantee anonymity. Runtime privacy enforcement remains incomplete. The staged `.app` is for local unsigned developer validation only — not signed, not notarized.
 
 **Likely macOS failure modes:**
 
 | Symptom | Likely cause |
 |---------|----------------|
-| `CefInitialize failed.` | Framework/resources not discoverable next to the binary; Helper/subprocess layout missing |
-| `CefBrowserHost::CreateBrowser failed.` | macOS requires valid window parent/view setup; app bundle helpers not wired yet |
+| `helper binary missing` | Build did not produce `ltor-cef-helper` (requires macOS + `-DLTOR_CEF_LINK_LIBCEF=ON`) |
+| `Failed to load CEF framework from staged macOS .app bundle` | Framework symlink broken or wrong path relative to MacOS executable |
+| `CefInitialize failed.` | Framework/resources path incorrect; Helper apps missing or misnamed |
+| `CefBrowserHost::CreateBrowser failed.` | NSWindow/view wiring incomplete; may need CEF Views or native parent view |
 | Window opens blank or exits immediately | Generated `file://` start page path or CEF resource staging incomplete |
-| Crash on launch | Unsigned local binary loading CEF framework outside a proper `.app` bundle |
-| Exit code `139` (SIGSEGV) before `cef_initialize_called` | macOS CEF Helper app bundles not wired; subprocess routing deferred; `CefInitialize` may crash without proper app layout |
+| Exit code `139` (SIGSEGV) | Next blocker after bundle staging — often window/view creation or runtime style |
 
-**Observed on macOS (local validation):** `--attempt-window` may reach scaffold output with `libcef_linked: true` and `start_page_source: generated_static`, then crash with exit `139` before printing `cef_initialize_called`. This is a documented blocker — not a success claim.
-
-**Not in scope for this branch:** signed/notarized `.app` bundles, CEF Helper apps, standalone release packaging, or external HTTPS navigation.
+**Not in scope for this branch:** signed/notarized `.app` bundles, standalone release packaging, or external HTTPS navigation.
 
 ### Runtime configuration (local demo)
 
