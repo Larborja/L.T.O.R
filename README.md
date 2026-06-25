@@ -31,6 +31,7 @@ Implemented now:
 - GitHub Actions CI workflow validating UI build, Rust formatting/tests, and native placeholder build on pull requests and pushes to `main`.
 - Pinned Rust toolchain (`rust-toolchain.toml`) and workspace `rustfmt.toml` for reproducible formatting.
 - Rust policy enforcement harness (`ltor-policy-tests`) validating privacy defaults across policy crates.
+- Storage wipe verification harness for session wipe planning and scoped temporary test cleanup.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
@@ -438,7 +439,7 @@ Or run commands directly:
 ```sh
 npm run build --prefix apps/desktop/ui
 cargo test --workspace          # includes ltor-policy-tests harness
-cargo test -p ltor-policy-tests # policy enforcement harness only
+cargo test -p ltor-policy-tests # policy enforcement + storage wipe verification
 # Optional Tor SOCKS reachability (requires local Tor; not run in CI):
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary

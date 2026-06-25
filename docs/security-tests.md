@@ -43,8 +43,39 @@ Still not covered by this harness:
 - real CEF/Chromium handler enforcement
 - Tor process bootstrap and SOCKS routing (optional TCP probe available; see below)
 - DNS/WebRTC/proxy leak tests
-- filesystem wipe verification
 - live filter-list loading
+
+## Storage Wipe Verification Harness
+
+Crate: `crates/ltor-policy-tests` (`ltor_policy_tests::storage_wipe_verification`)
+
+Runs with `cargo test --workspace`. Does **not** require CEF, Tor, network, or a real browser profile.
+
+This harness exercises **session wipe planning** and **best-effort removal of scoped temporary test profile data**. It does not claim secure deletion. Full runtime storage wiping still requires CEF integration.
+
+Fixtures:
+
+- `TestTempRoot` — creates `temp_dir/ltor-wipe-test-<n>/` only
+- `FakeProfileFixture` — fake history, cookies, cache, localStorage, IndexedDB, service workers, site permissions, download metadata, partial download tracking, and session state files
+- markers outside the fake profile to confirm non-target files remain untouched
+
+Guardrails:
+
+- reuses `StorageScope` path-safety checks (`/`, empty paths, home directory, repository root, profile outside app root)
+- `refuse_unsafe_wipe_scope()` rejects paths outside test-owned temp roots (`ltor-wipe-test-*` prefix)
+- `format_storage_policy_error_safe()` omits raw local paths from error text
+
+Verified expectations:
+
+| Area | Expectation |
+|------|-------------|
+| Default policy | history/cookies/cache/localStorage/IndexedDB/service workers not persisted |
+| New Identity plan | includes cookies, cache, localStorage, IndexedDB, service workers, permissions, download metadata, partial-download tracking |
+| Scoped wipe | removes fake profile artifacts; leaves non-profile markers untouched |
+| Idempotence | repeated wipe on already-clean scoped profile succeeds |
+| Unsafe roots | dangerous paths rejected; non-test-owned roots refused by harness |
+
+Integration tests: `crates/ltor-policy-tests/tests/storage_wipe.rs`
 
 ## Optional Tor Connectivity Fixtures
 
@@ -190,7 +221,22 @@ Planned checks:
 
 Goal: verify that personal browsing data does not survive New Identity or browser close.
 
-Planned checks:
+Implemented now in `ltor-policy-tests` storage wipe verification harness:
+
+- default policy disables history, cookies, cache, localStorage, IndexedDB, service workers, site permissions, downloads metadata, and partial-download tracking persistence
+- New Identity wipe plan category coverage verified against `StoragePolicy::plan_new_identity_wipe()`
+- best-effort removal of fake artifacts in test-owned temporary profile directories only
+- non-target files outside the fake profile remain untouched
+- unsafe wipe roots rejected; harness refuses paths outside `ltor-wipe-test-*` temp roots
+- safe error formatting without raw sensitive paths
+
+Still requires CEF integration:
+
+- real cookie/cache/localStorage/IndexedDB/service worker clearing in Chromium
+- filesystem wipe verification against live CEF profile directories
+- close/reopen browser persistence checks
+
+Planned checks (runtime):
 
 - Verify default policy disables history, cookies, cache, localStorage, IndexedDB, service workers, saved passwords, autofill, site permissions, downloads metadata, partial-download tracking, download source metadata, download resume tokens, crash reports, and telemetry data persistence.
 - Verify wipe plans reject dangerous roots such as `/`, home directory, repository root, empty paths, and profile directories outside the app storage root.
