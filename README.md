@@ -12,9 +12,10 @@ Implemented now:
 - Native C++ desktop shell placeholder with an application entry point, config object, and browser shell lifecycle abstraction.
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
-- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, tracker policy, and session lifecycle placeholders.
+- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, tracker policy, isolation policy, and session lifecycle placeholders.
 - Fingerprint policy model with Standard, Safer, and Safest protection levels and per-surface planned controls.
 - Tracker-blocking policy model with Standard, Aggressive, and Strict protection levels and built-in content-blocking rules.
+- Site-isolation policy model with Standard, Strict, and Maximum isolation levels and session-only storage partition placeholders.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -25,6 +26,7 @@ Still placeholder:
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
+- CEF/Chromium storage partitions and site isolation enforcement.
 - Real CEF storage integration and filesystem deletion.
 - CEF/Chromium enforcement of fingerprint controls.
 - Automated leak tests.
@@ -44,6 +46,7 @@ crates/
   ltor-storage-policy/
   ltor-fingerprint-policy/
   ltor-tracker-policy/
+  ltor-isolation-policy/
   ltor-session/
 configs/
   browser/default-policy.json
@@ -155,6 +158,30 @@ Default Standard policy is privacy-preserving but site-tolerant:
 Aggressive additionally blocks more ads, analytics scripts, social widgets, and redirect trackers. Strict blocks more aggressively and may break more sites. The policy aims to use common cohort blocking behavior instead of per-user custom defaults. Tracker blocking reduces tracking but does not guarantee anonymity.
 
 `default_standard()`, `rules_for_level(level)`, `evaluate_request_placeholder(request)`, `planned_request_controls()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real request interception remains placeholder work.
+
+## Site Isolation Policy Placeholder
+
+`crates/ltor-isolation-policy` models site and session isolation without creating real CEF storage partitions yet:
+
+- isolation levels: `Standard`, `Strict`, and `Maximum`
+- scopes: first-party site isolation, third-party storage isolation, per-site cookie jar, localStorage, IndexedDB, cache, permissions, per-tab temporary identity, session-only isolation, New Identity reset, cross-site tracking prevention, and future Tor circuit isolation
+- types: `SiteIdentity`, `FirstPartyContext`, `StoragePartitionPolicy`, and `NetworkIsolationPolicy`
+
+Default Standard policy is privacy-preserving:
+
+- site isolation enabled
+- first-party isolation enabled
+- third-party storage isolated
+- cross-site cookies blocked
+- site permissions session-only
+- storage partitions session-only
+- no persistent site identity
+- New Identity clears site contexts
+- Tor circuit isolation disabled and represented as future placeholder only
+
+Strict and Maximum apply stricter third-party storage blocking and per-tab temporary identity behavior. The policy aims to use common cohort isolation defaults instead of per-user custom partitions. Site isolation reduces cross-site tracking but does not guarantee anonymity.
+
+`default_standard()`, `isolation_for_level(level)`, `context_for_url_placeholder(url)`, `planned_storage_partitions()`, `planned_network_isolation()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real storage partitioning remains placeholder work.
 
 ## Future CEF SDK Integration
 

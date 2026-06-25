@@ -38,6 +38,7 @@ ltor-network-policy -> Tor-only routing policy
 ltor-storage-policy -> ephemeral profile and wipe model
 ltor-fingerprint-policy -> planned fingerprint controls
 ltor-tracker-policy -> planned tracker and content blocking controls
+ltor-isolation-policy -> planned site and session isolation controls
 ltor-session -> browser session lifecycle and New Identity model
 ```
 
@@ -84,6 +85,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-storage-policy`: ephemeral profile policy, storage categories, safe app-root wipe planning, and session wipe interface placeholder.
 - `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen/window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
 - `ltor-tracker-policy`: planned controls for third-party trackers, cookies, ads, analytics, fingerprinting scripts, social widgets, cryptominers, tracking pixels, redirect trackers, and future malware, bounce-tracking, and CNAME-cloaking placeholders.
+- `ltor-isolation-policy`: planned controls for first-party site isolation, third-party storage isolation, per-site storage partitions, session-only permissions, New Identity reset behavior, and future Tor circuit isolation placeholders.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
 ## Role of Tor Daemon
@@ -295,6 +297,44 @@ Future CEF integration points:
 - map `TrackerIntegrationSurface::CookieBlocking` to third-party cookie controls
 - map `TrackerIntegrationSurface::RedirectChainInspection` to redirect-tracker mitigation
 - map `TrackerIntegrationSurface::DnsCnameInspection` to future CNAME-cloaking detection
+
+## Site Isolation Lifecycle
+
+```text
+Load policy: site_isolation_enabled = true, isolation_level = standard
+  -> derive isolation settings from ltor-isolation-policy
+  -> enable first-party site isolation
+  -> isolate third-party storage by default
+  -> block cross-site cookies by default
+  -> keep site permissions session-only
+  -> keep storage partitions session-only
+  -> avoid persistent site identity by default
+  -> clear all site contexts on New Identity
+  -> represent Tor circuit isolation as a future placeholder only
+  -> apply stricter isolation when the user selects Strict or Maximum
+  -> run isolation tests after CEF storage partition integration exists
+```
+
+Site isolation is policy-only today. The Rust model can produce `default_standard()`, `isolation_for_level(level)`, `context_for_url_placeholder(url)`, `planned_storage_partitions()`, `planned_network_isolation()`, and `surfaces_requiring_cef_integration()`, but CEF/Chromium does not create real storage partitions from these values yet.
+
+Current isolation policy model includes:
+
+- `IsolationLevel`: `Standard`, `Strict`, and `Maximum`.
+- `IsolationScope`: first-party site, third-party storage, per-site cookie jar, localStorage, IndexedDB, cache, permissions, per-tab temporary identity, session-only isolation, New Identity reset, cross-site tracking prevention, and future Tor circuit isolation.
+- `SiteIdentity`, `FirstPartyContext`, `StoragePartitionPolicy`, and `NetworkIsolationPolicy`.
+- Privacy-preserving Standard defaults that use common cohort isolation behavior instead of per-user custom partitions.
+- Validation that rejects persistent site identity, cross-site cookies, and enabled Tor circuit isolation in the default policy.
+- An explicit disclaimer that isolation reduces cross-site tracking but does not guarantee anonymity.
+
+Future CEF integration points:
+
+- map `IsolationIntegrationSurface::StoragePartition` to Chromium storage partitions and profile scoping
+- map `IsolationIntegrationSurface::CookieJar` to per-site cookie jar behavior
+- map `IsolationIntegrationSurface::SiteInstance` to site-instance and process isolation hooks
+- map `IsolationIntegrationSurface::PermissionStore` to session-only permission storage
+- map `IsolationIntegrationSurface::HttpCachePartition` to per-site cache partitions
+- map `IsolationIntegrationSurface::NetworkContext` to network isolation and cross-site tracking prevention
+- map `IsolationIntegrationSurface::TorCircuitMapping` to future per-context Tor circuit isolation
 
 ## CEF SDK Layout
 

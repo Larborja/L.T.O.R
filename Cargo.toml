@@ -6,6 +6,7 @@ members = [
   "crates/ltor-storage-policy",
   "crates/ltor-fingerprint-policy",
   "crates/ltor-tracker-policy",
+  "crates/ltor-isolation-policy",
   "crates/ltor-session",
 ]
 resolver = "2"

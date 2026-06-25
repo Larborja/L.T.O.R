@@ -30,6 +30,15 @@ pub const DEFAULT_BLOCK_TRACKING_PIXELS: bool = true;
 pub const DEFAULT_BLOCK_CRYPTOMINERS: bool = true;
 pub const DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED: bool = false;
 pub const DEFAULT_USER_RULES_ENABLED: bool = false;
+pub const DEFAULT_SITE_ISOLATION_ENABLED: bool = true;
+pub const DEFAULT_ISOLATION_LEVEL: &str = "standard";
+pub const DEFAULT_FIRST_PARTY_ISOLATION_ENABLED: bool = true;
+pub const DEFAULT_THIRD_PARTY_STORAGE_POLICY: &str = "isolate";
+pub const DEFAULT_CROSS_SITE_COOKIES_ALLOWED: bool = false;
+pub const DEFAULT_SITE_PERMISSIONS_PERSIST: bool = false;
+pub const DEFAULT_STORAGE_PARTITIONS_PERSIST: bool = false;
+pub const DEFAULT_TOR_CIRCUIT_ISOLATION_ENABLED: bool = false;
+pub const DEFAULT_NEW_IDENTITY_CLEARS_SITE_CONTEXTS: bool = true;
 pub const DEFAULT_TELEMETRY_ENABLED: bool = false;
 pub const DEFAULT_EXTENSIONS_ENABLED: bool = false;
 pub const DEFAULT_WIPE_ON_CLOSE: bool = true;
@@ -62,6 +71,15 @@ pub struct AppConfig {
     pub block_cryptominers: bool,
     pub external_filter_lists_enabled: bool,
     pub user_rules_enabled: bool,
+    pub site_isolation_enabled: bool,
+    pub isolation_level: String,
+    pub first_party_isolation_enabled: bool,
+    pub third_party_storage_policy: String,
+    pub cross_site_cookies_allowed: bool,
+    pub site_permissions_persist: bool,
+    pub storage_partitions_persist: bool,
+    pub tor_circuit_isolation_enabled: bool,
+    pub new_identity_clears_site_contexts: bool,
     pub telemetry_enabled: bool,
     pub extensions_enabled: bool,
     pub wipe_on_close: bool,
@@ -96,6 +114,15 @@ impl AppConfig {
             block_cryptominers: DEFAULT_BLOCK_CRYPTOMINERS,
             external_filter_lists_enabled: DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED,
             user_rules_enabled: DEFAULT_USER_RULES_ENABLED,
+            site_isolation_enabled: DEFAULT_SITE_ISOLATION_ENABLED,
+            isolation_level: DEFAULT_ISOLATION_LEVEL.to_string(),
+            first_party_isolation_enabled: DEFAULT_FIRST_PARTY_ISOLATION_ENABLED,
+            third_party_storage_policy: DEFAULT_THIRD_PARTY_STORAGE_POLICY.to_string(),
+            cross_site_cookies_allowed: DEFAULT_CROSS_SITE_COOKIES_ALLOWED,
+            site_permissions_persist: DEFAULT_SITE_PERMISSIONS_PERSIST,
+            storage_partitions_persist: DEFAULT_STORAGE_PARTITIONS_PERSIST,
+            tor_circuit_isolation_enabled: DEFAULT_TOR_CIRCUIT_ISOLATION_ENABLED,
+            new_identity_clears_site_contexts: DEFAULT_NEW_IDENTITY_CLEARS_SITE_CONTEXTS,
             telemetry_enabled: DEFAULT_TELEMETRY_ENABLED,
             extensions_enabled: DEFAULT_EXTENSIONS_ENABLED,
             wipe_on_close: DEFAULT_WIPE_ON_CLOSE,

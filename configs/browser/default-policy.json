@@ -66,6 +66,29 @@
       "temporary_session": "planned"
     }
   },
+  "site_isolation_enabled": true,
+  "isolation_level": "standard",
+  "first_party_isolation_enabled": true,
+  "third_party_storage_policy": "isolate",
+  "cross_site_cookies_allowed": false,
+  "site_permissions_persist": false,
+  "storage_partitions_persist": false,
+  "tor_circuit_isolation_enabled": false,
+  "new_identity_clears_site_contexts": true,
+  "site_isolation": {
+    "first_party_site": "isolated",
+    "third_party_storage": "isolate",
+    "per_site_cookie_jar": "session_only",
+    "per_site_local_storage": "session_only",
+    "per_site_indexed_db": "session_only",
+    "per_site_cache": "session_only",
+    "per_site_permissions": "session_only",
+    "per_tab_temporary_identity": "disabled",
+    "session_only": "enabled",
+    "new_identity_reset": "enabled",
+    "cross_site_tracking_prevention": "enabled",
+    "tor_circuit_isolation": "planned"
+  },
   "telemetry_enabled": false,
   "extensions_enabled": false,
   "wipe_on_close": true
