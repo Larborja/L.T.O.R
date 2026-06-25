@@ -13,9 +13,12 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [SECURITY.md](SECURITY.md) — responsible disclosure policy
 - [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
+- [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
+- [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
-Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`
+Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
+Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`
 
 ## Current Status
 
@@ -111,6 +114,8 @@ rust-toolchain.toml
 rustfmt.toml
 docs/
   alpha-hardening-checklist.md
+  local-alpha-runtime-validation.md
+  templates/local-alpha-runtime-validation-results.md
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
@@ -179,6 +184,8 @@ Individual checks:
 ./scripts/check-macos-packaging-scaffold.sh           # optional: macOS packaging scaffold validator (CI-safe)
 ./scripts/check-open-source-governance.sh           # optional: open-source governance validator (CI-safe)
 ./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
+./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
+./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)
 ./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 

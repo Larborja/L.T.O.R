@@ -185,6 +185,8 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-macos-packaging-scaffold.sh` | macOS packaging scaffold validator | see `docs/macos-packaging-scaffold.md` |
 | `scripts/check-open-source-governance.sh` | open-source governance validator | see `docs/open-source-governance.md` |
 | `scripts/check-alpha-hardening-checklist.sh` | alpha hardening checklist validator | see `docs/alpha-hardening-checklist.md` |
+| `scripts/check-local-alpha-runtime-validation.sh` | local alpha runtime validation validator | see `docs/local-alpha-runtime-validation.md` |
+| `scripts/run-local-alpha-runtime-validation.sh` | local alpha validation runner (`--check-only`, `--manual-plan`, `--detect`) | see `docs/local-alpha-runtime-validation.md` |
 | `scripts/package-macos-scaffold.sh` | local unsigned macOS scaffold generator | see `docs/macos-packaging-scaffold.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |

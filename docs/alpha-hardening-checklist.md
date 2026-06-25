@@ -181,7 +181,7 @@ This docs/scaffold roadmap phase is **done** when:
 
 ## Recommended Next Phase
 
-**Recommended next branch:** `feature/local-alpha-runtime-validation`
+**Recommended next branch:** `feature/local-alpha-runtime-validation` (see `docs/local-alpha-runtime-validation.md`)
 
 This branch should come **before** `feature/local-macos-alpha-package`. Runtime behavior must be exercised locally before packaging an unsigned macOS build.
 
@@ -210,4 +210,4 @@ The following may follow in later branches — **none are complete today**:
 - Issue tracker cleanup and contributor onboarding polish
 - Private alpha release preparation with explicit non-production warnings
 
-See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`.
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`.
