@@ -180,6 +180,8 @@ Optional Tor runtime launch scaffold (`ltor_tor::runtime`) models local binary d
 
 `NativeTorRuntimeSummary` (`ltor-tor-runtime-summary` → `tor_runtime_summary.json`) exposes planning state to the native shell separately from live `tor_status.json` lifecycle status.
 
+`NativeStartPageSummary` (`ltor-start-page-summary` → `start_page_summary.json`) composes Tor-gated start page status for the native shell and UI placeholder when browsing is locked.
+
 See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.md` for fixture details.
 
 ## Related Documents

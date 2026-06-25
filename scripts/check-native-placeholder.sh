@@ -107,6 +107,24 @@ run_smoke_test() {
     exit 1
   fi
 
+  if ! grep -q "Start page:" "$output"; then
+    echo "error: native placeholder output missing start page status." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "start_page_locked_waiting_for_tor" "$output"; then
+    echo "error: start page summary must report locked_waiting_for_tor by default." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "Tor-first routing pending" "$output"; then
+    echo "error: start page output missing Tor-first routing pending title." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
   if ! grep -q "CEF runtime enforcement is not active" "$output"; then
     echo "error: navigation gating summary must state CEF enforcement is not active." >&2
     cat "$output" >&2
@@ -141,11 +159,12 @@ build_with_compiler() {
   POLICY_JSON="$NATIVE_DIR/generated/policy_summary.json"
   TOR_JSON="$NATIVE_DIR/generated/tor_status.json"
   TOR_RUNTIME_JSON="$NATIVE_DIR/generated/tor_runtime_summary.json"
+  START_PAGE_JSON="$NATIVE_DIR/generated/start_page_summary.json"
   IDENTITY_JSON="$NATIVE_DIR/generated/new_identity_summary.json"
   ENFORCEMENT_JSON="$NATIVE_DIR/generated/enforcement_state.json"
   ACTION_GATE_JSON="$NATIVE_DIR/generated/action_gate_summary.json"
 
-  for json in "$POLICY_JSON" "$TOR_JSON" "$TOR_RUNTIME_JSON" "$IDENTITY_JSON" "$ENFORCEMENT_JSON" "$ACTION_GATE_JSON"; do
+  for json in "$POLICY_JSON" "$TOR_JSON" "$TOR_RUNTIME_JSON" "$START_PAGE_JSON" "$IDENTITY_JSON" "$ENFORCEMENT_JSON" "$ACTION_GATE_JSON"; do
     if [ ! -f "$json" ]; then
       echo "error: missing generated bridge JSON: $json" >&2
       exit 1
@@ -159,6 +178,7 @@ build_with_compiler() {
     -DLTOR_POLICY_SUMMARY_PATH=\"$POLICY_JSON\" \
     -DLTOR_TOR_STATUS_PATH=\"$TOR_JSON\" \
     -DLTOR_TOR_RUNTIME_SUMMARY_PATH=\"$TOR_RUNTIME_JSON\" \
+    -DLTOR_START_PAGE_SUMMARY_PATH=\"$START_PAGE_JSON\" \
     -DLTOR_NEW_IDENTITY_SUMMARY_PATH=\"$IDENTITY_JSON\" \
     -DLTOR_ENFORCEMENT_STATE_PATH=\"$ENFORCEMENT_JSON\" \
     -DLTOR_ACTION_GATE_SUMMARY_PATH=\"$ACTION_GATE_JSON\" \
@@ -171,6 +191,7 @@ build_with_compiler() {
     "$NATIVE_DIR/src/policy_bridge.cpp" \
     "$NATIVE_DIR/src/tor_status_bridge.cpp" \
     "$NATIVE_DIR/src/tor_runtime_bridge.cpp" \
+    "$NATIVE_DIR/src/start_page_bridge.cpp" \
     "$NATIVE_DIR/src/enforcement_state_bridge.cpp" \
     "$NATIVE_DIR/src/action_gate_bridge.cpp" \
     "$NATIVE_DIR/src/new_identity_bridge.cpp" \

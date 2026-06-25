@@ -1,0 +1,62 @@
+{
+  "page_state": "locked_waiting_for_tor",
+  "browsing_locked": true,
+  "tor_status": {
+    "tor_required": true,
+    "tor_status": "stopped",
+    "bootstrap_percent": 0,
+    "bootstrap_phase": "idle",
+    "socks_host": "127.0.0.1",
+    "socks_port": 9050,
+    "error_message": "",
+    "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+    "can_browse": false,
+    "bridge_mode": "json_file_placeholder"
+  },
+  "tor_runtime": {
+    "runtime_enabled_by_env": false,
+    "tor_binary_configured": false,
+    "socks_host": "127.0.0.1",
+    "socks_port": 9050,
+    "launch_phase": "disabled",
+    "bootstrap_status": "not_started",
+    "process_id_present": false,
+    "user_safe_message": "Tor runtime available placeholder — explicit opt-in is required before launch.",
+    "internal_reason_code": "runtime_disabled",
+    "no_guaranteed_anonymity_claim": true,
+    "bridge_mode": "json_file_placeholder"
+  },
+  "enforcement_state": {
+    "enforcement_state": "waiting_for_tor",
+    "policy_loaded": true,
+    "tor_required": true,
+    "tor_status": "stopped",
+    "can_browse": false,
+    "can_navigate": false,
+    "can_download": false,
+    "new_identity_allowed": true,
+    "shutdown_allowed": true,
+    "policy_reload_allowed": false,
+    "new_identity_state": "idle",
+    "failure_message": "",
+    "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+    "placeholder_only": true,
+    "bridge_mode": "json_file_placeholder"
+  },
+  "navigation_sample": {
+    "requested_url": "https://example.com",
+    "decision": "defer",
+    "internal_reason": "tor_not_ready",
+    "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready."
+  },
+  "security_level": "standard",
+  "new_identity_state": "idle",
+  "user_facing_title": "Browsing locked — Tor-first routing pending",
+  "user_facing_message": "L.T.O.R reduces traceability by routing through Tor, but Tor is not ready in this placeholder build (Tor is stopped. Browsing remains locked until Tor is ready.). Browsing stays locked until bootstrap completes in a future runtime integration. Runtime planning: runtime_disabled.",
+  "primary_action_label": "Wait for Tor",
+  "secondary_action_label": "Plan New Identity",
+  "warning_disclaimer": "L.T.O.R reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
+  "internal_reason_code": "start_page_locked_waiting_for_tor",
+  "placeholder_only": true,
+  "bridge_mode": "json_file_placeholder"
+}

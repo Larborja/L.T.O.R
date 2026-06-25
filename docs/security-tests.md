@@ -217,6 +217,31 @@ C++ bridge: `tor_runtime_bridge.cpp` — loaded by `load_default_app_config()` a
 
 Normal CI/checkout defaults: `runtime_disabled`, `can_browse` remains false via `tor_status.json`.
 
+## Tor-Gated Start Page Summary
+
+Crate: `crates/ltor-native-bridge` (`NativeStartPageSummary`)
+
+**Always generated for placeholder builds.** Composes Tor status, Tor runtime planning, enforcement state, and a sample navigation decision into a start page / status view shown when browsing is locked.
+
+| JSON field | Purpose |
+|------------|---------|
+| `page_state` | `locked_waiting_for_tor`, `ready_placeholder`, `failed`, `wiping_session`, `shutdown` |
+| `browsing_locked` | Whether the start page blocks browsing |
+| `tor_status` | Embedded `NativeTorStatusSummary` |
+| `tor_runtime` | Embedded `NativeTorRuntimeSummary` |
+| `enforcement_state` | Embedded `NativeEnforcementStateSummary` |
+| `navigation_sample` | Sample HTTPS navigation gate decision |
+| `user_facing_title` / `user_facing_message` | Safe start page copy |
+| `primary_action_label` / `secondary_action_label` | Placeholder action buttons |
+| `warning_disclaimer` | Experimental disclaimer (no guaranteed anonymity) |
+| `internal_reason_code` | e.g. `start_page_locked_waiting_for_tor` |
+
+Generator: `ltor-start-page-summary` → `apps/desktop/native/generated/start_page_summary.json`
+
+C++ bridge: `start_page_bridge.cpp` — printed in `NativeRuntimeShell` and `BrowserShell::initialize()`.
+
+React UI: `apps/desktop/ui/src/startPage.ts` static snapshot aligned with generated JSON.
+
 ## Continuous Integration Smoke Checks
 
 GitHub Actions workflow `.github/workflows/ci.yml` runs on pull requests and pushes to `main`.

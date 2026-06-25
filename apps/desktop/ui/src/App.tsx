@@ -18,6 +18,11 @@ import {
   navigationDecisionLabel,
 } from "./navigationPolicy";
 import {
+  startPageBrowsingLabel,
+  startPageDisplayLabel,
+  startPageSnapshot,
+} from "./startPage";
+import {
   torStatusDisplayLabel,
   torStatusSnapshot,
   torStatusTone,
@@ -51,7 +56,12 @@ const statusItems: StatusItem[] = [
     value: torStatusDisplayLabel(torStatusSnapshot.tor_status),
     tone: torTone,
   },
-  { label: "Security Level", value: "Standard", tone: "ready" },
+  {
+    label: "Start Page",
+    value: startPageDisplayLabel(startPageSnapshot.page_state),
+    tone: startPageSnapshot.browsing_locked ? "waiting" : "ready",
+  },
+  { label: "Security Level", value: startPageSnapshot.security_level, tone: "ready" },
 ];
 
 const tabs: TabItem[] = [
@@ -187,6 +197,51 @@ export function App() {
             {torStatusSnapshot.error_message}
           </p>
         ) : null}
+      </section>
+
+      <section className="start-page-panel" aria-label="Tor-gated start page placeholder">
+        <div className="start-page-copy">
+          <h2>{startPageSnapshot.user_facing_title}</h2>
+          <p>{startPageSnapshot.user_facing_message}</p>
+          <p className="start-page-browse-lock" role="status">
+            {startPageBrowsingLabel(startPageSnapshot)}
+          </p>
+        </div>
+        <dl className="start-page-details">
+          <div>
+            <dt>Page state</dt>
+            <dd>{startPageDisplayLabel(startPageSnapshot.page_state)}</dd>
+          </div>
+          <div>
+            <dt>Security level</dt>
+            <dd>{startPageSnapshot.security_level}</dd>
+          </div>
+          <div>
+            <dt>New Identity</dt>
+            <dd>{newIdentityStateLabel(newIdentityState)}</dd>
+          </div>
+          <div>
+            <dt>Sample navigation</dt>
+            <dd>
+              {startPageSnapshot.navigation_sample.decision} (
+              {startPageSnapshot.navigation_sample.internal_reason})
+            </dd>
+          </div>
+        </dl>
+        <div className="start-page-actions" role="group" aria-label="Start page actions">
+          <button className="nav-button" disabled type="button">
+            {startPageSnapshot.primary_action_label}
+          </button>
+          <button
+            className="identity-button"
+            disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
+            onClick={handleNewIdentityClick}
+            type="button"
+          >
+            {startPageSnapshot.secondary_action_label}
+          </button>
+        </div>
+        <p className="start-page-disclaimer">{startPageSnapshot.warning_disclaimer}</p>
       </section>
 
       <section className="browser-shell" aria-label="Browser chrome">
@@ -424,6 +479,7 @@ export function App() {
             Real browsing is blocked until CEF, Tor readiness, and policy
             enforcement are implemented.
           </p>
+          <p>{startPageSnapshot.user_facing_title}</p>
           {!torStatusSnapshot.can_browse ? (
             <p>Browsing locked until Tor is ready.</p>
           ) : null}

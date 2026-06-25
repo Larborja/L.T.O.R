@@ -105,6 +105,18 @@ Default CI/checkout values:
 
 The shell does **not** mark Tor ready from this summary. Browsing lock remains governed by `tor_status.json` and enforcement state.
 
+### Tor-gated start page
+
+When browsing is locked, `start_page_summary.json` provides:
+
+- page state (`locked_waiting_for_tor` by default in CI)
+- embedded Tor status, runtime planning, and enforcement summaries
+- sample navigation gate decision (`tor_not_ready`)
+- safe title/message and placeholder action labels
+- experimental disclaimer without guaranteed-anonymity claims
+
+Generator: `cargo run -p ltor-native-bridge --bin ltor-start-page-summary`
+
 ## Future Work
 
 - spawn and supervise Tor when app-managed launch mode is implemented

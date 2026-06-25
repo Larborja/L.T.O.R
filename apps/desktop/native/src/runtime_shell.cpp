@@ -4,6 +4,7 @@
 #include "ltor_desktop/cef_policy_enforcement.hpp"
 #include "ltor_desktop/enforcement_state_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
+#include "ltor_desktop/start_page_bridge.hpp"
 #include "ltor_desktop/tor_runtime_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 
@@ -188,6 +189,7 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
   const auto& policy = config_.policy_summary;
   const auto& tor = config_.tor_status_summary;
   const auto& tor_runtime = config_.tor_runtime_summary;
+  const auto& start_page = config_.start_page_summary;
   const auto& enforcement = config_.enforcement_state_summary;
   const auto& gate = config_.action_gate_summary;
   const auto cef_plan = build_cef_policy_enforcement_plan(config_);
@@ -214,6 +216,12 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
                                             : "cpp_fallback_defaults")
          << " (" << tor_runtime_display_label(tor_runtime) << ", reason="
          << tor_runtime.internal_reason_code << ")\n";
+  output << "  start page: "
+         << (start_page.loaded_from_bridge ? "start_page_summary.json"
+                                           : "cpp_fallback_defaults")
+         << " (" << start_page_display_label(start_page) << ", reason="
+         << start_page.internal_reason_code << ", locked="
+         << bool_label(start_page.browsing_locked) << ")\n";
   output << "  enforcement: "
          << (enforcement.loaded_from_bridge ? "enforcement_state.json"
                                             : "cpp_fallback_defaults")
@@ -254,6 +262,10 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
     output << "Tor runtime planning: " << tor_runtime_display_label(tor_runtime) << " ("
            << tor_runtime.internal_reason_code << ") — " << tor_runtime.user_safe_message
            << '\n';
+    output << "Start page: " << start_page.user_facing_title << " — "
+           << start_page.user_facing_message << '\n';
+    output << "Next safe actions: " << start_page.primary_action_label << " · "
+           << start_page.secondary_action_label << '\n';
     output << "Browsing locked until Tor bootstrap completes in a future runtime build.\n";
   } else {
     output << "Tor runtime: not required for placeholder lifecycle in this build.\n";

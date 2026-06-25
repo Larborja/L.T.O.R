@@ -39,6 +39,7 @@ Implemented now:
 - Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
+- Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
 
 Still placeholder:
 
@@ -301,6 +302,7 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 - `NativePolicySummary` / `ltor-policy-summary` → `policy_summary.json`
 - `NativeTorStatusSummary` / `ltor-tor-status` → `tor_status.json`
 - `NativeTorRuntimeSummary` / `ltor-tor-runtime-summary` → `tor_runtime_summary.json`
+- `NativeStartPageSummary` / `ltor-start-page-summary` → `start_page_summary.json`
 - `NativeEnforcementStateSummary` / `ltor-enforcement-state` → `enforcement_state.json`
 - `NativeActionGateAdapter` / `ltor-action-gate-summary` → `action_gate_summary.json`
 - C++ `cef_hook_interfaces` stubs map planned CEF callbacks to action gate decisions (no CEF SDK required)
@@ -318,6 +320,8 @@ Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
 - C++ `tor_status_bridge.cpp` loads that JSON at startup and prints Tor state before placeholder CEF initialization
 - `NativeTorRuntimeSummary` / `ltor-tor-runtime-summary` → `tor_runtime_summary.json` for Tor runtime planning state (disabled by default; no spawn)
 - C++ `tor_runtime_bridge.cpp` loads planning summary and prints `Tor runtime planning:` in the native startup report
+- `NativeStartPageSummary` / `ltor-start-page-summary` → `start_page_summary.json` for Tor-gated start page status (locked by default)
+- C++ `start_page_bridge.cpp` and React UI placeholder show why browsing is locked and what actions are available
 - React UI shows a Tor status panel with structured badge text and a browsing lock message when `can_browse` is false
 - `can_browse` is false until Tor is `Ready` under the default Tor-required policy
 
@@ -481,6 +485,7 @@ cargo test -p ltor-policy-tests # policy enforcement + storage wipe + leak-test 
 # Optional Tor runtime launch scaffold (requires local Tor binary; not run in CI):
 # LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
 cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary
+cargo run -p ltor-native-bridge --bin ltor-start-page-summary
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cargo run -p ltor-native-bridge --bin ltor-enforcement-state
 cargo run -p ltor-native-bridge --bin ltor-action-gate-summary

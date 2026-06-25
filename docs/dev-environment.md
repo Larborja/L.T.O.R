@@ -373,6 +373,14 @@ cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary
 
 The native placeholder shell loads `apps/desktop/native/generated/tor_runtime_summary.json` and prints `Tor runtime planning:` in the startup report.
 
+Regenerate the Tor-gated start page snapshot:
+
+```sh
+cargo run -p ltor-native-bridge --bin ltor-start-page-summary
+```
+
+The native shell and React UI placeholder read `start_page_summary.json` to explain locked browsing, Tor status, and safe next actions.
+
 ## Manual Commands (without scripts)
 
 ```sh

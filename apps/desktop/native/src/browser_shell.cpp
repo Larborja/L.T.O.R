@@ -2,6 +2,7 @@
 
 #include "ltor_desktop/download_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
+#include "ltor_desktop/start_page_bridge.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -61,8 +62,11 @@ bool BrowserShell::initialize() {
   }
 
   const auto& tor = config_.tor_status_summary;
+  const auto& start_page = config_.start_page_summary;
   if (!tor.can_browse) {
     std::cout << "Browsing locked: " << tor.user_safe_message << '\n';
+    std::cout << "Start page: " << start_page.user_facing_title << " — "
+              << start_page.user_facing_message << '\n';
   }
 
   initialized_ = true;
