@@ -28,6 +28,14 @@ name = "ltor-runtime-integration"
 path = "src/bin/runtime_integration_demo.rs"
 
 [[bin]]
+name = "ltor-prepare-tor-readiness-demo"
+path = "src/bin/prepare_tor_readiness_demo.rs"
+
+[[bin]]
+name = "ltor-tor-readiness-demo"
+path = "src/bin/tor_readiness_demo.rs"
+
+[[bin]]
 name = "ltor-prepare-cef-start-page"
 path = "src/bin/prepare_cef_start_page.rs"
 

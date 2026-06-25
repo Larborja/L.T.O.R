@@ -91,8 +91,32 @@ LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-ru
 - SOCKS endpoint (`127.0.0.1:9050` by default)
 - runtime planning phase and `internal_reason_code`
 - `tor_spawn_enabled: false` (scaffold never spawns Tor)
-- browsing readiness notes (`tor_status.json` still governs `can_browse`)
+- browsing readiness wiring (`TorReadinessResolver`, default `not_configured`, `can_browse: false`)
 - safe next steps without anonymity claims
+
+### Local Tor readiness wiring
+
+`ltor-native-bridge` exposes `TorReadinessResolver` and `wire_local_tor_readiness()` for **local** readiness state without spawning Tor:
+
+| State | Meaning |
+|-------|---------|
+| `not_configured` | Default — no explicit ready signal |
+| `binary_configured` | `LTOR_TOR_BINARY` set but not ready |
+| `runtime_planned` | `LTOR_RUN_TOR_RUNTIME_TESTS=1` launch planning only |
+| `ready_from_status_file` | Status JSON reports `tor_status: ready` and `can_browse: true` |
+| `ready_from_opt_in_check` | Same as above with `LTOR_TOR_READINESS_FROM_STATUS=1` |
+| `unavailable` | Missing or malformed status file when opt-in is enabled |
+
+Opt-in (local demos only; not CI):
+
+```sh
+export LTOR_TOR_READINESS_FROM_STATUS=1
+export LTOR_TOR_STATUS_PATH=build/local-tor-demo/tor_status_ready.json
+./scripts/run-local-tor-demo.sh --readiness   # prepare demo status + report
+cargo run -p ltor-native-bridge --bin ltor-tor-readiness-demo
+```
+
+`can_browse` stays **false** unless an explicit local status file says ready. The scaffold does not fake readiness and does not spawn Tor.
 
 JSON summary fields are written by `ltor-tor-runtime-summary` to `apps/desktop/native/generated/tor_runtime_summary.json`.
 
@@ -108,7 +132,7 @@ Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch test
 
 ## Native Shell
 
-The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains pending based on `tor_status.json` (`can_browse` stays false until Tor reaches `Ready`). Real process launch is not wired into normal native startup yet.
+The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.
 
 ### Native runtime planning summary
 
@@ -131,7 +155,7 @@ Default CI/checkout values:
 - `internal_reason_code: runtime_disabled`
 - `process_id_present: false`
 
-The shell does **not** mark Tor ready from this summary. Browsing lock remains governed by `tor_status.json` and enforcement state.
+The shell does **not** mark Tor ready from runtime planning alone. Browsing lock remains the default; explicit local readiness (`LTOR_TOR_READINESS_FROM_STATUS=1`) or future live supervision may report ready.
 
 ### Tor-gated start page
 

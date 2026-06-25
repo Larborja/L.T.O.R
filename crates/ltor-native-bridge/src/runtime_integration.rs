@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    CefStartPagePlan, NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary,
-    NativePolicySummary, NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary,
-    APP_NAME,
+    wire_local_tor_readiness, CefStartPagePlan, NativeActionGateSummary, NativeBridgeError,
+    NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary, NativeTorRuntimeSummary,
+    NativeTorStatusSummary, TorReadinessSummary, APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -38,6 +38,12 @@ pub struct RuntimeIntegrationSummary {
     pub backend_required: bool,
     pub database_required: bool,
     pub tor_status: String,
+    #[serde(default = "default_tor_readiness_state")]
+    pub tor_readiness_state: String,
+    #[serde(default)]
+    pub tor_readiness_source: String,
+    #[serde(default)]
+    pub tor_readiness_status_file_present: bool,
     pub tor_runtime_phase: String,
     pub cef_runtime_launch: String,
     pub cef_first_window_attempt_available: bool,
@@ -59,8 +65,8 @@ pub struct RuntimeIntegrationSummary {
 impl RuntimeIntegrationSummary {
     pub fn default_placeholder_summary() -> Result<Self, NativeBridgeError> {
         let policy = NativePolicySummary::load_from_default_policy()?;
-        let tor_status = NativeTorStatusSummary::default_placeholder_summary();
-        let tor_runtime = NativeTorRuntimeSummary::default_placeholder_summary();
+        let (readiness, tor_status) = wire_local_tor_readiness()?;
+        let tor_runtime = NativeTorRuntimeSummary::from_current_env();
         let action_gate = NativeActionGateSummary::default_placeholder_summary()?;
         let start_page = NativeStartPageSummary::default_placeholder_summary()?;
         let new_identity = NativeNewIdentitySummary::default_placeholder_summary()?;
@@ -76,7 +82,29 @@ impl RuntimeIntegrationSummary {
                 action_gate_before_start_page: true,
             });
 
-        Ok(Self {
+        Ok(Self::from_components(
+            &policy,
+            &readiness,
+            &tor_status,
+            &tor_runtime,
+            &action_gate,
+            &start_page,
+            &new_identity,
+            &cef_start_page,
+        ))
+    }
+
+    fn from_components(
+        policy: &NativePolicySummary,
+        readiness: &TorReadinessSummary,
+        tor_status: &NativeTorStatusSummary,
+        tor_runtime: &NativeTorRuntimeSummary,
+        action_gate: &NativeActionGateSummary,
+        start_page: &NativeStartPageSummary,
+        new_identity: &NativeNewIdentitySummary,
+        cef_start_page: &CefStartPagePlan,
+    ) -> Self {
+        Self {
             project_name: APP_NAME.to_string(),
             project_version: PROJECT_VERSION.to_string(),
             prototype_state: "visible_dashboards_local_dry_runs".to_string(),
@@ -97,11 +125,14 @@ impl RuntimeIntegrationSummary {
             isolation_policy_available: policy.site_isolation_enabled,
             tor_spawned: tor_spawn_enabled(),
             cef_runtime_active: false,
-            browsing_locked: start_page.browsing_locked,
-            can_browse: tor_status.can_browse,
+            browsing_locked: readiness.browsing_locked || start_page.browsing_locked,
+            can_browse: readiness.can_browse,
             backend_required: false,
             database_required: false,
             tor_status: tor_status.tor_status.clone(),
+            tor_readiness_state: readiness.readiness_state.clone(),
+            tor_readiness_source: readiness.readiness_source.clone(),
+            tor_readiness_status_file_present: readiness.status_file_present,
             tor_runtime_phase: tor_runtime.launch_phase.clone(),
             cef_runtime_launch: "placeholder_only".to_string(),
             cef_first_window_attempt_available: false,
@@ -120,7 +151,7 @@ impl RuntimeIntegrationSummary {
             no_guaranteed_anonymity_claim: text_avoids_guaranteed_anonymity_claims(
                 &start_page.warning_disclaimer,
             ) && policy.does_not_claim_guaranteed_anonymity(),
-        })
+        }
     }
 
     pub fn to_json_pretty(&self) -> Result<String, NativeBridgeError> {
@@ -192,6 +223,18 @@ impl RuntimeIntegrationSummary {
         output.push_str("== Integrated status ==\n");
         output.push_str(&format!("  tor_status: {}\n", self.tor_status));
         output.push_str(&format!(
+            "  tor_readiness_state: {}\n",
+            self.tor_readiness_state
+        ));
+        output.push_str(&format!(
+            "  tor_readiness_source: {}\n",
+            self.tor_readiness_source
+        ));
+        output.push_str(&format!(
+            "  tor_readiness_status_file_present: {}\n",
+            self.tor_readiness_status_file_present
+        ));
+        output.push_str(&format!(
             "  tor_runtime_phase: {}\n",
             self.tor_runtime_phase
         ));
@@ -242,7 +285,7 @@ impl RuntimeIntegrationSummary {
         output.push_str("  - Tor process supervision and live tor_status.json updates\n");
         output.push_str("  - CEF CefInitialize and real browser window\n");
         output.push_str("  - Runtime policy enforcement through CEF hooks\n");
-        output.push_str("  - Wire Tor readiness into action gate decisions\n");
+        output.push_str("  - Unrestricted external browsing (CEF enforcement still placeholder)\n");
         output.push_str("  - Runtime leak validation\n\n");
 
         output.push_str("Privacy note: does not guarantee anonymity against all adversaries.\n");
@@ -265,6 +308,10 @@ fn format_bool_line(label: &str, available: bool) -> String {
     )
 }
 
+fn default_tor_readiness_state() -> String {
+    "not_configured".to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -275,6 +322,8 @@ mod tests {
             RuntimeIntegrationSummary::default_placeholder_summary().expect("summary should build");
 
         assert!(summary.browsing_locked);
+        assert!(!summary.can_browse);
+        assert_eq!(summary.tor_readiness_state, "not_configured");
         assert!(!summary.can_browse);
         assert!(!summary.tor_spawned);
         assert!(!summary.cef_runtime_active);
@@ -317,6 +366,73 @@ mod tests {
         assert!(report.contains("does not guarantee anonymity"));
         assert!(!report.to_ascii_lowercase().contains("untraceable"));
         assert!(!report.to_ascii_lowercase().contains("guaranteed anonymous"));
+    }
+
+    #[test]
+    fn explicit_ready_status_file_changes_integration_reporting() {
+        use std::fs;
+
+        let temp =
+            std::env::temp_dir().join(format!("ltor-integration-readiness-{}", std::process::id()));
+        let _ = fs::create_dir_all(&temp);
+        let path = temp.join("tor_status_ready.json");
+        let tor_status =
+            crate::prepare_ready_status_file(&path).expect("ready status should be written");
+        let resolver = crate::TorReadinessResolver::new()
+            .with_use_status_file(true)
+            .with_status_path(&path);
+        let readiness = resolver.resolve();
+        let policy = NativePolicySummary::load_from_default_policy().expect("policy");
+        let tor_runtime = NativeTorRuntimeSummary::from_current_env();
+        let mut machine = crate::NativeEnforcementStateMachine::from_default_startup_placeholder()
+            .expect("startup");
+        machine
+            .update_tor_status(tor_status.to_tor_status())
+            .expect("tor status should apply");
+        let adapter = crate::NativeActionGateAdapter::new(machine);
+        let action_gate = NativeActionGateSummary::from_adapter(&adapter);
+        let start_page = NativeStartPageSummary::compose_with_readiness(
+            &policy,
+            &tor_status,
+            &tor_runtime,
+            &crate::NativeEnforcementStateSummary::from_state_machine(adapter.machine()),
+            &action_gate,
+            &readiness,
+        );
+        let new_identity =
+            NativeNewIdentitySummary::default_placeholder_summary().expect("new identity");
+        let cef_start_page =
+            CefStartPagePlan::default_about_blank_plan().unwrap_or_else(|_| CefStartPagePlan {
+                configured_start_page: "about:blank".to_string(),
+                resolved_target: "about:blank".to_string(),
+                source: crate::CefStartPageSource::AboutBlank,
+                gate_decision: "allow".to_string(),
+                gate_reason: "internal_start_page".to_string(),
+                load_mode: crate::CefStartPageLoadMode::PlaceholderOnly,
+                browsing_locked: true,
+                action_gate_before_start_page: true,
+            });
+        let summary = RuntimeIntegrationSummary::from_components(
+            &policy,
+            &readiness,
+            &tor_status,
+            &tor_runtime,
+            &action_gate,
+            &start_page,
+            &new_identity,
+            &cef_start_page,
+        );
+
+        let _ = fs::remove_file(path);
+        let _ = fs::remove_dir_all(temp);
+
+        assert_eq!(summary.tor_readiness_state, "ready_from_opt_in_check");
+        assert!(summary.can_browse);
+        assert!(!summary.browsing_locked);
+        assert_eq!(
+            summary.navigation_sample_reason,
+            "cef_enforcement_placeholder"
+        );
     }
 
     #[test]

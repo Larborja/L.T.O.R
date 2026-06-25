@@ -42,7 +42,8 @@ Experimental prototype — does not guarantee anonymity.
   cef_start_page_source: about_blank
   cef_start_page_load_mode: placeholder_only
   tor_runtime_spawned: false
-  browsing: locked until Tor is ready (tor_status.json placeholder)
+  tor_readiness_state: not_configured (default)
+  browsing: locked until explicit local Tor readiness (can_browse false by default)
   backend_required: false
   database_required: false
 
@@ -58,6 +59,7 @@ Experimental prototype — does not guarantee anonymity.
   local_demo: ./scripts/run-local-demo.sh
   local_cef_dry_run: ./scripts/run-local-cef-demo.sh --check-only
   local_tor_dry_run: ./scripts/run-local-tor-demo.sh --check-only
+  tor_readiness_demo: ./scripts/run-local-tor-demo.sh --readiness
   runtime_integration: ./scripts/run-local-runtime-integration.sh --check-only
   full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
 

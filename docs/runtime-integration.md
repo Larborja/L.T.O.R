@@ -39,15 +39,16 @@ cargo run -p ltor-native-bridge --bin ltor-runtime-integration -- --json
 |---------|----------|
 | Component availability | policy bridge, action/navigation/download gates, Tor/CEF plans, start page, storage wipe, fingerprint/tracker/isolation policies |
 | Runtime defaults | `tor_spawned: false`, `cef_runtime_active: false`, browsing locked, no backend/database |
-| Integrated status | Tor lifecycle, Tor runtime phase, CEF launch mode, start page state, enforcement state, navigation/download samples |
-| Before real browsing | Tor supervision, CEF window, hook enforcement, readiness wiring, leak validation |
+| Integrated status | Tor lifecycle, **tor readiness state**, Tor runtime phase, CEF launch mode, start page state, enforcement state, navigation/download samples |
+| Before real browsing | Tor supervision, CEF window, hook enforcement, unrestricted external browsing, leak validation |
 
 ## Data sources
 
 The Rust `RuntimeIntegrationSummary` composes existing bridge summaries:
 
 - `NativePolicySummary` — default policy JSON bridge
-- `NativeTorStatusSummary` — `tor_status.json` placeholder
+- `NativeTorStatusSummary` — `tor_status.json` placeholder (includes `readiness_state`)
+- `TorReadinessSummary` — local readiness resolver (`wire_local_tor_readiness`)
 - `NativeTorRuntimeSummary` — Tor runtime planning
 - `NativeActionGateSummary` — navigation/download gate samples
 - `NativeStartPageSummary` — Tor-gated start page
@@ -61,7 +62,7 @@ Reports use:
 
 - experimental prototype
 - does not guarantee anonymity
-- browsing locked until Tor is ready
+- browsing locked until explicit local Tor readiness (`can_browse: false` by default)
 
 They do not claim untraceability or guaranteed anonymous protection.
 

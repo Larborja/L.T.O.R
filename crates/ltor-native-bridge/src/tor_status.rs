@@ -21,7 +21,13 @@ pub struct NativeTorStatusSummary {
     pub error_message: String,
     pub user_safe_message: String,
     pub can_browse: bool,
+    #[serde(default = "default_readiness_state")]
+    pub readiness_state: String,
     pub bridge_mode: String,
+}
+
+fn default_readiness_state() -> String {
+    "not_configured".to_string()
 }
 
 impl NativeTorStatusSummary {
@@ -36,6 +42,7 @@ impl NativeTorStatusSummary {
             error_message: status.error_message().unwrap_or_default().to_string(),
             user_safe_message: status.user_safe_message().to_string(),
             can_browse: status.can_browse(),
+            readiness_state: "not_configured".to_string(),
             bridge_mode: "json_file_placeholder".to_string(),
         }
     }

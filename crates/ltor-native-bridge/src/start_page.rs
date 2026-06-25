@@ -9,7 +9,7 @@ use crate::{
     action_gate::NativeActionGateSummary, enforcement_state::NativeEnforcementStateSummary,
     repo_root_from_manifest, safe_path_label, NativeActionGateAdapter, NativeBridgeError,
     NativeEnforcementStateMachine, NativePolicySummary, NativeTorRuntimeSummary,
-    NativeTorStatusSummary,
+    NativeTorStatusSummary, TorReadinessSummary,
 };
 
 pub const DEFAULT_START_PAGE_SUMMARY_RELATIVE_PATH: &str =
@@ -54,6 +54,8 @@ pub struct NativeStartPageSummary {
     pub browsing_locked: bool,
     pub tor_status: NativeTorStatusSummary,
     pub tor_runtime: NativeTorRuntimeSummary,
+    #[serde(default = "default_readiness_state")]
+    pub tor_readiness_state: String,
     pub enforcement_state: NativeEnforcementStateSummary,
     pub navigation_sample: StartPageNavigationSample,
     pub security_level: String,
@@ -71,16 +73,18 @@ pub struct NativeStartPageSummary {
 impl NativeStartPageSummary {
     pub fn default_placeholder_summary() -> Result<Self, NativeBridgeError> {
         let policy = NativePolicySummary::load_from_default_policy()?;
-        let tor_status = NativeTorStatusSummary::from_default_process_manager()?;
-        let tor_runtime = NativeTorRuntimeSummary::default_placeholder_summary();
-        let enforcement = NativeEnforcementStateSummary::default_placeholder_summary()?;
-        let action_gate = NativeActionGateSummary::default_placeholder_summary()?;
-        Ok(Self::compose(
+        let (readiness, tor_status) = crate::wire_local_tor_readiness()?;
+        let tor_runtime = NativeTorRuntimeSummary::from_current_env();
+        let adapter = NativeActionGateAdapter::from_wired_local_readiness()?;
+        let enforcement = NativeEnforcementStateSummary::from_state_machine(adapter.machine());
+        let action_gate = NativeActionGateSummary::from_adapter(&adapter);
+        Ok(Self::compose_with_readiness(
             &policy,
             &tor_status,
             &tor_runtime,
             &enforcement,
             &action_gate,
+            &readiness,
         ))
     }
 
@@ -162,8 +166,35 @@ impl NativeStartPageSummary {
         enforcement: &NativeEnforcementStateSummary,
         action_gate: &NativeActionGateSummary,
     ) -> Self {
-        let page_state = derive_page_state(enforcement, tor_status);
-        let browsing_locked = !matches!(page_state, StartPageState::ReadyPlaceholder);
+        Self::compose_with_readiness(
+            policy,
+            tor_status,
+            tor_runtime,
+            enforcement,
+            action_gate,
+            &TorReadinessSummary {
+                readiness_state: tor_status.readiness_state.clone(),
+                can_browse: tor_status.can_browse,
+                browsing_locked: !tor_status.can_browse,
+                status_file_present: false,
+                status_file_label: "default".to_string(),
+                tor_status: tor_status.tor_status.clone(),
+                readiness_source: "compose".to_string(),
+                tor_spawned: tor_runtime.tor_spawn_enabled,
+            },
+        )
+    }
+
+    pub fn compose_with_readiness(
+        policy: &NativePolicySummary,
+        tor_status: &NativeTorStatusSummary,
+        tor_runtime: &NativeTorRuntimeSummary,
+        enforcement: &NativeEnforcementStateSummary,
+        action_gate: &NativeActionGateSummary,
+        readiness: &TorReadinessSummary,
+    ) -> Self {
+        let page_state = derive_page_state(enforcement, tor_status, readiness);
+        let browsing_locked = readiness.browsing_locked || !readiness.can_browse;
         let navigation_sample = StartPageNavigationSample {
             requested_url: action_gate.navigation_https_example.requested_url.clone(),
             decision: action_gate.sample_navigation_https_decision.clone(),
@@ -182,6 +213,7 @@ impl NativeStartPageSummary {
             browsing_locked,
             tor_status: tor_status.clone(),
             tor_runtime: tor_runtime.clone(),
+            tor_readiness_state: readiness.readiness_state.clone(),
             enforcement_state: enforcement.clone(),
             navigation_sample,
             security_level: policy.security_level.clone(),
@@ -240,7 +272,29 @@ impl NativeStartPageBridge {
 fn derive_page_state(
     enforcement: &NativeEnforcementStateSummary,
     tor_status: &NativeTorStatusSummary,
+    readiness: &TorReadinessSummary,
 ) -> StartPageState {
+    if !readiness.can_browse {
+        if enforcement.enforcement_state == "shutting_down" {
+            return StartPageState::Shutdown;
+        }
+
+        if enforcement.enforcement_state == "failed" || tor_status.tor_status == "failed" {
+            return StartPageState::Failed;
+        }
+
+        if enforcement.enforcement_state == "wiping_session"
+            || matches!(
+                enforcement.new_identity_state.as_str(),
+                "planning" | "wiping"
+            )
+        {
+            return StartPageState::WipingSession;
+        }
+
+        return StartPageState::LockedWaitingForTor;
+    }
+
     if enforcement.enforcement_state == "shutting_down" {
         return StartPageState::Shutdown;
     }
@@ -263,6 +317,10 @@ fn derive_page_state(
     }
 
     StartPageState::LockedWaitingForTor
+}
+
+fn default_readiness_state() -> String {
+    "not_configured".to_string()
 }
 
 fn copy_for_state(
@@ -410,6 +468,49 @@ mod tests {
         assert!(summary
             .warning_disclaimer
             .contains("does not guarantee anonymity"));
+    }
+
+    #[test]
+    fn wired_readiness_unlocks_start_page_when_status_file_ready() {
+        use std::fs;
+
+        let temp =
+            std::env::temp_dir().join(format!("ltor-start-page-readiness-{}", std::process::id()));
+        let _ = fs::create_dir_all(&temp);
+        let path = temp.join("tor_status_ready.json");
+        let tor_status =
+            crate::prepare_ready_status_file(&path).expect("ready status should be written");
+        let resolver = crate::TorReadinessResolver::new()
+            .with_use_status_file(true)
+            .with_status_path(&path);
+        let readiness = resolver.resolve();
+
+        let policy = NativePolicySummary::load_from_default_policy().expect("policy");
+        let tor_runtime = NativeTorRuntimeSummary::from_current_env();
+        let mut machine =
+            NativeEnforcementStateMachine::from_default_startup_placeholder().expect("startup");
+        machine
+            .update_tor_status(tor_status.to_tor_status())
+            .expect("tor status should apply");
+        let adapter = NativeActionGateAdapter::new(machine);
+        let enforcement = NativeEnforcementStateSummary::from_state_machine(adapter.machine());
+        let action_gate = NativeActionGateSummary::from_adapter(&adapter);
+        let summary = NativeStartPageSummary::compose_with_readiness(
+            &policy,
+            &tor_status,
+            &tor_runtime,
+            &enforcement,
+            &action_gate,
+            &readiness,
+        );
+
+        let _ = fs::remove_file(path);
+        let _ = fs::remove_dir_all(temp);
+
+        assert_eq!(summary.tor_readiness_state, "ready_from_opt_in_check");
+        assert_eq!(summary.page_state, "ready_placeholder");
+        assert!(!summary.browsing_locked);
+        assert!(summary.tor_status.can_browse);
     }
 
     #[test]

@@ -58,6 +58,7 @@ See `docs/local-demo.md` for run instructions.
 - [ ] Live Tor status updates from process manager to native shell and UI
 - [ ] Tor process spawn/supervision behind explicit opt-in (not CI default)
 - [x] Local Tor runtime demo with safe binary/SOCKS reporting (`run-local-tor-demo.sh`)
+- [x] Wire local Tor readiness from explicit status files into summaries and action-gate decisions (no spawn by default)
 - [ ] Wire live Tor readiness from supervision into `tor_status.json` and the action gate
 - [ ] Replace static UI snapshots with runtime bridge (incremental)
 
