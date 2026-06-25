@@ -2,6 +2,27 @@ use crate::{LtorError, LtorResult};
 
 pub const DEFAULT_TOR_SOCKS_HOST: &str = "127.0.0.1";
 pub const DEFAULT_TOR_SOCKS_PORT: u16 = 9050;
+pub const DEFAULT_TOR_REQUIRED: bool = true;
+pub const DEFAULT_CLEARNET_FALLBACK_ALLOWED: bool = false;
+pub const DEFAULT_PERSIST_HISTORY: bool = false;
+pub const DEFAULT_PERSIST_COOKIES: bool = false;
+pub const DEFAULT_PERSIST_CACHE: bool = false;
+pub const DEFAULT_PERSIST_LOCAL_STORAGE: bool = false;
+pub const DEFAULT_PERSIST_INDEXED_DB: bool = false;
+pub const DEFAULT_PERSIST_SERVICE_WORKERS: bool = false;
+pub const DEFAULT_PERSIST_SITE_PERMISSIONS: bool = false;
+pub const DEFAULT_PERSIST_DOWNLOADS_METADATA: bool = false;
+pub const DEFAULT_PERSIST_PARTIAL_DOWNLOAD_TRACKING: bool = false;
+pub const DEFAULT_PERSIST_DOWNLOAD_SOURCE_METADATA: bool = false;
+pub const DEFAULT_PERSIST_DOWNLOAD_RESUME_TOKENS: bool = false;
+pub const DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS: bool = false;
+pub const DEFAULT_PERSIST_CRASH_REPORTS: bool = false;
+pub const DEFAULT_SAVE_PASSWORDS: bool = false;
+pub const DEFAULT_AUTOFILL_ENABLED: bool = false;
+pub const DEFAULT_WEBRTC_ENABLED: bool = false;
+pub const DEFAULT_TELEMETRY_ENABLED: bool = false;
+pub const DEFAULT_EXTENSIONS_ENABLED: bool = false;
+pub const DEFAULT_WIPE_ON_CLOSE: bool = true;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppConfig {
@@ -10,6 +31,16 @@ pub struct AppConfig {
     pub persist_history: bool,
     pub persist_cookies: bool,
     pub persist_cache: bool,
+    pub persist_local_storage: bool,
+    pub persist_indexed_db: bool,
+    pub persist_service_workers: bool,
+    pub persist_site_permissions: bool,
+    pub persist_downloads_metadata: bool,
+    pub persist_partial_download_tracking: bool,
+    pub persist_download_source_metadata: bool,
+    pub persist_download_resume_tokens: bool,
+    pub resumable_downloads_across_sessions: bool,
+    pub persist_crash_reports: bool,
     pub save_passwords: bool,
     pub autofill_enabled: bool,
     pub webrtc_enabled: bool,
@@ -21,17 +52,27 @@ pub struct AppConfig {
 impl AppConfig {
     pub fn privacy_defaults() -> Self {
         Self {
-            tor_required: true,
-            clearnet_fallback_allowed: false,
-            persist_history: false,
-            persist_cookies: false,
-            persist_cache: false,
-            save_passwords: false,
-            autofill_enabled: false,
-            webrtc_enabled: false,
-            telemetry_enabled: false,
-            extensions_enabled: false,
-            wipe_on_close: true,
+            tor_required: DEFAULT_TOR_REQUIRED,
+            clearnet_fallback_allowed: DEFAULT_CLEARNET_FALLBACK_ALLOWED,
+            persist_history: DEFAULT_PERSIST_HISTORY,
+            persist_cookies: DEFAULT_PERSIST_COOKIES,
+            persist_cache: DEFAULT_PERSIST_CACHE,
+            persist_local_storage: DEFAULT_PERSIST_LOCAL_STORAGE,
+            persist_indexed_db: DEFAULT_PERSIST_INDEXED_DB,
+            persist_service_workers: DEFAULT_PERSIST_SERVICE_WORKERS,
+            persist_site_permissions: DEFAULT_PERSIST_SITE_PERMISSIONS,
+            persist_downloads_metadata: DEFAULT_PERSIST_DOWNLOADS_METADATA,
+            persist_partial_download_tracking: DEFAULT_PERSIST_PARTIAL_DOWNLOAD_TRACKING,
+            persist_download_source_metadata: DEFAULT_PERSIST_DOWNLOAD_SOURCE_METADATA,
+            persist_download_resume_tokens: DEFAULT_PERSIST_DOWNLOAD_RESUME_TOKENS,
+            resumable_downloads_across_sessions: DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS,
+            persist_crash_reports: DEFAULT_PERSIST_CRASH_REPORTS,
+            save_passwords: DEFAULT_SAVE_PASSWORDS,
+            autofill_enabled: DEFAULT_AUTOFILL_ENABLED,
+            webrtc_enabled: DEFAULT_WEBRTC_ENABLED,
+            telemetry_enabled: DEFAULT_TELEMETRY_ENABLED,
+            extensions_enabled: DEFAULT_EXTENSIONS_ENABLED,
+            wipe_on_close: DEFAULT_WIPE_ON_CLOSE,
         }
     }
 
@@ -51,6 +92,29 @@ impl AppConfig {
         if self.webrtc_enabled {
             return Err(LtorError::Policy(
                 "WebRTC must stay disabled until leak tests prove the policy safe".to_string(),
+            ));
+        }
+
+        if self.persist_history
+            || self.persist_cookies
+            || self.persist_cache
+            || self.persist_local_storage
+            || self.persist_indexed_db
+            || self.persist_service_workers
+            || self.persist_site_permissions
+            || self.persist_downloads_metadata
+            || self.persist_partial_download_tracking
+            || self.persist_download_source_metadata
+            || self.persist_download_resume_tokens
+            || self.resumable_downloads_across_sessions
+            || self.persist_crash_reports
+            || self.save_passwords
+            || self.autofill_enabled
+            || self.telemetry_enabled
+        {
+            return Err(LtorError::Policy(
+                "personal browser data persistence is disabled by the default L.T.O.R policy"
+                    .to_string(),
             ));
         }
 
@@ -83,5 +147,9 @@ impl PrivacyDefaults {
 
     pub fn tor_socks_port() -> u16 {
         DEFAULT_TOR_SOCKS_PORT
+    }
+
+    pub fn wipe_on_close() -> bool {
+        DEFAULT_WIPE_ON_CLOSE
     }
 }

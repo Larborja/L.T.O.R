@@ -12,7 +12,8 @@ Implemented now:
 - Native C++ desktop shell placeholder with an application entry point, config object, and browser shell lifecycle abstraction.
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
-- Rust policy crates for core config, Tor process state, network policy, storage policy, fingerprint policy, and session lifecycle placeholders.
+- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, and session lifecycle placeholders.
+- Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
 Still placeholder:
@@ -22,7 +23,7 @@ Still placeholder:
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - Tracker blocking.
-- Storage wipe implementation.
+- Real CEF storage integration and filesystem deletion.
 - Fingerprint reduction controls.
 - Automated leak tests.
 
@@ -82,6 +83,32 @@ The placeholder executable prints the configured privacy defaults and walks thro
 
 The default network policy keeps `tor_required = true` and `clearnet_fallback_allowed = false`.
 
+## Ephemeral Storage Policy Placeholder
+
+`crates/ltor-storage-policy` models what L.T.O.R should wipe without deleting files yet:
+
+- browsing history
+- cookies
+- HTTP cache
+- localStorage
+- IndexedDB
+- service workers
+- saved passwords
+- autofill data
+- site permissions
+- downloads metadata
+- partial-download tracking
+- download source metadata
+- download resume tokens
+- crash reports
+- telemetry data
+
+The default policy disables persistence for personal browsing data and enables wipe-on-close. `WipePlan` requires an explicit app storage root and profile directory, rejects dangerous paths such as `/`, the home directory, the repository root, empty paths, and profiles outside the configured app storage root.
+
+Paused downloads may only resume within the same active browser session by default. Downloads must not resume after browser close unless a future user-facing opt-in resumable-download policy is enabled. That opt-in is modeled as disabled by default because persistent download metadata can reveal browsing history through local records such as original URLs, referrers, cookies, headers, or resume tokens.
+
+Future CEF work must map these categories to Chromium storage locations and execute deletion only inside the validated app storage root.
+
 ## Future CEF SDK Integration
 
 CEF binaries are not vendored in this repository. Download the Linux CEF binary distribution manually and keep it outside Git, for example:
@@ -111,6 +138,7 @@ Definition of done:
 - All browsing traffic is configured to use the Tor SOCKS proxy.
 - No browsing history is saved.
 - Cookies and cache are wiped on close.
+- localStorage, IndexedDB, service workers, permissions, downloads metadata, partial-download tracking, download resume tokens, crash reports, and telemetry data are covered by the wipe policy.
 - WebRTC is disabled.
 - New Identity clears active session state.
 - Basic leak-test documentation exists.
