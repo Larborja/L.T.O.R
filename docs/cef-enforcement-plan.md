@@ -176,6 +176,8 @@ C++ hook interface stubs (`cef_hook_interfaces.hpp` / `cef_hook_interfaces.cpp`)
 
 Privacy leak test fixtures (`ltor_policy_tests::leak_tests`) model planned runtime leak validation categories (DNS, clearnet, WebRTC, storage, fingerprint, telemetry, downloads, file URLs, external protocols). Normal CI runs policy/static tests only; runtime validation rows map to future CEF/Tor hook wiring documented here.
 
+Optional Tor runtime launch scaffold (`ltor_tor::runtime`) models local binary detection and launch planning behind `LTOR_RUN_TOR_RUNTIME_TESTS=1`. It does not spawn Tor in CI. See `docs/tor-runtime.md`.
+
 See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.md` for fixture details.
 
 ## Related Documents

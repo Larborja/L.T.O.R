@@ -38,6 +38,7 @@ Implemented now:
 - Local-only CEF browser runtime scaffold (`ltor-cef-runtime`) behind `LTOR_ENABLE_LOCAL_CEF` (not built in CI).
 - Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
+- Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 
 Still placeholder:
 
@@ -474,6 +475,8 @@ cargo test --workspace          # includes ltor-policy-tests harness
 cargo test -p ltor-policy-tests # policy enforcement + storage wipe + leak-test fixtures
 # Optional Tor SOCKS reachability (requires local Tor; not run in CI):
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
+# Optional Tor runtime launch scaffold (requires local Tor binary; not run in CI):
+# LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cargo run -p ltor-native-bridge --bin ltor-enforcement-state
 cargo run -p ltor-native-bridge --bin ltor-action-gate-summary

@@ -152,14 +152,46 @@ When disabled, integration tests in `tests/tor_connectivity.rs` skip with a clea
 Enable locally:
 
 ```sh
-# With system Tor listening on 127.0.0.1:9050
-LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 cargo test -p ltor-policy-tests --test tor_connectivity
-
-# Or use the opt-in script
 LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 ```
 
-GitHub Actions CI does **not** set `LTOR_RUN_TOR_CONNECTIVITY_TESTS` and does not start a Tor daemon.
+## Optional Tor Runtime Launch Scaffold
+
+Crate: `crates/ltor-tor` (`ltor_tor::runtime`)
+
+**Disabled by default.** This scaffold models optional local Tor binary detection and launch planning without spawning Tor in CI or normal `cargo test --workspace` runs.
+
+| Environment variable | Purpose | Default |
+|---------------------|---------|---------|
+| `LTOR_RUN_TOR_RUNTIME_TESTS` | Set to `1` to enable optional runtime tests | unset (disabled) |
+| `LTOR_TOR_BINARY` | Path to a developer-installed Tor binary | unset |
+| `LTOR_TOR_SOCKS_HOST` | SOCKS host for runtime planning | `127.0.0.1` |
+| `LTOR_TOR_SOCKS_PORT` | SOCKS port for runtime planning | `9050` |
+| `LTOR_TOR_DATA_DIR` | Optional data dir under approved temp/local dev path | unset |
+
+Helpers:
+
+- `tor_runtime_tests_enabled()`
+- `TorRuntimeEnvConfig::from_env()`
+- `build_launch_plan()` / `attempt_runtime_launch_scaffold()` — deterministic planning only
+- `validate_data_directory()` — rejects unsafe system/home roots
+- `TorRuntimeError::user_safe_message()` — no filesystem path leaks
+
+When disabled, integration tests in `crates/ltor-tor/tests/tor_runtime.rs` skip with a clear message. When enabled:
+
+- Validates configured Tor binary path exists on disk.
+- Produces a placeholder launch plan (`process_id: None`; no spawn).
+- Confirms user-facing messages avoid guaranteed-anonymity claims.
+
+Enable locally:
+
+```sh
+LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
+```
+
+See `docs/tor-runtime.md` for approved data-directory rules and API details.
+
+GitHub Actions CI does **not** set `LTOR_RUN_TOR_RUNTIME_TESTS` and does not start a Tor daemon.
 
 ## Continuous Integration Smoke Checks
 

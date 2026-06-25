@@ -1,0 +1,95 @@
+# Tor Runtime Launch Scaffold
+
+L.T.O.R models Tor process lifecycle in `crates/ltor-tor` without starting Tor in normal CI or placeholder builds. This document describes the **optional** local-only Tor runtime launch scaffold for developer validation.
+
+## Scope
+
+The scaffold supports:
+
+- Tor binary path detection via `LTOR_TOR_BINARY`
+- explicit opt-in launch planning via `LTOR_RUN_TOR_RUNTIME_TESTS=1`
+- SOCKS host/port configuration
+- bootstrap status placeholders
+- process ID placeholder (always `None` until real supervision exists)
+- safe user-facing status messages
+- safe errors that do not leak sensitive local paths
+
+The scaffold does **not**:
+
+- spawn Tor processes (even when opted in)
+- download Tor binaries
+- implement Tor protocol or control-port parsing
+- claim anonymity, untraceability, or guaranteed protection
+
+## Environment Variables
+
+| Variable | Required | Default | Purpose |
+|----------|----------|---------|---------|
+| `LTOR_RUN_TOR_RUNTIME_TESTS` | yes (for launch tests) | unset | Opt in to local runtime validation (`1`, `true`, `yes`) |
+| `LTOR_TOR_BINARY` | yes (when opted in) | unset | Path to a developer-installed Tor binary |
+| `LTOR_TOR_SOCKS_HOST` | no | `127.0.0.1` | Expected SOCKS host for runtime planning |
+| `LTOR_TOR_SOCKS_PORT` | no | `9050` | Expected SOCKS port for runtime planning |
+| `LTOR_TOR_DATA_DIR` | no | unset | Optional data directory under an approved temp/local dev path |
+
+### Approved data directories
+
+`LTOR_TOR_DATA_DIR` is accepted only when:
+
+- the path is under the system temp directory, and
+- a path component contains the `ltor-tor-runtime` prefix
+
+Example (macOS/Linux):
+
+```sh
+export LTOR_TOR_DATA_DIR="$(mktemp -d /tmp/ltor-tor-runtime-dev.XXXXXX)"
+```
+
+System roots (`/`, `/etc`, home roots) and paths outside temp are rejected.
+
+## Rust API
+
+Primary types in `ltor_tor::runtime`:
+
+- `TorRuntimeEnvConfig::from_env()` — parse environment configuration
+- `build_launch_plan(&config)` — deterministic launch plan (no spawn)
+- `attempt_runtime_launch_scaffold()` — convenience wrapper using current env
+- `TorRuntimeLaunchPlan` — phase, SOCKS endpoint, bootstrap placeholder, safe message
+- `TorRuntimeError` — opt-in, missing binary, unsafe data dir, etc.
+
+User-facing messages use placeholder wording such as:
+
+- "Tor runtime available placeholder"
+- "Tor runtime starting placeholder"
+
+## Optional Validation Script
+
+Not part of `check-all.sh` or GitHub Actions.
+
+```sh
+# Default: explains opt-in requirement and exits 0
+./scripts/check-tor-runtime.sh
+
+# Enabled: requires local Tor binary
+LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
+```
+
+## Relationship to Other Tor Fixtures
+
+| Fixture | Purpose |
+|---------|---------|
+| `ltor-tor::runtime` | Launch planning scaffold (this document) |
+| `ltor-policy-tests::tor_connectivity` | Optional TCP SOCKS reachability probe |
+| `TorProcessManager` | Future app-managed/system Tor supervision |
+
+Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch tests (`LTOR_RUN_TOR_RUNTIME_TESTS=1`) are separate opt-in paths.
+
+## Native Shell
+
+The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor runtime: pending** during placeholder startup. Real process launch is not wired into normal native startup yet.
+
+## Future Work
+
+- spawn and supervise Tor when app-managed launch mode is implemented
+- parse bootstrap progress from Tor control port
+- connect `TorProcessManager::start()` to validated launch plans
+- stream live status to `tor_status.json` and the React UI
