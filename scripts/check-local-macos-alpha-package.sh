@@ -147,7 +147,7 @@ do
   fi
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-release-prep" "next phase branch" "local-macos-alpha-package.md"
+require_pattern_in "$doc_content" "feature/private-alpha-release-artifact" "next phase branch" "local-macos-alpha-package.md"
 
 # Builder command references
 for cmd in \
