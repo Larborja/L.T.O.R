@@ -157,6 +157,8 @@ cargo test -p ltor-policy-tests
 
 The harness (`crates/ltor-policy-tests`) verifies coordinated privacy defaults across navigation, downloads, tracker blocking, fingerprinting, storage, site isolation, Tor readiness gating, and New Identity planning. It does not require CEF binaries, Tor runtime, or live network access.
 
+Storage wipe verification (`storage_wipe_verification`) exercises session wipe planning and best-effort cleanup of scoped temporary test profiles. It does not perform OS-level secure deletion and does not replace future CEF storage handler enforcement.
+
 See `docs/security-tests.md` for the expectation matrix.
 
 ## Related Documents
