@@ -179,6 +179,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/run-local-tor-demo.sh` | local Tor runtime demo (`--check-only`, `--plan`, `--with-binary`, `--readiness`) | see `docs/tor-runtime.md` |
 | `scripts/run-local-storage-demo.sh` | storage isolation demo (`--check-only`, `--summary`) | see `docs/storage-isolation.md` |
 | `scripts/run-local-fingerprint-demo.sh` | fingerprint runtime preferences demo (`--check-only`, `--summary`) | see `docs/fingerprint-runtime-preferences.md` |
+| `scripts/run-runtime-leak-validation.sh` | runtime leak validation plan (`--check-only`, `--summary`, `--manual-plan`) | see `docs/runtime-leak-validation.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
 | `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |

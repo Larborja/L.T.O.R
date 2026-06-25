@@ -39,6 +39,7 @@ What you can run and inspect today:
 | CEF Tor proxy settings (CI-safe) | `./scripts/run-local-cef-demo.sh --proxy-check` | Intended SOCKS proxy settings via `CefTorProxyAdapter` |
 | Storage isolation (CI-safe) | `./scripts/run-local-storage-demo.sh --check-only` | Ephemeral profile/cache paths via `StorageIsolationAdapter` |
 | Fingerprint preferences (CI-safe) | `./scripts/run-local-fingerprint-demo.sh --check-only` | Planned CEF fingerprint settings via `FingerprintRuntimePreferencesAdapter` |
+| Runtime leak validation (CI-safe) | `./scripts/run-runtime-leak-validation.sh --check-only` | Manual/runtime leak checklist via `RuntimeLeakValidationAdapter` |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
@@ -66,6 +67,7 @@ See `docs/local-demo.md` for run instructions.
 - [x] CEF Tor SOCKS proxy settings scaffold with no-clearnet-fallback defaults (CI-safe dry-run)
 - [x] Storage isolation runtime scaffold with ephemeral session paths and best-effort New Identity cleanup planning (CI-safe dry-run)
 - [x] Fingerprint runtime preferences scaffold with planned CEF/Chromium privacy settings (CI-safe dry-run)
+- [x] Runtime leak validation plan with CI-safe static checklist and manual CEF/Tor steps (no live leak tests in CI)
 - [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI

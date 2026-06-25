@@ -5,7 +5,8 @@ use crate::{
     CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, CefTorProxyAdapter,
     FingerprintRuntimePreferencesAdapter, NativeActionGateSummary, NativeBridgeError,
     NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary, NativeTorRuntimeSummary,
-    NativeTorStatusSummary, StorageIsolationAdapter, TorReadinessSummary, APP_NAME,
+    NativeTorStatusSummary, RuntimeLeakValidationAdapter, StorageIsolationAdapter,
+    TorReadinessSummary, APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -118,6 +119,14 @@ pub struct RuntimeIntegrationSummary {
     pub download_sample_reason: String,
     pub start_page_title: String,
     pub no_guaranteed_anonymity_claim: bool,
+    #[serde(default)]
+    pub runtime_leak_validation_available: bool,
+    #[serde(default)]
+    pub leak_validation_anonymity_guaranteed: bool,
+    #[serde(default)]
+    pub leak_validation_leak_free_claimed: bool,
+    #[serde(default)]
+    pub leak_validation_ci_static_count: usize,
 }
 
 impl RuntimeIntegrationSummary {
@@ -301,23 +310,53 @@ impl RuntimeIntegrationSummary {
                 },
             );
 
-        Ok(Self::from_components(
+        Ok(Self::enrich_with_leak_validation(
+            Self::from_components(
+                &policy,
+                &readiness,
+                &tor_status,
+                &tor_runtime,
+                &action_gate,
+                &start_page,
+                &new_identity,
+                &cef_start_page,
+                &cef_navigation,
+                &cef_download,
+                &cef_permission,
+                &cef_protocol,
+                &cef_tor_proxy,
+                &storage_isolation,
+                &fingerprint_runtime,
+            ),
             &policy,
-            &readiness,
-            &tor_status,
-            &tor_runtime,
-            &action_gate,
-            &start_page,
-            &new_identity,
-            &cef_start_page,
-            &cef_navigation,
-            &cef_download,
-            &cef_permission,
-            &cef_protocol,
             &cef_tor_proxy,
-            &storage_isolation,
             &fingerprint_runtime,
+            &storage_isolation,
+            &new_identity,
         ))
+    }
+
+    fn enrich_with_leak_validation(
+        mut summary: Self,
+        policy: &NativePolicySummary,
+        proxy: &crate::CefTorProxySummary,
+        fingerprint: &crate::FingerprintRuntimePreferencesSummary,
+        storage: &crate::StorageIsolationSummary,
+        new_identity: &NativeNewIdentitySummary,
+    ) -> Self {
+        let leak_validation = RuntimeLeakValidationAdapter::build_summary(
+            policy,
+            &summary,
+            proxy,
+            fingerprint,
+            storage,
+            new_identity,
+        );
+        summary.runtime_leak_validation_available = true;
+        summary.leak_validation_anonymity_guaranteed = leak_validation.anonymity_guaranteed;
+        summary.leak_validation_leak_free_claimed = leak_validation.leak_free_claimed;
+        summary.leak_validation_ci_static_count = leak_validation.ci_static_check_count;
+        summary
     }
 
     fn from_components(
@@ -414,6 +453,10 @@ impl RuntimeIntegrationSummary {
             no_guaranteed_anonymity_claim: text_avoids_guaranteed_anonymity_claims(
                 &start_page.warning_disclaimer,
             ) && policy.does_not_claim_guaranteed_anonymity(),
+            runtime_leak_validation_available: false,
+            leak_validation_anonymity_guaranteed: false,
+            leak_validation_leak_free_claimed: false,
+            leak_validation_ci_static_count: 0,
         }
     }
 
@@ -625,8 +668,24 @@ impl RuntimeIntegrationSummary {
             self.navigation_sample_decision, self.navigation_sample_reason
         ));
         output.push_str(&format!(
-            "  download_sample: {} ({})\n\n",
+            "  download_sample: {} ({})\n",
             self.download_sample_decision, self.download_sample_reason
+        ));
+        output.push_str(&format!(
+            "  runtime_leak_validation_available: {}\n",
+            self.runtime_leak_validation_available
+        ));
+        output.push_str(&format!(
+            "  leak_validation_anonymity_guaranteed: {}\n",
+            self.leak_validation_anonymity_guaranteed
+        ));
+        output.push_str(&format!(
+            "  leak_validation_leak_free_claimed: {}\n",
+            self.leak_validation_leak_free_claimed
+        ));
+        output.push_str(&format!(
+            "  leak_validation_ci_static_count: {}\n\n",
+            self.leak_validation_ci_static_count
         ));
 
         output.push_str("== Before real browsing ==\n");
@@ -807,22 +866,29 @@ mod tests {
         let fingerprint_runtime =
             FingerprintRuntimePreferencesAdapter::default_placeholder_summary()
                 .expect("fingerprint summary");
-        let summary = RuntimeIntegrationSummary::from_components(
+        let summary = RuntimeIntegrationSummary::enrich_with_leak_validation(
+            RuntimeIntegrationSummary::from_components(
+                &policy,
+                &readiness,
+                &tor_status,
+                &tor_runtime,
+                &action_gate,
+                &start_page,
+                &new_identity,
+                &cef_start_page,
+                &cef_navigation,
+                &cef_download,
+                &cef_permission,
+                &cef_protocol,
+                &cef_tor_proxy,
+                &storage_isolation,
+                &fingerprint_runtime,
+            ),
             &policy,
-            &readiness,
-            &tor_status,
-            &tor_runtime,
-            &action_gate,
-            &start_page,
-            &new_identity,
-            &cef_start_page,
-            &cef_navigation,
-            &cef_download,
-            &cef_permission,
-            &cef_protocol,
             &cef_tor_proxy,
-            &storage_isolation,
             &fingerprint_runtime,
+            &storage_isolation,
+            &new_identity,
         );
 
         let _ = fs::remove_file(path);

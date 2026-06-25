@@ -96,6 +96,10 @@ validate_report() {
     "fingerprint_mode: standard (webrtc: disabled)" \
     "fingerprint_complete_protection_claimed: false" \
     "fingerprint_runtime_enforcement_active: false" \
+    "runtime_leak_validation_available: true" \
+    "leak_validation_anonymity_guaranteed: false" \
+    "leak_validation_leak_free_claimed: false" \
+    "leak_validation_ci_static_count:" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \
