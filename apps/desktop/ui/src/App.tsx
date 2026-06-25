@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   formatNewIdentityStep,
   newIdentitySnapshot,
@@ -6,6 +6,11 @@ import {
   runNewIdentityPlaceholder,
   type NewIdentityState,
 } from "./newIdentity";
+import {
+  defaultAddressBarValue,
+  evaluateNavigationPlaceholder,
+  navigationDecisionLabel,
+} from "./navigationPolicy";
 import {
   torStatusDisplayLabel,
   torStatusSnapshot,
@@ -62,6 +67,25 @@ export function App() {
   );
   const [showNewIdentityPanel, setShowNewIdentityPanel] = useState(false);
   const [newIdentityBusy, setNewIdentityBusy] = useState(false);
+  const [addressBarValue, setAddressBarValue] = useState(defaultAddressBarValue);
+  const [navigationMessage, setNavigationMessage] = useState(
+    torStatusSnapshot.can_browse
+      ? "Enter an address to preview navigation policy decisions."
+      : "Browsing locked until Tor is ready.",
+  );
+
+  const navigationDecision = evaluateNavigationPlaceholder(
+    addressBarValue,
+    newIdentityState,
+  );
+
+  function handleAddressSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const decision = evaluateNavigationPlaceholder(addressBarValue, newIdentityState);
+    setNavigationMessage(
+      `${navigationDecisionLabel(decision.decision)}: ${decision.userSafeMessage} Placeholder only: no real navigation occurred.`,
+    );
+  }
 
   async function handleNewIdentityClick() {
     if (!newIdentitySnapshot.request_allowed || newIdentityBusy) {
@@ -76,6 +100,7 @@ export function App() {
     await new Promise((resolve) => window.setTimeout(resolve, 150));
     setNewIdentityState("wiping");
     setNewIdentityStatus("Browsing locked while New Identity wipe is in progress.");
+    setNavigationMessage("Navigation is blocked while New Identity wipe is in progress.");
 
     const result = await runNewIdentityPlaceholder();
     setNewIdentityState(result.finalState);
@@ -154,7 +179,7 @@ export function App() {
           ))}
         </nav>
 
-        <div className="toolbar" aria-label="Navigation controls">
+        <form className="toolbar" aria-label="Navigation controls" onSubmit={handleAddressSubmit}>
           <button className="nav-button" disabled type="button">
             Back
           </button>
@@ -172,13 +197,23 @@ export function App() {
             className="address-bar"
             type="text"
             inputMode="url"
+            value={addressBarValue}
+            onChange={(event) => setAddressBarValue(event.target.value)}
             placeholder={
               newIdentityState === "wiping"
                 ? "Navigation blocked while New Identity wipe is in progress"
-                : "Navigation disabled until CEF and Tor readiness are wired"
+                : !torStatusSnapshot.can_browse
+                  ? "Browsing locked until Tor is ready"
+                  : "Preview navigation policy placeholder"
             }
-            readOnly
           />
+          <button
+            className="nav-button nav-go-button"
+            disabled={navigationDecision.decision === "block"}
+            type="submit"
+          >
+            Go
+          </button>
           <button
             className="identity-button"
             disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
@@ -188,7 +223,36 @@ export function App() {
           >
             New Identity
           </button>
+        </form>
+      </section>
+
+      <section className="navigation-policy-panel" aria-label="Navigation policy placeholder">
+        <div className="navigation-policy-copy">
+          <h2>Navigation Policy</h2>
+          <p role="status">{navigationMessage}</p>
         </div>
+        <dl className="navigation-policy-details">
+          <div>
+            <dt>Decision</dt>
+            <dd>{navigationDecisionLabel(navigationDecision.decision)}</dd>
+          </div>
+          <div>
+            <dt>Scheme</dt>
+            <dd>{navigationDecision.normalizedScheme || "n/a"}</dd>
+          </div>
+          <div>
+            <dt>Block reason</dt>
+            <dd>{navigationDecision.blockReason || "none"}</dd>
+          </div>
+        </dl>
+        {!torStatusSnapshot.can_browse ? (
+          <p className="tor-browse-lock" role="status">
+            Browsing locked until Tor is ready.
+          </p>
+        ) : null}
+        <p className="navigation-placeholder-note">
+          Placeholder only: navigation policy is evaluated locally and does not load pages.
+        </p>
       </section>
 
       <section

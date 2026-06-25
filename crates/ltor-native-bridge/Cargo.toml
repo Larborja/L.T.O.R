@@ -19,8 +19,13 @@ path = "src/bin/generate_tor_status.rs"
 name = "ltor-new-identity-summary"
 path = "src/bin/generate_new_identity_summary.rs"
 
+[[bin]]
+name = "ltor-navigation-summary"
+path = "src/bin/generate_navigation_summary.rs"
+
 [dependencies]
 ltor-core = { path = "../ltor-core" }
+ltor-navigation-policy = { path = "../ltor-navigation-policy" }
 ltor-session = { path = "../ltor-session" }
 ltor-tor = { path = "../ltor-tor" }
 serde = { version = "1", features = ["derive"] }

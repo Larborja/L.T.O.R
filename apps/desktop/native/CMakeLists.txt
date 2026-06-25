@@ -6,6 +6,7 @@ add_executable(ltor-desktop
   src/policy_bridge.cpp
   src/tor_status_bridge.cpp
   src/new_identity_bridge.cpp
+  src/navigation_bridge.cpp
 )
 
 target_compile_features(ltor-desktop PRIVATE cxx_std_17)

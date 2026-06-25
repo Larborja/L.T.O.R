@@ -420,6 +420,38 @@ Planned checks:
 - Disclaimer: confirm user-facing text does not claim guaranteed anonymity.
 - Path safety: confirm dangerous wipe roots remain rejected during New Identity planning.
 
+## Browser Navigation Policy
+
+Goal: verify navigation is gated consistently by Tor readiness, New Identity wipe state, and URL safety before CEF enforcement exists.
+
+Implemented now:
+
+- `ltor-navigation-policy` decision model with Allow, Block, Defer, and WarnThenAllow.
+- Tor lock, New Identity lock, URL validation, scheme checks, onion host support, and telemetry endpoint blocking placeholders.
+- `ltor-navigation-summary` example output at `apps/desktop/native/generated/navigation_policy_summary.json`.
+- C++ `evaluate_navigation_policy()` integrated into native `navigate()`.
+- React UI address bar preview with user-safe navigation decision messaging.
+- Unit tests for Tor lock, onion/HTTPS handling, file/extension/external scheme blocks, New Identity lock, and non-misleading messages.
+
+Still placeholder:
+
+- real CEF navigation interception
+- download policy handoff execution
+- external scheme confirmation UI
+- tracker-policy and site-isolation enforcement at navigation time
+
+Planned checks:
+
+- Tor lock: confirm HTTPS is blocked when Tor is required and not Ready.
+- New Identity lock: confirm navigation is blocked during wipe placeholder state.
+- URL validation: confirm empty and malformed URLs are blocked.
+- Schemes: confirm `file://`, extension URLs, and `mailto:` are blocked by default.
+- Onion URLs: confirm `.onion` hosts are accepted when Tor is ready.
+- HTTPS: confirm HTTPS is permitted by policy when Tor is ready and deferred until CEF exists.
+- HTTP warnings: confirm `http://` uses WarnThenAllow placeholder messaging.
+- Local file URLs: confirm `file://` remains blocked by default.
+- Disclaimer: confirm navigation messages do not claim guaranteed anonymity.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

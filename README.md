@@ -21,6 +21,7 @@ Implemented now:
 - Native policy bridge placeholder between Rust policy loading and the C++ desktop shell.
 - Native Tor status bridge placeholder between Rust Tor runtime state and the C++ desktop shell and React UI.
 - New Identity session wipe foundation coordinating storage, site isolation, and Tor circuit reset placeholders.
+- Browser navigation policy foundation for allow/block/defer decisions based on Tor readiness, wipe state, and URL safety.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -31,6 +32,7 @@ Still placeholder:
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Live Tor status updates from the process manager to the native shell and UI.
 - Real filesystem deletion, CEF storage clearing, or Tor control port circuit rotation for New Identity.
+- Real CEF navigation request interception and download manager integration.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
 - CEF/Chromium storage partitions and site isolation enforcement.
@@ -52,6 +54,7 @@ crates/
   ltor-core/
   ltor-tor/
   ltor-network-policy/
+  ltor-navigation-policy/
   ltor-storage-policy/
   ltor-fingerprint-policy/
   ltor-tracker-policy/
@@ -274,6 +277,20 @@ Live Tor process supervision, control-port bootstrap parsing, CEF proxy enforcem
 - React UI shows confirmation text, planned actions, and status states (Idle, Planning, Wiping, Complete, Failed)
 
 New Identity clears local/session state in the plan model only. It does not guarantee anonymity and does not pretend real wiping occurred in placeholder builds.
+
+## Browser Navigation Policy Placeholder
+
+`crates/ltor-navigation-policy` models whether navigation should be allowed, blocked, or deferred:
+
+- `NavigationPolicy`, `NavigationDecision`, `NavigationDecisionKind`, `NavigationRequest`, `NavigationBlockReason`, `NavigationContext`, and `NavigationPolicyError`
+- blocks navigation when Tor is required and not Ready, New Identity wipe is in progress, URLs are empty/malformed, `file://` or extension URLs are requested, external app schemes are used, or telemetry-like endpoints are requested
+- allows `https://`, `.onion`, and internal start pages when Tor is ready; uses `WarnThenAllow` for `http://` as a placeholder
+- defers downloads to future download policy and defers permitted web navigation until CEF enforcement exists
+- `ltor-navigation-summary` writes `apps/desktop/native/generated/navigation_policy_summary.json`
+- C++ `evaluate_navigation_policy()` routes native navigation attempts through the placeholder policy handler
+- React UI previews navigation decisions from the address bar without loading real pages
+
+Navigation policy reduces risk from unsafe URLs and premature browsing, but does not guarantee anonymity.
 
 ## Future CEF SDK Integration
 
