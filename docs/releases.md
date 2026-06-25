@@ -6,7 +6,7 @@ L.T.O.R does **not** publish release binaries today. This document describes the
 
 - Source-only repository
 - CI validates UI build, Rust tests, and native placeholder smoke output
-- Local demos run from checkout via `scripts/ltor-prototype.sh` (or `scripts/run-local-demo.sh`)
+- Local demos and integration reports run from checkout via `scripts/ltor-prototype.sh`
 - No installer, AppImage, `.deb`, `.dmg`, or signed artifacts exist yet
 
 ## Future GitHub Releases concept

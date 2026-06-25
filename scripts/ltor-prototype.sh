@@ -17,9 +17,10 @@ usage() {
 Usage: $0 <command>
 
 Commands:
-  status, --status   Print prototype capability summary (default)
-  check, --check     Run CI-safe demo dry-runs (no UI dev server)
-  native, --native   Run native placeholder status dashboard
+  status, --status       Print prototype capability summary (default)
+  check, --check         Run CI-safe demo dry-runs (no UI dev server)
+  integration, --integration  Print local runtime integration report
+  native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
   all, --all         Run native dashboard excerpt, then UI dev server
   help, --help       Show this help
@@ -27,6 +28,7 @@ Commands:
 Examples:
   ./scripts/ltor-prototype.sh status
   ./scripts/ltor-prototype.sh check
+  ./scripts/ltor-prototype.sh integration
   ./scripts/ltor-prototype.sh all
 
 Reuses: run-local-demo.sh, run-local-cef-demo.sh, run-local-tor-demo.sh
@@ -41,6 +43,9 @@ normalize_command() {
       ;;
     check | --check)
       printf '%s\n' check
+      ;;
+    integration | --integration)
+      printf '%s\n' integration
       ;;
     native | --native)
       printf '%s\n' native
@@ -99,6 +104,7 @@ run_check() {
   run_step "Local demo prerequisites" "$ROOT/scripts/run-local-demo.sh" --check-only
   run_step "Local CEF runtime dry-run" "$ROOT/scripts/run-local-cef-demo.sh" --check-only
   run_step "Local Tor runtime dry-run" "$ROOT/scripts/run-local-tor-demo.sh" --check-only
+  run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
   if [ "$FAILED" -ne 0 ]; then
@@ -117,6 +123,9 @@ case "$COMMAND" in
     ;;
   check)
     run_check
+    ;;
+  integration)
+    exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary
     ;;
   native)
     exec "$ROOT/scripts/run-local-demo.sh" --native

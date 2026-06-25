@@ -16,6 +16,7 @@ Honest checklist for L.T.O.R v0.1 scaffolding. This is planning documentation â€
 - **Prototype status dashboards** in native shell and React UI
 - Local demo runner (`scripts/run-local-demo.sh`) and documentation
 - Unified prototype app launcher (`scripts/ltor-prototype.sh`)
+- Local runtime integration report (`scripts/run-local-runtime-integration.sh`)
 - Local-only CEF runtime demo path (`scripts/run-local-cef-demo.sh`, `ltor-cef-runtime` scaffold)
 - Local-only Tor runtime demo path (`scripts/run-local-tor-demo.sh`, launch planning scaffold)
 
@@ -26,7 +27,8 @@ What you can run and inspect today:
 | Surface | Command | Shows |
 |---------|---------|-------|
 | Prototype status | `./scripts/ltor-prototype.sh status` | Capability summary and safe defaults |
-| Prototype check | `./scripts/ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor) |
+| Prototype check | `./scripts/ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor + integration) |
+| Integration report | `./scripts/ltor-prototype.sh integration` | Cross-component runtime summary |
 | Native dashboard | `./scripts/ltor-prototype.sh native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
 | React dashboard | `./scripts/ltor-prototype.sh ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, action gate before start page, placeholder lifecycle |

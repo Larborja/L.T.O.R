@@ -1,0 +1,277 @@
+use serde::{Deserialize, Serialize};
+
+use crate::{
+    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
+    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, APP_NAME,
+};
+use ltor_core::text_avoids_guaranteed_anonymity_claims;
+use ltor_tor::runtime::tor_spawn_enabled;
+
+pub const DEFAULT_RUNTIME_INTEGRATION_RELATIVE_PATH: &str =
+    "apps/desktop/native/generated/runtime_integration_summary.json";
+
+pub const PROJECT_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Stable cross-component runtime integration summary for local demos and release notes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RuntimeIntegrationSummary {
+    pub project_name: String,
+    pub project_version: String,
+    pub prototype_state: String,
+    pub experimental_disclaimer: String,
+    pub native_policy_bridge_available: bool,
+    pub action_gate_available: bool,
+    pub navigation_gate_available: bool,
+    pub download_gate_available: bool,
+    pub tor_runtime_plan_available: bool,
+    pub cef_runtime_plan_available: bool,
+    pub start_page_available: bool,
+    pub storage_wipe_plan_available: bool,
+    pub fingerprint_policy_available: bool,
+    pub tracker_policy_available: bool,
+    pub isolation_policy_available: bool,
+    pub tor_spawned: bool,
+    pub cef_runtime_active: bool,
+    pub browsing_locked: bool,
+    pub can_browse: bool,
+    pub backend_required: bool,
+    pub database_required: bool,
+    pub tor_status: String,
+    pub tor_runtime_phase: String,
+    pub cef_runtime_launch: String,
+    pub start_page_state: String,
+    pub enforcement_state: String,
+    pub navigation_sample_decision: String,
+    pub navigation_sample_reason: String,
+    pub download_sample_decision: String,
+    pub download_sample_reason: String,
+    pub start_page_title: String,
+    pub no_guaranteed_anonymity_claim: bool,
+}
+
+impl RuntimeIntegrationSummary {
+    pub fn default_placeholder_summary() -> Result<Self, NativeBridgeError> {
+        let policy = NativePolicySummary::load_from_default_policy()?;
+        let tor_status = NativeTorStatusSummary::default_placeholder_summary();
+        let tor_runtime = NativeTorRuntimeSummary::default_placeholder_summary();
+        let action_gate = NativeActionGateSummary::default_placeholder_summary()?;
+        let start_page = NativeStartPageSummary::default_placeholder_summary()?;
+        let new_identity = NativeNewIdentitySummary::default_placeholder_summary()?;
+
+        Ok(Self {
+            project_name: APP_NAME.to_string(),
+            project_version: PROJECT_VERSION.to_string(),
+            prototype_state: "visible_dashboards_local_dry_runs".to_string(),
+            experimental_disclaimer: format!(
+                "{} Experimental prototype — does not guarantee anonymity.",
+                APP_NAME
+            ),
+            native_policy_bridge_available: true,
+            action_gate_available: action_gate.policy_loaded,
+            navigation_gate_available: true,
+            download_gate_available: true,
+            tor_runtime_plan_available: true,
+            cef_runtime_plan_available: true,
+            start_page_available: true,
+            storage_wipe_plan_available: new_identity.requires_storage_wipe,
+            fingerprint_policy_available: !policy.fingerprint_protection_level.is_empty(),
+            tracker_policy_available: policy.tracker_blocking_enabled,
+            isolation_policy_available: policy.site_isolation_enabled,
+            tor_spawned: tor_spawn_enabled(),
+            cef_runtime_active: false,
+            browsing_locked: start_page.browsing_locked,
+            can_browse: tor_status.can_browse,
+            backend_required: false,
+            database_required: false,
+            tor_status: tor_status.tor_status.clone(),
+            tor_runtime_phase: tor_runtime.launch_phase.clone(),
+            cef_runtime_launch: "placeholder_only".to_string(),
+            start_page_state: start_page.page_state.clone(),
+            enforcement_state: start_page.enforcement_state.enforcement_state.clone(),
+            navigation_sample_decision: action_gate.sample_navigation_https_decision.clone(),
+            navigation_sample_reason: action_gate.sample_navigation_https_reason.clone(),
+            download_sample_decision: action_gate.sample_download_decision.clone(),
+            download_sample_reason: action_gate.sample_download_reason.clone(),
+            start_page_title: start_page.user_facing_title.clone(),
+            no_guaranteed_anonymity_claim: text_avoids_guaranteed_anonymity_claims(
+                &start_page.warning_disclaimer,
+            ) && policy.does_not_claim_guaranteed_anonymity(),
+        })
+    }
+
+    pub fn to_json_pretty(&self) -> Result<String, NativeBridgeError> {
+        serde_json::to_string_pretty(self).map_err(NativeBridgeError::from_serialize)
+    }
+
+    pub fn format_local_integration_report(&self) -> String {
+        let mut output = String::new();
+        output.push_str("L.T.O.R local runtime integration report\n");
+        output.push_str(&format!(
+            "Project: {} v{}\n",
+            self.project_name, self.project_version
+        ));
+        output.push_str(&format!("Prototype state: {}\n", self.prototype_state));
+        output.push_str(&format!("{}\n\n", self.experimental_disclaimer));
+
+        output.push_str("== Component availability ==\n");
+        output.push_str(&format_bool_line(
+            "native_policy_bridge",
+            self.native_policy_bridge_available,
+        ));
+        output.push_str(&format_bool_line("action_gate", self.action_gate_available));
+        output.push_str(&format_bool_line(
+            "navigation_gate",
+            self.navigation_gate_available,
+        ));
+        output.push_str(&format_bool_line(
+            "download_gate",
+            self.download_gate_available,
+        ));
+        output.push_str(&format_bool_line(
+            "tor_runtime_plan",
+            self.tor_runtime_plan_available,
+        ));
+        output.push_str(&format_bool_line(
+            "cef_runtime_plan",
+            self.cef_runtime_plan_available,
+        ));
+        output.push_str(&format_bool_line("start_page", self.start_page_available));
+        output.push_str(&format_bool_line(
+            "storage_wipe_plan",
+            self.storage_wipe_plan_available,
+        ));
+        output.push_str(&format_bool_line(
+            "fingerprint_policy",
+            self.fingerprint_policy_available,
+        ));
+        output.push_str(&format_bool_line(
+            "tracker_policy",
+            self.tracker_policy_available,
+        ));
+        output.push_str(&format_bool_line(
+            "isolation_policy",
+            self.isolation_policy_available,
+        ));
+        output.push('\n');
+
+        output.push_str("== Runtime defaults ==\n");
+        output.push_str(&format!("  tor_spawned: {}\n", self.tor_spawned));
+        output.push_str(&format!(
+            "  cef_runtime_active: {}\n",
+            self.cef_runtime_active
+        ));
+        output.push_str(&format!("  browsing_locked: {}\n", self.browsing_locked));
+        output.push_str(&format!("  can_browse: {}\n", self.can_browse));
+        output.push_str("  backend_required: false\n");
+        output.push_str("  database_required: false\n\n");
+
+        output.push_str("== Integrated status ==\n");
+        output.push_str(&format!("  tor_status: {}\n", self.tor_status));
+        output.push_str(&format!(
+            "  tor_runtime_phase: {}\n",
+            self.tor_runtime_phase
+        ));
+        output.push_str(&format!(
+            "  cef_runtime_launch: {}\n",
+            self.cef_runtime_launch
+        ));
+        output.push_str(&format!("  start_page_state: {}\n", self.start_page_state));
+        output.push_str(&format!("  start_page_title: {}\n", self.start_page_title));
+        output.push_str(&format!(
+            "  enforcement_state: {}\n",
+            self.enforcement_state
+        ));
+        output.push_str(&format!(
+            "  navigation_sample: {} ({})\n",
+            self.navigation_sample_decision, self.navigation_sample_reason
+        ));
+        output.push_str(&format!(
+            "  download_sample: {} ({})\n\n",
+            self.download_sample_decision, self.download_sample_reason
+        ));
+
+        output.push_str("== Before real browsing ==\n");
+        output.push_str("  - Tor process supervision and live tor_status.json updates\n");
+        output.push_str("  - CEF CefInitialize and real browser window\n");
+        output.push_str("  - Runtime policy enforcement through CEF hooks\n");
+        output.push_str("  - Wire Tor readiness into action gate decisions\n");
+        output.push_str("  - Runtime leak validation\n\n");
+
+        output.push_str("Privacy note: does not guarantee anonymity against all adversaries.\n");
+        output.push_str("Docs: docs/runtime-integration.md\n");
+
+        output
+    }
+
+    pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
+        self.no_guaranteed_anonymity_claim
+            && text_avoids_guaranteed_anonymity_claims(&self.experimental_disclaimer)
+            && text_avoids_guaranteed_anonymity_claims(&self.start_page_title)
+    }
+}
+
+fn format_bool_line(label: &str, available: bool) -> String {
+    format!(
+        "  {label}: {}\n",
+        if available { "available" } else { "pending" }
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn default_integration_summary_reports_locked_browsing() {
+        let summary =
+            RuntimeIntegrationSummary::default_placeholder_summary().expect("summary should build");
+
+        assert!(summary.browsing_locked);
+        assert!(!summary.can_browse);
+        assert!(!summary.tor_spawned);
+        assert!(!summary.cef_runtime_active);
+        assert_eq!(summary.cef_runtime_launch, "placeholder_only");
+        assert!(!summary.backend_required);
+        assert!(!summary.database_required);
+    }
+
+    #[test]
+    fn default_integration_summary_marks_core_bridges_available() {
+        let summary =
+            RuntimeIntegrationSummary::default_placeholder_summary().expect("summary should build");
+
+        assert!(summary.native_policy_bridge_available);
+        assert!(summary.action_gate_available);
+        assert!(summary.navigation_gate_available);
+        assert!(summary.download_gate_available);
+        assert!(summary.tor_runtime_plan_available);
+        assert!(summary.cef_runtime_plan_available);
+        assert!(summary.start_page_available);
+        assert!(summary.storage_wipe_plan_available);
+        assert!(summary.fingerprint_policy_available);
+        assert!(summary.tracker_policy_available);
+        assert!(summary.isolation_policy_available);
+    }
+
+    #[test]
+    fn integration_report_avoids_unsafe_claims() {
+        let summary =
+            RuntimeIntegrationSummary::default_placeholder_summary().expect("summary should build");
+        let report = summary.format_local_integration_report();
+
+        assert!(summary.does_not_claim_guaranteed_anonymity());
+        assert!(report.contains("does not guarantee anonymity"));
+        assert!(!report.to_ascii_lowercase().contains("untraceable"));
+        assert!(!report.to_ascii_lowercase().contains("guaranteed anonymous"));
+    }
+
+    #[test]
+    fn integration_json_round_trip() {
+        let summary =
+            RuntimeIntegrationSummary::default_placeholder_summary().expect("summary should build");
+        let json = summary.to_json_pretty().expect("json should serialize");
+        let parsed: RuntimeIntegrationSummary =
+            serde_json::from_str(&json).expect("json should parse");
+        assert_eq!(parsed, summary);
+    }
+}

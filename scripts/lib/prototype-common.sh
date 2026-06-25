@@ -45,6 +45,7 @@ Experimental prototype — does not guarantee anonymity.
 == Available commands ==
   ./scripts/ltor-prototype.sh status   # this summary
   ./scripts/ltor-prototype.sh check    # CI-safe demo dry-runs
+  ./scripts/ltor-prototype.sh integration  # runtime integration report
   ./scripts/ltor-prototype.sh native   # native status dashboard
   ./scripts/ltor-prototype.sh ui        # React UI dashboard (dev server)
   ./scripts/ltor-prototype.sh all       # native then UI demo
@@ -53,6 +54,7 @@ Experimental prototype — does not guarantee anonymity.
   local_demo: ./scripts/run-local-demo.sh
   local_cef_dry_run: ./scripts/run-local-cef-demo.sh --check-only
   local_tor_dry_run: ./scripts/run-local-tor-demo.sh --check-only
+  runtime_integration: ./scripts/run-local-runtime-integration.sh --check-only
   full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
 
 == Not active yet ==
