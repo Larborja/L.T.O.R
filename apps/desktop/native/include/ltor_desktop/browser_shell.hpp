@@ -18,6 +18,7 @@ class BrowserShell {
 
  private:
   void print_policy_summary() const;
+  void print_tor_status_summary() const;
 
   AppConfig config_;
   bool initialized_;

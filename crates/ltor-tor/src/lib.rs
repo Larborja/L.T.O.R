@@ -2,11 +2,16 @@ pub mod bootstrap;
 pub mod error;
 pub mod process;
 pub mod proxy;
+pub mod status;
 
 pub use bootstrap::TorBootstrapStatus;
 pub use error::{TorError, TorResult};
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::SocksProxyConfig;
+pub use status::{
+    sanitize_user_message, TorBootstrapProgress, TorStatus, TorStatusError, TorStatusKind,
+    TorStatusMessage,
+};
 
 #[cfg(test)]
 mod tests {

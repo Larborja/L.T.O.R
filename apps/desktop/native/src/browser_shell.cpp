@@ -10,6 +10,7 @@ BrowserShell::BrowserShell(AppConfig config)
 
 int BrowserShell::run() {
   print_policy_summary();
+  print_tor_status_summary();
 
   if (!is_safe_default_policy(config_)) {
     std::cerr << "Refusing to start with an unsafe default browser policy.\n";
@@ -46,6 +47,13 @@ bool BrowserShell::initialize() {
 
   // Security-sensitive future work: this step must start or connect to Tor,
   // wait for bootstrap, and configure Chromium before any navigation occurs.
+  const auto& tor = config_.tor_status_summary;
+  if (!tor.can_browse) {
+    std::cout << "Browsing locked: " << tor.user_safe_message << '\n';
+    std::cout << "Tor status: " << tor_status_display_label(tor) << '\n';
+    std::cout << "Tor is not running in this placeholder build.\n";
+  }
+
   initialized_ = true;
   return true;
 }
@@ -67,6 +75,13 @@ bool BrowserShell::create_window() {
 bool BrowserShell::navigate(const std::string& url) {
   if (!window_created_) {
     std::cerr << "Cannot navigate before browser window creation.\n";
+    return false;
+  }
+
+  const auto& tor = config_.tor_status_summary;
+  if (!tor.can_browse) {
+    std::cerr << "Navigation blocked until Tor is ready.\n";
+    std::cerr << tor.user_safe_message << '\n';
     return false;
   }
 
@@ -115,6 +130,26 @@ void BrowserShell::print_policy_summary() const {
   std::cout << "Wipe on close: " << bool_label(summary.wipe_on_close) << '\n';
   std::cout << "Privacy note: " << summary.privacy_disclaimer << '\n';
   std::cout << "CEF runtime enforcement: placeholder only\n";
+}
+
+void BrowserShell::print_tor_status_summary() const {
+  const auto& tor = config_.tor_status_summary;
+
+  std::cout << "Tor status bridge source: "
+            << (tor.loaded_from_bridge ? "tor_status.json" : "cpp_fallback_defaults")
+            << '\n';
+  std::cout << "Tor status: " << tor_status_display_label(tor) << '\n';
+  std::cout << "Tor bootstrap: " << static_cast<int>(tor.bootstrap_percent) << "% ("
+            << tor.bootstrap_phase << ")\n";
+  std::cout << "Tor SOCKS proxy: " << tor.socks_host << ':' << tor.socks_port << '\n';
+  std::cout << "Can browse: " << bool_label(tor.can_browse) << '\n';
+  if (!tor.error_message.empty()) {
+    std::cout << "Tor error: " << tor.error_message << '\n';
+  }
+  std::cout << "Tor message: " << tor.user_safe_message << '\n';
+  if (!tor.can_browse) {
+    std::cout << "Browsing locked until Tor is ready.\n";
+  }
 }
 
 }  // namespace ltor_desktop

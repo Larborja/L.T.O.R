@@ -1,3 +1,5 @@
+mod tor_status;
+
 use std::fmt::{Display, Formatter};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -7,6 +9,11 @@ use ltor_core::{
     PolicyConfigError,
 };
 use serde::{Deserialize, Serialize};
+
+pub use tor_status::{
+    NativeTorStatusBridge, NativeTorStatusFfiPlaceholder, NativeTorStatusSummary,
+    DEFAULT_TOR_STATUS_RELATIVE_PATH,
+};
 
 pub const APP_NAME: &str = "L.T.O.R";
 pub const DEFAULT_POLICY_SUMMARY_RELATIVE_PATH: &str =
@@ -251,7 +258,7 @@ impl Display for NativeBridgeError {
 
 impl std::error::Error for NativeBridgeError {}
 
-fn repo_root_from_manifest() -> PathBuf {
+pub(crate) fn repo_root_from_manifest() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(Path::parent)
@@ -259,7 +266,7 @@ fn repo_root_from_manifest() -> PathBuf {
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf())
 }
 
-fn safe_path_label(path: &Path) -> String {
+pub(crate) fn safe_path_label(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "policy summary file".to_string())

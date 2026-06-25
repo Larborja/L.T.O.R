@@ -12,6 +12,10 @@
 #define LTOR_POLICY_SUMMARY_PATH "apps/desktop/native/generated/policy_summary.json"
 #endif
 
+#ifndef LTOR_TOR_STATUS_PATH
+#define LTOR_TOR_STATUS_PATH "apps/desktop/native/generated/tor_status.json"
+#endif
+
 namespace ltor_desktop {
 
 namespace {
@@ -56,10 +60,14 @@ AppConfig load_default_app_config() {
       true,   // wipe_on_close
       cef_sdk_configured(),
       default_policy_summary(),
+      default_tor_status_summary(),
   };
 
   const auto bridge = load_policy_summary(LTOR_POLICY_SUMMARY_PATH);
   apply_policy_summary(config, bridge.summary);
+
+  const auto tor_bridge = load_tor_status_summary(LTOR_TOR_STATUS_PATH);
+  config.tor_status_summary = tor_bridge.summary;
   return config;
 }
 

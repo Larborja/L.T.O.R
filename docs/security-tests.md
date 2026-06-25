@@ -347,6 +347,42 @@ Planned checks:
 - No CEF required: confirm native placeholder runs without `LTOR_CEF_ROOT`.
 - Future FFI: confirm a copied JSON string can replace the file-based bridge without changing `PolicySummary` fields.
 
+## Native Tor Status Bridge
+
+Goal: verify the native desktop shell and UI can represent Tor runtime state consistently before real Tor process supervision and CEF proxy enforcement exist.
+
+Implemented now:
+
+- `ltor-tor` status types: `TorStatus`, `TorStatusKind`, `TorBootstrapProgress`, `TorStatusMessage`, and `TorStatusError`.
+- Tor lifecycle states: `NotConfigured`, `Stopped`, `Starting`, `Bootstrapping`, `Ready`, `Failed`, and `Stopping`.
+- `TorStatus::can_browse()` blocks browsing until Tor is `Ready` under the default Tor-required policy.
+- `ltor-native-bridge` `NativeTorStatusSummary` generation from the default process manager placeholder.
+- `ltor-tor-status` output at `apps/desktop/native/generated/tor_status.json`.
+- C++ `tor_status_bridge.cpp` JSON loader with safe fallback defaults.
+- Startup printing of Tor status, bootstrap progress, SOCKS proxy, browsing lock, and safe user messages.
+- Navigation refusal in the native shell when `can_browse` is false.
+- React UI Tor status panel with structured badge text and browsing lock messaging.
+- Unit tests for default stopped/not-configured state, browsing lock before `Ready`, safe failed-state messages, and non-misleading status text.
+
+Still placeholder:
+
+- real Tor process spawning and control-port bootstrap parsing
+- live status updates during startup
+- direct Rust/C++ FFI for Tor status
+- CEF/Chromium SOCKS proxy enforcement tied to Tor readiness
+
+Planned checks:
+
+- Generate summary: confirm `ltor-tor-status` writes valid JSON from the default Tor status model.
+- Native load: confirm `ltor-desktop` prints Tor status at startup.
+- Browsing lock: confirm navigation is refused when `can_browse` is false.
+- Bootstrap state: confirm bootstrapping status exposes percent and phase without secrets or absolute paths.
+- Failure state: confirm failed Tor startup exposes sanitized error messages only.
+- Ready state: confirm `can_browse` becomes true only when Tor status is `Ready` under default policy.
+- Fallback: confirm missing JSON falls back to safe C++ defaults without crashing.
+- Disclaimer: confirm Tor status messages do not claim guaranteed anonymity.
+- Future integration: confirm live process manager updates can replace the static JSON bridge without changing summary fields.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.
