@@ -26,6 +26,7 @@ Commands:
   release-prep, --release-prep  Print prototype release prep excerpt (CI-safe)
   macos-packaging, --macos-packaging  Validate macOS packaging scaffold doc (CI-safe)
   package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
+  governance, --governance  Validate open-source governance docs (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -71,6 +72,9 @@ normalize_command() {
       ;;
     package-macos-scaffold | --package-macos-scaffold)
       printf '%s\n' package-macos-scaffold
+      ;;
+    governance | --governance)
+      printf '%s\n' governance
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -138,6 +142,7 @@ run_check() {
   run_step "Alpha security threat model" "$ROOT/scripts/check-security-threat-model.sh"
   run_step "Prototype release prep" "$ROOT/scripts/check-prototype-release-prep.sh"
   run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+  run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -184,6 +189,9 @@ case "$COMMAND" in
     ;;
   package-macos-scaffold)
     exec "$ROOT/scripts/package-macos-scaffold.sh"
+    ;;
+  governance)
+    exec "$ROOT/scripts/check-open-source-governance.sh"
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

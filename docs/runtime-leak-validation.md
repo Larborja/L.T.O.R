@@ -108,3 +108,4 @@ Prohibited phrases include: `untraceable`, `guaranteed anonymous`, `leak-free`, 
 - `docs/storage-isolation.md` — ephemeral storage and cleanup planning
 - `docs/security-threat-model-alpha.md` — alpha threat model and claim boundaries
 - `docs/prototype-release-prep.md` — alpha release-readiness checklist
+- `docs/open-source-governance.md` — governance and safe wording policy
