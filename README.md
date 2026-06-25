@@ -23,6 +23,7 @@ Implemented now:
 - New Identity session wipe foundation coordinating storage, site isolation, and Tor circuit reset placeholders.
 - Browser navigation policy foundation for allow/block/defer decisions based on Tor readiness, wipe state, and URL safety.
 - Download policy foundation for privacy-first download decisions, metadata rules, and resume behavior placeholders.
+- CEF policy enforcement plan mapping Rust policies to future CEF/Chromium hooks, with native C++ scaffolding.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -42,6 +43,7 @@ Still placeholder:
 - CEF/Chromium enforcement of fingerprint controls.
 - Runtime security-level switching and coordinated CEF enforcement.
 - Applying loaded policy JSON to CEF/Chromium runtime settings.
+- CEF policy enforcement wiring (handlers, settings, storage clearing flows).
 - Automated leak tests.
 
 ## Repository Structure
@@ -69,6 +71,7 @@ configs/
   browser/default-policy.json
   tor/torrc
 docs/
+  cef-enforcement-plan.md
 tests/
 ```
 
@@ -310,6 +313,20 @@ Navigation policy reduces risk from unsafe URLs and premature browsing, but does
 - React UI shows download policy defaults and preview decisions
 
 Resumable downloads across sessions remain an explicit opt-in because persistent download metadata can reveal browsing history.
+
+## CEF Policy Enforcement Plan Placeholder
+
+`docs/cef-enforcement-plan.md` maps each L.T.O.R policy area to future CEF/Chromium enforcement points:
+
+- Tor/network: proxy, SOCKS, no clearnet fallback, DNS leak prevention, WebRTC leak prevention, background service blocking
+- Storage: ephemeral profile, session-only cache, cookie/localStorage/IndexedDB/service worker/permissions clearing, download metadata wipe
+- Fingerprinting: WebRTC, WebGL, canvas, audio, timezone/language, user agent, fonts, window letterboxing, media devices
+- Tracker blocking: request interception, third-party classification, cookie policy, filter lists, redirect trackers, social widgets
+- Site isolation: storage partitions, first-party context, per-site cookie jar, New Identity context clearing, Tor circuit placeholder
+- Navigation: before-browse handler, scheme validation, Tor readiness lock, New Identity wipe lock, external scheme blocking
+- Downloads: download handler, metadata rules, same-session resume, dangerous file warning, partial-download wipe
+
+Native C++ scaffolding in `cef_policy_enforcement.hpp` / `cef_policy_enforcement.cpp` defines `CefPolicyEnforcementPlan`, `CefPolicyArea`, `CefEnforcementStatus`, `CefEnforcementPoint`, and `PlannedCefHook`. The desktop shell prints a startup summary listing planned hooks per area. **Enforcement is not active** — the summary explicitly reports placeholder status.
 
 ## Future CEF SDK Integration
 

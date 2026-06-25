@@ -1,5 +1,7 @@
 #include "ltor_desktop/browser_shell.hpp"
 
+#include "ltor_desktop/cef_policy_enforcement.hpp"
+
 #include <cstdlib>
 #include <iostream>
 #include <utility>
@@ -15,6 +17,7 @@ BrowserShell::BrowserShell(AppConfig config)
 int BrowserShell::run() {
   print_policy_summary();
   print_tor_status_summary();
+  print_cef_policy_enforcement_summary();
 
   if (!is_safe_default_policy(config_)) {
     std::cerr << "Refusing to start with an unsafe default browser policy.\n";
@@ -246,6 +249,11 @@ void BrowserShell::print_tor_status_summary() const {
   if (!tor.can_browse) {
     std::cout << "Browsing locked until Tor is ready.\n";
   }
+}
+
+void BrowserShell::print_cef_policy_enforcement_summary() const {
+  const auto plan = build_cef_policy_enforcement_plan(config_);
+  ltor_desktop::print_cef_policy_enforcement_summary(std::cout, plan);
 }
 
 void BrowserShell::print_new_identity_plan() const {
