@@ -60,6 +60,7 @@ struct CefRuntimeConfigSummary {
   bool runtime_target_enabled;
   bool cef_headers_compiled;
   bool sdk_layout_valid;
+  const char* sdk_layout_kind;
   bool first_window_attempt_available;
   bool action_gate_before_start_page;
   bool libcef_linked;

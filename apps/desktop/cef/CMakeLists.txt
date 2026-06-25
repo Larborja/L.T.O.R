@@ -41,11 +41,14 @@ if(LTOR_ENABLE_LOCAL_CEF)
 
   message(STATUS "Building local-only CEF browser runtime scaffold: ltor-cef-runtime")
   if(LTOR_CEF_SDK_LAYOUT_VALID)
-    message(STATUS "L.T.O.R CEF SDK layout valid (include/, Resources/, Release/)")
+    message(STATUS "L.T.O.R CEF SDK layout valid (layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND})")
+    if(LTOR_CEF_SDK_RESOURCES_RESOLVED_PATH)
+      message(STATUS "L.T.O.R CEF SDK resources path: ${LTOR_CEF_SDK_RESOURCES_RESOLVED_PATH}")
+    endif()
   else()
     message(WARNING
-      "L.T.O.R CEF SDK layout incomplete. include/ is present but Resources/ and/or Release/ "
-      "are missing. browser_window_launch will report local_launch_unavailable until fixed.")
+      "L.T.O.R CEF SDK layout incomplete (layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND}). "
+      "browser_window_launch will report local_launch_unavailable until fixed.")
   endif()
 
   set(LTOR_NATIVE_DIR "${CMAKE_SOURCE_DIR}/apps/desktop/native")

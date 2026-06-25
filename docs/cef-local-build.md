@@ -53,6 +53,27 @@ third_party_local/cef/
     ...
 ```
 
+macOS standard distributions may omit a top-level `Resources/` directory. Framework
+resources are often under `Release/Chromium Embedded Framework.framework/Resources`
+(or `Versions/A/Resources` inside the framework bundle). L.T.O.R layout detection
+accepts this **macOS framework layout** when `include/`, `libcef_dll/`, `cmake/`,
+`Release/Chromium Embedded Framework.framework`, and framework resources are present.
+
+```text
+third_party_local/cef/
+  cef_binary_149.0.5+..._macosarm64/
+    include/
+    libcef_dll/
+    cmake/
+    Release/
+      Chromium Embedded Framework.framework/
+        Resources/
+        ...
+    Debug/
+      Chromium Embedded Framework.framework/
+        ...
+```
+
 The `third_party_local/cef/` tree is listed in `.gitignore`. Only `third_party_local/README.md` (this convention doc) is tracked.
 
 Alternative locations (for example `/opt/cef_binary_*`) are fine as long as they stay outside the repository.
@@ -121,7 +142,7 @@ When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
 | Field | Default / source |
 |-------|------------------|
 | `cef_root` | `LTOR_CEF_ROOT` at configure time |
-| `resources_path` | `{cef_root}/Resources` |
+| `resources_path` | `{cef_root}/Resources` or macOS framework resources path |
 | `subprocess_path_placeholder` | `{cef_root}/Release/ltor-cef-subprocess` (future helper binary) |
 | `app_name` | `L.T.O.R` |
 | `app_version` | CMake project version (`0.1.0`) |
@@ -253,7 +274,7 @@ Today (placeholder shell)
 Current (local CEF runtime demo scaffold)
   -> LTOR_ENABLE_LOCAL_CEF=ON + LTOR_CEF_ROOT
   -> builds ltor-cef-runtime with lifecycle placeholders + config summary
-  -> SDK layout validated (include/, Resources/, Release/)
+  -> SDK layout validated (generic or macOS framework layout)
   -> action gate checks start page (about:blank) before load placeholder
   -> browser_window_launch: local_build_ready when layout valid
 
