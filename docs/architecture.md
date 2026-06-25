@@ -80,7 +80,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-core`: shared types, application configuration, policy loading interfaces, and error types.
 - `ltor-tor`: Tor process configuration, runtime state, bootstrap status, clear Tor startup errors, and SOCKS proxy configuration placeholders.
 - `ltor-network-policy`: rules for requiring Tor, forbidding clear-net fallback, SOCKS proxy models, and planned DNS/WebRTC leak controls.
-- `ltor-storage-policy`: ephemeral profile policy, cookie/cache/history cleanup model, and session wipe interface placeholder.
+- `ltor-storage-policy`: ephemeral profile policy, storage categories, safe app-root wipe planning, and session wipe interface placeholder.
 - `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, and window-size normalization.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
@@ -140,7 +140,7 @@ Current Rust session states are:
 Created -> WaitingForTor -> Ready -> Wiping -> Closed
 ```
 
-`NewIdentity` currently enters the `Wiping` placeholder state. Future work must clear CEF state and request a new Tor circuit through the Tor control port.
+`NewIdentity` currently enters the `Wiping` placeholder state. `begin_wipe()` creates a safe `WipePlan` only after receiving a validated `StorageScope`, and `complete_wipe()` moves the session to `Closed` only after a successful placeholder result. Future work must clear CEF state and request a new Tor circuit through the Tor control port.
 
 ## Storage Lifecycle
 
@@ -155,6 +155,42 @@ Create per-session profile directory
 ```
 
 Security-sensitive cleanup must be tested. A successful UI action is not enough evidence that storage was removed.
+
+Current Rust storage behavior:
+
+```text
+StoragePolicy::ephemeral_default()
+  -> persistence disabled for history, cookies, cache, localStorage,
+     IndexedDB, service workers, passwords, autofill, site permissions,
+     downloads metadata, partial-download tracking, download source
+     metadata, download resume tokens, crash reports, and telemetry data
+  -> wipe_on_close = true
+  -> paused downloads resume only in the same active browser session
+  -> cross-session resumable downloads opt-in = false
+
+StorageScope::new(app_storage_root, profile_directory)
+  -> requires absolute paths
+  -> rejects empty paths, /, home directory, and repository root
+  -> requires profile_directory to live inside app_storage_root
+
+WipePlan
+  -> describes categories to wipe
+  -> does not delete files
+  -> only references validated app storage scope
+```
+
+Future CEF integration points:
+
+- map `StorageCategory::Cookies` to Chromium cookie storage
+- map `StorageCategory::HttpCache` to Chromium HTTP and media cache paths
+- map `StorageCategory::LocalStorage` and `StorageCategory::IndexedDb` to origin storage directories
+- map `StorageCategory::ServiceWorkers` to service worker registrations and cache storage
+- map `StorageCategory::SitePermissions` to Chromium content settings
+- map downloads metadata, partial-download tracking, download source metadata, and resume tokens to app-owned metadata paths
+- keep original URLs, referrers, cookies, headers, and resume tokens out of persistent storage by default
+- execute deletion only under the validated `app_storage_root`
+
+Cross-session resumable downloads are a future opt-in placeholder, not default behavior. Enabling that mode would be a privacy tradeoff because local resume metadata can reveal browsing history even after browser content storage has been cleared.
 
 ## Network Routing Lifecycle
 

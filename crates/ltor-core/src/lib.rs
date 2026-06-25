@@ -2,7 +2,18 @@ pub mod config;
 pub mod error;
 pub mod policy;
 
-pub use config::{AppConfig, PrivacyDefaults, DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT};
+pub use config::{
+    AppConfig, PrivacyDefaults, DEFAULT_AUTOFILL_ENABLED, DEFAULT_CLEARNET_FALLBACK_ALLOWED,
+    DEFAULT_EXTENSIONS_ENABLED, DEFAULT_PERSIST_CACHE, DEFAULT_PERSIST_COOKIES,
+    DEFAULT_PERSIST_CRASH_REPORTS, DEFAULT_PERSIST_DOWNLOADS_METADATA,
+    DEFAULT_PERSIST_DOWNLOAD_RESUME_TOKENS, DEFAULT_PERSIST_DOWNLOAD_SOURCE_METADATA,
+    DEFAULT_PERSIST_HISTORY, DEFAULT_PERSIST_INDEXED_DB, DEFAULT_PERSIST_LOCAL_STORAGE,
+    DEFAULT_PERSIST_PARTIAL_DOWNLOAD_TRACKING,
+    DEFAULT_PERSIST_SERVICE_WORKERS, DEFAULT_PERSIST_SITE_PERMISSIONS, DEFAULT_SAVE_PASSWORDS,
+    DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS, DEFAULT_TELEMETRY_ENABLED, DEFAULT_TOR_REQUIRED,
+    DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT, DEFAULT_WEBRTC_ENABLED,
+    DEFAULT_WIPE_ON_CLOSE,
+};
 pub use error::{LtorError, LtorResult};
 pub use policy::{load_default_policy, PolicyDocument, PolicyLoadRequest, PolicySource};
 
@@ -19,6 +30,16 @@ mod tests {
         assert!(!config.persist_history);
         assert!(!config.persist_cookies);
         assert!(!config.persist_cache);
+        assert!(!config.persist_local_storage);
+        assert!(!config.persist_indexed_db);
+        assert!(!config.persist_service_workers);
+        assert!(!config.persist_site_permissions);
+        assert!(!config.persist_downloads_metadata);
+        assert!(!config.persist_partial_download_tracking);
+        assert!(!config.persist_download_source_metadata);
+        assert!(!config.persist_download_resume_tokens);
+        assert!(!config.resumable_downloads_across_sessions);
+        assert!(!config.persist_crash_reports);
         assert!(!config.save_passwords);
         assert!(!config.autofill_enabled);
         assert!(!config.webrtc_enabled);

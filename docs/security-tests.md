@@ -70,6 +70,8 @@ Goal: verify that personal browsing data does not survive New Identity or browse
 
 Planned checks:
 
+- Verify default policy disables history, cookies, cache, localStorage, IndexedDB, service workers, saved passwords, autofill, site permissions, downloads metadata, partial-download tracking, download source metadata, download resume tokens, crash reports, and telemetry data persistence.
+- Verify wipe plans reject dangerous roots such as `/`, home directory, repository root, empty paths, and profile directories outside the app storage root.
 - Create history entries, cookies, local storage, session storage, IndexedDB, cache entries, and service workers.
 - Trigger New Identity and verify active session data is cleared.
 - Close the app and verify the profile directory is removed or contains no personal browsing state.
@@ -85,6 +87,16 @@ Planned checks:
 - Close and reopen the browser.
 - Confirm cookies are gone.
 - Confirm cookie stores are scoped to the ephemeral session.
+
+## localStorage Persistence
+
+Goal: verify localStorage data is wiped on New Identity and close.
+
+Planned checks:
+
+- Write localStorage records for a controlled origin.
+- Trigger New Identity and confirm records are gone.
+- Close and reopen the browser and confirm records are gone.
 
 ## IndexedDB Persistence
 
@@ -106,6 +118,32 @@ Planned checks:
 - Confirm it is active during the test session.
 - Trigger New Identity and close flows.
 - Confirm registrations and cache storage are removed.
+
+## Site Permission Persistence
+
+Goal: verify per-site permissions do not survive session wipe.
+
+Planned checks:
+
+- Set a controlled site permission when CEF integration exposes a safe test hook.
+- Trigger New Identity and close flows.
+- Confirm the permission is reset.
+
+## Downloads Metadata Persistence
+
+Goal: verify downloads metadata does not survive session wipe.
+
+Planned checks:
+
+- Create a download metadata record without retaining downloaded personal files.
+- Create partial-download tracking metadata for a paused download.
+- Trigger New Identity and close flows.
+- Confirm downloads metadata is removed from the app-owned profile root.
+- Confirm partial-download tracking is removed from the app-owned profile root.
+- Confirm original URLs, referrers, cookies, headers, and resume tokens are not stored persistently by default.
+- Confirm paused downloads can resume only within the same active browser session by default.
+- Confirm paused downloads do not resume after browser close by default.
+- Confirm any future cross-session resumable-download mode is explicit opt-in and documented as a privacy tradeoff.
 
 ## Fingerprinting
 
