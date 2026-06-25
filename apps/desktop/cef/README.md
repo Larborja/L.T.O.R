@@ -109,6 +109,7 @@ Build and run (local machine with SDK):
 ./scripts/run-local-cef-demo.sh --prepare-start-page
 ./scripts/run-local-cef-demo.sh --start-page
 ./scripts/run-local-cef-demo.sh --build
+./scripts/run-local-cef-demo.sh --link-check   # local libcef link validation
 ./scripts/run-local-cef-demo.sh --run
 ./scripts/run-local-cef-demo.sh --attempt-window   # libcef link + opt-in window
 ```
@@ -129,6 +130,7 @@ Compile-time guardrails:
 
 - `LTOR_ENABLE_LOCAL_CEF=OFF` (default) — `ltor-cef-runtime` target is not built
 - `LTOR_CEF_LINK_LIBCEF=OFF` (default) — `libcef` is not linked
+- `./scripts/run-local-cef-demo.sh --link-check` — local-only libcef link validation (requires SDK; not CI)
 - CEF headers included only when local CEF build is explicitly enabled
 
 ### Pending work (even with libcef linked)

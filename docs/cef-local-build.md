@@ -26,6 +26,7 @@ From the repository root:
 ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe Tor-gated HTML generation
 ./scripts/run-local-cef-demo.sh --start-page          # prepare + run with generated_static
 ./scripts/run-local-cef-demo.sh --build        # requires local SDK
+./scripts/run-local-cef-demo.sh --link-check   # local libcef link validation (requires SDK)
 ./scripts/run-local-cef-demo.sh --run          # build + run scaffold output
 ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in first window (libcef link)
 ```
@@ -134,6 +135,45 @@ cmake --build build-local-cef --target ltor-cef-runtime
 ```
 
 This builds `ltor-cef-runtime`, a **local-only CEF runtime demo scaffold**. It is not a fully functional browser. CEF headers may compile when the SDK is present, but `CefInitialize`, real browser windows, and policy enforcement callbacks are not wired yet.
+
+### Local libcef link validation (developer machine only)
+
+After a valid CEF SDK is detected (generic or macOS framework layout), developers can opt in to **link validation** without opening a browser window:
+
+```sh
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+./scripts/run-local-cef-demo.sh --link-check
+```
+
+This command:
+
+- requires `LTOR_CEF_ROOT` and a complete SDK layout (`libcef_dll/`, `cmake/`, `Release/` libcef or macOS framework)
+- configures with `-DLTOR_ENABLE_LOCAL_CEF=ON` and `-DLTOR_CEF_LINK_LIBCEF=ON`
+- builds `ltor-cef-runtime` into `build/local-cef-link-check/`
+- runs the scaffold **without** `LTOR_CEF_ATTEMPT_FIRST_WINDOW`
+- expects runtime summary output including `libcef_linked: true`
+
+Expected success lines:
+
+```text
+libcef_linked: true
+sdk_layout_valid: true
+CEF init placeholder: CefInitialize is not called in this scaffold.
+```
+
+**Intentionally skipped during `--link-check`:** real `CefInitialize`, browser window creation, and runtime privacy enforcement.
+
+**Possible failure modes:**
+
+| Symptom | Likely cause |
+|---------|----------------|
+| `Must specify a CEF_ROOT value` | CMake could not map `LTOR_CEF_ROOT` to CEF's upstream `CEF_ROOT` |
+| `libcef linking prerequisites are not met` | Missing `libcef_dll/`, `cmake/`, or libcef binary under `Release/` |
+| Linker errors for `Chromium Embedded Framework.framework` | Incomplete macOS CEF unpack or wrong architecture |
+| C++20 / `std::derived_from` compile errors in CEF headers | Rebuild with `-DLTOR_CEF_LINK_LIBCEF=ON` (uses C++20 for linked target) |
+| `libcef_linked: false` in output | Build did not pass `-DLTOR_CEF_LINK_LIBCEF=ON` |
+
+This path is **not** part of CI or `./scripts/ltor-prototype.sh check` default validation.
 
 ### Runtime configuration (local demo)
 

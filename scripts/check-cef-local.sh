@@ -16,6 +16,19 @@ echo ""
 echo "This script is optional. CI and check-all.sh do not require CEF."
 echo ""
 
+if ! grep -q "\-\-link-check" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh missing --link-check local libcef validation mode." >&2
+  exit 1
+fi
+
+if ! grep -q "link-check" "$ROOT/$DOC"; then
+  echo "error: $DOC must document local libcef link validation." >&2
+  exit 1
+fi
+
+echo "OK: local libcef link validation command documented."
+echo ""
+
 print_setup_instructions() {
   cat <<EOF
 CEF SDK not found at a configured local path.
@@ -23,15 +36,17 @@ CEF SDK not found at a configured local path.
 L.T.O.R does not vendor CEF binaries. To prepare a local-only SDK path:
 
 1. Read $DOC
-2. Download a Linux CEF standard binary distribution on your machine
+2. Download a CEF standard binary distribution on your machine
    (https://cef-builds.spotifycdn.com/index.html)
 3. Unpack it under:
      third_party_local/cef/
 4. Configure CMake, for example:
      cmake -S . -B build \\
-       -DLTOR_CEF_ROOT="\$PWD/third_party_local/cef/cef_binary_VERSION_linux64"
+       -DLTOR_CEF_ROOT="\$PWD/third_party_local/cef/cef_binary_VERSION_platform"
      cmake --build build
-5. Re-run: ./scripts/check-cef-local.sh
+5. Optional libcef link validation (local only):
+     ./scripts/run-local-cef-demo.sh --link-check
+6. Re-run: ./scripts/check-cef-local.sh
 
 Current placeholder builds work without CEF:
   ./scripts/check-native-placeholder.sh
@@ -68,6 +83,7 @@ validate_cef_root() {
 if [ -n "${LTOR_CEF_ROOT:-}" ]; then
   echo "Checking LTOR_CEF_ROOT=$LTOR_CEF_ROOT"
   if validate_cef_root "$LTOR_CEF_ROOT" "LTOR_CEF_ROOT"; then
+    echo "  next: ./scripts/run-local-cef-demo.sh --link-check"
     exit 0
   fi
   echo ""
@@ -81,6 +97,9 @@ if [ -d "$LOCAL_CEF_BASE" ]; then
     if [ -d "$candidate" ]; then
       found=1
       if validate_cef_root "$candidate" "third_party_local/cef"; then
+        echo ""
+        echo "Suggested local validation:"
+        echo "  ./scripts/run-local-cef-demo.sh --link-check"
         echo ""
         echo "Suggested CMake configure:"
         echo "  cmake -S . -B build -DLTOR_CEF_ROOT=\"$candidate\""

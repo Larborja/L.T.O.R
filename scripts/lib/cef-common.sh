@@ -151,7 +151,7 @@ ltor_cef_launch_status_hint() {
     if [ "${LTOR_CEF_SDK_LINK_READY:-0}" -eq 1 ]; then
       echo "local_build_ready (set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 after -DLTOR_CEF_LINK_LIBCEF=ON)"
     else
-      echo "local_build_ready (libcef linking pending; see docs/cef-local-build.md)"
+      echo "local_build_ready (libcef linking pending; run ./scripts/run-local-cef-demo.sh --link-check)"
     fi
   else
     echo "local_launch_unavailable (incomplete SDK layout)"

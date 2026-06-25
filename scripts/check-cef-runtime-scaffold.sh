@@ -264,6 +264,21 @@ if ! grep -q "ltor_cef_find_macos_framework_resources_path" "$ROOT/scripts/lib/c
   exit 1
 fi
 
+if ! grep -q "\-\-link-check" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh must expose --link-check for local libcef link validation." >&2
+  exit 1
+fi
+
+if ! grep -q "CEF_ROOT" "$ROOT/apps/desktop/cef/cmake/LtorCefSdk.cmake"; then
+  echo "error: LtorCefSdk.cmake must map LTOR_CEF_ROOT to CEF_ROOT for find_package(CEF)." >&2
+  exit 1
+fi
+
+if ! grep -q "CEF_LIBCEF_DLL_WRAPPER_PATH" "$ROOT/apps/desktop/cef/cmake/LtorCefSdk.cmake"; then
+  echo "error: LtorCefSdk.cmake must use CEF_LIBCEF_DLL_WRAPPER_PATH for libcef_dll wrapper." >&2
+  exit 1
+fi
+
 if ! grep -q "sdk_layout_kind" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
   echo "error: CEF runtime header missing sdk_layout_kind reporting." >&2
   exit 1
@@ -299,6 +314,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "Local demo runner:"
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --link-check  # local libcef link validation"
   echo "  ./scripts/run-local-cef-demo.sh --navigation-check  # CI-safe navigation gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --download-check    # CI-safe download gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --permission-check  # CI-safe permission gate dry-run"

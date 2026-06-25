@@ -71,12 +71,17 @@ if(LTOR_ENABLE_LOCAL_CEF)
     ${LTOR_NATIVE_DIR}/src/action_gate_bridge.cpp
   )
 
-  target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
+  if(LTOR_CEF_LINK_LIBCEF)
+    target_compile_features(ltor-cef-runtime PRIVATE cxx_std_20)
+  else()
+    target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
+  endif()
 
   target_include_directories(ltor-cef-runtime
     PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/include
       ${LTOR_NATIVE_DIR}/include
+      "${LTOR_CEF_ROOT}"
       "${LTOR_CEF_ROOT}/include"
   )
 
