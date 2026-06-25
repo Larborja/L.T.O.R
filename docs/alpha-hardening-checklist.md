@@ -193,7 +193,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 4. Run Tor readiness/proxy path
 5. Run manual leak validation per `docs/runtime-leak-validation.md`
 6. Fix real runtime issues found during manual validation
-7. Then package local unsigned macOS build (`feature/local-macos-alpha-package`)
+7. Then package local unsigned macOS build (`feature/local-macos-alpha-package` — see `docs/local-macos-alpha-package.md`)
 8. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
 
 ## Future Hardening Work
@@ -210,4 +210,4 @@ The following may follow in later branches — **none are complete today**:
 - Issue tracker cleanup and contributor onboarding polish
 - Private alpha release preparation with explicit non-production warnings
 
-See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`.
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`.

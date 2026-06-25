@@ -218,11 +218,11 @@ When local validation fails or is blocked:
 
 After local alpha runtime validation is recorded on at least one developer machine:
 
-**Next branch:** `feature/local-macos-alpha-package`
+**Next branch:** `feature/local-macos-alpha-package` (see `docs/local-macos-alpha-package.md`)
 
 Package an **unsigned local macOS build** only after runtime issues are understood and documented. Do not create signed, notarized, or DMG release artifacts in this phase.
 
-See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md`, `docs/prototype-roadmap.md`.
+See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md`, `docs/local-macos-alpha-package.md`, `docs/prototype-roadmap.md`.
 
 ## Related Documents
 
@@ -231,6 +231,7 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 - `docs/security-threat-model-alpha.md` — threat model and claim boundaries
 - `docs/prototype-release-prep.md` — release prep boundaries
 - `docs/macos-packaging-scaffold.md` — unsigned packaging scaffold
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
 - `docs/open-source-governance.md` — governance and safe wording
 - `docs/local-demo.md` — prototype launcher commands
 - `docs/dev-environment.md` — developer setup and script index

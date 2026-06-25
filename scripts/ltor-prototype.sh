@@ -31,6 +31,11 @@ Commands:
   local-alpha-check, --local-alpha-check  Validate local alpha runtime validation docs (CI-safe)
   local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
   local-alpha-detect, --local-alpha-detect  Detect local CEF SDK and Tor presence (informational)
+  local-macos-package-check, --local-macos-package-check  Validate local macOS alpha package docs (CI-safe)
+  local-macos-package-plan, --local-macos-package-plan  Print local unsigned macOS package build plan
+  build-local-macos-app, --build-local-macos-app  Build local unsigned L.T.O.R.app (opt-in)
+  zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
+  clean-local-macos-package, --clean-local-macos-package  Remove build/local-macos-alpha-package/
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -91,6 +96,21 @@ normalize_command() {
       ;;
     local-alpha-detect | --local-alpha-detect)
       printf '%s\n' local-alpha-detect
+      ;;
+    local-macos-package-check | --local-macos-package-check)
+      printf '%s\n' local-macos-package-check
+      ;;
+    local-macos-package-plan | --local-macos-package-plan)
+      printf '%s\n' local-macos-package-plan
+      ;;
+    build-local-macos-app | --build-local-macos-app)
+      printf '%s\n' build-local-macos-app
+      ;;
+    zip-local-macos-app | --zip-local-macos-app)
+      printf '%s\n' zip-local-macos-app
+      ;;
+    clean-local-macos-package | --clean-local-macos-package)
+      printf '%s\n' clean-local-macos-package
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -161,6 +181,7 @@ run_check() {
   run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
+  run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -222,6 +243,21 @@ case "$COMMAND" in
     ;;
   local-alpha-detect)
     exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --detect
+    ;;
+  local-macos-package-check)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+    ;;
+  local-macos-package-plan)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --plan
+    ;;
+  build-local-macos-app)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --build-app
+    ;;
+  zip-local-macos-app)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --zip
+    ;;
+  clean-local-macos-package)
+    exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --clean
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary
