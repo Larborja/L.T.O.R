@@ -187,6 +187,7 @@ Planned work after this documentation milestone:
 - `docs/prototype-roadmap.md` — milestone tracking
 - `docs/local-demo.md` — prototype launcher and dry-runs
 - `docs/dev-environment.md` — developer setup and script index
+- `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder (future `.app` / DMG work)
 
 ## Checker
 

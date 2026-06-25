@@ -142,6 +142,8 @@ Separate from the general prototype demo above. Requires a **local CEF SDK** unp
 ./scripts/run-runtime-leak-validation.sh --check-only  # CI-safe leak validation dry-run
 ./scripts/check-security-threat-model.sh              # CI-safe alpha threat model check
 ./scripts/check-prototype-release-prep.sh             # CI-safe prototype release prep check
+./scripts/check-macos-packaging-scaffold.sh           # CI-safe macOS packaging scaffold check
+./scripts/package-macos-scaffold.sh                   # local unsigned scaffold generator (optional)
 ./scripts/run-local-cef-demo.sh --build        # build ltor-cef-runtime (SDK required)
 ./scripts/run-local-cef-demo.sh --run          # run local-only CEF runtime demo output
 ```
