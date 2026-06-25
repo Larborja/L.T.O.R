@@ -36,7 +36,7 @@ apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp
 apps/desktop/cef/include/ltor_cef/cef_sdk_validation.hpp
 apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp
 apps/desktop/cef/src/cef_browser_runtime.cpp
-apps/desktop/cef/src/cef_browser_runtime_local.cpp
+apps/desktop/cef/src/cef_browser_runtime_local.cpp   # cef_headers_compiled() definition + header smoke
 apps/desktop/cef/src/cef_browser_runtime_window.cpp
 apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp

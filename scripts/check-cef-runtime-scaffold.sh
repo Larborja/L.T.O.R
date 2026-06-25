@@ -228,6 +228,19 @@ if ! grep -q "resources_path" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_brows
   exit 1
 fi
 
+CEF_RUNTIME_CPP="$ROOT/apps/desktop/cef/src/cef_browser_runtime.cpp"
+CEF_RUNTIME_LOCAL="$ROOT/apps/desktop/cef/src/cef_browser_runtime_local.cpp"
+
+if grep -E 'bool CefBrowserRuntime::cef_headers_compiled\(\) const;' "$CEF_RUNTIME_CPP" >/dev/null 2>&1; then
+  echo "error: cef_browser_runtime.cpp has declaration-only cef_headers_compiled (define in cef_browser_runtime_local.cpp)." >&2
+  exit 1
+fi
+
+if ! grep -q 'bool CefBrowserRuntime::cef_headers_compiled() const {' "$CEF_RUNTIME_LOCAL"; then
+  echo "error: cef_browser_runtime_local.cpp missing cef_headers_compiled definition." >&2
+  exit 1
+fi
+
 if [ -f "$ROOT/.github/workflows/ci.yml" ]; then
   if grep -q "LTOR_ENABLE_LOCAL_CEF" "$ROOT/.github/workflows/ci.yml"; then
     echo "error: CI workflow must not enable LTOR_ENABLE_LOCAL_CEF." >&2

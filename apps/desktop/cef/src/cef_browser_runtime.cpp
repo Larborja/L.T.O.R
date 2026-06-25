@@ -446,8 +446,6 @@ bool CefBrowserRuntime::local_cef_scaffold_enabled() const {
   return local_cef_runtime_scaffold_compiled();
 }
 
-bool CefBrowserRuntime::cef_headers_compiled() const;
-
 const CefBrowserRuntimeConfig& CefBrowserRuntime::config() const {
   return config_;
 }
