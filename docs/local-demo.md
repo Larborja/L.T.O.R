@@ -12,7 +12,20 @@ Use the unified prototype launcher from the repository root (after `chmod +x scr
 ./scripts/ltor-prototype.sh all      # native dashboard + React UI dev server
 ```
 
-Other modes: `native`, `ui`, `help`.
+Other modes: `native`, `ui`, `integration`, `help`.
+
+## Runtime integration report
+
+Cross-component summary (CI-safe, no CEF/Tor spawn):
+
+```sh
+./scripts/ltor-prototype.sh integration
+# or:
+./scripts/run-local-runtime-integration.sh --check-only
+./scripts/run-local-runtime-integration.sh --summary
+```
+
+See `docs/runtime-integration.md`.
 
 ## Quick start (lower-level scripts)
 

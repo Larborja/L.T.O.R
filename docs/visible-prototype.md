@@ -103,6 +103,7 @@ The UI roadmap panel and `docs/prototype-roadmap.md` track high-level gates:
 ## Related docs
 
 - `docs/local-demo.md` — local developer runner and demo commands
+- `docs/runtime-integration.md` — cross-component integration report
 - `docs/cef-local-build.md` — local CEF SDK and runtime demo
 - `docs/prototype-roadmap.md` — honest milestone checklist
 - `docs/releases.md` — future GitHub Releases plan

@@ -168,7 +168,8 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 
 | Script | What it checks | Required tools |
 |--------|----------------|----------------|
-| `scripts/ltor-prototype.sh` | unified prototype launcher (`status`, `check`, `native`, `ui`, `all`) | see `docs/local-demo.md` |
+| `scripts/ltor-prototype.sh` | unified prototype launcher (`status`, `check`, `integration`, `native`, `ui`, `all`) | see `docs/local-demo.md` |
+| `scripts/run-local-runtime-integration.sh` | runtime integration report (`--check-only`, `--summary`, `--json`) | cargo |
 | `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
 | `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace`; optional Clippy with `LTOR_CLIPPY_CHECK=1` | cargo, rustfmt (from `rust-toolchain.toml`) |
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
@@ -224,7 +225,8 @@ Launcher modes:
 | Command | What it does |
 |---------|----------------|
 | `ltor-prototype.sh status` | Print capability summary (default) |
-| `ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor; no UI dev server) |
+| `ltor-prototype.sh integration` | Cross-component runtime integration report |
+| `ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor + integration; no UI dev server) |
 | `ltor-prototype.sh native` | Native placeholder dashboard excerpt |
 | `ltor-prototype.sh ui` | Build UI and start Vite on `http://127.0.0.1:5173` |
 | `ltor-prototype.sh all` | Native excerpt, then UI dev server |

@@ -94,6 +94,7 @@ docs/
   local-demo.md
   prototype-roadmap.md
   releases.md
+  runtime-integration.md
   visible-prototype.md
 scripts/
   ltor-prototype.sh
@@ -104,6 +105,7 @@ scripts/
   run-local-demo.sh
   run-local-cef-demo.sh
   run-local-tor-demo.sh
+  run-local-runtime-integration.sh
   lib/demo-common.sh
   lib/cef-common.sh
   lib/prototype-common.sh
@@ -128,6 +130,7 @@ chmod +x scripts/*.sh   # first time only
 ```sh
 ./scripts/ltor-prototype.sh status   # capability summary
 ./scripts/ltor-prototype.sh check    # CI-safe dry-runs (no UI dev server)
+./scripts/ltor-prototype.sh integration  # cross-component integration report
 ./scripts/ltor-prototype.sh all        # native dashboard + React UI dev server
 ```
 
@@ -526,6 +529,7 @@ Manual equivalents:
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
 ./scripts/ltor-prototype.sh check        # optional prototype dry-runs
+./scripts/ltor-prototype.sh integration  # optional integration report
 ./scripts/ltor-prototype.sh all          # optional full visible prototype
 ```
 
