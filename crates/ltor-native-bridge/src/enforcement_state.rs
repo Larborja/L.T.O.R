@@ -543,6 +543,28 @@ impl NativeEnforcementStateMachine {
         )
     }
 
+    pub fn inspect_navigation_decision(&self, url: &str) -> Option<NavigationDecision> {
+        if !self.policy_loaded {
+            return None;
+        }
+
+        let policy = self.navigation_policy.as_ref()?;
+        policy
+            .evaluate(&NavigationRequest::new(url), &self.navigation_context())
+            .ok()
+    }
+
+    pub fn inspect_download_decision(&self, url: &str) -> Option<DownloadDecision> {
+        if !self.policy_loaded {
+            return None;
+        }
+
+        let policy = self.download_policy.as_ref()?;
+        policy
+            .evaluate(&DownloadRequest::new(url), &self.download_context())
+            .ok()
+    }
+
     pub fn from_default_startup_placeholder() -> Result<Self, NativeBridgeError> {
         let mut machine = Self::new();
         machine

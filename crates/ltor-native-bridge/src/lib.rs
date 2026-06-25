@@ -1,3 +1,4 @@
+mod action_gate;
 mod download;
 mod enforcement_state;
 mod navigation;
@@ -14,6 +15,13 @@ use ltor_core::{
 };
 use serde::{Deserialize, Serialize};
 
+pub use action_gate::{
+    ActionGateContext, ActionGateResponse, DownloadGateRequest, DownloadGateResponse,
+    NativeActionGateAdapter, NativeActionGateBridge, NativeActionGateSummary,
+    NavigationGateRequest, NavigationGateResponse, NewIdentityGateRequest, NewIdentityGateResponse,
+    PolicyReloadGateRequest, PolicyReloadGateResponse, ShutdownGateRequest, ShutdownGateResponse,
+    DEFAULT_ACTION_GATE_RELATIVE_PATH,
+};
 pub use download::{
     NativeDownloadBridge, NativeDownloadDecisionSummary, NativeDownloadFfiPlaceholder,
     DEFAULT_DOWNLOAD_POLICY_RELATIVE_PATH,

@@ -548,6 +548,36 @@ Still placeholder:
 - runtime policy reload
 - direct Rust/C++ FFI for enforcement state streaming
 
+## Native Action Gate Adapter
+
+Goal: expose a stable C++/JSON-friendly API for checking whether navigation, downloads, New Identity, shutdown, and policy reload should be allowed, blocked, deferred, or require confirmation.
+
+Implemented now in `ltor-native-bridge`:
+
+- `NativeActionGateAdapter` wrapping `NativeEnforcementStateMachine`.
+- Request/response structs: `NavigationGateRequest`/`Response`, `DownloadGateRequest`/`Response`, `NewIdentityGateRequest`/`Response`, `ShutdownGateRequest`/`Response`, `PolicyReloadGateRequest`/`Response`.
+- Shared `ActionGateContext` (enforcement state, policy/Tor/wipe flags only — no browsing history).
+- Shared `ActionGateResponse` with decision, internal reason code, user-safe message, retry/Tor/wipe flags.
+- `ltor-action-gate-summary` output at `apps/desktop/native/generated/action_gate_summary.json`.
+- C++ `action_gate_bridge.cpp` loader and startup sample decision printing in `ltor-desktop`.
+
+Verified expectations:
+
+| Area | Expectation |
+|------|-------------|
+| Pre-ready | navigation/downloads deferred until policy and Tor ready |
+| Ready + HTTPS | policy-permitted navigation deferred until CEF (`cef_enforcement_placeholder`) |
+| Unsafe schemes | `file://` blocked with stable reason when policy evaluated |
+| Downloads | deferred when Tor not ready; blocked during session wipe |
+| New Identity | blocked when wipe already in progress |
+| Shutdown | allowed from non-failed states |
+| Messaging | no guaranteed-anonymity or untraceable claims |
+
+Still placeholder:
+
+- CEF hooks calling the adapter at runtime
+- direct FFI instead of JSON file bridge
+
 ## Native Tor Status Bridge
 
 Goal: verify the native desktop shell and UI can represent Tor runtime state consistently before real Tor process supervision and CEF proxy enforcement exist.

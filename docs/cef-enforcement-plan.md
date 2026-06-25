@@ -24,6 +24,7 @@ The desktop shell prints a summary at startup. The summary reports planned hooks
 Rust policy crates
   -> ltor-native-bridge JSON summaries (dev/placeholder)
   -> NativeEnforcementStateMachine coordinates policy/Tor/wipe gating (placeholder)
+  -> NativeActionGateAdapter exposes stable per-action gate API (placeholder)
   -> future Rust/C++ FFI policy bundle
   -> CefPolicyEnforcementPlan (C++ scaffolding)
   -> CefInitialize / CefBrowserProcessHandler / handlers
@@ -161,6 +162,8 @@ The harness (`crates/ltor-policy-tests`) verifies coordinated privacy defaults a
 Storage wipe verification (`storage_wipe_verification`) exercises session wipe planning and best-effort cleanup of scoped temporary test profiles. It does not perform OS-level secure deletion and does not replace future CEF storage handler enforcement.
 
 `NativeEnforcementStateMachine` in `ltor-native-bridge` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (navigation, downloads, New Identity, shutdown, policy reload placeholder). It gates browsing before CEF hooks are wired and exports `enforcement_state.json` for the native placeholder shell.
+
+`NativeActionGateAdapter` wraps the state machine with stable request/response structs and exports `action_gate_summary.json` for C++ placeholder inspection. Future CEF hooks should call the adapter rather than duplicating gating logic.
 
 See `docs/security-tests.md` for the expectation matrix.
 

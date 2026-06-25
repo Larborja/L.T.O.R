@@ -295,6 +295,7 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 - `NativePolicySummary` / `ltor-policy-summary` → `policy_summary.json`
 - `NativeTorStatusSummary` / `ltor-tor-status` → `tor_status.json`
 - `NativeEnforcementStateSummary` / `ltor-enforcement-state` → `enforcement_state.json`
+- `NativeActionGateAdapter` / `ltor-action-gate-summary` → `action_gate_summary.json`
 - `NativeEnforcementStateMachine` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (placeholder; CEF not active)
 - C++ `policy_bridge.cpp` loads that JSON at startup and prints the summary before placeholder CEF initialization
 
@@ -447,6 +448,7 @@ cargo test -p ltor-policy-tests # policy enforcement + storage wipe verification
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cargo run -p ltor-native-bridge --bin ltor-enforcement-state
+cargo run -p ltor-native-bridge --bin ltor-action-gate-summary
 cmake -S . -B build
 cmake --build build
 ./build/apps/desktop/native/ltor-desktop

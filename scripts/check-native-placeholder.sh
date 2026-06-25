@@ -94,8 +94,9 @@ build_with_compiler() {
   TOR_JSON="$NATIVE_DIR/generated/tor_status.json"
   IDENTITY_JSON="$NATIVE_DIR/generated/new_identity_summary.json"
   ENFORCEMENT_JSON="$NATIVE_DIR/generated/enforcement_state.json"
+  ACTION_GATE_JSON="$NATIVE_DIR/generated/action_gate_summary.json"
 
-  for json in "$POLICY_JSON" "$TOR_JSON" "$IDENTITY_JSON" "$ENFORCEMENT_JSON"; do
+  for json in "$POLICY_JSON" "$TOR_JSON" "$IDENTITY_JSON" "$ENFORCEMENT_JSON" "$ACTION_GATE_JSON"; do
     if [ ! -f "$json" ]; then
       echo "error: missing generated bridge JSON: $json" >&2
       exit 1
@@ -110,6 +111,7 @@ build_with_compiler() {
     -DLTOR_TOR_STATUS_PATH=\"$TOR_JSON\" \
     -DLTOR_NEW_IDENTITY_SUMMARY_PATH=\"$IDENTITY_JSON\" \
     -DLTOR_ENFORCEMENT_STATE_PATH=\"$ENFORCEMENT_JSON\" \
+    -DLTOR_ACTION_GATE_SUMMARY_PATH=\"$ACTION_GATE_JSON\" \
     -I"$NATIVE_DIR/include" \
     -o "$BINARY" \
     "$NATIVE_DIR/src/app_config.cpp" \
@@ -119,6 +121,7 @@ build_with_compiler() {
     "$NATIVE_DIR/src/policy_bridge.cpp" \
     "$NATIVE_DIR/src/tor_status_bridge.cpp" \
     "$NATIVE_DIR/src/enforcement_state_bridge.cpp" \
+    "$NATIVE_DIR/src/action_gate_bridge.cpp" \
     "$NATIVE_DIR/src/new_identity_bridge.cpp" \
     "$NATIVE_DIR/src/navigation_bridge.cpp" \
     "$NATIVE_DIR/src/download_bridge.cpp" \
