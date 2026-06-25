@@ -5,19 +5,28 @@
 
 namespace {
 
+void apply_env_override(const char* name, std::string& target) {
+  if (const char* value = std::getenv(name)) {
+    if (value[0] != '\0') {
+      target = value;
+    }
+  }
+}
+
 ltor_cef::CefBrowserRuntimeConfig config_from_environment() {
   ltor_cef::CefBrowserRuntimeConfig config = ltor_cef::default_runtime_config();
 
-  if (const char* start_page = std::getenv("LTOR_CEF_START_PAGE")) {
-    if (start_page[0] != '\0') {
-      config.start_page_url = start_page;
-    }
-  }
+  apply_env_override("LTOR_CEF_START_PAGE", config.start_page_url);
+  apply_env_override("LTOR_CEF_RESOURCES_PATH", config.resources_path);
+  apply_env_override("LTOR_CEF_SUBPROCESS_PATH", config.subprocess_path);
+  apply_env_override("LTOR_CEF_APP_NAME", config.app_name);
+  apply_env_override("LTOR_CEF_APP_VERSION", config.app_version);
 
   if (const char* tor_ready = std::getenv("LTOR_CEF_TOR_CAN_BROWSE")) {
     config.tor_can_browse = tor_ready[0] == '1';
   }
 
+  ltor_cef::resolve_runtime_paths(config);
   return config;
 }
 

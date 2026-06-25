@@ -11,10 +11,23 @@ This document describes the **local-only** setup path. It does not change CI beh
 | CEF binaries in Git | **Never** — do not commit SDK files |
 | CI requirement | **No** — GitHub Actions does not download or use CEF |
 | Native placeholder without CEF | **Yes** — `scripts/check-native-placeholder.sh` passes without `LTOR_CEF_ROOT` |
-| Real CEF runtime (`CefInitialize`, browser window) | **Scaffold only** — `ltor-cef-runtime` with `LTOR_ENABLE_LOCAL_CEF=ON` (local builds; not CI) |
-| Privacy enforcement in browser | **Placeholder** — policy models and hook stubs exist; enforcement is not active |
+| Local CEF runtime demo | **Scaffold only** — `ltor-cef-runtime` with `LTOR_ENABLE_LOCAL_CEF=ON` (local builds; not CI) |
+| Real browser window | **Not yet** — `CefInitialize` and `libcef` linking are future work |
+| Privacy enforcement in browser | **Placeholder** — policy models and hook stubs exist; runtime enforcement is not complete |
 
 L.T.O.R reduces fingerprinting and tracking risk through policy design but **does not guarantee anonymity** against all adversaries. A local CEF SDK path alone does not make the browser privacy-enforcing.
+
+## Local demo runner
+
+From the repository root:
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only   # CI-safe (no SDK required)
+./scripts/run-local-cef-demo.sh --build        # requires local SDK
+./scripts/run-local-cef-demo.sh --run          # build + run scaffold output
+```
+
+`--check-only` validates scaffold files and CMake guardrails. `--build` / `--run` require a local SDK at `LTOR_CEF_ROOT` or under `third_party_local/cef/`.
 
 ## Suggested local directory convention
 
@@ -73,27 +86,63 @@ cmake -S . -B build
 cmake --build build
 ```
 
-`LTOR_ENABLE_LOCAL_CEF` defaults to `OFF`. The native placeholder `ltor-desktop` builds without CEF headers or libraries.
+`LTOR_ENABLE_LOCAL_CEF` defaults to `OFF`. The native placeholder `ltor-desktop` builds without CEF headers or libraries. The `ltor-cef-runtime` target is **not** built.
 
-### Local CEF runtime scaffold (developer machine only)
+### Local CEF runtime demo (developer machine only)
 
 Requires both `LTOR_ENABLE_LOCAL_CEF=ON` and a valid `LTOR_CEF_ROOT`:
 
 ```sh
-cmake -S . -B build-local-cef \
-  -DLTOR_ENABLE_LOCAL_CEF=ON \
-  -DLTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_linux64"
-cmake --build build-local-cef --target ltor-cef-runtime
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_linux64"
+./scripts/run-local-cef-demo.sh --build
+./scripts/run-local-cef-demo.sh --run
 ```
 
-This builds `ltor-cef-runtime`, a **local-only CEF browser runtime scaffold**. It is not a fully functional browser. CEF headers may compile when the SDK is present, but `CefInitialize`, real browser windows, and policy enforcement callbacks are not wired yet.
+Or configure manually:
 
-Optional path check:
+```sh
+cmake -S . -B build-local-cef \
+  -DLTOR_ENABLE_LOCAL_CEF=ON \
+  -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT"
+cmake --build build-local-cef --target ltor-cef-runtime
+./build-local-cef/apps/desktop/cef/ltor-cef-runtime
+```
+
+This builds `ltor-cef-runtime`, a **local-only CEF runtime demo scaffold**. It is not a fully functional browser. CEF headers may compile when the SDK is present, but `CefInitialize`, real browser windows, and policy enforcement callbacks are not wired yet.
+
+### Runtime configuration (local demo)
+
+When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
+
+| Field | Default / source |
+|-------|------------------|
+| `cef_root` | `LTOR_CEF_ROOT` at configure time |
+| `resources_path` | `{cef_root}/Resources` |
+| `subprocess_path_placeholder` | `{cef_root}/Release/ltor-cef-subprocess` (future helper binary) |
+| `app_name` | `L.T.O.R` |
+| `app_version` | CMake project version (`0.1.0`) |
+| `start_page_url` | `about:blank` (action-gate checked before load) |
+| `browser_window_launch` | `placeholder_only` |
+| `runtime_privacy_enforcement` | `not_complete` |
+
+Optional environment overrides at run time:
+
+- `LTOR_CEF_START_PAGE`
+- `LTOR_CEF_RESOURCES_PATH`
+- `LTOR_CEF_SUBPROCESS_PATH`
+- `LTOR_CEF_APP_NAME`
+- `LTOR_CEF_APP_VERSION`
+- `LTOR_CEF_TOR_CAN_BROWSE` (`1` to simulate Tor-ready placeholder state)
+
+Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
+
+Optional path checks:
 
 ```sh
 export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_linux64"
 ./scripts/check-cef-local.sh
 ./scripts/check-cef-runtime-scaffold.sh          # CI-safe dry-run
+./scripts/run-local-cef-demo.sh --check-only
 ./scripts/check-cef-runtime-scaffold.sh --build  # requires local SDK
 ```
 
@@ -110,8 +159,9 @@ When unset or invalid:
 - CMake still configures the **placeholder shell**
 - no CEF libraries are linked
 - no CEF headers are required for `scripts/check-native-placeholder.sh` manual compile path
+- `ltor-cef-runtime` is not built
 
-**Important:** The native placeholder `ltor-desktop` remains a placeholder even with `LTOR_CEF_ROOT`. The separate `ltor-cef-runtime` target is the local-only browser window scaffold and is also not fully functional yet.
+**Important:** The native placeholder `ltor-desktop` remains a placeholder even with `LTOR_CEF_ROOT`. The separate `ltor-cef-runtime` target is the local-only first browser-window path and is also not fully functional yet.
 
 ## Verifying local setup
 
@@ -120,6 +170,7 @@ Optional diagnostics (not part of `check-all.sh` or CI):
 ```sh
 ./scripts/check-cef-local.sh
 ./scripts/check-cef-runtime-scaffold.sh
+./scripts/run-local-cef-demo.sh --check-only
 ```
 
 `check-cef-runtime-scaffold.sh` defaults to **dry-run** mode (no CEF SDK required). Use `--build` only on a machine with a local SDK unpacked.
@@ -131,10 +182,11 @@ Today (placeholder shell)
   -> NativeRuntimeShell + JSON policy bridges
   -> no CefInitialize, no real browser window
 
-Next (local CEF runtime scaffold)
+Current (local CEF runtime demo scaffold)
   -> LTOR_ENABLE_LOCAL_CEF=ON + LTOR_CEF_ROOT
-  -> builds ltor-cef-runtime with lifecycle placeholders
+  -> builds ltor-cef-runtime with lifecycle placeholders + config summary
   -> CEF headers may compile; no CefInitialize / real window yet
+  -> action gate checks start page (about:blank) before load placeholder
 
 Future (basic CEF browser window)
   -> link libcef + libcef_dll_wrapper
@@ -142,7 +194,7 @@ Future (basic CEF browser window)
   -> CefInitialize + minimal browser view
   -> load React UI from apps/desktop/ui/dist
 
-Future (policy enforcement)
+Future (runtime privacy enforcement)
   -> wire CefActionGateHookAdapter into real CEF callbacks
   -> placeholder navigation gate already routes shell requests through hook stubs
   -> Tor SOCKS proxy, storage partitions, fingerprint switches
@@ -152,6 +204,7 @@ Future (policy enforcement)
 ## Related documents
 
 - `apps/desktop/cef/README.md` — CEF integration placeholder overview
+- `docs/local-demo.md` — general prototype demo (native + React UI)
 - `apps/desktop/native/README.md` — native host and runtime scaffold
 - `docs/cef-enforcement-plan.md` — policy-to-CEF hook mapping
 - `docs/dev-environment.md` — validation scripts and optional tooling

@@ -101,6 +101,26 @@ Production build only (no dev server):
 npm run preview --prefix apps/desktop/ui
 ```
 
+## Local CEF runtime demo (optional, SDK required)
+
+Separate from the general prototype demo above. Requires a **local CEF SDK** unpacked on your machine (not vendored in Git):
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only   # CI-safe scaffold validation
+./scripts/run-local-cef-demo.sh --build        # build ltor-cef-runtime (SDK required)
+./scripts/run-local-cef-demo.sh --run          # run local-only CEF runtime demo output
+```
+
+This is the **first browser-window path** scaffold. It is **not** a fully functional browser:
+
+- `browser_window_launch: placeholder_only` — `CefInitialize` is not called
+- `libcef_linked: false` — no Chromium view yet
+- `runtime_privacy_enforcement: not_complete`
+- Tor is not launched
+- `about:blank` passes the action gate; general HTTPS navigation remains deferred
+
+See `docs/cef-local-build.md` for SDK setup.
+
 ## What the prototype shows (real today)
 
 - Privacy policy defaults loaded from `configs/browser/default-policy.json`
@@ -137,6 +157,7 @@ Track milestones in `docs/prototype-roadmap.md`.
 ## Related docs
 
 - `docs/visible-prototype.md` — dashboard panel reference
+- `docs/cef-local-build.md` — local CEF SDK and runtime demo path
 - `docs/dev-environment.md` — tool setup and validation scripts
 - `docs/prototype-roadmap.md` — honest milestone checklist
 - `docs/releases.md` — future GitHub Releases plan

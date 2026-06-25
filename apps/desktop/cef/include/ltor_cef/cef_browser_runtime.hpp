@@ -34,11 +34,26 @@ struct NavigationGatePlaceholderResult {
 /// Configuration for the local-only CEF runtime scaffold.
 struct CefBrowserRuntimeConfig {
   std::string cef_root;
+  std::string resources_path;
+  std::string subprocess_path;
+  std::string app_name;
+  std::string app_version;
   std::string start_page_url;
   std::string ui_entry_point;
   bool tor_can_browse;
   bool tor_required;
   bool session_wipe_in_progress;
+};
+
+/// Snapshot for startup reporting (local demo / developer diagnostics).
+struct CefRuntimeConfigSummary {
+  bool local_cef_root_detected;
+  bool runtime_target_enabled;
+  bool cef_headers_compiled;
+  bool libcef_linked;
+  const char* browser_window_launch;
+  const char* runtime_privacy_enforcement;
+  NavigationGatePlaceholderResult start_page_gate;
 };
 
 /// Local-only CEF browser runtime scaffold (future browser window — not fully functional).
@@ -63,6 +78,8 @@ class CefBrowserRuntime {
   bool cef_headers_compiled() const;
   const CefBrowserRuntimeConfig& config() const;
 
+  CefRuntimeConfigSummary build_config_summary() const;
+  void print_config_summary(std::ostream& output) const;
   void print_scaffold_report(std::ostream& output) const;
 
  private:
@@ -75,6 +92,8 @@ class CefBrowserRuntime {
 };
 
 CefBrowserRuntimeConfig default_runtime_config();
+
+void resolve_runtime_paths(CefBrowserRuntimeConfig& config);
 
 /// Returns true when the local CEF runtime scaffold was compiled in (CMake option).
 bool local_cef_runtime_scaffold_compiled();

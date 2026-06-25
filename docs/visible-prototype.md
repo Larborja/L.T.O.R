@@ -61,6 +61,17 @@ TypeScript snapshots live beside the UI:
 
 No live network calls, backend, or runtime bridge is required for the UI placeholder.
 
+## Local CEF runtime demo (optional)
+
+Developers with a local CEF SDK can run the **local-only CEF runtime demo** separately:
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --run    # requires SDK
+```
+
+The `ltor-cef-runtime` scaffold prints a **CEF runtime config summary** (SDK path, resources/subprocess placeholders, action gate before start page, `browser_window_launch: placeholder_only`). This is the first browser-window path — not a fully functional browser. See `docs/cef-local-build.md`.
+
 ## Safe wording
 
 Dashboard copy uses placeholder language such as:
@@ -86,6 +97,7 @@ The UI roadmap panel and `docs/prototype-roadmap.md` track high-level gates:
 ## Related docs
 
 - `docs/local-demo.md` — local developer runner and demo commands
+- `docs/cef-local-build.md` — local CEF SDK and runtime demo
 - `docs/prototype-roadmap.md` — honest milestone checklist
 - `docs/releases.md` — future GitHub Releases plan
 - `docs/tor-runtime.md` — Tor runtime planning scaffold

@@ -15,15 +15,17 @@ Honest checklist for L.T.O.R v0.1 scaffolding. This is planning documentation â€
 - Tor-gated start page scaffold (`start_page_summary.json`)
 - **Prototype status dashboards** in native shell and React UI
 - Local demo runner (`scripts/run-local-demo.sh`) and documentation
+- Local-only CEF runtime demo path (`scripts/run-local-cef-demo.sh`, `ltor-cef-runtime` scaffold)
 
 ## Current visible prototype
 
-What you can run and inspect today without CEF or Tor:
+What you can run and inspect today:
 
 | Surface | Command | Shows |
 |---------|---------|-------|
 | Native dashboard | `./scripts/run-local-demo.sh --native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
 | React dashboard | `./scripts/run-local-demo.sh --ui` | Same categories as static UI panels |
+| CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, action gate before start page, placeholder lifecycle |
 | Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |
 
 Limitations:
@@ -37,9 +39,10 @@ See `docs/local-demo.md` for run instructions.
 
 ## Needed before local browser window
 
-- [ ] Real CEF initialization with `LTOR_ENABLE_LOCAL_CEF` on a developer machine
-- [ ] Browser window creation and shutdown lifecycle
+- [ ] Link `libcef` and copy `Resources/` + `Release/` artifacts
+- [ ] Real `CefInitialize` and minimal browser view (first local window)
 - [ ] Connect CEF hook stubs to `NativeActionGateAdapter` decisions
+- [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
 - [ ] Tor process spawn/supervision behind explicit opt-in (not CI default)
 - [ ] Replace static UI snapshots with runtime bridge (incremental)

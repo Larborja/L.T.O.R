@@ -101,7 +101,9 @@ scripts/
   check-native-placeholder.sh
   run-visible-shell-demo.sh
   run-local-demo.sh
+  run-local-cef-demo.sh
   lib/demo-common.sh
+  lib/cef-common.sh
   check-all.sh
 tests/
 ```
@@ -134,6 +136,14 @@ Individual checks:
 ./scripts/check-native-placeholder.sh  # CMake or C++ compiler required
 ./scripts/run-visible-shell-demo.sh    # optional: prints native status dashboard
 ./scripts/run-local-demo.sh            # optional: local prototype runner (see docs/local-demo.md)
+./scripts/run-local-cef-demo.sh --check-only  # optional: CEF runtime demo scaffold (CI-safe)
+```
+
+**Local CEF runtime demo** (requires local SDK for `--build` / `--run`; not CI):
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md
 ```
 
 The React UI and native placeholder shell both expose a **prototype status dashboard** (Tor lifecycle, runtime planning, browsing lock, policy defaults, action gate samples, CEF runtime inactive, readiness checklist). See `docs/visible-prototype.md` and `docs/local-demo.md`.
@@ -422,10 +432,19 @@ Optional verification (not part of CI or `check-all.sh`):
 ```sh
 ./scripts/check-cef-local.sh
 ./scripts/check-cef-runtime-scaffold.sh          # dry-run, CI-safe
+./scripts/run-local-cef-demo.sh --check-only   # dry-run + setup guidance
 ./scripts/check-cef-runtime-scaffold.sh --build    # requires local SDK
+./scripts/run-local-cef-demo.sh --run            # requires local SDK
 ```
 
-Local CEF browser runtime scaffold (developer machine only):
+Local CEF runtime demo (developer machine only — first browser-window path, not fully functional):
+
+```sh
+./scripts/run-local-cef-demo.sh --build
+./scripts/run-local-cef-demo.sh --run
+```
+
+Manual CMake equivalent:
 
 ```sh
 cmake -S . -B build-local-cef \

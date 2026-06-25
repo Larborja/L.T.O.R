@@ -6,6 +6,10 @@
 #define LTOR_CEF_ROOT_PATH ""
 #endif
 
+#ifndef LTOR_APP_VERSION
+#define LTOR_APP_VERSION "0.1.0"
+#endif
+
 #ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
 #include "ltor_desktop/action_gate_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
@@ -83,12 +87,24 @@ bool local_cef_runtime_scaffold_compiled() {
 CefBrowserRuntimeConfig default_runtime_config() {
   CefBrowserRuntimeConfig config;
   config.cef_root = LTOR_CEF_ROOT_PATH;
+  config.app_name = "L.T.O.R";
+  config.app_version = LTOR_APP_VERSION;
   config.start_page_url = "about:blank";
   config.ui_entry_point = "apps/desktop/ui/dist/index.html";
   config.tor_can_browse = false;
   config.tor_required = true;
   config.session_wipe_in_progress = false;
+  resolve_runtime_paths(config);
   return config;
+}
+
+void resolve_runtime_paths(CefBrowserRuntimeConfig& config) {
+  if (config.resources_path.empty() && !config.cef_root.empty()) {
+    config.resources_path = config.cef_root + "/Resources";
+  }
+  if (config.subprocess_path.empty() && !config.cef_root.empty()) {
+    config.subprocess_path = config.cef_root + "/Release/ltor-cef-subprocess";
+  }
 }
 
 CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
@@ -142,6 +158,7 @@ int CefBrowserRuntime::run() {
   }
 
   if (gate_decision.decision == ltor_desktop::CefHookDecision::Defer) {
+    std::cout << "Start page deferred by action gate; scaffold stops before page load.\n";
     shutdown_placeholder();
     return 4;
   }
@@ -164,7 +181,10 @@ int CefBrowserRuntime::run() {
 
   phase_ = CefBrowserRuntimePhase::ReadyForFutureNavigation;
   std::cout << "CEF browser runtime scaffold reached ready-for-future-navigation.\n";
-  std::cout << "Real CefInitialize, CEF callbacks, and policy enforcement are not wired yet.\n";
+  std::cout << "First browser-window path is prepared; CefInitialize is not called yet.\n";
+  std::cout << "Real CEF callbacks and runtime privacy enforcement are not wired yet.\n";
+
+  print_config_summary(std::cout);
 
   shutdown_placeholder();
   return 0;
@@ -298,19 +318,74 @@ const CefBrowserRuntimeConfig& CefBrowserRuntime::config() const {
   return config_;
 }
 
-void CefBrowserRuntime::print_scaffold_report(std::ostream& output) const {
-  output << "L.T.O.R local-only CEF browser runtime scaffold\n";
-  output << "This is not a fully functional browser. CEF SDK is required for local runtime builds.\n";
-  output << "Real CEF callbacks and policy enforcement are not wired yet.\n";
-  output << "Phase: " << cef_browser_runtime_phase_label(phase_) << '\n';
-  output << "Local CEF scaffold compiled: "
-         << (local_cef_scaffold_enabled() ? "true" : "false") << '\n';
-  output << "CEF headers compiled: " << (cef_headers_compiled() ? "true" : "false") << '\n';
-  output << "Tor required: " << (config_.tor_required ? "true" : "false") << '\n';
-  output << "Tor can browse (placeholder): "
+CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
+  CefRuntimeConfigSummary summary{};
+  summary.local_cef_root_detected = !config_.cef_root.empty();
+  summary.runtime_target_enabled = local_cef_scaffold_enabled();
+  summary.cef_headers_compiled = cef_headers_compiled();
+  summary.libcef_linked = false;
+  summary.browser_window_launch = "placeholder_only";
+  summary.runtime_privacy_enforcement = "not_complete";
+  summary.start_page_gate = evaluate_action_gate_before_navigation(config_.start_page_url);
+#ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
+  const ltor_desktop::NavigationGate navigation_gate(action_gate_summary_from_config(config_));
+  const auto gate_decision =
+      navigation_gate.handle_start_page_navigation_placeholder(config_.start_page_url);
+  summary.start_page_gate = from_navigation_gate_decision(gate_decision);
+#endif
+  return summary;
+}
+
+void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
+  const auto summary = build_config_summary();
+
+  output << "\n== CEF runtime config summary ==\n";
+  output << "  app_name: " << config_.app_name << '\n';
+  output << "  app_version: " << config_.app_version << '\n';
+  output << "  local_cef_root_detected: "
+         << (summary.local_cef_root_detected ? "true" : "false") << '\n';
+  if (summary.local_cef_root_detected) {
+    output << "  cef_root: " << config_.cef_root << '\n';
+    output << "  resources_path: " << config_.resources_path << '\n';
+    output << "  subprocess_path_placeholder: " << config_.subprocess_path << '\n';
+  } else {
+    output << "  cef_root: (not configured)\n";
+    output << "  resources_path: (pending LTOR_CEF_ROOT)\n";
+    output << "  subprocess_path_placeholder: (pending LTOR_CEF_ROOT)\n";
+  }
+  output << "  runtime_target_enabled: "
+         << (summary.runtime_target_enabled ? "true" : "false") << '\n';
+  output << "  cef_headers_compiled: "
+         << (summary.cef_headers_compiled ? "true" : "false") << '\n';
+  output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
+  output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
+  output << "  start_page_url: " << config_.start_page_url << '\n';
+  output << "  ui_entry_point: " << config_.ui_entry_point << '\n';
+  output << "  action_gate_before_start_page: ";
+  if (summary.start_page_gate.blocked) {
+    output << "block (" << summary.start_page_gate.reason_code << ")\n";
+  } else if (summary.start_page_gate.deferred) {
+    output << "defer (" << summary.start_page_gate.reason_code << ")\n";
+  } else if (summary.start_page_gate.allowed) {
+    output << "allow (" << summary.start_page_gate.reason_code << ")\n";
+  } else {
+    output << "pending\n";
+  }
+  output << "  runtime_privacy_enforcement: " << summary.runtime_privacy_enforcement
+         << '\n';
+  output << "  tor_required: " << (config_.tor_required ? "true" : "false") << '\n';
+  output << "  tor_can_browse (placeholder): "
          << (config_.tor_can_browse ? "true" : "false") << '\n';
-  output << "Start page: " << config_.start_page_url << '\n';
-  output << "Privacy note: L.T.O.R is not fully enforcing browser privacy in this scaffold.\n";
+  output << "  Privacy note: experimental prototype — does not guarantee anonymity.\n";
+  output << "  Future runtime enforcement: see docs/cef-enforcement-plan.md\n";
+}
+
+void CefBrowserRuntime::print_scaffold_report(std::ostream& output) const {
+  output << "L.T.O.R local-only CEF runtime demo\n";
+  output << "Experimental prototype — does not guarantee anonymity.\n";
+  output << "This is not a fully functional browser. Runtime privacy enforcement is not complete.\n";
+  output << "Phase: " << cef_browser_runtime_phase_label(phase_) << '\n';
+  print_config_summary(output);
 }
 
 }  // namespace ltor_cef

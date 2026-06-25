@@ -1,11 +1,14 @@
 #!/bin/sh
 # Optional local CEF browser runtime scaffold check.
-# Default --dry-run mode is CI-safe (no CEF SDK required).
+# Default dry-run mode is CI-safe (no CEF SDK required).
 # Does not download anything. Not part of check-all.sh or CI.
 
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/cef-common.sh
+. "$ROOT/scripts/lib/cef-common.sh"
+
 DOC="docs/cef-local-build.md"
 DRY_RUN=1
 
@@ -25,6 +28,8 @@ apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
+scripts/run-local-cef-demo.sh
+scripts/lib/cef-common.sh
 "
 
 missing=0
@@ -56,6 +61,16 @@ if ! grep -q "LTOR_CEF_NAVIGATION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists
   exit 1
 fi
 
+if ! grep -q "CefRuntimeConfigSummary" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing CefRuntimeConfigSummary." >&2
+  exit 1
+fi
+
+if ! grep -q "resources_path" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime config missing resources_path field." >&2
+  exit 1
+fi
+
 if [ -f "$ROOT/.github/workflows/ci.yml" ]; then
   if grep -q "LTOR_ENABLE_LOCAL_CEF" "$ROOT/.github/workflows/ci.yml"; then
     echo "error: CI workflow must not enable LTOR_ENABLE_LOCAL_CEF." >&2
@@ -70,6 +85,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
     rm -rf "$CMAKE_TEST_DIR"
     cmake -S "$ROOT" -B "$CMAKE_TEST_DIR" -DLTOR_ENABLE_LOCAL_CEF=OFF >/dev/null
     echo "OK: CMake configures with LTOR_ENABLE_LOCAL_CEF=OFF."
+    if cmake --build "$CMAKE_TEST_DIR" --target ltor-cef-runtime >/dev/null 2>&1; then
+      echo "error: ltor-cef-runtime must not build when LTOR_ENABLE_LOCAL_CEF=OFF." >&2
+      exit 1
+    fi
+    echo "OK: ltor-cef-runtime target is disabled when LTOR_ENABLE_LOCAL_CEF=OFF."
   else
     echo "Note: cmake not found; skipped default CMake configure check."
   fi
@@ -78,13 +98,12 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "Dry-run mode (CI-safe): scaffold structure validated."
   echo "CEF SDK is not required for this check."
   echo ""
-  echo "To build the local-only runtime scaffold when a CEF SDK is installed:"
-  echo "  cmake -S . -B build-local-cef \\"
-  echo "    -DLTOR_ENABLE_LOCAL_CEF=ON \\"
-  echo "    -DLTOR_CEF_ROOT=\"\$PWD/third_party_local/cef/cef_binary_VERSION_linux64\""
-  echo "  cmake --build build-local-cef --target ltor-cef-runtime"
+  echo "Local demo runner:"
+  echo "  ./scripts/run-local-cef-demo.sh --check-only"
+  echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"
   echo ""
-  echo "Full build check: $0 --build"
+  echo "Lower-level build check: $0 --build"
   echo "See $DOC for SDK setup."
   exit 0
 fi
@@ -97,25 +116,8 @@ if ! command -v cmake >/dev/null 2>&1; then
   exit 1
 fi
 
-CEF_ROOT="${LTOR_CEF_ROOT:-}"
-if [ -z "$CEF_ROOT" ] && [ -d "$ROOT/third_party_local/cef" ]; then
-  for candidate in "$ROOT"/third_party_local/cef/cef_binary_*; do
-    if [ -d "$candidate/include" ]; then
-      CEF_ROOT="$candidate"
-      break
-    fi
-  done
-fi
-
-if [ -z "$CEF_ROOT" ] || [ ! -d "$CEF_ROOT/include" ]; then
-  cat <<EOF >&2
-error: CEF SDK not found for --build mode.
-
-Set LTOR_CEF_ROOT or unpack a SDK under third_party_local/cef/.
-Read $DOC for setup instructions.
-
-This script does not download CEF binaries.
-EOF
+if ! CEF_ROOT="$(ltor_find_cef_root "$ROOT")"; then
+  ltor_print_cef_sdk_missing "$DOC" >&2
   exit 1
 fi
 
@@ -128,7 +130,7 @@ cmake -S "$ROOT" -B "$BUILD_DIR" \
 
 cmake --build "$BUILD_DIR" --target ltor-cef-runtime
 
-BINARY="$BUILD_DIR/apps/desktop/cef/ltor-cef-runtime"
+BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
 if [ ! -x "$BINARY" ]; then
   echo "error: expected executable at $BINARY" >&2
   exit 1
@@ -150,10 +152,21 @@ case "$exit_code" in
     ;;
 esac
 
-if ! grep -q "local-only CEF browser runtime scaffold" "$ROOT/build/check-cef-runtime-scaffold-smoke.log"; then
-  echo "error: runtime scaffold smoke output missing expected banner." >&2
-  exit 1
-fi
+smoke_log="$ROOT/build/check-cef-runtime-scaffold-smoke.log"
+for pattern in \
+  "local-only CEF runtime demo" \
+  "CEF runtime config summary" \
+  "browser_window_launch: placeholder_only" \
+  "runtime_privacy_enforcement: not_complete" \
+  "does not guarantee anonymity" \
+  "action_gate_before_start_page: allow"
+do
+  if ! grep -q "$pattern" "$smoke_log"; then
+    echo "error: smoke output missing expected line: $pattern" >&2
+    cat "$smoke_log" >&2
+    exit 1
+  fi
+done
 
 echo "OK: local CEF browser runtime scaffold built and smoke-run succeeded."
-echo "Note: this is not a fully functional browser; CEF callbacks are not wired yet."
+echo "Note: this is not a fully functional browser; CefInitialize is not called yet."
