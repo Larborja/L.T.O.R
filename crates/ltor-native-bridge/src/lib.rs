@@ -11,6 +11,7 @@ mod fingerprint_runtime_preferences;
 mod navigation;
 mod new_identity;
 mod runtime_integration;
+mod runtime_leak_validation;
 mod start_page;
 mod storage_isolation;
 mod tor_readiness;
@@ -86,6 +87,12 @@ pub use new_identity::{
 };
 pub use runtime_integration::{
     RuntimeIntegrationSummary, DEFAULT_RUNTIME_INTEGRATION_RELATIVE_PATH, PROJECT_VERSION,
+};
+pub use runtime_leak_validation::{
+    report_avoids_prohibited_claim_phrases, LeakCheckType, LeakValidationCategory,
+    LeakValidationCheck, LeakValidationStatus, RuntimeLeakValidationAdapter,
+    RuntimeLeakValidationSummary, DEFAULT_RUNTIME_LEAK_VALIDATION_RELATIVE_PATH,
+    PROHIBITED_CLAIM_PHRASES,
 };
 pub use start_page::{
     NativeStartPageBridge, NativeStartPageSummary, StartPageNavigationSample, StartPageState,

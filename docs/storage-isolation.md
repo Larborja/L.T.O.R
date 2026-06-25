@@ -80,3 +80,4 @@ Best-effort cleanup removes temporary profile directories when allowed by path g
 - `docs/runtime-integration.md`
 - `docs/local-demo.md`
 - `docs/cef-local-build.md`
+- `docs/runtime-leak-validation.md` — storage leak checks in manual plan

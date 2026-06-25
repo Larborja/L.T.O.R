@@ -68,6 +68,10 @@ name = "ltor-fingerprint-runtime-demo"
 path = "src/bin/fingerprint_runtime_demo.rs"
 
 [[bin]]
+name = "ltor-runtime-leak-validation-demo"
+path = "src/bin/runtime_leak_validation_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 

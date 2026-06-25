@@ -61,6 +61,7 @@ Intended Chromium flags (not applied yet):
 - `docs/cef-enforcement-plan.md` — planned CEF hook mapping
 - `docs/security-tests.md` — fingerprint policy tests
 - `docs/runtime-integration.md` — cross-component summary fields
+- `docs/runtime-leak-validation.md` — manual/runtime leak validation plan
 
 ## Privacy note
 

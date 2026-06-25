@@ -21,6 +21,7 @@ Commands:
   check, --check         Run CI-safe demo dry-runs (no UI dev server)
   storage, --storage     Print storage isolation runtime report (CI-safe)
   fingerprint, --fingerprint  Print fingerprint runtime preferences report (CI-safe)
+  leak-check, --leak-check, leaks, --leaks  Print runtime leak validation report (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -51,6 +52,9 @@ normalize_command() {
       ;;
     fingerprint | --fingerprint)
       printf '%s\n' fingerprint
+      ;;
+    leak-check | --leak-check | leaks | --leaks)
+      printf '%s\n' leak-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -114,6 +118,7 @@ run_check() {
   run_step "Local Tor runtime dry-run" "$ROOT/scripts/run-local-tor-demo.sh" --check-only
   run_step "Storage isolation dry-run" "$ROOT/scripts/run-local-storage-demo.sh" --check-only
   run_step "Fingerprint runtime preferences dry-run" "$ROOT/scripts/run-local-fingerprint-demo.sh" --check-only
+  run_step "Runtime leak validation dry-run" "$ROOT/scripts/run-runtime-leak-validation.sh" --check-only
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -139,6 +144,9 @@ case "$COMMAND" in
     ;;
   fingerprint)
     exec "$ROOT/scripts/run-local-fingerprint-demo.sh" --summary
+    ;;
+  leak-check)
+    exec "$ROOT/scripts/run-runtime-leak-validation.sh" --summary
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

@@ -70,6 +70,7 @@ See `docs/runtime-integration.md` and `./scripts/run-local-runtime-integration.s
 - `docs/tor-runtime.md` — Tor process planning and SOCKS defaults
 - `docs/cef-local-build.md` — local CEF SDK setup
 - `docs/cef-enforcement-plan.md` — future runtime enforcement hooks
+- `docs/runtime-leak-validation.md` — manual/runtime leak validation plan
 
 ## Privacy note
 

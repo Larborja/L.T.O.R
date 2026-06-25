@@ -13,6 +13,7 @@ Current status:
 - no proxy command-line flags are applied yet (scaffold reports intended settings; see `docs/tor-proxy-settings.md`)
 - ephemeral session storage paths are planned but not enforced at runtime (see `docs/storage-isolation.md`)
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
+- runtime leak validation is documented but not automated in CI (see `docs/runtime-leak-validation.md`)
 - no browser storage policy is enforced at runtime yet
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
 
@@ -47,6 +48,7 @@ crates/ltor-native-bridge/src/cef_protocol_gate.rs
 crates/ltor-native-bridge/src/cef_tor_proxy.rs
 crates/ltor-native-bridge/src/storage_isolation.rs
 crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
+crates/ltor-native-bridge/src/runtime_leak_validation.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
