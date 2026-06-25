@@ -17,6 +17,7 @@ Implemented now:
 - Tracker-blocking policy model with Standard, Aggressive, and Strict protection levels and built-in content-blocking rules.
 - Site-isolation policy model with Standard, Strict, and Maximum isolation levels and session-only storage partition placeholders.
 - Unified security-level policy model with Standard, Safer, and Safest levels coordinating the sub-policy layers.
+- JSON policy config loader in `ltor-core` that parses and validates `configs/browser/default-policy.json`.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -31,6 +32,7 @@ Still placeholder:
 - Real CEF storage integration and filesystem deletion.
 - CEF/Chromium enforcement of fingerprint controls.
 - Runtime security-level switching and coordinated CEF enforcement.
+- Applying loaded policy JSON to CEF/Chromium runtime settings.
 - Automated leak tests.
 
 ## Repository Structure
@@ -207,6 +209,26 @@ Default Standard level is privacy-preserving but not maximally restrictive:
 Safer and Safest coordinate stricter sub-policy levels and may break more sites. Security levels reduce risk but do not guarantee anonymity.
 
 `default_standard()`, `profile_for_level(level)`, `controls_for_level(level)`, `planned_policy_bundle()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. The React UI shows Standard as active and Safer/Safest as disabled placeholder controls until runtime switching exists.
+
+## Policy Config Loader
+
+`ltor-core` now loads `configs/browser/default-policy.json` into typed config structures:
+
+- `PolicyConfig` for parsed JSON, including nested fingerprint, tracker-blocking, site-isolation, and security metadata sections
+- `PolicyConfigLoader` with `load_default()`, `load_from_path(path)`, and `parse_json()`
+- `PolicyConfigError` for malformed JSON, missing fields, unsafe values, and validation failures
+- `load_default_policy()` and `load_policy_from_path(path)` returning a validated `PolicyDocument`
+
+The loader enforces L.T.O.R's default privacy baseline:
+
+- Tor required with no clear-net fallback
+- no personal browsing data persistence
+- tracker blocking and site isolation enabled
+- extensions and telemetry disabled
+- wipe-on-close enabled
+- default security level `standard`
+
+Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. Future startup should load and validate policy before browsing begins.
 
 ## Future CEF SDK Integration
 

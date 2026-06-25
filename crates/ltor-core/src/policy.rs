@@ -1,4 +1,12 @@
-use crate::{AppConfig, LtorError, LtorResult};
+use std::fs;
+use std::path::Path;
+
+use crate::config::AppConfig;
+use crate::policy_config::{
+    default_policy_path, safe_path_label, PolicyConfigError, PolicyConfigLoader,
+    PolicyOverridePlaceholder,
+};
+use crate::{LtorError, LtorResult};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PolicySource {
@@ -46,22 +54,51 @@ impl PolicyLoadRequest {
     }
 }
 
-pub fn load_default_policy() -> LtorResult<PolicyDocument> {
-    PolicyDocument::from_default_policy()
+pub fn load_default_policy() -> Result<PolicyDocument, PolicyConfigError> {
+    load_policy_from_path(default_policy_path())
 }
 
-pub fn load_policy_from_path_placeholder(
-    request: &PolicyLoadRequest,
-) -> LtorResult<PolicyDocument> {
-    if request.path.trim().is_empty() {
-        return Err(LtorError::Config(
-            "policy path must not be empty".to_string(),
-        ));
+pub fn load_policy_from_path(path: impl AsRef<Path>) -> Result<PolicyDocument, PolicyConfigError> {
+    let path = path.as_ref();
+    if path.as_os_str().is_empty() {
+        return Err(PolicyConfigError::EmptyPath);
     }
 
-    // Placeholder: wire this to a real JSON parser once policy parsing is in scope.
-    Err(LtorError::Unsupported(format!(
-        "loading policy JSON from '{}' is not implemented yet",
-        request.path
-    )))
+    let contents = fs::read_to_string(path)
+        .map_err(|error| PolicyConfigError::read_path_failed(path, error.to_string()))?;
+
+    let config = PolicyConfigLoader::parse_json(&contents)?;
+    config.validate_privacy_baseline()?;
+
+    let source = PolicySource::FilePath(safe_path_label(path));
+    PolicyDocument::from_config(source, config.to_app_config())
+        .map_err(PolicyConfigError::from_policy_validation)
+}
+
+impl PolicyConfigLoader {
+    pub fn load_from_path(path: impl AsRef<Path>) -> Result<PolicyDocument, PolicyConfigError> {
+        load_policy_from_path(path)
+    }
+
+    pub fn load_default() -> Result<PolicyDocument, PolicyConfigError> {
+        load_default_policy()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::DEFAULT_SECURITY_LEVEL;
+
+    #[test]
+    fn default_policy_loads_successfully() {
+        let document = load_default_policy().expect("default policy should load");
+
+        assert!(matches!(
+            document.source,
+            PolicySource::FilePath(ref label) if label == "default-policy.json"
+        ));
+        assert!(document.config.tor_required);
+        assert_eq!(document.config.security_level, DEFAULT_SECURITY_LEVEL);
+    }
 }
