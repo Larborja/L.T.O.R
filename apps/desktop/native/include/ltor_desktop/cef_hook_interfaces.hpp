@@ -99,18 +99,32 @@ struct CefBeforeDownloadRequest {
 struct CefBeforePopupRequest {
   std::string target_url;
   std::string opener_url;
+  bool user_gesture = true;
+  std::string tor_readiness_state = "not_configured";
+  bool local_dev_mode_enabled = false;
+  bool is_internal_target = false;
   CefHookRequestContext context;
 };
 
 struct CefBeforePermissionRequest {
   std::string origin_url;
   std::string permission_name;
+  bool is_main_frame = true;
+  bool user_gesture = true;
+  std::string tor_readiness_state = "not_configured";
+  bool local_dev_mode_enabled = false;
+  bool is_internal_origin = false;
   CefHookRequestContext context;
 };
 
 struct CefBeforeExternalProtocolRequest {
   std::string requested_url;
   std::string protocol_scheme;
+  std::string source_url;
+  bool user_gesture = true;
+  std::string tor_readiness_state = "not_configured";
+  bool local_dev_mode_enabled = false;
+  bool is_internal_source = false;
   CefHookRequestContext context;
 };
 

@@ -19,7 +19,7 @@ LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--build|--run|--attempt-window|--help]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -27,6 +27,8 @@ Modes:
   --start-page          Prepare start page + run scaffold with generated_static target
   --navigation-check    Print CEF navigation action-gate dry-run report (CI-safe)
   --download-check      Print CEF download action-gate dry-run report (CI-safe)
+  --permission-check    Print CEF permission/popup action-gate dry-run report (CI-safe)
+  --protocol-check      Print CEF external protocol action-gate dry-run report (CI-safe)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
@@ -49,7 +51,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -159,6 +161,85 @@ run_download_check() {
 
   echo
   echo "OK: CEF download action-gate dry-run completed."
+}
+
+run_permission_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: permission-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF permission action-gate report"
+  report="$(ltor_run_cef_permission_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF permission action-gate report" \
+    "does not guarantee anonymity" \
+    "geolocation \[https://example.com\]: block (sensitive_permission_blocked)" \
+    "camera \[https://example.com\]: block (sensitive_permission_blocked)" \
+    "https://example.com/popup \[external\]: block (popup_blocked)" \
+    "clipboard-read \[local dev\]: defer (local_dev_permission_placeholder)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: permission report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: permission report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF permission action-gate dry-run completed."
+}
+
+run_protocol_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: protocol-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF external protocol action-gate report"
+  report="$(ltor_run_cef_protocol_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF external protocol action-gate report" \
+    "does not guarantee anonymity" \
+    "mailto:test@example.com: block (external_protocol_blocked)" \
+    "magnet:?xt=urn:btih:example: block (external_protocol_blocked)" \
+    "javascript:alert(1): block (unsafe_scheme)" \
+    "file:///etc/passwd: block (unsafe_file_url)" \
+    "custom://handler: block (external_protocol_blocked)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: protocol report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: protocol report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF external protocol action-gate dry-run completed."
 }
 
 run_check_only() {
@@ -320,6 +401,12 @@ case "$MODE" in
     ;;
   --download-check)
     run_download_check
+    ;;
+  --permission-check)
+    run_permission_check
+    ;;
+  --protocol-check)
+    run_protocol_check
     ;;
   --prepare-start-page)
     prepare_start_page

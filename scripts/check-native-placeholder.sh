@@ -107,6 +107,24 @@ run_smoke_test() {
     exit 1
   fi
 
+  if ! grep -q "Permission gating" "$output"; then
+    echo "error: native placeholder output missing permission gating summary." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "Protocol gating" "$output"; then
+    echo "error: native placeholder output missing protocol gating summary." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "sensitive_permission_blocked" "$output"; then
+    echo "error: permission gating summary missing sensitive permission block sample." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
   if ! grep -q "Tor runtime planning:" "$output"; then
     echo "error: native placeholder output missing Tor runtime planning summary." >&2
     cat "$output" >&2
@@ -213,6 +231,8 @@ build_with_compiler() {
     "$NATIVE_DIR/src/cef_hook_interfaces.cpp" \
     "$NATIVE_DIR/src/navigation_gate.cpp" \
     "$NATIVE_DIR/src/download_gate.cpp" \
+    "$NATIVE_DIR/src/permission_gate.cpp" \
+    "$NATIVE_DIR/src/protocol_gate.cpp" \
     "$NATIVE_DIR/src/runtime_shell.cpp"
 }
 

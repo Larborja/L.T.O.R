@@ -175,7 +175,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 | `scripts/run-local-demo.sh` | local prototype runner (`--all`, `--native`, `--ui`, `--check-only`) | see `docs/local-demo.md` |
-| `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--navigation-check`, `--download-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`) | see `docs/cef-local-build.md` |
+| `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--navigation-check`, `--download-check`, `--permission-check`, `--protocol-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`) | see `docs/cef-local-build.md` |
 | `scripts/run-local-tor-demo.sh` | local Tor runtime demo (`--check-only`, `--plan`, `--with-binary`, `--readiness`) | see `docs/tor-runtime.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
@@ -243,6 +243,8 @@ Requires a local CEF SDK for `--build` and `--run`. `--check-only` is CI-safe:
 ./scripts/run-local-cef-demo.sh --check-only
 ./scripts/run-local-cef-demo.sh --navigation-check
 ./scripts/run-local-cef-demo.sh --download-check
+./scripts/run-local-cef-demo.sh --permission-check
+./scripts/run-local-cef-demo.sh --protocol-check
 ./scripts/run-local-cef-demo.sh --prepare-start-page
 ./scripts/run-local-cef-demo.sh --start-page
 ```

@@ -5,6 +5,8 @@
 #include "ltor_desktop/enforcement_state_bridge.hpp"
 #include "ltor_desktop/navigation_gate.hpp"
 #include "ltor_desktop/download_gate.hpp"
+#include "ltor_desktop/permission_gate.hpp"
+#include "ltor_desktop/protocol_gate.hpp"
 #include "ltor_desktop/start_page_bridge.hpp"
 #include "ltor_desktop/tor_runtime_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
@@ -253,6 +255,8 @@ void NativeRuntimeShell::print_startup_report(std::ostream& output) const {
 
   print_sample_navigation_gate_decisions(output, gate);
   print_sample_download_gate_decisions(output, gate);
+  print_sample_permission_gate_decisions(output, gate);
+  print_sample_protocol_gate_decisions(output, gate);
 }
 
 }  // namespace ltor_desktop

@@ -36,10 +36,16 @@ apps/desktop/cef/cmake/LtorCefSdk.cmake
 crates/ltor-native-bridge/src/cef_start_page.rs
 crates/ltor-native-bridge/src/cef_navigation_gate.rs
 crates/ltor-native-bridge/src/cef_download_gate.rs
+crates/ltor-native-bridge/src/cef_permission_gate.rs
+crates/ltor-native-bridge/src/cef_protocol_gate.rs
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
+apps/desktop/native/include/ltor_desktop/permission_gate.hpp
+apps/desktop/native/include/ltor_desktop/protocol_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 apps/desktop/native/src/download_gate.cpp
+apps/desktop/native/src/permission_gate.cpp
+apps/desktop/native/src/protocol_gate.cpp
 scripts/run-local-cef-demo.sh
 scripts/lib/cef-common.sh
 "
@@ -78,6 +84,16 @@ if ! grep -q "LTOR_CEF_DOWNLOAD_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.t
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_PERMISSION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing permission gate wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_PROTOCOL_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing protocol gate wiring define." >&2
+  exit 1
+fi
+
 if ! grep -q "LTOR_CEF_LINK_LIBCEF" "$ROOT/CMakeLists.txt"; then
   echo "error: root CMakeLists.txt missing LTOR_CEF_LINK_LIBCEF option." >&2
   exit 1
@@ -113,6 +129,16 @@ if ! grep -q "ltor-cef-download-demo" "$ROOT/crates/ltor-native-bridge/Cargo.tom
   exit 1
 fi
 
+if ! grep -q "ltor-cef-permission-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-permission-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-protocol-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-protocol-demo binary." >&2
+  exit 1
+fi
+
 if ! grep -q "on_before_browse_navigation_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/navigation_gate.hpp"; then
   echo "error: navigation gate missing OnBeforeBrowse placeholder entry point." >&2
   exit 1
@@ -120,6 +146,16 @@ fi
 
 if ! grep -q "on_before_download_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/download_gate.hpp"; then
   echo "error: download gate missing OnBeforeDownload placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_permission_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/permission_gate.hpp"; then
+  echo "error: permission gate missing OnBeforePermission placeholder entry point." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_external_protocol_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/protocol_gate.hpp"; then
+  echo "error: protocol gate missing OnBeforeExternalProtocol placeholder entry point." >&2
   exit 1
 fi
 
@@ -165,6 +201,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
   echo "  ./scripts/run-local-cef-demo.sh --navigation-check  # CI-safe navigation gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --download-check    # CI-safe download gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --permission-check  # CI-safe permission gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --protocol-check      # CI-safe protocol gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
   echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"

@@ -46,6 +46,8 @@ Run locally:
 - Action gate navigation sample
 - CEF navigation gate sample (`cef_navigation_sample`: defer / `tor_not_ready` by default)
 - CEF download gate sample (`cef_download_sample`: defer / `tor_not_ready` by default; auto-open and metadata persistence disabled)
+- CEF permission gate sample (`cef_permission_sample`: block / `sensitive_permission_blocked` by default)
+- CEF protocol gate sample (`cef_protocol_sample`: block / `external_protocol_blocked` by default)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones
