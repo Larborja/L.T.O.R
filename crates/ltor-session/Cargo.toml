@@ -10,3 +10,5 @@ path = "src/lib.rs"
 [dependencies]
 ltor-core = { path = "../ltor-core" }
 ltor-storage-policy = { path = "../ltor-storage-policy" }
+ltor-isolation-policy = { path = "../ltor-isolation-policy" }
+ltor-tor = { path = "../ltor-tor" }

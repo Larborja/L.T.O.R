@@ -14,15 +14,18 @@ class BrowserShell {
   bool initialize();
   bool create_window();
   bool navigate(const std::string& url);
+  bool request_new_identity_placeholder();
   void shutdown();
 
  private:
   void print_policy_summary() const;
   void print_tor_status_summary() const;
+  void print_new_identity_plan() const;
 
   AppConfig config_;
   bool initialized_;
   bool window_created_;
+  bool new_identity_wipe_in_progress_;
 };
 
 }  // namespace ltor_desktop

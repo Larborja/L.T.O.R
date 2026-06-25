@@ -1,5 +1,18 @@
-use ltor_core::{LtorError, LtorResult};
-use ltor_storage_policy::{StorageCategory, StoragePolicy, StorageScope, WipePlan, WipeResult};
+use std::fmt::{Display, Formatter};
+
+use ltor_core::{load_default_policy, AppConfig, LtorError, LtorResult};
+use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
+use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
+use ltor_tor::{NewCircuitRequest, NewCircuitResult, TorProcessConfig, TorProcessManager};
+
+pub mod new_identity;
+
+pub use new_identity::{
+    NewIdentityError, NewIdentityPlan, NewIdentityPlanner, NewIdentityRequest, NewIdentityResult,
+    NewIdentityState, NewIdentityStep,
+};
+
+use crate::new_identity::NEW_IDENTITY_DISCLAIMER;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
@@ -27,6 +40,8 @@ pub enum SessionEffect {
     WaitForTor,
     AllowNavigation,
     ClearActiveBrowserState,
+    NewIdentityPlanned(NewIdentityPlan),
+    NewIdentityCompleted(NewIdentityResult),
     WipeSession(WipePlan),
     WipeOnClose(WipePlan),
 }
@@ -35,8 +50,10 @@ pub enum SessionEffect {
 pub struct BrowserSession {
     pub id: SessionId,
     pub state: SessionState,
+    pub new_identity_state: NewIdentityState,
     pub storage_policy: StoragePolicy,
     pending_wipe: Option<WipePlan>,
+    pending_new_identity: Option<NewIdentityPlan>,
 }
 
 impl BrowserSession {
@@ -44,9 +61,21 @@ impl BrowserSession {
         Self {
             id: SessionId(id.into()),
             state: SessionState::Created,
+            new_identity_state: NewIdentityState::Idle,
             storage_policy,
             pending_wipe: None,
+            pending_new_identity: None,
         }
+    }
+
+    pub fn from_default_policies(id: impl Into<String>) -> LtorResult<Self> {
+        let document = load_default_policy().map_err(|error| {
+            LtorError::Policy(error.to_string())
+        })?;
+        Ok(Self::new_placeholder(
+            id,
+            StoragePolicy::from_app_config(&document.config),
+        ))
     }
 
     pub fn wipe_on_close_required(&self) -> bool {
@@ -96,6 +125,73 @@ impl BrowserSession {
         Ok(())
     }
 
+    pub fn plan_new_identity(
+        &mut self,
+        request: NewIdentityRequest,
+    ) -> Result<NewIdentityPlan, NewIdentityError> {
+        if self.state == SessionState::Closed {
+            return Err(NewIdentityError::InvalidSessionState {
+                state: self.state.clone(),
+            });
+        }
+
+        if self.new_identity_state == NewIdentityState::Wiping {
+            return Err(NewIdentityError::AlreadyInProgress);
+        }
+
+        self.new_identity_state = NewIdentityState::Planning;
+
+        let planner = NewIdentityPlanner::from_default_policies()?;
+        let plan = planner.plan(request)?;
+
+        self.pending_new_identity = Some(plan.clone());
+        Ok(plan)
+    }
+
+    pub fn execute_new_identity_placeholder(
+        &mut self,
+    ) -> Result<NewIdentityResult, NewIdentityError> {
+        let plan = self
+            .pending_new_identity
+            .clone()
+            .ok_or(NewIdentityError::NoPendingPlan)?;
+
+        if self.state == SessionState::Closed {
+            return Err(NewIdentityError::InvalidSessionState {
+                state: self.state.clone(),
+            });
+        }
+
+        self.state = SessionState::Wiping;
+        self.new_identity_state = NewIdentityState::Wiping;
+
+        let tor_manager = TorProcessManager::new(TorProcessConfig::system_default());
+        let circuit_result = tor_manager
+            .request_new_circuit_placeholder(NewCircuitRequest::new_identity());
+
+        let result = NewIdentityResult::placeholder_completed(plan, circuit_result);
+
+        self.pending_new_identity = None;
+        self.pending_wipe = None;
+        self.new_identity_state = NewIdentityState::Complete;
+        self.state = SessionState::Ready;
+
+        Ok(result)
+    }
+
+    pub fn fail_new_identity(&mut self, reason: impl Into<String>) -> NewIdentityResult {
+        let reason = reason.into();
+        self.new_identity_state = NewIdentityState::Failed;
+        if self.state == SessionState::Wiping {
+            self.state = SessionState::Ready;
+        }
+
+        NewIdentityResult::failed(
+            self.pending_new_identity.clone(),
+            reason,
+        )
+    }
+
     pub fn handle_action_placeholder(
         &mut self,
         action: SessionAction,
@@ -116,10 +212,15 @@ impl BrowserSession {
                     ));
                 }
 
-                // Placeholder: future work must clear CEF state and request a new
-                // Tor circuit through the control port when available.
-                self.state = SessionState::Wiping;
-                Ok(SessionEffect::ClearActiveBrowserState)
+                let request = NewIdentityRequest::default_placeholder();
+                let _plan = self
+                    .plan_new_identity(request)
+                    .map_err(|error| LtorError::Session(error.to_string()))?;
+                let result = self
+                    .execute_new_identity_placeholder()
+                    .map_err(|error| LtorError::Session(error.to_string()))?;
+
+                Ok(SessionEffect::NewIdentityCompleted(result))
             }
             SessionAction::Close => {
                 if self.storage_policy.wipe_on_close {
@@ -133,9 +234,22 @@ impl BrowserSession {
     }
 }
 
+impl Display for SessionState {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Created => write!(formatter, "created"),
+            Self::WaitingForTor => write!(formatter, "waiting_for_tor"),
+            Self::Ready => write!(formatter, "ready"),
+            Self::Wiping => write!(formatter, "wiping"),
+            Self::Closed => write!(formatter, "closed"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use ltor_storage_policy::StorageCategory;
 
     #[test]
     fn session_waits_for_tor_before_navigation() {
@@ -165,7 +279,7 @@ mod tests {
     }
 
     #[test]
-    fn new_identity_enters_wiping_state_placeholder() {
+    fn new_identity_plan_includes_storage_and_site_context_wipe() {
         let mut session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
         session
             .handle_action_placeholder(SessionAction::Start)
@@ -174,12 +288,69 @@ mod tests {
             .handle_action_placeholder(SessionAction::TorReady)
             .expect("tor ready should activate session");
 
-        let effect = session
-            .handle_action_placeholder(SessionAction::NewIdentity)
-            .expect("placeholder identity rotation should be representable");
+        let plan = session
+            .plan_new_identity(NewIdentityRequest::default_placeholder())
+            .expect("new identity plan should be created");
 
-        assert_eq!(effect, SessionEffect::ClearActiveBrowserState);
-        assert_eq!(session.state, SessionState::Wiping);
+        assert_eq!(session.new_identity_state, NewIdentityState::Planning);
+        assert!(plan.requires_storage_wipe);
+        assert!(plan.requires_site_context_wipe);
+        assert!(plan.requires_tor_circuit_reset);
+        assert!(plan.placeholder_only);
+        assert!(plan
+            .storage_wipe
+            .categories
+            .contains(&StorageCategory::DownloadsMetadata));
+        assert!(!plan.isolation_plan.scopes_to_clear.is_empty());
+        assert!(plan.includes_step(NewIdentityStep::RequestNewTorCircuitPlaceholder));
+    }
+
+    #[test]
+    fn new_identity_transitions_into_and_out_of_wiping_state() {
+        let mut session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
+        session
+            .handle_action_placeholder(SessionAction::Start)
+            .expect("start should succeed");
+        session
+            .handle_action_placeholder(SessionAction::TorReady)
+            .expect("tor ready should activate session");
+
+        session
+            .plan_new_identity(NewIdentityRequest::default_placeholder())
+            .expect("plan should succeed");
+        assert_eq!(session.new_identity_state, NewIdentityState::Planning);
+
+        let result = session
+            .execute_new_identity_placeholder()
+            .expect("placeholder execution should succeed");
+
+        assert_eq!(session.state, SessionState::Ready);
+        assert_eq!(session.new_identity_state, NewIdentityState::Complete);
+        assert!(result.placeholder_only);
+        assert!(!result.claims_data_was_deleted());
+    }
+
+    #[test]
+    fn new_identity_warning_does_not_claim_guaranteed_anonymity() {
+        let planner = NewIdentityPlanner::from_default_policies().expect("planner should load");
+        let plan = planner
+            .plan(NewIdentityRequest::default_placeholder())
+            .expect("plan should be created");
+
+        assert!(plan.does_not_claim_guaranteed_anonymity());
+        assert!(plan.user_safe_warning.contains(NEW_IDENTITY_DISCLAIMER));
+    }
+
+    #[test]
+    fn new_identity_includes_future_tor_circuit_reset_placeholder() {
+        let planner = NewIdentityPlanner::from_default_policies().expect("planner should load");
+        let plan = planner
+            .plan(NewIdentityRequest::default_placeholder())
+            .expect("plan should be created");
+
+        assert!(plan.requires_tor_circuit_reset);
+        assert!(plan.tor_circuit_result.placeholder_only);
+        assert!(!plan.tor_circuit_result.succeeded);
     }
 
     #[test]
@@ -190,7 +361,7 @@ mod tests {
     }
 
     #[test]
-    fn session_can_transition_into_and_out_of_wiping_state() {
+    fn session_can_transition_into_and_out_of_wiping_state_on_close() {
         let mut session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
         let plan = session
             .begin_wipe(test_storage_scope())

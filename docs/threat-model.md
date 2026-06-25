@@ -26,7 +26,7 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Blocking or disabling browser features that can bypass proxy policy, starting with WebRTC.
 - Ephemeral browsing profiles by default.
 - Wipe-on-close cleanup for cookies, cache, history, IndexedDB, service workers, and other persistent web storage.
-- New Identity behavior that clears active session state and requests a new Tor circuit when the Tor control integration exists.
+- New Identity behavior that clears active session state and requests a new Tor circuit when the Tor control integration exists. The current implementation plans these steps and does not perform real wiping or circuit rotation yet.
 - Policy files that make privacy-sensitive defaults explicit and testable.
 - A fingerprint policy model with Standard, Safer, and Safest protection levels that aims to keep users in a common low-entropy cohort.
 - A tracker-blocking policy model with Standard, Aggressive, and Strict protection levels that uses common built-in blocking behavior instead of per-user custom defaults.

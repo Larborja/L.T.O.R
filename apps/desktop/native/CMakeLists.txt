@@ -5,6 +5,7 @@ add_executable(ltor-desktop
   src/main.cpp
   src/policy_bridge.cpp
   src/tor_status_bridge.cpp
+  src/new_identity_bridge.cpp
 )
 
 target_compile_features(ltor-desktop PRIVATE cxx_std_17)
@@ -16,12 +17,14 @@ target_include_directories(ltor-desktop
 
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/policy_summary.json" LTOR_POLICY_SUMMARY_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/tor_status.json" LTOR_TOR_STATUS_JSON)
+file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/new_identity_summary.json" LTOR_NEW_IDENTITY_SUMMARY_JSON)
 
 target_compile_definitions(ltor-desktop
   PRIVATE
     LTOR_VERSION="${PROJECT_VERSION}"
     LTOR_POLICY_SUMMARY_PATH="${LTOR_POLICY_SUMMARY_JSON}"
     LTOR_TOR_STATUS_PATH="${LTOR_TOR_STATUS_JSON}"
+    LTOR_NEW_IDENTITY_SUMMARY_PATH="${LTOR_NEW_IDENTITY_SUMMARY_JSON}"
 )
 
 target_link_libraries(ltor-desktop

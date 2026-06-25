@@ -20,6 +20,7 @@ Implemented now:
 - JSON policy config loader in `ltor-core` that parses and validates `configs/browser/default-policy.json`.
 - Native policy bridge placeholder between Rust policy loading and the C++ desktop shell.
 - Native Tor status bridge placeholder between Rust Tor runtime state and the C++ desktop shell and React UI.
+- New Identity session wipe foundation coordinating storage, site isolation, and Tor circuit reset placeholders.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -29,6 +30,7 @@ Still placeholder:
 - Real navigation and page rendering.
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Live Tor status updates from the process manager to the native shell and UI.
+- Real filesystem deletion, CEF storage clearing, or Tor control port circuit rotation for New Identity.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
 - CEF/Chromium storage partitions and site isolation enforcement.
@@ -258,6 +260,20 @@ Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
 - `can_browse` is false until Tor is `Ready` under the default Tor-required policy
 
 Live Tor process supervision, control-port bootstrap parsing, CEF proxy enforcement, and runtime status streaming remain placeholder work.
+
+## New Identity Session Wipe Placeholder
+
+`crates/ltor-session` coordinates the New Identity action across storage, site isolation, and Tor circuit placeholders:
+
+- `NewIdentityRequest`, `NewIdentityPlan`, `NewIdentityResult`, `NewIdentityStep`, `NewIdentityError`, and `NewIdentityState`
+- planned steps: stop navigation, close tabs, clear cookies/cache/localStorage/IndexedDB/service workers/permissions, clear download metadata and partial-download tracking, clear site isolation contexts, reset in-memory permissions, request new Tor circuit, reopen clean start page
+- `NewIdentityPlanner` connects `WipePlan` from `ltor-storage-policy` and `NewIdentityIsolationPlan` from `ltor-isolation-policy`
+- `ltor-tor` exposes `NewCircuitRequest` and `NewCircuitResult` placeholders without control port integration
+- `ltor-new-identity-summary` writes `apps/desktop/native/generated/new_identity_summary.json`
+- C++ `request_new_identity_placeholder()` prints the plan and blocks navigation while wipe is in progress
+- React UI shows confirmation text, planned actions, and status states (Idle, Planning, Wiping, Complete, Failed)
+
+New Identity clears local/session state in the plan model only. It does not guarantee anonymity and does not pretend real wiping occurred in placeholder builds.
 
 ## Future CEF SDK Integration
 

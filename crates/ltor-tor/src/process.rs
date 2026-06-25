@@ -1,5 +1,6 @@
 use crate::{
-    SocksProxyConfig, TorBootstrapStatus, TorError, TorResult, TorStatus, TorStatusKind,
+    NewCircuitRequest, NewCircuitResult, SocksProxyConfig, TorBootstrapStatus, TorError,
+    TorResult, TorStatus, TorStatusKind,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -163,6 +164,14 @@ impl TorProcessManager {
                 .map(|path| !path.trim().is_empty())
                 .unwrap_or(false),
         }
+    }
+
+    pub fn request_new_circuit_placeholder(
+        &self,
+        request: NewCircuitRequest,
+    ) -> NewCircuitResult {
+        let _ = request;
+        NewCircuitResult::placeholder_not_implemented()
     }
 
     pub fn status_kind(&self) -> TorStatusKind {
