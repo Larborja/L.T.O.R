@@ -7,6 +7,8 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/demo-common.sh
+. "$ROOT/scripts/lib/demo-common.sh"
 
 echo "==> L.T.O.R visible shell demo"
 echo "Repository: $ROOT"
@@ -22,11 +24,7 @@ fi
 
 echo
 echo "==> Startup dashboard excerpt"
-if command -v cmake >/dev/null 2>&1; then
-  BINARY="$ROOT/build/apps/desktop/native/ltor-desktop"
-else
-  BINARY="$ROOT/build/check-native-placeholder/ltor-desktop"
-fi
+BINARY="$(ltor_native_binary_path "$ROOT")"
 
 if [ ! -x "$BINARY" ]; then
   echo "error: expected demo binary at $BINARY" >&2

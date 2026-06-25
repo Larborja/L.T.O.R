@@ -53,3 +53,6 @@ if [ "$FAILED" -ne 0 ]; then
 fi
 
 echo "All checks passed."
+echo ""
+echo "Optional: run the visible prototype locally with ./scripts/run-local-demo.sh --check-only"
+echo "           then ./scripts/run-local-demo.sh --all (see docs/local-demo.md)."

@@ -1,0 +1,94 @@
+# Prototype Roadmap
+
+Honest checklist for L.T.O.R v0.1 scaffolding. This is planning documentation — not a promise of delivery dates or protection guarantees.
+
+## Done
+
+- Repository structure (native shell, React UI, Rust policy crates, docs, CI)
+- JSON policy config loader and privacy baseline validation
+- Rust policy enforcement harness (`ltor-policy-tests`) in CI
+- Native policy / Tor status / enforcement / action-gate bridge summaries
+- Native shell runtime scaffold with startup sequencing
+- CEF policy enforcement **plan** and hook interface stubs (not active)
+- CEF runtime scaffold behind local-only CMake flags (not built in CI)
+- Optional Tor connectivity and runtime launch scaffolds (opt-in only)
+- Tor-gated start page scaffold (`start_page_summary.json`)
+- **Prototype status dashboards** in native shell and React UI
+- Local demo runner (`scripts/run-local-demo.sh`) and documentation
+
+## Current visible prototype
+
+What you can run and inspect today without CEF or Tor:
+
+| Surface | Command | Shows |
+|---------|---------|-------|
+| Native dashboard | `./scripts/run-local-demo.sh --native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
+| React dashboard | `./scripts/run-local-demo.sh --ui` | Same categories as static UI panels |
+| Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |
+
+Limitations:
+
+- No real Chromium view or navigation
+- No Tor process spawn in normal builds
+- Static UI snapshots — no live bridge to native runtime yet
+- No packaged installer
+
+See `docs/local-demo.md` for run instructions.
+
+## Needed before local browser window
+
+- [ ] Real CEF initialization with `LTOR_ENABLE_LOCAL_CEF` on a developer machine
+- [ ] Browser window creation and shutdown lifecycle
+- [ ] Connect CEF hook stubs to `NativeActionGateAdapter` decisions
+- [ ] Live Tor status updates from process manager to native shell and UI
+- [ ] Tor process spawn/supervision behind explicit opt-in (not CI default)
+- [ ] Replace static UI snapshots with runtime bridge (incremental)
+
+## Needed before friend-shareable build
+
+- [ ] Usable local browser window with Tor-gated start page UX
+- [ ] Clear onboarding that explains experimental limits
+- [ ] Basic Linux desktop packaging (AppImage, .deb, or similar — TBD)
+- [ ] Documented local Tor setup path (system Tor or app-managed)
+- [ ] Smoke tests a non-developer can run without reading Rust/CMake docs
+
+## Needed before alpha release
+
+- [ ] Enforced navigation through CEF hooks (not JSON samples only)
+- [ ] Storage wipe and New Identity with real CEF storage clearing
+- [ ] Tor bootstrap monitoring and browsing unlock when ready
+- [ ] Runtime leak validation (DNS, WebRTC, proxy, storage categories)
+- [ ] Security-level runtime switching with coordinated enforcement
+- [ ] Reproducible build instructions and threat model review
+
+## Needed before open-source release
+
+- [ ] Documented threat model aligned with implemented enforcement
+- [ ] CI that stays honest about placeholder vs active protection
+- [ ] Contributor guide and code-of-conduct-appropriate issue templates
+- [ ] Reproducible release builds and signed GitHub Release artifacts
+- [ ] No overclaiming language in UI, docs, or marketing copy
+
+## Safe language
+
+Use:
+
+- experimental prototype
+- Tor-first routing pending
+- browsing locked until Tor is ready
+- reduces common privacy and tracking risks
+- does not guarantee anonymity
+
+Avoid:
+
+- untraceable
+- guaranteed anonymous
+- military-grade / unbreakable claims
+
+## Related docs
+
+- `docs/local-demo.md` — how to run the current prototype
+- `docs/visible-prototype.md` — dashboard panels
+- `docs/releases.md` — future GitHub Releases plan
+- `docs/cef-enforcement-plan.md` — CEF hook mapping
+- `docs/tor-runtime.md` — Tor runtime scaffold
