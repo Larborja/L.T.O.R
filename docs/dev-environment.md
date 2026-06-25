@@ -182,6 +182,8 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/run-runtime-leak-validation.sh` | runtime leak validation plan (`--check-only`, `--summary`, `--manual-plan`) | see `docs/runtime-leak-validation.md` |
 | `scripts/check-security-threat-model.sh` | alpha security threat model validator | see `docs/security-threat-model-alpha.md` |
 | `scripts/check-prototype-release-prep.sh` | prototype release prep validator | see `docs/prototype-release-prep.md` |
+| `scripts/check-macos-packaging-scaffold.sh` | macOS packaging scaffold validator | see `docs/macos-packaging-scaffold.md` |
+| `scripts/package-macos-scaffold.sh` | local unsigned macOS scaffold generator | see `docs/macos-packaging-scaffold.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
 | `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |

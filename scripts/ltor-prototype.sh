@@ -24,6 +24,8 @@ Commands:
   leak-check, --leak-check, leaks, --leaks  Print runtime leak validation report (CI-safe)
   threat-model, --threat-model, security, --security  Print alpha security threat model excerpt
   release-prep, --release-prep  Print prototype release prep excerpt (CI-safe)
+  macos-packaging, --macos-packaging  Validate macOS packaging scaffold doc (CI-safe)
+  package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -63,6 +65,12 @@ normalize_command() {
       ;;
     release-prep | --release-prep)
       printf '%s\n' release-prep
+      ;;
+    macos-packaging | --macos-packaging)
+      printf '%s\n' macos-packaging
+      ;;
+    package-macos-scaffold | --package-macos-scaffold)
+      printf '%s\n' package-macos-scaffold
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -129,6 +137,7 @@ run_check() {
   run_step "Runtime leak validation dry-run" "$ROOT/scripts/run-runtime-leak-validation.sh" --check-only
   run_step "Alpha security threat model" "$ROOT/scripts/check-security-threat-model.sh"
   run_step "Prototype release prep" "$ROOT/scripts/check-prototype-release-prep.sh"
+  run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -169,6 +178,12 @@ case "$COMMAND" in
     echo ""
     echo "Full document: docs/prototype-release-prep.md"
     echo "Validate: ./scripts/check-prototype-release-prep.sh"
+    ;;
+  macos-packaging)
+    exec "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+    ;;
+  package-macos-scaffold)
+    exec "$ROOT/scripts/package-macos-scaffold.sh"
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

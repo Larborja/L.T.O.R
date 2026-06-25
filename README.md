@@ -103,6 +103,7 @@ docs/
   cef-local-build.md
   dev-environment.md
   local-demo.md
+  macos-packaging-scaffold.md
   prototype-roadmap.md
   releases.md
   runtime-integration.md
@@ -162,6 +163,8 @@ Individual checks:
 ./scripts/run-runtime-leak-validation.sh --check-only  # optional: runtime leak validation plan (CI-safe)
 ./scripts/check-security-threat-model.sh              # optional: alpha threat model validator (CI-safe)
 ./scripts/check-prototype-release-prep.sh             # optional: prototype release prep validator (CI-safe)
+./scripts/check-macos-packaging-scaffold.sh           # optional: macOS packaging scaffold validator (CI-safe)
+./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 
 **Local Tor runtime demo** (developer check; does not spawn Tor):
