@@ -3,6 +3,7 @@ mod download;
 mod enforcement_state;
 mod navigation;
 mod new_identity;
+mod start_page;
 mod tor_runtime;
 mod tor_status;
 
@@ -40,6 +41,10 @@ pub use navigation::{
 pub use new_identity::{
     NativeNewIdentityBridge, NativeNewIdentityFfiPlaceholder, NativeNewIdentitySummary,
     DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH,
+};
+pub use start_page::{
+    NativeStartPageBridge, NativeStartPageSummary, StartPageNavigationSample, StartPageState,
+    DEFAULT_START_PAGE_SUMMARY_RELATIVE_PATH,
 };
 pub use tor_runtime::{
     NativeTorRuntimeBridge, NativeTorRuntimeFfiPlaceholder, NativeTorRuntimeSummary,

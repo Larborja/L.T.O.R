@@ -5,6 +5,7 @@
 #include "ltor_desktop/policy_bridge.hpp"
 #include "ltor_desktop/new_identity_bridge.hpp"
 #include "ltor_desktop/navigation_bridge.hpp"
+#include "ltor_desktop/start_page_bridge.hpp"
 #include "ltor_desktop/tor_runtime_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 #include "ltor_desktop/enforcement_state_bridge.hpp"
@@ -36,6 +37,7 @@ struct AppConfig {
   NewIdentitySummary new_identity_summary;
   EnforcementStateSummary enforcement_state_summary;
   ActionGateSummary action_gate_summary;
+  StartPageSummary start_page_summary;
 };
 
 AppConfig load_default_app_config();

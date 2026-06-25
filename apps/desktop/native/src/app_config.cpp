@@ -20,6 +20,10 @@
 #define LTOR_TOR_RUNTIME_SUMMARY_PATH "apps/desktop/native/generated/tor_runtime_summary.json"
 #endif
 
+#ifndef LTOR_START_PAGE_SUMMARY_PATH
+#define LTOR_START_PAGE_SUMMARY_PATH "apps/desktop/native/generated/start_page_summary.json"
+#endif
+
 #ifndef LTOR_NEW_IDENTITY_SUMMARY_PATH
 #define LTOR_NEW_IDENTITY_SUMMARY_PATH "apps/desktop/native/generated/new_identity_summary.json"
 #endif
@@ -81,6 +85,7 @@ AppConfig load_default_app_config() {
       default_new_identity_summary(),
       default_enforcement_state_summary(),
       default_action_gate_summary(),
+      default_start_page_summary(),
   };
 
   const auto bridge = load_policy_summary(LTOR_POLICY_SUMMARY_PATH);
@@ -100,6 +105,9 @@ AppConfig load_default_app_config() {
 
   const auto action_gate_bridge = load_action_gate_summary(LTOR_ACTION_GATE_SUMMARY_PATH);
   config.action_gate_summary = action_gate_bridge.summary;
+
+  const auto start_page_bridge = load_start_page_summary(LTOR_START_PAGE_SUMMARY_PATH);
+  config.start_page_summary = start_page_bridge.summary;
   return config;
 }
 

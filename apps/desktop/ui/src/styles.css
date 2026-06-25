@@ -274,6 +274,80 @@ input {
   font-weight: 650;
 }
 
+.start-page-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #cfd8d1;
+  border-radius: 8px;
+  background: #f7faf8;
+}
+
+.start-page-copy h2 {
+  margin: 0;
+  color: #121712;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.start-page-copy p {
+  max-width: 760px;
+  margin: 8px 0 0;
+  color: #506158;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.start-page-browse-lock {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #d8b06a;
+  border-radius: 6px;
+  background: #fff7e8;
+  color: #6a4d12;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.start-page-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.start-page-details div {
+  display: grid;
+  gap: 2px;
+}
+
+.start-page-details dt {
+  color: #627166;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.start-page-details dd {
+  margin: 0;
+  color: #17201b;
+  font-size: 14px;
+}
+
+.start-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.start-page-disclaimer {
+  margin: 0;
+  color: #627166;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .tor-error-message {
   margin: 0;
   padding: 10px 12px;

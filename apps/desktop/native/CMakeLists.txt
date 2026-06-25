@@ -6,6 +6,7 @@ add_executable(ltor-desktop
   src/policy_bridge.cpp
   src/tor_status_bridge.cpp
   src/tor_runtime_bridge.cpp
+  src/start_page_bridge.cpp
   src/enforcement_state_bridge.cpp
   src/action_gate_bridge.cpp
   src/new_identity_bridge.cpp
@@ -27,6 +28,7 @@ target_include_directories(ltor-desktop
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/policy_summary.json" LTOR_POLICY_SUMMARY_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/tor_status.json" LTOR_TOR_STATUS_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/tor_runtime_summary.json" LTOR_TOR_RUNTIME_SUMMARY_JSON)
+file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/start_page_summary.json" LTOR_START_PAGE_SUMMARY_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/new_identity_summary.json" LTOR_NEW_IDENTITY_SUMMARY_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/enforcement_state.json" LTOR_ENFORCEMENT_STATE_JSON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/action_gate_summary.json" LTOR_ACTION_GATE_SUMMARY_JSON)
@@ -37,6 +39,7 @@ target_compile_definitions(ltor-desktop
     LTOR_POLICY_SUMMARY_PATH="${LTOR_POLICY_SUMMARY_JSON}"
     LTOR_TOR_STATUS_PATH="${LTOR_TOR_STATUS_JSON}"
     LTOR_TOR_RUNTIME_SUMMARY_PATH="${LTOR_TOR_RUNTIME_SUMMARY_JSON}"
+    LTOR_START_PAGE_SUMMARY_PATH="${LTOR_START_PAGE_SUMMARY_JSON}"
     LTOR_NEW_IDENTITY_SUMMARY_PATH="${LTOR_NEW_IDENTITY_SUMMARY_JSON}"
     LTOR_ENFORCEMENT_STATE_PATH="${LTOR_ENFORCEMENT_STATE_JSON}"
     LTOR_ACTION_GATE_SUMMARY_PATH="${LTOR_ACTION_GATE_SUMMARY_JSON}"
