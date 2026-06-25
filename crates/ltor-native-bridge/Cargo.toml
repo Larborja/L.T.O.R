@@ -40,6 +40,10 @@ name = "ltor-prepare-cef-start-page"
 path = "src/bin/prepare_cef_start_page.rs"
 
 [[bin]]
+name = "ltor-cef-navigation-demo"
+path = "src/bin/cef_navigation_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 

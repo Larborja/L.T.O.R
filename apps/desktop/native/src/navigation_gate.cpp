@@ -54,6 +54,18 @@ void print_decision_line(std::ostream& output,
          << ") — " << decision.user_safe_message << '\n';
 }
 
+bool is_external_app_scheme(const std::string& url) {
+  return starts_with_case_insensitive(url, "mailto:") ||
+         starts_with_case_insensitive(url, "magnet:") ||
+         starts_with_case_insensitive(url, "javascript:") ||
+         starts_with_case_insensitive(url, "data:");
+}
+
+bool is_unsafe_file_url(const std::string& normalized_url) {
+  return starts_with_case_insensitive(normalized_url, "file://") &&
+         !NavigationGate::is_ltor_local_start_page_url(normalized_url);
+}
+
 }  // namespace
 
 const char* navigation_request_source_label(NavigationRequestSource source) {
@@ -187,7 +199,7 @@ NavigationGateDecision NavigationGate::evaluate_navigation_request_placeholder(
     };
   }
 
-  if (is_ltor_local_start_page_url(request.normalized_url)) {
+  if (is_ltor_local_start_page_url(request.normalized_url) || request.is_local_start_page) {
     return NavigationGateDecision{
         CefHookDecision::Allow,
         "local_start_page",
@@ -202,10 +214,52 @@ NavigationGateDecision NavigationGate::evaluate_navigation_request_placeholder(
   }
 
   if (is_local_ui_dev_server_url(request.normalized_url)) {
+    if (request.local_dev_mode_enabled) {
+      return NavigationGateDecision{
+          CefHookDecision::Allow,
+          "local_ui_dev_server",
+          "Explicit local UI dev-server start page is allowed in developer mode only.",
+          request.normalized_url,
+          request.source,
+          false,
+          false,
+          false,
+          true,
+      };
+    }
+
     return NavigationGateDecision{
-        CefHookDecision::Allow,
-        "local_ui_dev_server",
-        "Explicit local UI dev-server start page is allowed in developer mode only.",
+        CefHookDecision::Defer,
+        "tor_not_ready",
+        "Local UI dev-server navigation requires explicit developer mode and Tor readiness.",
+        request.normalized_url,
+        request.source,
+        true,
+        false,
+        false,
+        true,
+    };
+  }
+
+  if (is_unsafe_file_url(request.normalized_url)) {
+    return NavigationGateDecision{
+        CefHookDecision::Block,
+        "unsafe_file_url",
+        "Local file URLs are blocked by default.",
+        request.normalized_url,
+        request.source,
+        false,
+        false,
+        false,
+        true,
+    };
+  }
+
+  if (is_external_app_scheme(request.normalized_url)) {
+    return NavigationGateDecision{
+        CefHookDecision::Block,
+        "unsafe_scheme",
+        "This URL scheme is blocked by default.",
         request.normalized_url,
         request.source,
         false,
@@ -265,6 +319,11 @@ NavigationGateDecision NavigationGate::handle_start_page_navigation_placeholder(
       make_request(url, NavigationRequestSource::StartupPage));
 }
 
+NavigationGateDecision NavigationGate::on_before_browse_navigation_placeholder(
+    const NavigationGateRequest& request) const {
+  return evaluate_navigation_request_placeholder(request);
+}
+
 std::vector<std::pair<std::string, NavigationRequestSource>> sample_navigation_gate_urls() {
   return {
       {"https://example.com", NavigationRequestSource::AddressBar},
@@ -280,7 +339,7 @@ void print_sample_navigation_gate_decisions(std::ostream& output,
                                             const ActionGateSummary& gate_summary) {
   const NavigationGate gate(gate_summary);
 
-  output << "Navigation gating (placeholder path: shell -> hook stub -> action gate adapter)\n";
+  output << "Navigation gating (placeholder path: CEF OnBeforeBrowse -> navigation gate -> action gate)\n";
   output << "CEF runtime enforcement is not active. Real OnBeforeBrowse callbacks are not wired.\n";
   output << "Tor can browse: " << (gate_summary.tor_can_browse ? "true" : "false") << '\n';
 

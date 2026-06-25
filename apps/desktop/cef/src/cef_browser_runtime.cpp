@@ -337,7 +337,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
 
   phase_ = CefBrowserRuntimePhase::ActionGatePlaceholder;
   std::cout << "CEF hook interface connection placeholder:\n";
-  std::cout << "  - before_navigation -> future CefRequestHandler::OnBeforeBrowse\n";
+  std::cout << "  - before_navigation -> NavigationGate::on_before_browse_navigation_placeholder "
+               "(future CefRequestHandler::OnBeforeBrowse)\n";
   std::cout << "  - before_resource_request -> future OnBeforeResourceLoad\n";
   std::cout << "  - before_download -> future CefDownloadHandler::OnBeforeDownload\n";
   std::cout << "  - on_new_identity_request -> native shell action gate adapter (not wired)\n";

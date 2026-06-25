@@ -34,6 +34,7 @@ apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
 apps/desktop/cef/cmake/LtorCefSdk.cmake
 crates/ltor-native-bridge/src/cef_start_page.rs
+crates/ltor-native-bridge/src/cef_navigation_gate.rs
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 scripts/run-local-cef-demo.sh
@@ -94,6 +95,16 @@ if ! grep -q "start_page_source" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_br
   exit 1
 fi
 
+if ! grep -q "ltor-cef-navigation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-navigation-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "on_before_browse_navigation_placeholder" "$ROOT/apps/desktop/native/include/ltor_desktop/navigation_gate.hpp"; then
+  echo "error: navigation gate missing OnBeforeBrowse placeholder entry point." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor-prepare-cef-start-page" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
   echo "error: missing ltor-prepare-cef-start-page binary." >&2
   exit 1
@@ -134,6 +145,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "Local demo runner:"
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --navigation-check  # CI-safe navigation gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
   echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"

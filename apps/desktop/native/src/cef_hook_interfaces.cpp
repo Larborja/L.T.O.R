@@ -95,13 +95,14 @@ std::string user_safe_message_for_reason(const std::string& reason) {
 PlannedCefHookInterface make_planned_hook(CefHookKind kind,
                                           const char* hook_name,
                                           const char* future_cef_callback,
-                                          const char* action_gate_source) {
+                                          const char* action_gate_source,
+                                          bool wired) {
   return PlannedCefHookInterface{
       kind,
       hook_name,
       future_cef_callback,
       action_gate_source,
-      false,
+      wired,
   };
 }
 
@@ -149,28 +150,28 @@ std::vector<PlannedCefHookInterface> planned_cef_hook_interfaces() {
   return {
       make_planned_hook(CefHookKind::BeforeNavigation, "before_navigation",
                         "CefRequestHandler::OnBeforeBrowse",
-                        "action_gate_summary.navigation_*"),
+                        "navigation_gate.on_before_browse_navigation_placeholder", true),
       make_planned_hook(CefHookKind::BeforeResourceRequest, "before_resource_request",
                         "CefRequestHandler::OnBeforeResourceLoad",
-                        "action_gate_summary.navigation_* (placeholder mapping)"),
+                        "action_gate_summary.navigation_* (placeholder mapping)", false),
       make_planned_hook(CefHookKind::BeforeDownload, "before_download",
                         "CefDownloadHandler::CanDownload / OnBeforeDownload",
-                        "action_gate_summary.sample_download_*"),
+                        "action_gate_summary.sample_download_*", false),
       make_planned_hook(CefHookKind::BeforePopup, "before_popup",
                         "CefLifeSpanHandler::OnBeforePopup",
-                        "action_gate_summary.navigation_* (placeholder mapping)"),
+                        "action_gate_summary.navigation_* (placeholder mapping)", false),
       make_planned_hook(CefHookKind::BeforePermissionRequest, "before_permission_request",
                         "CefPermissionHandler::OnRequestMediaAccessPermission",
-                        "action_gate permission placeholder"),
+                        "action_gate permission placeholder", false),
       make_planned_hook(CefHookKind::BeforeExternalProtocol, "before_external_protocol",
                         "CefRequestHandler::OnProtocolExecution",
-                        "action_gate navigation external scheme mapping"),
+                        "action_gate navigation external scheme mapping", false),
       make_planned_hook(CefHookKind::OnBrowserShutdown, "on_browser_shutdown",
                         "CefApp / browser process shutdown hooks",
-                        "action_gate_summary.sample_shutdown_decision"),
+                        "action_gate_summary.sample_shutdown_decision", false),
       make_planned_hook(CefHookKind::OnNewIdentityRequest, "on_new_identity_request",
                         "Native shell New Identity action",
-                        "action_gate_summary.sample_new_identity_decision"),
+                        "action_gate_summary.sample_new_identity_decision", false),
   };
 }
 
@@ -478,7 +479,7 @@ void print_cef_hook_interface_summary(std::ostream& output,
   const CefActionGateHookAdapter adapter(gate_summary);
   const CefHookRequestContext context = make_hook_request_context(gate_summary);
 
-  output << "CEF hook interfaces: placeholder only (not wired into CEF)\n";
+  output << "CEF hook interfaces: placeholder scaffold (OnBeforeBrowse wired to navigation gate)\n";
   output << "Hook adapter source: "
          << (gate_summary.loaded_from_bridge ? "action_gate_summary.json"
                                              : "cpp_fallback_defaults")
