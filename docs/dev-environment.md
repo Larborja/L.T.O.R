@@ -345,6 +345,26 @@ Optional overrides:
 
 The script performs a TCP reachability probe only — no HTTP(S) clearnet requests. `.onion` browsing remains planned manual validation. See `docs/security-tests.md` for fixture details.
 
+## Optional: Tor Runtime Launch Scaffold (explicit opt-in)
+
+Tor process launch is **not** required for `check-all.sh`, CI, or normal `cargo test --workspace`.
+
+For manual validation of Tor binary detection and launch planning (no spawn):
+
+```sh
+./scripts/check-tor-runtime.sh
+# Enabled:
+LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
+```
+
+Optional overrides:
+
+- `LTOR_TOR_SOCKS_HOST` (default `127.0.0.1`)
+- `LTOR_TOR_SOCKS_PORT` (default `9050`)
+- `LTOR_TOR_DATA_DIR` (approved temp/local dev path only; see `docs/tor-runtime.md`)
+
+The scaffold validates configuration and produces placeholder launch plans only — it does not download Tor or spawn processes. Native startup still reports Tor runtime as pending.
+
 ## Manual Commands (without scripts)
 
 ```sh
