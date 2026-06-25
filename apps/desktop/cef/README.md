@@ -20,7 +20,7 @@ Current status:
 
 - `./scripts/check-cef-local.sh` — SDK path layout (does not download; not part of CI)
 - `./scripts/check-cef-runtime-scaffold.sh` — CI-safe dry-run by default; `--build` requires local SDK
-- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`)
+- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--navigation-check`, `--prepare-start-page`, `--start-page`, `--build`, `--run`, `--attempt-window`)
 
 ## Local-only CEF runtime demo
 
@@ -38,6 +38,9 @@ apps/desktop/cef/src/main.cpp
 apps/desktop/cef/include/ltor_cef/cef_start_page.hpp
 apps/desktop/cef/src/cef_start_page.cpp
 crates/ltor-native-bridge/src/cef_start_page.rs
+crates/ltor-native-bridge/src/cef_navigation_gate.rs
+apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
+apps/desktop/native/src/navigation_gate.cpp
 ```
 
 `ltor-cef-runtime` is the **first browser-window path** scaffold. It is an experimental local-only demo — not a fully functional browser.

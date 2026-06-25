@@ -149,6 +149,17 @@ Optional environment overrides at run time:
 
 Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
 
+### CEF navigation action-gate dry-run (CI-safe)
+
+Rust `CefNavigationGateAdapter` (`crates/ltor-native-bridge/src/cef_navigation_gate.rs`) simulates future `OnBeforeBrowse` decisions without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --navigation-check
+cargo run -p ltor-native-bridge --bin ltor-cef-navigation-demo
+```
+
+C++ `NavigationGate::on_before_browse_navigation_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_NAVIGATION_GATE_WIRED`).
+
 Optional path checks:
 
 ```sh

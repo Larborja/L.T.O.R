@@ -19,12 +19,13 @@ LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--build|--run|--attempt-window|--help]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
   --prepare-start-page  Generate Tor-gated local start page HTML (CI-safe, no CEF SDK)
   --start-page          Prepare start page + run scaffold with generated_static target
+  --navigation-check    Print CEF navigation action-gate dry-run report (CI-safe)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
@@ -47,7 +48,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --prepare-start-page | --start-page | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -79,6 +80,44 @@ prepare_start_page() {
   echo "  $(ltor_cef_generated_start_page_path "$ROOT")"
   echo
   echo "OK: local start page prepared (CI-safe static output)."
+}
+
+run_navigation_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: navigation-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF navigation action-gate report"
+  report="$(ltor_run_cef_navigation_gate_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF navigation action-gate report" \
+    "does not guarantee anonymity" \
+    "https://example.com \[address_bar\]: defer (tor_not_ready)" \
+    "about:blank \[startup_page\]: allow (internal_start_page)" \
+    "file:///etc/passwd \[address_bar\]: block (unsafe_file_url)"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: navigation report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: navigation report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF navigation action-gate dry-run completed."
 }
 
 run_check_only() {
@@ -234,6 +273,9 @@ run_runtime() {
 case "$MODE" in
   --check-only)
     run_check_only
+    ;;
+  --navigation-check)
+    run_navigation_check
     ;;
   --prepare-start-page)
     prepare_start_page
