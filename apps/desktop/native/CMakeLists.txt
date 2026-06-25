@@ -12,6 +12,7 @@ add_executable(ltor-desktop
   src/download_bridge.cpp
   src/cef_policy_enforcement.cpp
   src/cef_hook_interfaces.cpp
+  src/runtime_shell.cpp
 )
 
 target_compile_features(ltor-desktop PRIVATE cxx_std_17)

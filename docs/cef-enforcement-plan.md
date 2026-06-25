@@ -168,6 +168,8 @@ Storage wipe verification (`storage_wipe_verification`) exercises session wipe p
 
 C++ hook interface stubs (`cef_hook_interfaces.hpp` / `cef_hook_interfaces.cpp`) define planned callback boundaries without CEF headers. `CefActionGateHookAdapter` maps hook requests to action gate summary decisions for placeholder startup inspection.
 
+`NativeRuntimeShell` (`runtime_shell.hpp` / `runtime_shell.cpp`) centralizes native startup sequencing: config and bridge summaries, enforcement/action-gate state, CEF hook stub availability, Tor runtime pending status, and browser window placeholder state. It prints a concise runtime scaffold report at startup and documents launch modes (`placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`) without launching CEF or Tor.
+
 Privacy leak test fixtures (`ltor_policy_tests::leak_tests`) model planned runtime leak validation categories (DNS, clearnet, WebRTC, storage, fingerprint, telemetry, downloads, file URLs, external protocols). Normal CI runs policy/static tests only; runtime validation rows map to future CEF/Tor hook wiring documented here.
 
 See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.md` for fixture details.

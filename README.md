@@ -33,6 +33,7 @@ Implemented now:
 - Rust policy enforcement harness (`ltor-policy-tests`) validating privacy defaults across policy crates.
 - Storage wipe verification harness for session wipe planning and scoped temporary test cleanup.
 - Native enforcement state machine coordinating policy/Tor/wipe gating before CEF hooks are active.
+- Native shell runtime scaffold centralizing startup sequencing, bridge summaries, and future CEF/Tor wiring points.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
