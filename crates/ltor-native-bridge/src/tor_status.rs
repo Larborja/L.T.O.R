@@ -5,10 +5,9 @@ use ltor_core::load_default_policy;
 use ltor_tor::{TorProcessConfig, TorProcessManager, TorStatus};
 use serde::{Deserialize, Serialize};
 
-use crate::{NativeBridgeError, repo_root_from_manifest, safe_path_label};
+use crate::{repo_root_from_manifest, safe_path_label, NativeBridgeError};
 
-pub const DEFAULT_TOR_STATUS_RELATIVE_PATH: &str =
-    "apps/desktop/native/generated/tor_status.json";
+pub const DEFAULT_TOR_STATUS_RELATIVE_PATH: &str = "apps/desktop/native/generated/tor_status.json";
 
 /// Stable Tor status summary exposed to the native desktop shell and UI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,10 +33,7 @@ impl NativeTorStatusSummary {
             bootstrap_phase: status.bootstrap.phase.clone(),
             socks_host: status.socks_proxy.host.clone(),
             socks_port: status.socks_proxy.port,
-            error_message: status
-                .error_message()
-                .unwrap_or_default()
-                .to_string(),
+            error_message: status.error_message().unwrap_or_default().to_string(),
             user_safe_message: status.user_safe_message().to_string(),
             can_browse: status.can_browse(),
             bridge_mode: "json_file_placeholder".to_string(),
@@ -183,8 +179,7 @@ mod tests {
     fn json_round_trip_preserves_summary() {
         let summary = NativeTorStatusSummary::default_placeholder_summary();
         let json = summary.to_json_pretty().expect("summary should serialize");
-        let parsed =
-            NativeTorStatusBridge::parse_json(&json).expect("summary json should parse");
+        let parsed = NativeTorStatusBridge::parse_json(&json).expect("summary json should parse");
 
         assert_eq!(parsed, summary);
     }

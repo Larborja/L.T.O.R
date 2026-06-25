@@ -9,10 +9,8 @@ pub mod new_identity;
 
 pub use new_identity::{
     NewIdentityError, NewIdentityPlan, NewIdentityPlanner, NewIdentityRequest, NewIdentityResult,
-    NewIdentityState, NewIdentityStep,
+    NewIdentityState, NewIdentityStep, NEW_IDENTITY_DISCLAIMER,
 };
-
-use crate::new_identity::NEW_IDENTITY_DISCLAIMER;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
@@ -69,9 +67,8 @@ impl BrowserSession {
     }
 
     pub fn from_default_policies(id: impl Into<String>) -> LtorResult<Self> {
-        let document = load_default_policy().map_err(|error| {
-            LtorError::Policy(error.to_string())
-        })?;
+        let document =
+            load_default_policy().map_err(|error| LtorError::Policy(error.to_string()))?;
         Ok(Self::new_placeholder(
             id,
             StoragePolicy::from_app_config(&document.config),
@@ -166,8 +163,8 @@ impl BrowserSession {
         self.new_identity_state = NewIdentityState::Wiping;
 
         let tor_manager = TorProcessManager::new(TorProcessConfig::system_default());
-        let circuit_result = tor_manager
-            .request_new_circuit_placeholder(NewCircuitRequest::new_identity());
+        let circuit_result =
+            tor_manager.request_new_circuit_placeholder(NewCircuitRequest::new_identity());
 
         let result = NewIdentityResult::placeholder_completed(plan, circuit_result);
 
@@ -186,10 +183,7 @@ impl BrowserSession {
             self.state = SessionState::Ready;
         }
 
-        NewIdentityResult::failed(
-            self.pending_new_identity.clone(),
-            reason,
-        )
+        NewIdentityResult::failed(self.pending_new_identity.clone(), reason)
     }
 
     pub fn handle_action_placeholder(
@@ -369,7 +363,9 @@ mod tests {
 
         assert_eq!(session.state, SessionState::Wiping);
         assert!(plan.remove_profile_directory);
-        assert!(plan.categories.contains(&StorageCategory::DownloadsMetadata));
+        assert!(plan
+            .categories
+            .contains(&StorageCategory::DownloadsMetadata));
         assert!(plan
             .categories
             .contains(&StorageCategory::PartialDownloadTracking));

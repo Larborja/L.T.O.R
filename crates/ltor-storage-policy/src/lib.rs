@@ -129,10 +129,7 @@ impl StoragePolicy {
         categories
     }
 
-    pub fn plan_wipe_for_scope(
-        &self,
-        scope: StorageScope,
-    ) -> Result<WipePlan, StoragePolicyError> {
+    pub fn plan_wipe_for_scope(&self, scope: StorageScope) -> Result<WipePlan, StoragePolicyError> {
         WipePlan::new(scope, self.categories_to_wipe(), self.wipe_on_close)
     }
 
@@ -300,8 +297,13 @@ impl WipeResult {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StoragePolicyError {
-    EmptyPath { label: &'static str },
-    RelativePath { label: &'static str, path: PathBuf },
+    EmptyPath {
+        label: &'static str,
+    },
+    RelativePath {
+        label: &'static str,
+        path: PathBuf,
+    },
     DangerousPath {
         label: &'static str,
         path: PathBuf,
@@ -357,10 +359,7 @@ impl Display for StoragePolicyError {
 impl std::error::Error for StoragePolicyError {}
 
 pub trait SessionWiper {
-    fn wipe_session_placeholder(
-        &self,
-        plan: &WipePlan,
-    ) -> Result<WipeResult, StoragePolicyError>;
+    fn wipe_session_placeholder(&self, plan: &WipePlan) -> Result<WipeResult, StoragePolicyError>;
 }
 
 fn validate_storage_path(
@@ -484,7 +483,9 @@ mod tests {
         assert!(plan.categories.contains(&StorageCategory::SavedPasswords));
         assert!(plan.categories.contains(&StorageCategory::AutofillData));
         assert!(plan.categories.contains(&StorageCategory::SitePermissions));
-        assert!(plan.categories.contains(&StorageCategory::DownloadsMetadata));
+        assert!(plan
+            .categories
+            .contains(&StorageCategory::DownloadsMetadata));
         assert!(plan
             .categories
             .contains(&StorageCategory::PartialDownloadTracking));
@@ -531,7 +532,9 @@ mod tests {
             .plan_new_identity_wipe(scope)
             .expect("new identity wipe plan should be valid");
 
-        assert!(plan.categories.contains(&StorageCategory::DownloadsMetadata));
+        assert!(plan
+            .categories
+            .contains(&StorageCategory::DownloadsMetadata));
         assert!(plan
             .categories
             .contains(&StorageCategory::PartialDownloadTracking));

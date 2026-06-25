@@ -5,7 +5,7 @@ use ltor_session::NewIdentityState;
 use ltor_tor::{TorProcessConfig, TorProcessManager, TorStatus};
 use serde::{Deserialize, Serialize};
 
-use crate::{NativeBridgeError, repo_root_from_manifest};
+use crate::{repo_root_from_manifest, NativeBridgeError};
 
 pub const DEFAULT_NAVIGATION_POLICY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/navigation_policy_summary.json";
@@ -80,14 +80,14 @@ impl NativeNavigationDecisionSummary {
         summary.write_to_path(path)
     }
 
-    pub fn write_to_path(&self, path: impl AsRef<std::path::Path>) -> Result<(), NativeBridgeError> {
+    pub fn write_to_path(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(), NativeBridgeError> {
         let path = path.as_ref();
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|error| {
-                NativeBridgeError::write_failed(
-                    crate::safe_path_label(path),
-                    error.to_string(),
-                )
+                NativeBridgeError::write_failed(crate::safe_path_label(path), error.to_string())
             })?;
         }
 
@@ -152,8 +152,8 @@ mod tests {
 
     #[test]
     fn summary_messages_do_not_claim_guaranteed_anonymity() {
-        let summary =
-            NativeNavigationDecisionSummary::default_example_summary().expect("summary should load");
+        let summary = NativeNavigationDecisionSummary::default_example_summary()
+            .expect("summary should load");
 
         assert!(summary.does_not_claim_guaranteed_anonymity());
     }

@@ -297,7 +297,9 @@ impl PolicyConfig {
         }
 
         if self.fingerprint_protection_level.trim().is_empty() {
-            return Err(PolicyConfigError::missing_field("fingerprint_protection_level"));
+            return Err(PolicyConfigError::missing_field(
+                "fingerprint_protection_level",
+            ));
         }
 
         if !self.tracker_blocking_enabled {
@@ -399,7 +401,9 @@ impl Display for PolicyConfigError {
             Self::ReadFailed { label, reason } => {
                 write!(formatter, "failed to read policy file {label}: {reason}")
             }
-            Self::JsonParse { reason } => write!(formatter, "failed to parse policy JSON: {reason}"),
+            Self::JsonParse { reason } => {
+                write!(formatter, "failed to parse policy JSON: {reason}")
+            }
             Self::MissingField { field } => {
                 write!(formatter, "policy JSON is missing required field: {field}")
             }
@@ -496,8 +500,8 @@ mod tests {
 
     #[test]
     fn missing_required_field_fails() {
-        let error =
-            PolicyConfigLoader::parse_json(r#"{"tor_required": true}"#).expect_err("missing fields");
+        let error = PolicyConfigLoader::parse_json(r#"{"tor_required": true}"#)
+            .expect_err("missing fields");
 
         assert!(matches!(
             error,
@@ -507,8 +511,8 @@ mod tests {
 
     #[test]
     fn unsafe_value_fails() {
-        let mut policy =
-            PolicyConfigLoader::parse_json(&default_policy_json()).expect("default json should parse");
+        let mut policy = PolicyConfigLoader::parse_json(&default_policy_json())
+            .expect("default json should parse");
         policy.tor_required = false;
 
         let error = policy
@@ -526,8 +530,8 @@ mod tests {
 
     #[test]
     fn safe_default_values_pass() {
-        let policy =
-            PolicyConfigLoader::parse_json(&default_policy_json()).expect("default json should parse");
+        let policy = PolicyConfigLoader::parse_json(&default_policy_json())
+            .expect("default json should parse");
 
         policy
             .validate_privacy_baseline()
@@ -541,7 +545,8 @@ mod tests {
         write!(file, "{{ not-json").expect("temp policy write should succeed");
 
         let contents = fs::read_to_string(&path).expect("temp policy should be readable");
-        let error = PolicyConfigLoader::parse_json(&contents).expect_err("invalid json should fail");
+        let error =
+            PolicyConfigLoader::parse_json(&contents).expect_err("invalid json should fail");
         let message = error.to_string();
 
         assert!(!message.contains(path.to_string_lossy().as_ref()));

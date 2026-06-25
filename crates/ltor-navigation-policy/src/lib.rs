@@ -1,6 +1,8 @@
 use std::fmt::{Display, Formatter};
 
-use ltor_core::{load_default_policy, AppConfig};
+use ltor_core::{
+    load_default_policy, raw_url_scheme, text_avoids_guaranteed_anonymity_claims, AppConfig,
+};
 use ltor_session::NewIdentityState;
 use ltor_tor::{TorStatus, TorStatusKind};
 use url::Url;
@@ -223,6 +225,23 @@ impl NavigationPolicy {
             ));
         }
 
+        if let Some(scheme) = raw_url_scheme(trimmed) {
+            if is_external_app_scheme(scheme) {
+                let requires_confirmation = self.allow_external_schemes_with_confirmation;
+                return Ok(NavigationDecision::blocked(
+                    request.raw_url.clone(),
+                    scheme.to_string(),
+                    NavigationBlockReason::ExternalAppLaunch,
+                    if requires_confirmation {
+                        "External app launch requires user confirmation."
+                    } else {
+                        "External app schemes are blocked by default."
+                    },
+                    requires_confirmation,
+                ));
+            }
+        }
+
         let parsed = parse_navigation_url(trimmed)?;
 
         if is_extension_scheme(parsed.scheme()) && !self.extensions_enabled {
@@ -442,10 +461,7 @@ impl NavigationDecision {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        let lower = self.user_safe_message.to_ascii_lowercase();
-        !lower.contains("guaranteed anonymous")
-            && !lower.contains("untraceable")
-            && !lower.contains("guarantee anonymity")
+        text_avoids_guaranteed_anonymity_claims(&self.user_safe_message)
     }
 }
 
@@ -488,7 +504,7 @@ fn parse_navigation_url(raw: &str) -> Result<Url, NavigationPolicyError> {
 }
 
 fn looks_like_bare_host(raw: &str) -> bool {
-    !raw.contains("://") && !raw.starts_with("about:") && !raw.starts_with("ltor:")
+    raw_url_scheme(raw).is_none() && !raw.starts_with("about:") && !raw.starts_with("ltor:")
 }
 
 fn is_supported_web_scheme(scheme: &str) -> bool {
@@ -567,7 +583,10 @@ mod tests {
             .expect("evaluation should succeed");
 
         assert_eq!(decision.kind, NavigationDecisionKind::Block);
-        assert_eq!(decision.block_reason, Some(NavigationBlockReason::TorNotReady));
+        assert_eq!(
+            decision.block_reason,
+            Some(NavigationBlockReason::TorNotReady)
+        );
         assert!(decision.can_retry_after_tor_ready);
     }
 
@@ -611,7 +630,10 @@ mod tests {
             &NavigationRequest::new("https://[::1"),
             &tor_ready_context(),
         );
-        assert!(matches!(malformed, Err(NavigationPolicyError::MalformedUrl { .. })));
+        assert!(matches!(
+            malformed,
+            Err(NavigationPolicyError::MalformedUrl { .. })
+        ));
     }
 
     #[test]
@@ -624,7 +646,10 @@ mod tests {
             .expect("evaluation should succeed");
 
         assert_eq!(decision.kind, NavigationDecisionKind::Block);
-        assert_eq!(decision.block_reason, Some(NavigationBlockReason::FileUrlBlocked));
+        assert_eq!(
+            decision.block_reason,
+            Some(NavigationBlockReason::FileUrlBlocked)
+        );
     }
 
     #[test]
@@ -665,10 +690,7 @@ mod tests {
         context.new_identity_wipe_in_progress = true;
 
         let decision = policy()
-            .evaluate(
-                &NavigationRequest::new("https://example.com"),
-                &context,
-            )
+            .evaluate(&NavigationRequest::new("https://example.com"), &context)
             .expect("evaluation should succeed");
 
         assert_eq!(
@@ -692,10 +714,7 @@ mod tests {
     #[test]
     fn allows_internal_start_pages_when_tor_ready() {
         let decision = policy()
-            .evaluate(
-                &NavigationRequest::new("about:blank"),
-                &tor_ready_context(),
-            )
+            .evaluate(&NavigationRequest::new("about:blank"), &tor_ready_context())
             .expect("evaluation should succeed");
 
         assert_eq!(decision.kind, NavigationDecisionKind::Allow);
