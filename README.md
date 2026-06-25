@@ -29,6 +29,7 @@ Implemented now:
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, planned security tests, and development environment setup.
 - GitHub Actions CI workflow validating UI build, Rust formatting/tests, and native placeholder build on pull requests and pushes to `main`.
+- Pinned Rust toolchain (`rust-toolchain.toml`) and workspace `rustfmt.toml` for reproducible formatting.
 
 Still placeholder:
 
@@ -73,6 +74,8 @@ crates/
 configs/
   browser/default-policy.json
   tor/torrc
+rust-toolchain.toml
+rustfmt.toml
 docs/
   cef-enforcement-plan.md
   dev-environment.md
@@ -99,7 +102,7 @@ Individual checks:
 
 ```sh
 ./scripts/check-ui.sh                  # Node.js + npm required
-./scripts/check-rust.sh                # cargo required
+./scripts/check-rust.sh                # cargo required (uses rust-toolchain.toml)
 ./scripts/check-native-placeholder.sh  # CMake or C++ compiler required
 ```
 
@@ -404,6 +407,9 @@ GitHub Actions workflow `ci.yml` runs three parallel jobs on Ubuntu:
 |--------|--------------|
 | UI build | `scripts/check-ui.sh` |
 | Rust fmt and tests | `scripts/check-rust.sh` |
+
+CI installs the pinned stable toolchain from `rust-toolchain.toml` (includes `rustfmt`). Clippy is available locally via `LTOR_CLIPPY_CHECK=1` but is not part of CI yet.
+
 | Native placeholder build | `scripts/check-native-placeholder.sh` |
 
 CI does **not** yet validate CEF SDK integration, Tor runtime behavior, leak tests, or live browser enforcement.
