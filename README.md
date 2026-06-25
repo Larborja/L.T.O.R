@@ -30,6 +30,7 @@ Implemented now:
 - Documentation for architecture, privacy claims, threat model, planned security tests, and development environment setup.
 - GitHub Actions CI workflow validating UI build, Rust formatting/tests, and native placeholder build on pull requests and pushes to `main`.
 - Pinned Rust toolchain (`rust-toolchain.toml`) and workspace `rustfmt.toml` for reproducible formatting.
+- Rust policy enforcement harness (`ltor-policy-tests`) validating privacy defaults across policy crates.
 
 Still placeholder:
 
@@ -71,6 +72,7 @@ crates/
   ltor-security-policy/
   ltor-native-bridge/
   ltor-session/
+  ltor-policy-tests/
 configs/
   browser/default-policy.json
   tor/torrc
@@ -434,7 +436,8 @@ Or run commands directly:
 
 ```sh
 npm run build --prefix apps/desktop/ui
-cargo test --workspace
+cargo test --workspace          # includes ltor-policy-tests harness
+cargo test -p ltor-policy-tests # policy enforcement harness only
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cmake -S . -B build
 cmake --build build

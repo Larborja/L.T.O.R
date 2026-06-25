@@ -1,6 +1,6 @@
 # Security Tests
 
-This file describes planned test coverage. The tests are not implemented yet.
+This file describes planned and implemented test coverage.
 
 For repeatable local validation of the current scaffolding, use the scripts in `scripts/` (see `docs/dev-environment.md`):
 
@@ -10,6 +10,40 @@ For repeatable local validation of the current scaffolding, use the scripts in `
 - `scripts/check-all.sh` — runs all of the above
 
 These scripts verify formatting, unit tests, and placeholder honesty. They do not replace future leak tests, CEF enforcement verification, or Tor runtime checks.
+
+## Policy Enforcement Harness (`ltor-policy-tests`)
+
+Crate: `crates/ltor-policy-tests`
+
+Runs with `cargo test --workspace` and `./scripts/check-rust.sh`. Does **not** require CEF, Tor runtime, live network, or browser processes.
+
+Shared fixtures in `ltor_policy_tests::fixtures` provide:
+
+- Tor ready / not ready navigation and download contexts
+- default safe `AppConfig` and loaded `configs/browser/default-policy.json`
+- unsafe config examples (clearnet fallback, persistence, telemetry)
+- representative URLs (`https://`, `.onion`, `file://`, `mailto:`, `magnet:`, tracker/cryptominer scripts)
+
+Implemented harness expectations:
+
+| Area | Expectation |
+|------|-------------|
+| Baseline | default config passes `validate_privacy_baseline`; clearnet fallback and telemetry disabled |
+| Navigation | Tor-not-ready blocks; HTTPS/onion defer until CEF; `file://`/`mailto:` blocked |
+| Downloads | Tor deferral; metadata non-persistence; same-session-only resume; external schemes blocked |
+| Tracker blocking | enabled by default; cryptominer/tracker scripts blocked; external lists disabled |
+| Fingerprint | WebRTC disabled; media devices blocked; high-entropy surfaces restricted |
+| Storage | no persistent history/cookies/cache/localStorage/IndexedDB/service workers by default |
+| Site isolation | first-party isolation enabled; third-party storage isolated; Tor circuit placeholder planned |
+| New Identity | storage, site-context, and Tor circuit reset placeholders in plan |
+
+Still not covered by this harness:
+
+- real CEF/Chromium handler enforcement
+- Tor process bootstrap and SOCKS routing
+- DNS/WebRTC/proxy leak tests
+- filesystem wipe verification
+- live filter-list loading
 
 ## Continuous Integration Smoke Checks
 
