@@ -1,7 +1,5 @@
 #include "ltor_desktop/browser_shell.hpp"
 
-#include "ltor_desktop/cef_policy_enforcement.hpp"
-#include "ltor_desktop/cef_hook_interfaces.hpp"
 #include "ltor_desktop/download_bridge.hpp"
 
 #include <cstdlib>
@@ -12,20 +10,17 @@ namespace ltor_desktop {
 
 BrowserShell::BrowserShell(AppConfig config)
     : config_(std::move(config)),
+      runtime_shell_(config_),
       initialized_(false),
       window_created_(false),
       new_identity_wipe_in_progress_(false) {}
 
 int BrowserShell::run() {
-  print_policy_summary();
-  print_tor_status_summary();
-  print_enforcement_state_summary();
-  print_action_gate_summary();
-  print_cef_hook_interface_summary();
-  print_cef_policy_enforcement_summary();
+  const auto runtime_status = runtime_shell_.bootstrap();
+  runtime_shell_.print_startup_report(std::cout);
 
-  if (!is_safe_default_policy(config_)) {
-    std::cerr << "Refusing to start with an unsafe default browser policy.\n";
+  if (runtime_status.phase == RuntimeShellPhase::Failed) {
+    std::cerr << runtime_status.user_safe_message << '\n';
     return 2;
   }
 
@@ -60,20 +55,13 @@ int BrowserShell::run() {
 bool BrowserShell::initialize() {
   std::cout << "Initializing browser shell lifecycle...\n";
 
-  if (config_.cef_sdk_configured) {
-    std::cout << "CEF SDK path configured: " << config_.cef_root << '\n';
-    std::cout << "CEF initialization placeholder: real CefInitialize wiring is not implemented yet.\n";
-  } else {
-    std::cout << "CEF SDK path not configured. Running placeholder shell without Chromium.\n";
+  if (!runtime_shell_.status().cef_runtime_active) {
+    std::cout << "CEF runtime: not active (placeholder shell only).\n";
   }
 
-  // Security-sensitive future work: this step must start or connect to Tor,
-  // wait for bootstrap, and configure Chromium before any navigation occurs.
   const auto& tor = config_.tor_status_summary;
   if (!tor.can_browse) {
     std::cout << "Browsing locked: " << tor.user_safe_message << '\n';
-    std::cout << "Tor status: " << tor_status_display_label(tor) << '\n';
-    std::cout << "Tor is not running in this placeholder build.\n";
   }
 
   initialized_ = true;
@@ -86,8 +74,6 @@ bool BrowserShell::create_window() {
     return false;
   }
 
-  // Placeholder: future Linux builds should create the native window and bind
-  // a CEF browser view. macOS development builds can keep the same lifecycle.
   std::cout << "Browser window creation placeholder.\n";
   std::cout << "UI entry point planned: " << config_.ui_entry_point << '\n';
   window_created_ = true;
@@ -126,7 +112,6 @@ bool BrowserShell::navigate(const std::string& url) {
     return request_download_placeholder(url);
   }
 
-  // Placeholder: navigation must remain blocked until CEF proxy enforcement is implemented.
   std::cout << "Navigation placeholder requested for: " << url << '\n';
   std::cout << "Real page loading is disabled in this build.\n";
   return true;
@@ -196,119 +181,10 @@ bool BrowserShell::request_new_identity_placeholder() {
 }
 
 void BrowserShell::shutdown() {
-  // Placeholder: future shutdown must close CEF, clear session state, wipe the
-  // ephemeral profile, and stop app-managed Tor if this app started it.
   std::cout << "Shutdown lifecycle placeholder.\n";
   window_created_ = false;
   initialized_ = false;
   new_identity_wipe_in_progress_ = false;
-}
-
-void BrowserShell::print_policy_summary() const {
-  const auto& summary = config_.policy_summary;
-
-  std::cout << config_.app_name << " desktop shell " << config_.version << '\n';
-  std::cout << "Target: Linux desktop first; macOS development compatible where practical.\n";
-  std::cout << "Policy bridge source: "
-            << (summary.loaded_from_bridge ? "policy_summary.json" : "cpp_fallback_defaults")
-            << '\n';
-  std::cout << "Bridge mode: " << summary.bridge_mode << '\n';
-  std::cout << "Security level: " << summary.security_level << '\n';
-  std::cout << "Tor required: " << bool_label(summary.tor_required) << '\n';
-  std::cout << "Clear-net fallback allowed: "
-            << bool_label(summary.clearnet_fallback_allowed) << '\n';
-  std::cout << "Persist history: " << bool_label(config_.persist_history) << '\n';
-  std::cout << "Persist cookies: " << bool_label(config_.persist_cookies) << '\n';
-  std::cout << "Persist cache: " << bool_label(config_.persist_cache) << '\n';
-  std::cout << "WebRTC enabled: " << bool_label(summary.webrtc_enabled) << '\n';
-  std::cout << "Tracker blocking enabled: "
-            << bool_label(summary.tracker_blocking_enabled) << '\n';
-  std::cout << "Site isolation enabled: "
-            << bool_label(summary.site_isolation_enabled) << '\n';
-  std::cout << "Fingerprint protection level: "
-            << summary.fingerprint_protection_level << '\n';
-  std::cout << "Tor SOCKS proxy: " << summary.tor_socks_host << ':'
-            << summary.tor_socks_port << '\n';
-  std::cout << "Telemetry enabled: " << bool_label(summary.telemetry_enabled) << '\n';
-  std::cout << "Extensions enabled: " << bool_label(summary.extensions_enabled) << '\n';
-  std::cout << "Wipe on close: " << bool_label(summary.wipe_on_close) << '\n';
-  std::cout << "Privacy note: " << summary.privacy_disclaimer << '\n';
-  std::cout << "CEF runtime enforcement: placeholder only\n";
-}
-
-void BrowserShell::print_tor_status_summary() const {
-  const auto& tor = config_.tor_status_summary;
-
-  std::cout << "Tor status bridge source: "
-            << (tor.loaded_from_bridge ? "tor_status.json" : "cpp_fallback_defaults")
-            << '\n';
-  std::cout << "Tor status: " << tor_status_display_label(tor) << '\n';
-  std::cout << "Tor bootstrap: " << static_cast<int>(tor.bootstrap_percent) << "% ("
-            << tor.bootstrap_phase << ")\n";
-  std::cout << "Tor SOCKS proxy: " << tor.socks_host << ':' << tor.socks_port << '\n';
-  std::cout << "Can browse: " << bool_label(tor.can_browse) << '\n';
-  if (!tor.error_message.empty()) {
-    std::cout << "Tor error: " << tor.error_message << '\n';
-  }
-  std::cout << "Tor message: " << tor.user_safe_message << '\n';
-  if (!tor.can_browse) {
-    std::cout << "Browsing locked until Tor is ready.\n";
-  }
-}
-
-void BrowserShell::print_enforcement_state_summary() const {
-  const auto& enforcement = config_.enforcement_state_summary;
-
-  std::cout << "Enforcement state bridge source: "
-            << (enforcement.loaded_from_bridge ? "enforcement_state.json"
-                                               : "cpp_fallback_defaults")
-            << '\n';
-  std::cout << "Enforcement state: "
-            << enforcement_state_display_label(enforcement) << '\n';
-  std::cout << "Policy loaded: " << bool_label(enforcement.policy_loaded) << '\n';
-  std::cout << "Can browse: " << bool_label(enforcement.can_browse) << '\n';
-  std::cout << "Can navigate: " << bool_label(enforcement.can_navigate) << '\n';
-  std::cout << "Can download: " << bool_label(enforcement.can_download) << '\n';
-  std::cout << "New Identity allowed: "
-            << bool_label(enforcement.new_identity_allowed) << '\n';
-  std::cout << "Shutdown allowed: " << bool_label(enforcement.shutdown_allowed) << '\n';
-  if (!enforcement.failure_message.empty()) {
-    std::cout << "Enforcement failure: " << enforcement.failure_message << '\n';
-  }
-  std::cout << "Enforcement message: " << enforcement.user_safe_message << '\n';
-  if (enforcement.placeholder_only) {
-    std::cout << "Native enforcement coordination: placeholder only (CEF hooks not active).\n";
-  }
-}
-
-void BrowserShell::print_action_gate_summary() const {
-  const auto& gate = config_.action_gate_summary;
-
-  std::cout << "Action gate bridge source: "
-            << (gate.loaded_from_bridge ? "action_gate_summary.json"
-                                        : "cpp_fallback_defaults")
-            << '\n';
-  std::cout << "Sample navigation (HTTPS): " << gate.sample_navigation_https_decision
-            << " (" << gate.sample_navigation_https_reason << ")\n";
-  std::cout << "Sample navigation (file URL): " << gate.sample_navigation_file_decision
-            << " (" << gate.sample_navigation_file_reason << ")\n";
-  std::cout << "Sample download: " << gate.sample_download_decision << " ("
-            << gate.sample_download_reason << ")\n";
-  std::cout << "Sample New Identity: " << gate.sample_new_identity_decision << '\n';
-  std::cout << "Sample shutdown: " << gate.sample_shutdown_decision << '\n';
-  std::cout << "Sample policy reload: " << gate.sample_policy_reload_decision << '\n';
-  if (gate.placeholder_only) {
-    std::cout << "Action gate adapter: placeholder only (CEF hooks not active).\n";
-  }
-}
-
-void BrowserShell::print_cef_hook_interface_summary() const {
-  ltor_desktop::print_cef_hook_interface_summary(std::cout, config_.action_gate_summary);
-}
-
-void BrowserShell::print_cef_policy_enforcement_summary() const {
-  const auto plan = build_cef_policy_enforcement_plan(config_);
-  ltor_desktop::print_cef_policy_enforcement_summary(std::cout, plan);
 }
 
 void BrowserShell::print_new_identity_plan() const {

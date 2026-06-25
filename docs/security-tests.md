@@ -628,6 +628,31 @@ Still placeholder:
 - CEF hooks calling the adapter at runtime
 - direct FFI instead of JSON file bridge
 
+## Native Shell Runtime Scaffold
+
+Goal: centralize native startup sequencing and future CEF/Tor wiring points without requiring CEF SDK or Tor in CI.
+
+Implemented now in native placeholder:
+
+- `apps/desktop/native/include/ltor_desktop/runtime_shell.hpp`
+- `apps/desktop/native/src/runtime_shell.cpp`
+- `NativeRuntimeShell` composes `RuntimeShellStatus` from bridge summaries in `AppConfig`.
+- Startup phases: process started → config loaded → policy/enforcement/action-gate/CEF hook stubs → Tor runtime pending → browser window placeholder → ready for future CEF integration (or failed).
+- Launch modes are runtime-state values only: `placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`.
+- `BrowserShell::run()` bootstraps the runtime scaffold and prints one concise startup report.
+
+Verified expectations:
+
+- `scripts/check-native-placeholder.sh` compiles runtime scaffold without CEF SDK or Tor
+- smoke output includes `native runtime scaffold` and `cef_runtime_active: false`
+- messaging states real CEF runtime is not active and avoids guaranteed-anonymity claims
+
+Still placeholder:
+
+- real CEF initialization and browser window creation
+- Tor process startup and bootstrap gating
+- replacing JSON bridge files with Rust/C++ FFI
+
 ## CEF Hook Interface Stubs
 
 Goal: define where future CEF callbacks will call the native action gate without requiring CEF headers in CI.

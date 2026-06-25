@@ -3,6 +3,7 @@
 #include <string>
 
 #include "ltor_desktop/app_config.hpp"
+#include "ltor_desktop/runtime_shell.hpp"
 
 namespace ltor_desktop {
 
@@ -19,15 +20,10 @@ class BrowserShell {
   void shutdown();
 
  private:
-  void print_policy_summary() const;
-  void print_tor_status_summary() const;
-  void print_enforcement_state_summary() const;
-  void print_action_gate_summary() const;
-  void print_cef_hook_interface_summary() const;
-  void print_cef_policy_enforcement_summary() const;
   void print_new_identity_plan() const;
 
   AppConfig config_;
+  NativeRuntimeShell runtime_shell_;
   bool initialized_;
   bool window_created_;
   bool new_identity_wipe_in_progress_;

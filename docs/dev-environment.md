@@ -170,7 +170,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 |--------|----------------|----------------|
 | `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
 | `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace`; optional Clippy with `LTOR_CLIPPY_CHECK=1` | cargo, rustfmt (from `rust-toolchain.toml`) |
-| `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, then smoke-run | CMake **or** C++ compiler |
+| `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, runtime scaffold summary | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 
 Scripts:
@@ -255,7 +255,7 @@ A healthy checkout should satisfy:
 |-------|-----------------|
 | `scripts/check-ui.sh` | `apps/desktop/ui/dist/` is produced |
 | `scripts/check-rust.sh` | formatting clean; workspace tests pass |
-| `scripts/check-native-placeholder.sh` | `ltor-desktop` builds and prints placeholder lifecycle output (exit `0` or `5` without Tor is OK) |
+| `scripts/check-native-placeholder.sh` | `ltor-desktop` builds and prints runtime scaffold + placeholder lifecycle output (exit `0` or `5` without Tor is OK) |
 | `scripts/check-all.sh` | all of the above when tools are installed |
 
 If a tool is missing, the corresponding script exits non-zero with an install hint. That is expected on partial environments (for example, UI-only work on a machine without Rust).

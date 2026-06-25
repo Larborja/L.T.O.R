@@ -5,14 +5,21 @@ This directory contains the Linux desktop C++ host placeholder.
 Current status:
 
 - builds a small `ltor-desktop` executable
-- prints the active policy summary loaded from `generated/policy_summary.json`
-- prints Tor status from `generated/tor_status.json`
+- `NativeRuntimeShell` centralizes startup sequencing and prints a concise runtime scaffold report
+- loads policy, Tor status, enforcement state, and action gate summaries from `generated/*.json`
 - prints a CEF policy enforcement plan summary (planned hooks only — **not active**)
 - has a native application entry point, app config object, policy bridge placeholder, and browser shell abstraction
-- does not create a window
+- does not create a real browser window
 - does not initialize CEF
 - does not perform real navigation
 - does not link Rust crates directly yet
+
+Runtime scaffold:
+
+- `runtime_shell.hpp` / `runtime_shell.cpp` — `NativeRuntimeShell`, `RuntimeShellStatus`, startup phases, launch modes
+- `BrowserShell::run()` bootstraps the runtime scaffold before placeholder lifecycle steps
+- startup report states `cef_runtime_active: false` and that L.T.O.R is not fully enforcing browser privacy yet
+- launch modes are documentation/runtime-state values only (`placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`)
 
 Policy bridge placeholder:
 
