@@ -95,6 +95,18 @@ run_smoke_test() {
     exit 1
   fi
 
+  if ! grep -q "Download gating" "$output"; then
+    echo "error: native placeholder output missing download gating summary." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "report.pdf" "$output"; then
+    echo "error: download gating summary missing external download sample." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
   if ! grep -q "Tor runtime planning:" "$output"; then
     echo "error: native placeholder output missing Tor runtime planning summary." >&2
     cat "$output" >&2
@@ -200,6 +212,7 @@ build_with_compiler() {
     "$NATIVE_DIR/src/cef_policy_enforcement.cpp" \
     "$NATIVE_DIR/src/cef_hook_interfaces.cpp" \
     "$NATIVE_DIR/src/navigation_gate.cpp" \
+    "$NATIVE_DIR/src/download_gate.cpp" \
     "$NATIVE_DIR/src/runtime_shell.cpp"
 }
 

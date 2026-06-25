@@ -45,6 +45,7 @@ Run locally:
 - Enforcement state
 - Action gate navigation sample
 - CEF navigation gate sample (`cef_navigation_sample`: defer / `tor_not_ready` by default)
+- CEF download gate sample (`cef_download_sample`: defer / `tor_not_ready` by default; auto-open and metadata persistence disabled)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones

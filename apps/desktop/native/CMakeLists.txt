@@ -15,6 +15,7 @@ add_executable(ltor-desktop
   src/cef_policy_enforcement.cpp
   src/cef_hook_interfaces.cpp
   src/navigation_gate.cpp
+  src/download_gate.cpp
   src/runtime_shell.cpp
 )
 

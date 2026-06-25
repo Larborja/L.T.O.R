@@ -79,6 +79,8 @@ validate_report() {
     "cef_action_gate_before_start_page: true" \
     "cef_navigation_gate_available: true" \
     "cef_navigation_sample: defer (tor_not_ready)" \
+    "cef_download_gate_available: true" \
+    "cef_download_sample: defer (tor_not_ready)" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \

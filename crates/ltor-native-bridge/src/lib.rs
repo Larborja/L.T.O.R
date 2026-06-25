@@ -1,4 +1,5 @@
 mod action_gate;
+mod cef_download_gate;
 mod cef_navigation_gate;
 mod cef_start_page;
 mod download;
@@ -27,6 +28,10 @@ pub use action_gate::{
     NavigationGateRequest, NavigationGateResponse, NewIdentityGateRequest, NewIdentityGateResponse,
     PolicyReloadGateRequest, PolicyReloadGateResponse, ShutdownGateRequest, ShutdownGateResponse,
     DEFAULT_ACTION_GATE_RELATIVE_PATH,
+};
+pub use cef_download_gate::{
+    CefDownloadGateAdapter, CefDownloadGateDecision, CefDownloadGateSummary, CefDownloadRequest,
+    DEFAULT_CEF_DOWNLOAD_SUMMARY_RELATIVE_PATH,
 };
 pub use cef_navigation_gate::{
     CefNavigationGateAdapter, CefNavigationGateDecision, CefNavigationGateSummary,

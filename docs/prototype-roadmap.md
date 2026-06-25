@@ -33,6 +33,7 @@ What you can run and inspect today:
 | React dashboard | `./scripts/ltor-prototype.sh ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, SDK layout validation, action gate before start page |
 | CEF navigation gate (CI-safe) | `./scripts/run-local-cef-demo.sh --navigation-check` | OnBeforeBrowse placeholder decisions via `CefNavigationGateAdapter` |
+| CEF download gate (CI-safe) | `./scripts/run-local-cef-demo.sh --download-check` | OnBeforeDownload placeholder decisions via `CefDownloadGateAdapter` |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
@@ -55,6 +56,7 @@ See `docs/local-demo.md` for run instructions.
 - [ ] Copy `Resources/` + `Release/` artifacts next to executables (platform helpers)
 - [ ] Dedicated CEF subprocess binary (`ltor-cef-subprocess`)
 - [x] Connect CEF OnBeforeBrowse placeholder to navigation gate / action gate decisions (CI-safe dry-run)
+- [x] Connect CEF OnBeforeDownload placeholder to download gate / action gate decisions (CI-safe dry-run)
 - [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
