@@ -55,6 +55,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_browser_runtime_local.cpp
     src/cef_browser_runtime_window.cpp
     src/cef_sdk_validation.cpp
+    src/cef_start_page.cpp
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
     ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp

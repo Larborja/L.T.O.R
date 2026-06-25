@@ -39,6 +39,8 @@ Experimental prototype — does not guarantee anonymity.
   cef_runtime_active: false
   cef_runtime_launch: placeholder_only
   cef_first_window_attempt_available: false
+  cef_start_page_source: about_blank
+  cef_start_page_load_mode: placeholder_only
   tor_runtime_spawned: false
   browsing: locked until Tor is ready (tor_status.json placeholder)
   backend_required: false

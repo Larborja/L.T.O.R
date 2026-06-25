@@ -60,6 +60,8 @@ class NavigationGate {
 
   static std::string normalize_url(const std::string& url);
   static bool is_internal_browser_url(const std::string& normalized_url);
+  static bool is_ltor_local_start_page_url(const std::string& normalized_url);
+  static bool is_local_ui_dev_server_url(const std::string& normalized_url);
 
  private:
   NavigationGateDecision from_hook_result(const CefHookDecisionResult& hook_result,

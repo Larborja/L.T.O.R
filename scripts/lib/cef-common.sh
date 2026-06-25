@@ -91,6 +91,26 @@ ltor_cef_launch_status_hint() {
   fi
 }
 
+ltor_cef_generated_start_page_path() {
+  root="$1"
+  printf '%s/build/local-cef-demo/generated/ltor-start-page.html\n' "$root"
+}
+
+ltor_prepare_cef_start_page() {
+  root="$1"
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "error: cargo is required to prepare the CEF start page." >&2
+    return 1
+  fi
+
+  output_path="$(ltor_cef_generated_start_page_path "$root")"
+  mkdir -p "$(dirname "$output_path")"
+  (
+    cd "$root" || exit 1
+    cargo run -q -p ltor-native-bridge --bin ltor-prepare-cef-start-page -- "$output_path"
+  )
+}
+
 ltor_print_cef_sdk_missing() {
   doc="${1:-docs/cef-local-build.md}"
   cat <<EOF

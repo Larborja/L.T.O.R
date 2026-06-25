@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_browser_runtime_window.hpp"
 
+#include "ltor_cef/cef_start_page.hpp"
+
 #include <cstdlib>
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
@@ -102,10 +104,9 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     };
   }
 
-  if (config.start_page_url != "about:blank") {
+  if (!is_safe_local_cef_start_page_target(config.start_page_url)) {
     return unavailable_result(
-        "First window attempt is limited to about:blank; non-empty start pages require "
-        "action gate evaluation first.");
+        "First window attempt is limited to safe local start pages after action gate evaluation.");
   }
 
 #ifndef LTOR_CEF_LIBCEF_LINKED
@@ -151,7 +152,7 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
       true,
       true,
       "local_launch_attempted",
-      "Minimal local CEF window attempt completed (about:blank only).",
+      "Minimal local CEF window attempt completed (safe local start page only).",
   };
 #endif
 }

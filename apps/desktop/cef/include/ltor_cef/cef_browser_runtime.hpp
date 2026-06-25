@@ -39,6 +39,12 @@ struct CefBrowserRuntimeConfig {
   std::string app_name;
   std::string app_version;
   std::string start_page_url;
+  std::string configured_start_page;
+  std::string resolved_start_page_target;
+  std::string start_page_source;
+  std::string start_page_load_mode;
+  std::string start_page_gate_decision;
+  std::string start_page_gate_reason;
   std::string ui_entry_point;
   bool tor_can_browse;
   bool tor_required;
@@ -55,6 +61,11 @@ struct CefRuntimeConfigSummary {
   bool action_gate_before_start_page;
   bool libcef_linked;
   const char* browser_window_launch;
+  const char* configured_start_page;
+  const char* resolved_start_page_target;
+  const char* start_page_source;
+  const char* start_page_load_mode;
+  const char* start_page_gate_decision;
   const char* runtime_privacy_enforcement;
   NavigationGatePlaceholderResult start_page_gate;
 };
@@ -93,6 +104,7 @@ class CefBrowserRuntime {
   bool hook_interface_connected_placeholder_;
   bool shutdown_complete_;
   std::string browser_window_launch_status_;
+  std::string start_page_load_mode_status_;
 };
 
 CefBrowserRuntimeConfig default_runtime_config();

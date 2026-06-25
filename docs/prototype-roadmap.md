@@ -32,7 +32,8 @@ What you can run and inspect today:
 | Native dashboard | `./scripts/ltor-prototype.sh native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
 | React dashboard | `./scripts/ltor-prototype.sh ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, SDK layout validation, action gate before start page |
-| CEF first window (opt-in) | `./scripts/run-local-cef-demo.sh --attempt-window` | libcef link + `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` (`about:blank` only) |
+| CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
+| CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
 | Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |
 
@@ -48,7 +49,8 @@ See `docs/local-demo.md` for run instructions.
 ## Needed before local browser window
 
 - [x] SDK layout validation (`include/`, `Resources/`, `Release/`)
-- [x] Opt-in `libcef` link path (`-DLTOR_CEF_LINK_LIBCEF=ON`) and minimal `CefInitialize` attempt (`LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`)
+- [x] Tor-gated local start page HTML generation (`ltor-prepare-cef-start-page`, `generated_static` mode)
+- [x] Action gate before local start page load (external URLs still deferred)
 - [ ] Copy `Resources/` + `Release/` artifacts next to executables (platform helpers)
 - [ ] Dedicated CEF subprocess binary (`ltor-cef-subprocess`)
 - [ ] Connect CEF hook stubs to `NativeActionGateAdapter` decisions
