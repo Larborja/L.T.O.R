@@ -3,6 +3,7 @@ mod download;
 mod enforcement_state;
 mod navigation;
 mod new_identity;
+mod tor_runtime;
 mod tor_status;
 
 use std::fmt::{Display, Formatter};
@@ -39,6 +40,10 @@ pub use navigation::{
 pub use new_identity::{
     NativeNewIdentityBridge, NativeNewIdentityFfiPlaceholder, NativeNewIdentitySummary,
     DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH,
+};
+pub use tor_runtime::{
+    NativeTorRuntimeBridge, NativeTorRuntimeFfiPlaceholder, NativeTorRuntimeSummary,
+    DEFAULT_TOR_RUNTIME_SUMMARY_RELATIVE_PATH,
 };
 pub use tor_status::{
     NativeTorStatusBridge, NativeTorStatusFfiPlaceholder, NativeTorStatusSummary,

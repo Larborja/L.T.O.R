@@ -178,6 +178,8 @@ Privacy leak test fixtures (`ltor_policy_tests::leak_tests`) model planned runti
 
 Optional Tor runtime launch scaffold (`ltor_tor::runtime`) models local binary detection and launch planning behind `LTOR_RUN_TOR_RUNTIME_TESTS=1`. It does not spawn Tor in CI. See `docs/tor-runtime.md`.
 
+`NativeTorRuntimeSummary` (`ltor-tor-runtime-summary` → `tor_runtime_summary.json`) exposes planning state to the native shell separately from live `tor_status.json` lifecycle status.
+
 See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.md` for fixture details.
 
 ## Related Documents

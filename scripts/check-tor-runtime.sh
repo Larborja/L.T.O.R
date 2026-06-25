@@ -40,4 +40,7 @@ fi
 echo "==> Running optional Tor runtime scaffold tests (cargo test -p ltor-tor --test tor_runtime)"
 LTOR_RUN_TOR_RUNTIME_TESTS=1 cargo test -p ltor-tor --test tor_runtime -- --nocapture
 
+echo "Optional native summary: cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary"
+echo "  writes apps/desktop/native/generated/tor_runtime_summary.json"
+
 echo "OK: Tor runtime scaffold tests completed."

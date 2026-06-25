@@ -365,6 +365,14 @@ Optional overrides:
 
 The scaffold validates configuration and produces placeholder launch plans only — it does not download Tor or spawn processes. Native startup still reports Tor runtime as pending.
 
+Regenerate the native planning snapshot (reads current env; default is `runtime_disabled`):
+
+```sh
+cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary
+```
+
+The native placeholder shell loads `apps/desktop/native/generated/tor_runtime_summary.json` and prints `Tor runtime planning:` in the startup report.
+
 ## Manual Commands (without scripts)
 
 ```sh

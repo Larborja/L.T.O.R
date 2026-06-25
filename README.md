@@ -300,6 +300,7 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 
 - `NativePolicySummary` / `ltor-policy-summary` → `policy_summary.json`
 - `NativeTorStatusSummary` / `ltor-tor-status` → `tor_status.json`
+- `NativeTorRuntimeSummary` / `ltor-tor-runtime-summary` → `tor_runtime_summary.json`
 - `NativeEnforcementStateSummary` / `ltor-enforcement-state` → `enforcement_state.json`
 - `NativeActionGateAdapter` / `ltor-action-gate-summary` → `action_gate_summary.json`
 - C++ `cef_hook_interfaces` stubs map planned CEF callbacks to action gate decisions (no CEF SDK required)
@@ -315,6 +316,8 @@ Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
 - `NativeTorStatusSummary` with `tor_required`, `tor_status`, bootstrap percent/phase, SOCKS host/port, error message, user-safe message, and `can_browse`
 - `ltor-tor-status` binary writes `apps/desktop/native/generated/tor_status.json`
 - C++ `tor_status_bridge.cpp` loads that JSON at startup and prints Tor state before placeholder CEF initialization
+- `NativeTorRuntimeSummary` / `ltor-tor-runtime-summary` → `tor_runtime_summary.json` for Tor runtime planning state (disabled by default; no spawn)
+- C++ `tor_runtime_bridge.cpp` loads planning summary and prints `Tor runtime planning:` in the native startup report
 - React UI shows a Tor status panel with structured badge text and a browsing lock message when `can_browse` is false
 - `can_browse` is false until Tor is `Ready` under the default Tor-required policy
 
@@ -477,6 +480,7 @@ cargo test -p ltor-policy-tests # policy enforcement + storage wipe + leak-test 
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 # Optional Tor runtime launch scaffold (requires local Tor binary; not run in CI):
 # LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
+cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cargo run -p ltor-native-bridge --bin ltor-enforcement-state
 cargo run -p ltor-native-bridge --bin ltor-action-gate-summary

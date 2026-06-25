@@ -1,0 +1,13 @@
+{
+  "runtime_enabled_by_env": false,
+  "tor_binary_configured": false,
+  "socks_host": "127.0.0.1",
+  "socks_port": 9050,
+  "launch_phase": "disabled",
+  "bootstrap_status": "not_started",
+  "process_id_present": false,
+  "user_safe_message": "Tor runtime available placeholder — explicit opt-in is required before launch.",
+  "internal_reason_code": "runtime_disabled",
+  "no_guaranteed_anonymity_claim": true,
+  "bridge_mode": "json_file_placeholder"
+}
