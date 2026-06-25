@@ -17,14 +17,52 @@ if(LTOR_CEF_ROOT)
     if(EXISTS "${LTOR_CEF_ROOT}/include")
       target_include_directories(ltor_cef_support INTERFACE "${LTOR_CEF_ROOT}/include")
     endif()
-
-    # Future CEF wiring belongs here:
-    # - include the CEF-provided cmake/cef_variables.cmake when available
-    # - link libcef and libcef_dll_wrapper for the current platform
-    # - copy runtime resources next to ltor-desktop after build
   else()
     message(WARNING "LTOR_CEF_ROOT was set but does not exist: ${LTOR_CEF_ROOT}. Building placeholder shell without CEF.")
   endif()
 else()
   message(STATUS "LTOR_CEF_ROOT is not set. Building placeholder shell without CEF.")
+endif()
+
+if(LTOR_ENABLE_LOCAL_CEF)
+  if(NOT LTOR_CEF_ROOT OR NOT EXISTS "${LTOR_CEF_ROOT}")
+    message(FATAL_ERROR
+      "LTOR_ENABLE_LOCAL_CEF=ON requires a valid LTOR_CEF_ROOT pointing at an unpacked CEF SDK. "
+      "See docs/cef-local-build.md.")
+  endif()
+
+  if(NOT EXISTS "${LTOR_CEF_ROOT}/include")
+    message(FATAL_ERROR "LTOR_CEF_ROOT is missing include/: ${LTOR_CEF_ROOT}")
+  endif()
+
+  message(STATUS "Building local-only CEF browser runtime scaffold: ltor-cef-runtime")
+
+  add_executable(ltor-cef-runtime
+    src/cef_browser_runtime.cpp
+    src/cef_browser_runtime_local.cpp
+    src/main.cpp
+  )
+
+  target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
+
+  target_include_directories(ltor-cef-runtime
+    PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/include
+      "${LTOR_CEF_ROOT}/include"
+  )
+
+  set(_ltor_cef_runtime_defs
+    LTOR_CEF_LOCAL_RUNTIME_SCAFFOLD=1
+    LTOR_CEF_ROOT_PATH="${LTOR_CEF_ROOT}"
+  )
+
+  if(EXISTS "${LTOR_CEF_ROOT}/include/cef_version.h")
+    list(APPEND _ltor_cef_runtime_defs LTOR_CEF_HEADERS_AVAILABLE=1)
+  endif()
+
+  target_compile_definitions(ltor-cef-runtime PRIVATE ${_ltor_cef_runtime_defs})
+
+  # Future local runtime work: link libcef, libcef_dll_wrapper, copy Resources/ and Release/.
+else()
+  message(STATUS "LTOR_ENABLE_LOCAL_CEF is OFF. CEF browser runtime target (ltor-cef-runtime) is disabled.")
 endif()

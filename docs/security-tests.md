@@ -193,6 +193,17 @@ Script: `scripts/check-cef-local.sh` (not part of `check-all.sh` or GitHub Actio
 - Prints setup instructions from `docs/cef-local-build.md` when the SDK is missing
 - Native placeholder validation (`check-native-placeholder.sh`) remains independent and does not require CEF
 
+## Optional Local CEF Runtime Scaffold Check
+
+Goal: validate the local-only `ltor-cef-runtime` scaffold structure without requiring CEF in CI.
+
+Script: `scripts/check-cef-runtime-scaffold.sh` (not part of `check-all.sh` or GitHub Actions)
+
+- Default **dry-run** mode is CI-safe (validates source files and `LTOR_ENABLE_LOCAL_CEF=OFF` CMake configure)
+- `--build` mode requires a local `LTOR_CEF_ROOT` and builds `ltor-cef-runtime`
+- Does **not** download CEF binaries
+- Confirms CI workflow does not enable `LTOR_ENABLE_LOCAL_CEF`
+
 ## Native Shell Smoke Tests
 
 Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.

@@ -35,6 +35,7 @@ Implemented now:
 - Native enforcement state machine coordinating policy/Tor/wipe gating before CEF hooks are active.
 - Native shell runtime scaffold centralizing startup sequencing, bridge summaries, and future CEF/Tor wiring points.
 - Local CEF SDK build documentation and `third_party_local/cef/` convention (SDK not vendored; optional local path only).
+- Local-only CEF browser runtime scaffold (`ltor-cef-runtime`) behind `LTOR_ENABLE_LOCAL_CEF` (not built in CI).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
@@ -385,19 +386,33 @@ For **local-only** preparation, download a Linux CEF standard binary distributio
 third_party_local/cef/
 ```
 
-See `docs/cef-local-build.md` for the full setup path, CMake variable `LTOR_CEF_ROOT`, and optional verification:
+See `docs/cef-local-build.md` for the full setup path.
+
+Optional verification (not part of CI or `check-all.sh`):
 
 ```sh
-./scripts/check-cef-local.sh   # optional; not part of CI or check-all.sh
+./scripts/check-cef-local.sh
+./scripts/check-cef-runtime-scaffold.sh          # dry-run, CI-safe
+./scripts/check-cef-runtime-scaffold.sh --build    # requires local SDK
 ```
 
-Configure CMake when a local SDK is present:
+Local CEF browser runtime scaffold (developer machine only):
 
 ```sh
-cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
+cmake -S . -B build-local-cef \
+  -DLTOR_ENABLE_LOCAL_CEF=ON \
+  -DLTOR_CEF_ROOT=/path/to/cef_binary
+cmake --build build-local-cef --target ltor-cef-runtime
 ```
 
-If `LTOR_CEF_ROOT` is missing or invalid, the placeholder shell still builds. Real CEF wiring (linking libcef, `CefInitialize`, browser window, policy handler registration) remains future work. Current builds do not activate CEF runtime even when the SDK path is set.
+Placeholder native shell (default — no CEF required):
+
+```sh
+cmake -S . -B build -DLTOR_ENABLE_LOCAL_CEF=OFF
+cmake --build build
+```
+
+If `LTOR_CEF_ROOT` is missing or `LTOR_ENABLE_LOCAL_CEF` is `OFF`, the placeholder shell still builds. Real CEF wiring (linking libcef, `CefInitialize`, browser window, policy handler registration) remains future work.
 
 ## v0.1 Roadmap
 

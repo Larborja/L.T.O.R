@@ -38,6 +38,7 @@ echo ""
 echo "Optional / future (not required by these scripts):"
 echo "  - Clippy (LTOR_CLIPPY_CHECK=1 with scripts/check-rust.sh)"
 echo "  - CEF SDK local path (LTOR_CEF_ROOT / third_party_local/cef/ — scripts/check-cef-local.sh)"
+echo "  - CEF runtime scaffold dry-run (scripts/check-cef-runtime-scaffold.sh)"
 echo "  - Tor binary or system Tor daemon"
 echo "  - Tor connectivity (LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 via scripts/check-tor-connectivity.sh)"
 

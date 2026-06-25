@@ -309,7 +309,13 @@ Expected layout:
   cmake/
 ```
 
-Current builds remain placeholders even when `LTOR_CEF_ROOT` is set — no `CefInitialize`, no real browser window. See `docs/cef-enforcement-plan.md` and `docs/cef-local-build.md`.
+Current builds remain placeholders when `LTOR_ENABLE_LOCAL_CEF=OFF` (default). The separate `ltor-cef-runtime` target is a local-only browser window scaffold — not fully functional. See `docs/cef-local-build.md` and `docs/cef-enforcement-plan.md`.
+
+Optional runtime scaffold check (CI-safe dry-run by default):
+
+```sh
+./scripts/check-cef-runtime-scaffold.sh
+```
 
 ## Optional: Tor Binary Path (future integration)
 
