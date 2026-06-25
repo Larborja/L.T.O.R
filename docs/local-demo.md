@@ -150,6 +150,8 @@ Separate from the general prototype demo above. Requires a **local CEF SDK** unp
 ./scripts/run-local-alpha-runtime-validation.sh --detect       # detect local CEF/Tor (informational)
 ./scripts/check-local-macos-alpha-package.sh      # CI-safe local macOS alpha package check
 ./scripts/build-local-macos-alpha-package.sh --plan   # local unsigned macOS package build plan
+./scripts/check-private-alpha-release-prep.sh      # CI-safe private alpha release prep check
+./scripts/ltor-prototype.sh private-alpha-release-notes  # release notes template path
 ./scripts/package-macos-scaffold.sh                   # local unsigned scaffold generator (optional)
 ./scripts/run-local-cef-demo.sh --build        # build ltor-cef-runtime (SDK required)
 ./scripts/run-local-cef-demo.sh --run          # run local-only CEF runtime demo output

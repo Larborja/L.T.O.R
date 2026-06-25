@@ -36,6 +36,9 @@ Commands:
   build-local-macos-app, --build-local-macos-app  Build local unsigned L.T.O.R.app (opt-in)
   zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
   clean-local-macos-package, --clean-local-macos-package  Remove build/local-macos-alpha-package/
+  private-alpha-release-check, --private-alpha-release-check  Validate private alpha release prep (CI-safe)
+  private-alpha-release-notes, --private-alpha-release-notes  Print private alpha release notes template
+  private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -112,6 +115,15 @@ normalize_command() {
     clean-local-macos-package | --clean-local-macos-package)
       printf '%s\n' clean-local-macos-package
       ;;
+    private-alpha-release-check | --private-alpha-release-check)
+      printf '%s\n' private-alpha-release-check
+      ;;
+    private-alpha-release-notes | --private-alpha-release-notes)
+      printf '%s\n' private-alpha-release-notes
+      ;;
+    private-alpha-artifact-checklist | --private-alpha-artifact-checklist)
+      printf '%s\n' private-alpha-artifact-checklist
+      ;;
     integration | --integration)
       printf '%s\n' integration
       ;;
@@ -182,6 +194,7 @@ run_check() {
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
+  run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -258,6 +271,31 @@ case "$COMMAND" in
     ;;
   clean-local-macos-package)
     exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --clean
+    ;;
+  private-alpha-release-check)
+    exec "$ROOT/scripts/check-private-alpha-release-prep.sh"
+    ;;
+  private-alpha-release-notes)
+    template="$ROOT/docs/templates/private-alpha-release-notes.md"
+    if [ ! -f "$template" ]; then
+      echo "error: missing release notes template: $template" >&2
+      exit 1
+    fi
+    echo "$template"
+    echo ""
+    echo "Private alpha release notes template — copy and customize for manual private GitHub Release."
+    echo "Does not guarantee anonymity. Not production ready. Not signed. Not notarized."
+    ;;
+  private-alpha-artifact-checklist)
+    template="$ROOT/docs/templates/private-alpha-artifact-checklist.md"
+    if [ ! -f "$template" ]; then
+      echo "error: missing artifact checklist template: $template" >&2
+      exit 1
+    fi
+    echo "$template"
+    echo ""
+    echo "Private alpha artifact checklist — complete before manual upload to private GitHub Release."
+    echo "No automated upload. No tags created by repo scripts."
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

@@ -164,6 +164,7 @@ Planned on separate milestones:
 | [docs/alpha-hardening-checklist.md](alpha-hardening-checklist.md) | Final serious-alpha docs/scaffold checklist |
 | [docs/local-alpha-runtime-validation.md](local-alpha-runtime-validation.md) | Local alpha runtime validation workflow |
 | [docs/local-macos-alpha-package.md](local-macos-alpha-package.md) | Local unsigned macOS alpha package |
+| [docs/private-alpha-release-prep.md](private-alpha-release-prep.md) | Private alpha GitHub Release prep |
 
 ## Checker
 

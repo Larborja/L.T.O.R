@@ -210,4 +210,4 @@ The following may follow in later branches — **none are complete today**:
 - Issue tracker cleanup and contributor onboarding polish
 - Private alpha release preparation with explicit non-production warnings
 
-See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`.
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `docs/private-alpha-release-prep.md`.
