@@ -179,9 +179,9 @@ If build or local run fails:
 
 ## Recommended Next Phase
 
-After local unsigned package testing is documented on at least one macOS machine:
+**Next branch:** `feature/private-alpha-release-prep` (see `docs/private-alpha-release-prep.md`)
 
-**Next branch:** `feature/private-alpha-release-prep`
+After local unsigned package testing is documented on at least one macOS machine, use private alpha release prep for **manual private GitHub Release** upload — no repo automation.
 
 Future research branches (not complete today):
 
@@ -196,6 +196,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - `docs/macos-packaging-scaffold.md` — earlier packaging scaffold
 - `docs/alpha-hardening-checklist.md` — docs/scaffold roadmap completion
 - `docs/prototype-release-prep.md` — release artifact boundaries
+- `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
 - `docs/prototype-roadmap.md` — milestone tracking
 
 ## Commands

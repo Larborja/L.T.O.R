@@ -15,12 +15,16 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
 - [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package workflow
+- [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (manual upload only)
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
+- [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
+- [docs/templates/private-alpha-artifact-checklist.md](docs/templates/private-alpha-artifact-checklist.md) — private alpha artifact checklist template
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
 Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
-Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`
+Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
+Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`
 
 ## Current Status
 
@@ -118,7 +122,10 @@ docs/
   alpha-hardening-checklist.md
   local-alpha-runtime-validation.md
   local-macos-alpha-package.md
+  private-alpha-release-prep.md
   templates/local-alpha-runtime-validation-results.md
+  templates/private-alpha-release-notes.md
+  templates/private-alpha-artifact-checklist.md
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
@@ -192,6 +199,7 @@ Individual checks:
 ./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
 ./scripts/build-local-macos-alpha-package.sh --plan # optional: local unsigned macOS package build plan
 ./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app (opt-in)
+./scripts/check-private-alpha-release-prep.sh      # optional: private alpha release prep validator (CI-safe)
 ./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 

@@ -112,3 +112,4 @@ Prohibited phrases include: `untraceable`, `guaranteed anonymous`, `leak-free`, 
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
+- `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep

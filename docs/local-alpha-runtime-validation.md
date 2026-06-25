@@ -232,6 +232,7 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 - `docs/prototype-release-prep.md` — release prep boundaries
 - `docs/macos-packaging-scaffold.md` — unsigned packaging scaffold
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
+- `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
 - `docs/open-source-governance.md` — governance and safe wording
 - `docs/local-demo.md` — prototype launcher commands
 - `docs/dev-environment.md` — developer setup and script index

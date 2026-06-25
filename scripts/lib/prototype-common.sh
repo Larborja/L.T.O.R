@@ -53,6 +53,7 @@ Experimental prototype — does not guarantee anonymity.
   alpha_hardening_checklist: docs/alpha-hardening-checklist.md (CI-safe checker)
   local_alpha_runtime_validation: docs/local-alpha-runtime-validation.md (CI-safe checker; local manual plan)
   local_macos_alpha_package: docs/local-macos-alpha-package.md (CI-safe checker; local unsigned .app builder)
+  private_alpha_release_prep: docs/private-alpha-release-prep.md (CI-safe checker; manual private release templates)
   cef_proxy_mode: tor_socks_planned (clearnet fallback disabled)
   browsing: locked until explicit local Tor readiness (can_browse false by default)
   backend_required: false
@@ -88,6 +89,9 @@ Experimental prototype — does not guarantee anonymity.
   build_local_macos_app: ./scripts/build-local-macos-alpha-package.sh --build-app
   zip_local_macos_app: ./scripts/build-local-macos-alpha-package.sh --zip
   clean_local_macos_package: ./scripts/build-local-macos-alpha-package.sh --clean
+  private_alpha_release_check: ./scripts/check-private-alpha-release-prep.sh
+  private_alpha_release_notes: ./scripts/ltor-prototype.sh private-alpha-release-notes
+  private_alpha_artifact_checklist: ./scripts/ltor-prototype.sh private-alpha-artifact-checklist
   tor_readiness_demo: ./scripts/run-local-tor-demo.sh --readiness
   runtime_integration: ./scripts/run-local-runtime-integration.sh --check-only
   full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
@@ -98,6 +102,6 @@ Experimental prototype — does not guarantee anonymity.
   Live automated leak tests (manual plan only)
   Packaged installer / GitHub Release binaries (local unsigned macOS alpha package doc; no signed release)
 
-Docs: docs/local-demo.md · docs/local-macos-alpha-package.md · docs/local-alpha-runtime-validation.md · docs/alpha-hardening-checklist.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
+Docs: docs/local-demo.md · docs/private-alpha-release-prep.md · docs/local-macos-alpha-package.md · docs/local-alpha-runtime-validation.md · docs/alpha-hardening-checklist.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
 EOF
 }
