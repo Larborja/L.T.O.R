@@ -241,6 +241,14 @@ if ! grep -q 'bool CefBrowserRuntime::cef_headers_compiled() const {' "$CEF_RUNT
   exit 1
 fi
 
+CEF_FINGERPRINT_CPP="$ROOT/apps/desktop/cef/src/cef_fingerprint_preferences.cpp"
+if grep -q 'print_fingerprint_preferences_report' "$CEF_FINGERPRINT_CPP"; then
+  if ! grep -qE '#include <(ostream|iostream|sstream)>' "$CEF_FINGERPRINT_CPP"; then
+    echo "error: cef_fingerprint_preferences.cpp uses std::ostream but missing stream header include." >&2
+    exit 1
+  fi
+fi
+
 if [ -f "$ROOT/.github/workflows/ci.yml" ]; then
   if grep -q "LTOR_ENABLE_LOCAL_CEF" "$ROOT/.github/workflows/ci.yml"; then
     echo "error: CI workflow must not enable LTOR_ENABLE_LOCAL_CEF." >&2

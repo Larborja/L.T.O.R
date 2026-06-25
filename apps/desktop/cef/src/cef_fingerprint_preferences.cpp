@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_fingerprint_preferences.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 CefFingerprintPreferencesSummary build_fingerprint_preferences_summary(
