@@ -40,10 +40,13 @@ crates/ltor-native-bridge/src/cef_permission_gate.rs
 crates/ltor-native-bridge/src/cef_protocol_gate.rs
 crates/ltor-native-bridge/src/cef_tor_proxy.rs
 crates/ltor-native-bridge/src/storage_isolation.rs
+crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
+apps/desktop/cef/src/cef_fingerprint_preferences.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
 apps/desktop/native/include/ltor_desktop/permission_gate.hpp
@@ -162,6 +165,21 @@ fi
 
 if ! grep -q "ltor-storage-isolation-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
   echo "error: missing ltor-storage-isolation-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing fingerprint preferences wiring define." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-fingerprint-runtime-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-fingerprint-runtime-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "complete_protection_claimed" "$ROOT/crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs"; then
+  echo "error: fingerprint runtime scaffold missing complete_protection_claimed field." >&2
   exit 1
 fi
 
@@ -311,7 +329,10 @@ for pattern in \
   "proxy_mode: tor_socks_planned" \
   "clearnet_fallback_allowed: false" \
   "storage_mode: ephemeral_session" \
-  "storage_secure_deletion_claimed: false"
+  "storage_secure_deletion_claimed: false" \
+  "fingerprint_mode: standard" \
+  "fingerprint_complete_protection_claimed: false" \
+  "fingerprint_runtime_enforcement_active: false"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2

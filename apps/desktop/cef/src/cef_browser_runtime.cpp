@@ -32,6 +32,9 @@
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_storage_settings.hpp"
 #endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+#include "ltor_cef/cef_fingerprint_preferences.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -238,6 +241,11 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   const auto storage_summary = build_storage_settings_summary(storage_input);
   print_storage_settings_report(std::cout, storage_summary);
 #endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+  const CefFingerprintBuildInput fingerprint_input{"standard", "standard"};
+  const auto fingerprint_summary = build_fingerprint_preferences_summary(fingerprint_input);
+  print_fingerprint_preferences_report(std::cout, fingerprint_summary);
+#endif
 
   if (!load_start_page_placeholder()) {
     phase_ = CefBrowserRuntimePhase::Failed;
@@ -400,6 +408,7 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefRequestHandler::OnProtocolExecution)\n";
   std::cout << "  - proxy_settings -> CefTorProxySettings (future CefInitialize proxy flags)\n";
   std::cout << "  - storage_settings -> CefStorageSettings (future CefInitialize user-data/cache flags)\n";
+  std::cout << "  - fingerprint_preferences -> CefFingerprintPreferences (future Chromium privacy flags)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;
   return true;
@@ -521,6 +530,19 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.download_metadata_persistence = false;
   summary.storage_secure_deletion_claimed = false;
 #endif
+#ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
+  const CefFingerprintBuildInput fingerprint_input{"standard", "standard"};
+  const auto fingerprint_summary = build_fingerprint_preferences_summary(fingerprint_input);
+  summary.fingerprint_mode = fingerprint_summary.fingerprint_mode;
+  summary.fingerprint_webrtc_policy = fingerprint_summary.webrtc_policy;
+  summary.fingerprint_complete_protection_claimed = fingerprint_summary.complete_protection_claimed;
+  summary.fingerprint_runtime_enforcement_active = fingerprint_summary.runtime_enforcement_active;
+#else
+  summary.fingerprint_mode = "standard";
+  summary.fingerprint_webrtc_policy = "disabled";
+  summary.fingerprint_complete_protection_claimed = false;
+  summary.fingerprint_runtime_enforcement_active = false;
+#endif
   summary.start_page_gate = evaluate_action_gate_before_navigation(
       config_.resolved_start_page_target.empty() ? config_.start_page_url
                                                  : config_.resolved_start_page_target);
@@ -597,6 +619,12 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.download_metadata_persistence ? "true" : "false") << '\n';
   output << "  storage_secure_deletion_claimed: "
          << (summary.storage_secure_deletion_claimed ? "true" : "false") << '\n';
+  output << "  fingerprint_mode: " << summary.fingerprint_mode << " (webrtc: "
+         << summary.fingerprint_webrtc_policy << ")\n";
+  output << "  fingerprint_complete_protection_claimed: "
+         << (summary.fingerprint_complete_protection_claimed ? "true" : "false") << '\n';
+  output << "  fingerprint_runtime_enforcement_active: "
+         << (summary.fingerprint_runtime_enforcement_active ? "true" : "false") << '\n';
   output << "  Privacy note: experimental prototype — does not guarantee anonymity.\n";
   output << "  Future runtime enforcement: see docs/cef-enforcement-plan.md\n";
 }

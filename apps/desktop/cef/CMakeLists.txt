@@ -58,6 +58,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_start_page.cpp
     src/cef_proxy_settings.cpp
     src/cef_storage_settings.cpp
+    src/cef_fingerprint_preferences.cpp
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
     ${LTOR_NATIVE_DIR}/src/download_gate.cpp
@@ -84,6 +85,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     LTOR_CEF_PROTOCOL_GATE_WIRED=1
     LTOR_CEF_PROXY_SETTINGS_WIRED=1
     LTOR_CEF_STORAGE_SETTINGS_WIRED=1
+    LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED=1
     LTOR_CEF_ROOT_PATH="${LTOR_CEF_ROOT}"
     LTOR_APP_VERSION="${PROJECT_VERSION}"
   )

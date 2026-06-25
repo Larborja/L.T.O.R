@@ -12,6 +12,7 @@ Current status:
 - no fully functional Chromium browser yet — opt-in first window attempt is local-only
 - no proxy command-line flags are applied yet (scaffold reports intended settings; see `docs/tor-proxy-settings.md`)
 - ephemeral session storage paths are planned but not enforced at runtime (see `docs/storage-isolation.md`)
+- fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
 - no browser storage policy is enforced at runtime yet
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
 
@@ -45,10 +46,13 @@ crates/ltor-native-bridge/src/cef_permission_gate.rs
 crates/ltor-native-bridge/src/cef_protocol_gate.rs
 crates/ltor-native-bridge/src/cef_tor_proxy.rs
 crates/ltor-native-bridge/src/storage_isolation.rs
+crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
+apps/desktop/cef/src/cef_fingerprint_preferences.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
@@ -126,7 +130,7 @@ Compile-time guardrails:
 
 - dedicated subprocess binary and resource copy helpers per platform
 - wire `CefActionGateHookAdapter` into real CEF callbacks
-- Tor SOCKS proxy and storage policy enforcement
+- Tor SOCKS proxy, storage policy, and fingerprint preference enforcement
 - load React UI from `apps/desktop/ui/dist` instead of `about:blank` only
 
 CEF policy enforcement scaffolding (native host):

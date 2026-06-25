@@ -176,7 +176,9 @@ version = "0.1.0"
 dependencies = [
  "ltor-core",
  "ltor-download-policy",
+ "ltor-fingerprint-policy",
  "ltor-navigation-policy",
+ "ltor-security-policy",
  "ltor-session",
  "ltor-storage-policy",
  "ltor-tor",
