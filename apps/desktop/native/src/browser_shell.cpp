@@ -1,6 +1,7 @@
 #include "ltor_desktop/browser_shell.hpp"
 
 #include "ltor_desktop/cef_policy_enforcement.hpp"
+#include "ltor_desktop/cef_hook_interfaces.hpp"
 #include "ltor_desktop/download_bridge.hpp"
 
 #include <cstdlib>
@@ -20,6 +21,7 @@ int BrowserShell::run() {
   print_tor_status_summary();
   print_enforcement_state_summary();
   print_action_gate_summary();
+  print_cef_hook_interface_summary();
   print_cef_policy_enforcement_summary();
 
   if (!is_safe_default_policy(config_)) {
@@ -298,6 +300,10 @@ void BrowserShell::print_action_gate_summary() const {
   if (gate.placeholder_only) {
     std::cout << "Action gate adapter: placeholder only (CEF hooks not active).\n";
   }
+}
+
+void BrowserShell::print_cef_hook_interface_summary() const {
+  ltor_desktop::print_cef_hook_interface_summary(std::cout, config_.action_gate_summary);
 }
 
 void BrowserShell::print_cef_policy_enforcement_summary() const {

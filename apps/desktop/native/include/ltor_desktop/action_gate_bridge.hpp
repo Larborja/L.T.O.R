@@ -10,6 +10,7 @@ struct ActionGateSummary {
   bool policy_failed;
   std::string tor_status;
   bool tor_can_browse;
+  bool session_wipe_in_progress;
   std::string sample_navigation_https_decision;
   std::string sample_navigation_https_reason;
   std::string sample_navigation_file_decision;

@@ -125,7 +125,8 @@ build_with_compiler() {
     "$NATIVE_DIR/src/new_identity_bridge.cpp" \
     "$NATIVE_DIR/src/navigation_bridge.cpp" \
     "$NATIVE_DIR/src/download_bridge.cpp" \
-    "$NATIVE_DIR/src/cef_policy_enforcement.cpp"
+    "$NATIVE_DIR/src/cef_policy_enforcement.cpp" \
+    "$NATIVE_DIR/src/cef_hook_interfaces.cpp"
 }
 
 if command -v cmake >/dev/null 2>&1; then

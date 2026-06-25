@@ -25,6 +25,7 @@ Rust policy crates
   -> ltor-native-bridge JSON summaries (dev/placeholder)
   -> NativeEnforcementStateMachine coordinates policy/Tor/wipe gating (placeholder)
   -> NativeActionGateAdapter exposes stable per-action gate API (placeholder)
+  -> CefActionGateHookAdapter C++ stubs map hook requests to action gate (placeholder)
   -> future Rust/C++ FFI policy bundle
   -> CefPolicyEnforcementPlan (C++ scaffolding)
   -> CefInitialize / CefBrowserProcessHandler / handlers
@@ -164,6 +165,8 @@ Storage wipe verification (`storage_wipe_verification`) exercises session wipe p
 `NativeEnforcementStateMachine` in `ltor-native-bridge` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (navigation, downloads, New Identity, shutdown, policy reload placeholder). It gates browsing before CEF hooks are wired and exports `enforcement_state.json` for the native placeholder shell.
 
 `NativeActionGateAdapter` wraps the state machine with stable request/response structs and exports `action_gate_summary.json` for C++ placeholder inspection. Future CEF hooks should call the adapter rather than duplicating gating logic.
+
+C++ hook interface stubs (`cef_hook_interfaces.hpp` / `cef_hook_interfaces.cpp`) define planned callback boundaries without CEF headers. `CefActionGateHookAdapter` maps hook requests to action gate summary decisions for placeholder startup inspection.
 
 See `docs/security-tests.md` for the expectation matrix.
 

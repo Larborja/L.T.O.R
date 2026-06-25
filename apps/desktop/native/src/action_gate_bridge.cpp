@@ -103,6 +103,9 @@ ActionGateSummary parse_action_gate_json(const std::string& json) {
   if (auto value = extract_json_bool(json, "tor_can_browse")) {
     summary.tor_can_browse = *value;
   }
+  if (auto value = extract_json_bool(json, "session_wipe_in_progress")) {
+    summary.session_wipe_in_progress = *value;
+  }
   if (auto value = extract_json_string(json, "sample_navigation_https_decision")) {
     summary.sample_navigation_https_decision = *value;
   }
@@ -148,6 +151,7 @@ ActionGateSummary default_action_gate_summary() {
       false,
       false,
       "not_configured",
+      false,
       false,
       "defer",
       "startup_not_complete",
