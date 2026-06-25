@@ -37,6 +37,7 @@ ltor-tor -> Tor lifecycle and SOCKS proxy model
 ltor-network-policy -> Tor-only routing policy
 ltor-storage-policy -> ephemeral profile and wipe model
 ltor-fingerprint-policy -> planned fingerprint controls
+ltor-tracker-policy -> planned tracker and content blocking controls
 ltor-session -> browser session lifecycle and New Identity model
 ```
 
@@ -82,6 +83,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-network-policy`: rules for requiring Tor, forbidding clear-net fallback, SOCKS proxy models, and planned DNS/WebRTC leak controls.
 - `ltor-storage-policy`: ephemeral profile policy, storage categories, safe app-root wipe planning, and session wipe interface placeholder.
 - `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen/window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
+- `ltor-tracker-policy`: planned controls for third-party trackers, cookies, ads, analytics, fingerprinting scripts, social widgets, cryptominers, tracking pixels, redirect trackers, and future malware, bounce-tracking, and CNAME-cloaking placeholders.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
 ## Role of Tor Daemon
@@ -257,6 +259,42 @@ Future CEF integration points:
 - map `FingerprintSurface::PermissionsApi` to coarse permission reporting
 - map `FingerprintSurface::BatteryStatus` to API disablement
 - map `FingerprintSurface::NavigatorProperties` to platform, plugin, and related property normalization
+
+## Tracker Blocking Lifecycle
+
+```text
+Load policy: tracker_blocking_enabled = true, tracker_protection_level = standard
+  -> derive built-in blocking rules from ltor-tracker-policy
+  -> block known third-party trackers by default
+  -> block third-party cookies by default
+  -> block known tracking pixels by default
+  -> block cryptominers by default
+  -> keep external filter lists disabled by default
+  -> keep user rules disabled by default
+  -> apply Aggressive rules for ads, analytics, social widgets, and redirect trackers
+  -> apply Strict rules for fingerprinting scripts and future list-based protections
+  -> evaluate requests through placeholder policy logic until CEF interception exists
+  -> run tracker-blocking tests after CEF integration exists
+```
+
+Tracker blocking is policy-only today. The Rust model can produce `default_standard()`, `rules_for_level(level)`, `evaluate_request_placeholder(request)`, `planned_request_controls()`, and `surfaces_requiring_cef_integration()`, but CEF/Chromium does not intercept requests from these values yet.
+
+Current tracker policy model includes:
+
+- `TrackerProtectionLevel`: `Standard`, `Aggressive`, and `Strict`.
+- `TrackerCategory`: third-party trackers, third-party cookies, ads, analytics scripts, fingerprinting scripts, social widgets, cryptominers, malware/phishing lists, tracking pixels, redirect trackers, bounce tracking, and CNAME cloaking.
+- `ContentBlockingRule`, `RuleAction`, `RuleSource`, and `RuleEvaluation` for built-in, external-list, user-rule, and temporary-session rule sources.
+- Privacy-preserving Standard defaults that use common cohort blocking behavior instead of per-user custom defaults.
+- Validation that rejects enabled external filter lists and user rules in the default policy.
+- An explicit disclaimer that blocking reduces tracking but does not guarantee anonymity.
+
+Future CEF integration points:
+
+- map `TrackerIntegrationSurface::NetworkRequestInterception` to CEF request handlers and Chromium network service hooks
+- map `TrackerIntegrationSurface::SubresourceFilter` to subresource blocking and declarative rule application
+- map `TrackerIntegrationSurface::CookieBlocking` to third-party cookie controls
+- map `TrackerIntegrationSurface::RedirectChainInspection` to redirect-tracker mitigation
+- map `TrackerIntegrationSurface::DnsCnameInspection` to future CNAME-cloaking detection
 
 ## CEF SDK Layout
 

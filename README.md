@@ -12,8 +12,9 @@ Implemented now:
 - Native C++ desktop shell placeholder with an application entry point, config object, and browser shell lifecycle abstraction.
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
-- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, and session lifecycle placeholders.
+- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, tracker policy, and session lifecycle placeholders.
 - Fingerprint policy model with Standard, Safer, and Safest protection levels and per-surface planned controls.
+- Tracker-blocking policy model with Standard, Aggressive, and Strict protection levels and built-in content-blocking rules.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -23,7 +24,7 @@ Still placeholder:
 - Real navigation and page rendering.
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
-- Tracker blocking.
+- CEF/Chromium request interception for tracker blocking.
 - Real CEF storage integration and filesystem deletion.
 - CEF/Chromium enforcement of fingerprint controls.
 - Automated leak tests.
@@ -42,6 +43,7 @@ crates/
   ltor-network-policy/
   ltor-storage-policy/
   ltor-fingerprint-policy/
+  ltor-tracker-policy/
   ltor-session/
 configs/
   browser/default-policy.json
@@ -131,6 +133,28 @@ Default Standard policy is privacy-preserving:
 The policy aims to keep users in a common cohort instead of exposing bespoke settings that could themselves become identifiers. Fingerprint resistance reduces risk but does not guarantee anonymity.
 
 `planned_controls()`, `controls_for_level(level)`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real Chromium flag and API enforcement remains placeholder work.
+
+## Tracker Blocking Policy Placeholder
+
+`crates/ltor-tracker-policy` models tracker and content blocking without intercepting CEF requests yet:
+
+- protection levels: `Standard`, `Aggressive`, and `Strict`
+- categories: third-party trackers, third-party cookies, ads, analytics scripts, fingerprinting scripts, social widgets, cryptominers, tracking pixels, redirect trackers, and future malware/phishing, bounce-tracking, and CNAME-cloaking placeholders
+- rule sources: built-in rules, external filter lists, user rules, and temporary session rules
+
+Default Standard policy is privacy-preserving but site-tolerant:
+
+- tracker blocking enabled
+- known third-party trackers blocked
+- third-party cookies blocked
+- tracking pixels blocked
+- cryptominers blocked
+- external filter lists disabled
+- user rules disabled
+
+Aggressive additionally blocks more ads, analytics scripts, social widgets, and redirect trackers. Strict blocks more aggressively and may break more sites. The policy aims to use common cohort blocking behavior instead of per-user custom defaults. Tracker blocking reduces tracking but does not guarantee anonymity.
+
+`default_standard()`, `rules_for_level(level)`, `evaluate_request_placeholder(request)`, `planned_request_controls()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real request interception remains placeholder work.
 
 ## Future CEF SDK Integration
 

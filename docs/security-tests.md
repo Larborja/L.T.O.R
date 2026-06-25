@@ -183,6 +183,42 @@ Planned checks:
 - Compare repeated sessions for unwanted stable identifiers.
 - Document any remaining high-entropy surfaces rather than hiding them.
 
+## Tracker Blocking
+
+Goal: verify tracker and content-blocking policy behavior after CEF request interception exists.
+
+Implemented now in `ltor-tracker-policy`:
+
+- Policy model for `Standard`, `Aggressive`, and `Strict` protection levels.
+- Built-in rule modeling for third-party trackers, third-party cookies, tracking pixels, cryptominers, ads, analytics scripts, social widgets, redirect trackers, and fingerprinting scripts.
+- Future placeholders for malware/phishing lists, bounce tracking, and CNAME cloaking at Strict level.
+- Rule source placeholders for built-in rules, external filter lists, user rules, and temporary session rules.
+- `evaluate_request_placeholder()` for model-only request evaluation without real network blocking.
+- Unit tests for default-enabled blocking, Standard category coverage, level ordering, disabled external lists, disabled user rules, and the no-guaranteed-anonymity disclaimer.
+
+Still placeholder:
+
+- Real CEF/Chromium request interception and subresource filtering.
+- Downloading or vendoring third-party filter lists.
+- Live redirect-chain and DNS CNAME inspection.
+- Automated browser tests against real tracker pages.
+
+Planned checks:
+
+- Third-party trackers: confirm third-party script and XHR requests to known tracker hosts are blocked at Standard.
+- Third-party cookies: confirm third-party cookie writes are blocked by default.
+- Tracking pixels: confirm one-pixel and beacon image requests are blocked at Standard.
+- Cryptominers: confirm known in-browser mining scripts are blocked at Standard.
+- Ads: confirm additional ad resources are blocked at Aggressive and remain allowed at Standard where policy permits site compatibility.
+- Analytics scripts: confirm common third-party analytics scripts are blocked at Aggressive.
+- Social widgets: confirm third-party social embeds are blocked at Aggressive.
+- Redirect trackers: confirm known redirect-hop tracking URLs are blocked at Aggressive.
+- Fingerprinting scripts: confirm additional fingerprinting-oriented scripts are blocked at Strict.
+- Filter-list behavior: confirm external filter lists stay disabled by default and require explicit future opt-in.
+- User rules: confirm custom user rules stay disabled by default to avoid uniquely identifying blocking behavior.
+- Protection levels: confirm Aggressive and Strict never relax blocking below Standard for modeled categories.
+- Documentation: confirm the policy and docs state clearly that blocking reduces tracking but does not guarantee anonymity.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.
