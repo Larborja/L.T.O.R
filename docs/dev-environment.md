@@ -170,8 +170,10 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 |--------|----------------|----------------|
 | `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
 | `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace`; optional Clippy with `LTOR_CLIPPY_CHECK=1` | cargo, rustfmt (from `rust-toolchain.toml`) |
-| `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, runtime scaffold summary | CMake **or** C++ compiler |
+| `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
+| `scripts/run-local-demo.sh` | local prototype runner (`--all`, `--native`, `--ui`, `--check-only`) | see `docs/local-demo.md` |
+| `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |
 
 Scripts:
 
@@ -195,6 +197,24 @@ Run individual checks:
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
 ```
+
+### Local prototype demo
+
+Run the visible status dashboards without CEF, Tor, a backend, or a database:
+
+```sh
+./scripts/run-local-demo.sh --check-only
+./scripts/run-local-demo.sh --all
+```
+
+| Mode | What it does |
+|------|----------------|
+| `--check-only` | `check-ui.sh` + `check-native-placeholder.sh` (CI-safe) |
+| `--native` | Print native placeholder dashboard excerpt |
+| `--ui` | Build UI and start Vite on `http://127.0.0.1:5173` |
+| `--all` | Native excerpt, then UI dev server (default) |
+
+See `docs/local-demo.md`, `docs/visible-prototype.md`, and `docs/prototype-roadmap.md`.
 
 Make scripts executable if needed:
 
@@ -381,7 +401,14 @@ cargo run -p ltor-native-bridge --bin ltor-start-page-summary
 
 The native shell and React UI placeholder read `start_page_summary.json` and related static snapshots to render locked browsing, Tor status, policy defaults, action gate samples, and readiness checklist panels. See `docs/visible-prototype.md`.
 
-Optional visible demo (no CEF/Tor/network):
+Local prototype runner (no CEF/Tor/backend):
+
+```sh
+./scripts/run-local-demo.sh --check-only
+./scripts/run-local-demo.sh --all
+```
+
+Lower-level native excerpt only:
 
 ```sh
 ./scripts/run-visible-shell-demo.sh

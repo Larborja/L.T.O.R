@@ -91,12 +91,17 @@ docs/
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
+  local-demo.md
+  prototype-roadmap.md
+  releases.md
   visible-prototype.md
 scripts/
   check-ui.sh
   check-rust.sh
   check-native-placeholder.sh
   run-visible-shell-demo.sh
+  run-local-demo.sh
+  lib/demo-common.sh
   check-all.sh
 tests/
 ```
@@ -112,6 +117,15 @@ chmod +x scripts/*.sh   # first time only
 ./scripts/check-all.sh
 ```
 
+**Run the visible prototype locally** (no CEF, Tor, backend, or database):
+
+```sh
+./scripts/run-local-demo.sh --check-only   # verify prerequisites
+./scripts/run-local-demo.sh --all          # native dashboard + React UI dev server
+```
+
+See `docs/local-demo.md` for modes (`--native`, `--ui`, `--check-only`) and what is real vs placeholder.
+
 Individual checks:
 
 ```sh
@@ -119,9 +133,10 @@ Individual checks:
 ./scripts/check-rust.sh                # cargo required (uses rust-toolchain.toml)
 ./scripts/check-native-placeholder.sh  # CMake or C++ compiler required
 ./scripts/run-visible-shell-demo.sh    # optional: prints native status dashboard
+./scripts/run-local-demo.sh            # optional: local prototype runner (see docs/local-demo.md)
 ```
 
-The React UI and native placeholder shell both expose a **prototype status dashboard** (Tor lifecycle, runtime planning, browsing lock, policy defaults, action gate samples, CEF runtime inactive, readiness checklist). See `docs/visible-prototype.md`.
+The React UI and native placeholder shell both expose a **prototype status dashboard** (Tor lifecycle, runtime planning, browsing lock, policy defaults, action gate samples, CEF runtime inactive, readiness checklist). See `docs/visible-prototype.md` and `docs/local-demo.md`.
 
 Scripts do not install system packages, do not require CEF, and do not require Tor. A healthy full checkout should pass all three checks when Rust, Node.js, and CMake (or a C++ compiler) are installed.
 
@@ -477,7 +492,8 @@ Manual equivalents:
 ./scripts/check-ui.sh
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
-./scripts/run-visible-shell-demo.sh   # optional native dashboard demo
+./scripts/run-local-demo.sh --check-only   # optional demo prerequisites
+./scripts/run-local-demo.sh --all          # optional full local prototype
 ```
 
 Or run commands directly:

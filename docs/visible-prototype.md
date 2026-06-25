@@ -2,6 +2,8 @@
 
 L.T.O.R includes a **prototype status dashboard** in both the native placeholder shell and the React UI chrome. It explains what is wired, what is pending, and what is blocked — without requiring CEF, Tor, or network access.
 
+**Start here:** `docs/local-demo.md` — run `./scripts/run-local-demo.sh --all` for the full local experience.
+
 ## Native shell dashboard
 
 The native placeholder prints a concise dashboard at startup:
@@ -20,11 +22,11 @@ Navigation gating (sample decisions)
 Run locally:
 
 ```sh
+./scripts/run-local-demo.sh --native
+# or lower-level:
 ./scripts/check-native-placeholder.sh
 ./scripts/run-visible-shell-demo.sh
 ```
-
-`run-visible-shell-demo.sh` is optional, CI-safe, and does not require CEF or Tor.
 
 ## React UI dashboard
 
@@ -40,6 +42,12 @@ Run locally:
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones
+
+Run locally:
+
+```sh
+./scripts/run-local-demo.sh --ui
+```
 
 TypeScript snapshots live beside the UI:
 
@@ -66,7 +74,7 @@ It does not claim untraceability or guaranteed anonymous protection.
 
 ## Roadmap milestones
 
-The UI roadmap panel tracks high-level gates:
+The UI roadmap panel and `docs/prototype-roadmap.md` track high-level gates:
 
 | Milestone | Meaning |
 |-----------|---------|
@@ -77,6 +85,9 @@ The UI roadmap panel tracks high-level gates:
 
 ## Related docs
 
+- `docs/local-demo.md` — local developer runner and demo commands
+- `docs/prototype-roadmap.md` — honest milestone checklist
+- `docs/releases.md` — future GitHub Releases plan
 - `docs/tor-runtime.md` — Tor runtime planning scaffold
 - `docs/security-tests.md` — validation scripts and opt-in fixtures
 - `docs/cef-enforcement-plan.md` — future CEF hook wiring
