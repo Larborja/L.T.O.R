@@ -38,6 +38,9 @@ crates/ltor-native-bridge/src/cef_navigation_gate.rs
 crates/ltor-native-bridge/src/cef_download_gate.rs
 crates/ltor-native-bridge/src/cef_permission_gate.rs
 crates/ltor-native-bridge/src/cef_protocol_gate.rs
+crates/ltor-native-bridge/src/cef_tor_proxy.rs
+apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
+apps/desktop/cef/src/cef_proxy_settings.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
 apps/desktop/native/include/ltor_desktop/permission_gate.hpp
@@ -94,6 +97,11 @@ if ! grep -q "LTOR_CEF_PROTOCOL_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.t
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_PROXY_SETTINGS_WIRED" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing proxy settings wiring define." >&2
+  exit 1
+fi
+
 if ! grep -q "LTOR_CEF_LINK_LIBCEF" "$ROOT/CMakeLists.txt"; then
   echo "error: root CMakeLists.txt missing LTOR_CEF_LINK_LIBCEF option." >&2
   exit 1
@@ -136,6 +144,21 @@ fi
 
 if ! grep -q "ltor-cef-protocol-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
   echo "error: missing ltor-cef-protocol-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor-cef-proxy-demo" "$ROOT/crates/ltor-native-bridge/Cargo.toml"; then
+  echo "error: missing ltor-cef-proxy-demo binary." >&2
+  exit 1
+fi
+
+if ! grep -q "clearnet_fallback_allowed" "$ROOT/crates/ltor-native-bridge/src/cef_tor_proxy.rs"; then
+  echo "error: CEF Tor proxy scaffold missing clearnet_fallback_allowed field." >&2
+  exit 1
+fi
+
+if ! grep -q "proxy_mode" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp"; then
+  echo "error: CEF proxy settings header missing proxy_mode." >&2
   exit 1
 fi
 
@@ -203,6 +226,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  ./scripts/run-local-cef-demo.sh --download-check    # CI-safe download gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --permission-check  # CI-safe permission gate dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --protocol-check      # CI-safe protocol gate dry-run"
+  echo "  ./scripts/run-local-cef-demo.sh --proxy-check         # CI-safe Tor proxy settings dry-run"
   echo "  ./scripts/run-local-cef-demo.sh --prepare-start-page  # CI-safe HTML generation"
   echo "  ./scripts/run-local-cef-demo.sh --start-page         # generated static start page"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"
@@ -265,7 +289,9 @@ for pattern in \
   "does not guarantee anonymity" \
   "action_gate_before_start_page: true" \
   "start_page_source:" \
-  "start_page_load_mode:"
+  "start_page_load_mode:" \
+  "proxy_mode: tor_socks_planned" \
+  "clearnet_fallback_allowed: false"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2

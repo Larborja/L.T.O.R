@@ -193,6 +193,17 @@ cargo run -p ltor-native-bridge --bin ltor-cef-protocol-demo
 
 C++ `ProtocolGate::on_before_external_protocol_placeholder()` mirrors the same policy path for local `ltor-cef-runtime` builds (`LTOR_CEF_PROTOCOL_GATE_WIRED`). External application handlers are not launched.
 
+### CEF Tor proxy settings dry-run (CI-safe)
+
+Rust `CefTorProxyAdapter` (`crates/ltor-native-bridge/src/cef_tor_proxy.rs`) reports intended Chromium SOCKS proxy settings without CEF headers:
+
+```sh
+./scripts/run-local-cef-demo.sh --proxy-check
+cargo run -p ltor-native-bridge --bin ltor-cef-proxy-demo
+```
+
+C++ `build_tor_proxy_settings_summary()` mirrors the same fields for local `ltor-cef-runtime` builds (`LTOR_CEF_PROXY_SETTINGS_WIRED`). Proxy command-line flags are not applied until `CefInitialize` wiring exists. See `docs/tor-proxy-settings.md`.
+
 Optional path checks:
 
 ```sh

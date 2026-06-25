@@ -56,6 +56,10 @@ name = "ltor-cef-protocol-demo"
 path = "src/bin/cef_protocol_demo.rs"
 
 [[bin]]
+name = "ltor-cef-proxy-demo"
+path = "src/bin/cef_proxy_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 

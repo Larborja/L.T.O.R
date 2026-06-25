@@ -26,6 +26,9 @@
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
 #include "ltor_desktop/protocol_gate.hpp"
 #endif
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+#include "ltor_cef/cef_proxy_settings.hpp"
+#endif
 
 namespace ltor_cef {
 
@@ -112,6 +115,9 @@ CefBrowserRuntimeConfig default_runtime_config() {
   config.tor_can_browse = false;
   config.tor_required = true;
   config.session_wipe_in_progress = false;
+  config.socks_host = "127.0.0.1";
+  config.socks_port = 9050;
+  config.tor_readiness_state = "not_configured";
   resolve_runtime_paths(config);
   return config;
 }
@@ -209,6 +215,17 @@ int CefBrowserRuntime::run(int argc, char** argv) {
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
   ltor_desktop::print_sample_protocol_gate_decisions(std::cout, protocol_gate_summary);
+#endif
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+  const CefTorProxyBuildInput proxy_input{
+      config_.socks_host,
+      config_.socks_port,
+      "default",
+      config_.tor_readiness_state,
+      config_.tor_can_browse,
+  };
+  const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
+  print_tor_proxy_settings_report(std::cout, proxy_summary);
 #endif
 
   if (!load_start_page_placeholder()) {
@@ -370,6 +387,7 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefPermissionHandler)\n";
   std::cout << "  - before_external_protocol -> ProtocolGate::on_before_external_protocol_placeholder "
                "(future CefRequestHandler::OnProtocolExecution)\n";
+  std::cout << "  - proxy_settings -> CefTorProxySettings (future CefInitialize proxy flags)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   hook_interface_connected_placeholder_ = true;
   return true;
@@ -450,6 +468,25 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
                                          ? "pending"
                                          : config_.start_page_gate_decision.c_str();
   summary.runtime_privacy_enforcement = "not_complete";
+#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+  const CefTorProxyBuildInput proxy_input{
+      config_.socks_host,
+      config_.socks_port,
+      "default",
+      config_.tor_readiness_state,
+      config_.tor_can_browse,
+  };
+  const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
+  summary.proxy_mode = cef_tor_proxy_mode_label(proxy_summary.proxy_mode);
+  summary.proxy_reason_code = proxy_summary.reason_code;
+  summary.proxy_socks_endpoint = proxy_summary.socks_endpoint;
+  summary.proxy_clearnet_fallback_allowed = proxy_summary.clearnet_fallback_allowed;
+#else
+  summary.proxy_mode = "tor_socks_planned";
+  summary.proxy_reason_code = "proxy_not_configured";
+  summary.proxy_socks_endpoint = "127.0.0.1:9050";
+  summary.proxy_clearnet_fallback_allowed = false;
+#endif
   summary.start_page_gate = evaluate_action_gate_before_navigation(
       config_.resolved_start_page_target.empty() ? config_.start_page_url
                                                  : config_.resolved_start_page_target);
@@ -512,6 +549,11 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  tor_required: " << (config_.tor_required ? "true" : "false") << '\n';
   output << "  tor_can_browse (placeholder): "
          << (config_.tor_can_browse ? "true" : "false") << '\n';
+  output << "  proxy_mode: " << summary.proxy_mode << " (" << summary.proxy_reason_code
+         << ")\n";
+  output << "  proxy_socks_endpoint: " << summary.proxy_socks_endpoint << '\n';
+  output << "  clearnet_fallback_allowed: "
+         << (summary.proxy_clearnet_fallback_allowed ? "true" : "false") << '\n';
   output << "  Privacy note: experimental prototype — does not guarantee anonymity.\n";
   output << "  Future runtime enforcement: see docs/cef-enforcement-plan.md\n";
 }

@@ -36,6 +36,7 @@ What you can run and inspect today:
 | CEF download gate (CI-safe) | `./scripts/run-local-cef-demo.sh --download-check` | OnBeforeDownload placeholder decisions via `CefDownloadGateAdapter` |
 | CEF permission gate (CI-safe) | `./scripts/run-local-cef-demo.sh --permission-check` | Permission/popup placeholder decisions via `CefPermissionGateAdapter` |
 | CEF protocol gate (CI-safe) | `./scripts/run-local-cef-demo.sh --protocol-check` | External protocol placeholder decisions via `CefProtocolGateAdapter` |
+| CEF Tor proxy settings (CI-safe) | `./scripts/run-local-cef-demo.sh --proxy-check` | Intended SOCKS proxy settings via `CefTorProxyAdapter` |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
@@ -60,6 +61,7 @@ See `docs/local-demo.md` for run instructions.
 - [x] Connect CEF OnBeforeBrowse placeholder to navigation gate / action gate decisions (CI-safe dry-run)
 - [x] Connect CEF OnBeforeDownload placeholder to download gate / action gate decisions (CI-safe dry-run)
 - [x] Connect CEF permission/popup and external protocol placeholders to blocking gates (CI-safe dry-run)
+- [x] CEF Tor SOCKS proxy settings scaffold with no-clearnet-fallback defaults (CI-safe dry-run)
 - [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI

@@ -1,0 +1,76 @@
+# CEF Tor proxy settings (scaffold)
+
+This document describes the **CI-safe Tor SOCKS proxy settings scaffold** for future local CEF/Chromium builds. It does not apply live proxy flags, spawn Tor, or require the CEF SDK in normal CI.
+
+## Goals
+
+- Make intended Chromium/CEF proxy settings explicit and testable
+- Default to loopback Tor SOCKS (`127.0.0.1:9050`)
+- Keep `clearnet_fallback_allowed: false` at all times in this scaffold
+- Keep external navigation and downloads gated by action-gate placeholders
+- Do **not** claim full Tor routing until runtime leak validation exists
+
+## Proxy mode lifecycle
+
+| Mode | Meaning |
+|------|---------|
+| `disabled` | Proxy wiring explicitly off (reserved) |
+| `tor_socks_planned` | Default — SOCKS endpoint planned, Tor readiness not configured |
+| `tor_socks_configured` | Binary or runtime env present, Tor not ready for browsing |
+| `tor_socks_ready` | Tor readiness reports ready; proxy flags still placeholder-only |
+| `unavailable` | Readiness resolver reports unavailable |
+
+Reason codes include `proxy_not_configured`, `tor_proxy_not_ready`, and `tor_socks_endpoint_ready`.
+
+## Rust model
+
+`CefTorProxyAdapter` in `crates/ltor-native-bridge/src/cef_tor_proxy.rs` builds:
+
+- SOCKS host/port/endpoint (from Tor runtime env or project defaults)
+- `dns_over_socks: true` (remote DNS intent)
+- empty `proxy_bypass_list` by default
+- intended Chromium flags (not applied yet):
+  - `--proxy-server=socks5://127.0.0.1:9050`
+  - `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost`
+
+Dry-run report:
+
+```bash
+./scripts/run-local-cef-demo.sh --proxy-check
+cargo run -p ltor-native-bridge --bin ltor-cef-proxy-demo
+```
+
+## C++ local CEF scaffold
+
+`apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp` mirrors the Rust summary for local `ltor-cef-runtime` builds when `LTOR_CEF_PROXY_SETTINGS_WIRED=1`.
+
+`CefBrowserRuntime` prints proxy fields in its config summary. Proxy command-line flags are **not** passed to `CefInitialize` yet.
+
+## No clearnet fallback
+
+- `clearnet_fallback_allowed` is always `false` in the scaffold
+- `external_browsing_allowed` is always `false` in the proxy summary
+- `browsing_locked` remains `true` in the proxy summary even when Tor readiness is ready
+- Navigation/download gates still defer or block external actions until runtime enforcement exists
+
+## Integration reporting
+
+`RuntimeIntegrationSummary` includes:
+
+- `cef_proxy_settings_available`
+- `cef_proxy_mode`
+- `cef_proxy_reason_code`
+- `cef_proxy_socks_endpoint`
+- `cef_proxy_clearnet_fallback_allowed`
+
+See `docs/runtime-integration.md` and `./scripts/run-local-runtime-integration.sh --check-only`.
+
+## Related docs
+
+- `docs/tor-runtime.md` — Tor process planning and SOCKS defaults
+- `docs/cef-local-build.md` — local CEF SDK setup
+- `docs/cef-enforcement-plan.md` — future runtime enforcement hooks
+
+## Privacy note
+
+This scaffold plans proxy settings only. It does **not** guarantee anonymity against all adversaries and is not a substitute for runtime leak validation.

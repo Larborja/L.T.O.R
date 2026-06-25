@@ -48,6 +48,7 @@ Run locally:
 - CEF download gate sample (`cef_download_sample`: defer / `tor_not_ready` by default; auto-open and metadata persistence disabled)
 - CEF permission gate sample (`cef_permission_sample`: block / `sensitive_permission_blocked` by default)
 - CEF protocol gate sample (`cef_protocol_sample`: block / `external_protocol_blocked` by default)
+- CEF Tor proxy settings (`cef_proxy_mode`: `tor_socks_planned` by default; `cef_proxy_clearnet_fallback_allowed: false`)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones

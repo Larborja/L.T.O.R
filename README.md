@@ -43,6 +43,7 @@ Implemented now:
 - CEF download action-gate adapter (`CefDownloadGateAdapter`) for future OnBeforeDownload callbacks (CI-safe dry-run; no CEF headers in normal builds).
 - CEF permission/popup action-gate adapter (`CefPermissionGateAdapter`) for future permission and new-window callbacks (CI-safe dry-run; sensitive permissions blocked by default).
 - CEF external protocol action-gate adapter (`CefProtocolGateAdapter`) for future OnProtocolExecution callbacks (CI-safe dry-run; external handlers blocked by default).
+- CEF Tor SOCKS proxy settings scaffold (`CefTorProxyAdapter`) for future Chromium proxy flags (CI-safe dry-run; clearnet fallback disabled by default).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
@@ -181,6 +182,7 @@ export LTOR_TOR_STATUS_PATH=build/local-tor-demo/tor_status_ready.json
 ./scripts/run-local-cef-demo.sh --download-check     # CI-safe CEF download gate dry-run
 ./scripts/run-local-cef-demo.sh --permission-check   # CI-safe CEF permission gate dry-run
 ./scripts/run-local-cef-demo.sh --protocol-check     # CI-safe CEF protocol gate dry-run
+./scripts/run-local-cef-demo.sh --proxy-check        # CI-safe CEF Tor proxy settings dry-run
 ./scripts/run-local-cef-demo.sh --prepare-start-page   # CI-safe Tor-gated HTML
 ./scripts/run-local-cef-demo.sh --start-page           # generated static start page + run
 ./scripts/run-local-cef-demo.sh --run    # after SDK install — see docs/cef-local-build.md

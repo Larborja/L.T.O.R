@@ -19,7 +19,7 @@ LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--run|--attempt-window|--help]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -29,6 +29,7 @@ Modes:
   --download-check      Print CEF download action-gate dry-run report (CI-safe)
   --permission-check    Print CEF permission/popup action-gate dry-run report (CI-safe)
   --protocol-check      Print CEF external protocol action-gate dry-run report (CI-safe)
+  --proxy-check         Print CEF Tor proxy settings dry-run report (CI-safe)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
@@ -51,7 +52,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -242,6 +243,52 @@ run_protocol_check() {
   echo "OK: CEF external protocol action-gate dry-run completed."
 }
 
+run_proxy_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: proxy-check (CI-safe dry-run)"
+  echo
+
+  if ! "$ROOT/scripts/check-cef-runtime-scaffold.sh"; then
+    exit 1
+  fi
+
+  echo
+  echo "==> CEF Tor proxy settings report"
+  report="$(ltor_run_cef_proxy_settings_report "$ROOT")"
+  printf '%s\n' "$report"
+
+  for pattern in \
+    "CEF Tor proxy settings report" \
+    "does not guarantee anonymity" \
+    "proxy_mode: tor_socks_planned" \
+    "reason_code: proxy_not_configured" \
+    "clearnet_fallback_allowed: false" \
+    "socks_host: 127.0.0.1" \
+    "socks_port: 9050" \
+    "proxy_bypass_list: (empty)" \
+    "dns_over_socks: true" \
+    "browsing_locked: true" \
+    "external_browsing_allowed: false" \
+    "intended_proxy_server_flag: --proxy-server=socks5://127.0.0.1:9050" \
+    "intended_proxy_enforcement: placeholder_only"
+  do
+    if ! printf '%s' "$report" | grep -q "$pattern"; then
+      echo "error: proxy report missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if printf '%s' "$report" | grep -qi "untraceable"; then
+    echo "error: proxy report must not claim untraceability." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: CEF Tor proxy settings dry-run completed."
+}
+
 run_check_only() {
   ltor_print_local_cef_demo_intro
   echo
@@ -407,6 +454,9 @@ case "$MODE" in
     ;;
   --protocol-check)
     run_protocol_check
+    ;;
+  --proxy-check)
+    run_proxy_check
     ;;
   --prepare-start-page)
     prepare_start_page

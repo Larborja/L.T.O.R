@@ -4,6 +4,7 @@ mod cef_navigation_gate;
 mod cef_permission_gate;
 mod cef_protocol_gate;
 mod cef_start_page;
+mod cef_tor_proxy;
 mod download;
 mod enforcement_state;
 mod navigation;
@@ -52,6 +53,10 @@ pub use cef_start_page::{
     is_local_ui_dev_server_url, is_ltor_local_start_page_url, path_to_file_url,
     render_locked_start_page_html, CefStartPageLoadMode, CefStartPagePlan, CefStartPageSource,
     DEFAULT_CEF_GENERATED_START_PAGE_RELATIVE_PATH,
+};
+pub use cef_tor_proxy::{
+    CefTorProxyAdapter, CefTorProxyMode, CefTorProxySettings, CefTorProxySummary,
+    DEFAULT_CEF_TOR_PROXY_SUMMARY_RELATIVE_PATH,
 };
 pub use download::{
     NativeDownloadBridge, NativeDownloadDecisionSummary, NativeDownloadFfiPlaceholder,
