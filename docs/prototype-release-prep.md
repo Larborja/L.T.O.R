@@ -190,6 +190,7 @@ Planned work after this documentation milestone:
 - `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder (future `.app` / DMG work)
 - `docs/open-source-governance.md` — contribution, conduct, and security disclosure governance
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold consolidation checklist
+- `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 
 ## Checker
 

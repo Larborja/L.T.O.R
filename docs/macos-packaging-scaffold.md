@@ -176,6 +176,7 @@ Planned on separate branches (not this scaffold):
 - `apps/desktop/cef/README.md` — local CEF optional setup
 - `docs/open-source-governance.md` — contribution and vendoring boundaries
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
+- `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 
 ## Checker
 

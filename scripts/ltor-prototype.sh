@@ -28,6 +28,9 @@ Commands:
   package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
   governance, --governance  Validate open-source governance docs (CI-safe)
   alpha-hardening, --alpha-hardening  Validate alpha hardening checklist (CI-safe)
+  local-alpha-check, --local-alpha-check  Validate local alpha runtime validation docs (CI-safe)
+  local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
+  local-alpha-detect, --local-alpha-detect  Detect local CEF SDK and Tor presence (informational)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -79,6 +82,15 @@ normalize_command() {
       ;;
     alpha-hardening | --alpha-hardening)
       printf '%s\n' alpha-hardening
+      ;;
+    local-alpha-check | --local-alpha-check)
+      printf '%s\n' local-alpha-check
+      ;;
+    local-alpha-plan | --local-alpha-plan)
+      printf '%s\n' local-alpha-plan
+      ;;
+    local-alpha-detect | --local-alpha-detect)
+      printf '%s\n' local-alpha-detect
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -148,6 +160,7 @@ run_check() {
   run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
   run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
+  run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -200,6 +213,15 @@ case "$COMMAND" in
     ;;
   alpha-hardening)
     exec "$ROOT/scripts/check-alpha-hardening-checklist.sh"
+    ;;
+  local-alpha-check)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
+    ;;
+  local-alpha-plan)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --manual-plan
+    ;;
+  local-alpha-detect)
+    exec "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --detect
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary
