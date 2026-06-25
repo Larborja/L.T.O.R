@@ -266,15 +266,36 @@ Minimum validation without Rust or CMake:
 ./scripts/check-ui.sh
 ```
 
-## Optional: CEF SDK Path (future integration)
+## Optional: CEF SDK Path (local-only, future integration)
 
-CEF binaries must **not** be committed to this repository.
+CEF binaries must **not** be committed to this repository. CI and `check-all.sh` do **not** require the CEF SDK.
+
+Suggested local unpack location:
+
+```text
+third_party_local/cef/cef_binary_VERSION_linux64/
+```
+
+Full instructions: `docs/cef-local-build.md`
+
+Optional verification (never downloads; not part of CI):
+
+```sh
+./scripts/check-cef-local.sh
+```
 
 When you have a local CEF binary distribution:
 
 ```sh
 cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
 cmake --build build
+```
+
+Or point at the repo-local convention:
+
+```sh
+cmake -S . -B build \
+  -DLTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_linux64"
 ```
 
 Expected layout:
@@ -288,7 +309,7 @@ Expected layout:
   cmake/
 ```
 
-Current builds remain placeholders even when `LTOR_CEF_ROOT` is set. See `docs/cef-enforcement-plan.md`.
+Current builds remain placeholders even when `LTOR_CEF_ROOT` is set — no `CefInitialize`, no real browser window. See `docs/cef-enforcement-plan.md` and `docs/cef-local-build.md`.
 
 ## Optional: Tor Binary Path (future integration)
 

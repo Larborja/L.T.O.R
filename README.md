@@ -34,6 +34,7 @@ Implemented now:
 - Storage wipe verification harness for session wipe planning and scoped temporary test cleanup.
 - Native enforcement state machine coordinating policy/Tor/wipe gating before CEF hooks are active.
 - Native shell runtime scaffold centralizing startup sequencing, bridge summaries, and future CEF/Tor wiring points.
+- Local CEF SDK build documentation and `third_party_local/cef/` convention (SDK not vendored; optional local path only).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
@@ -84,6 +85,7 @@ rust-toolchain.toml
 rustfmt.toml
 docs/
   cef-enforcement-plan.md
+  cef-local-build.md
   dev-environment.md
 scripts/
   check-ui.sh
@@ -375,19 +377,27 @@ Native C++ scaffolding in `cef_policy_enforcement.hpp` / `cef_policy_enforcement
 
 ## Future CEF SDK Integration
 
-CEF binaries are not vendored in this repository. Download the Linux CEF binary distribution manually and keep it outside Git, for example:
+CEF binaries are **not vendored** in this repository. CI does **not** require the CEF SDK. The native placeholder builds and runs without it.
+
+For **local-only** preparation, download a Linux CEF standard binary distribution on your machine and unpack it under:
 
 ```text
-/opt/cef_binary_*/
+third_party_local/cef/
 ```
 
-Then configure CMake with:
+See `docs/cef-local-build.md` for the full setup path, CMake variable `LTOR_CEF_ROOT`, and optional verification:
+
+```sh
+./scripts/check-cef-local.sh   # optional; not part of CI or check-all.sh
+```
+
+Configure CMake when a local SDK is present:
 
 ```sh
 cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
 ```
 
-If `LTOR_CEF_ROOT` is missing or invalid, the placeholder shell still builds. Real CEF wiring will later link the CEF libraries, copy runtime resources, initialize CEF, create a browser view, and load the React UI.
+If `LTOR_CEF_ROOT` is missing or invalid, the placeholder shell still builds. Real CEF wiring (linking libcef, `CefInitialize`, browser window, policy handler registration) remains future work. Current builds do not activate CEF runtime even when the SDK path is set.
 
 ## v0.1 Roadmap
 

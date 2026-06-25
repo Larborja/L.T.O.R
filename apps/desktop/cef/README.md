@@ -4,12 +4,18 @@ Placeholder for Chromium Embedded Framework integration.
 
 Current status:
 
-- no CEF SDK is vendored
-- `LTOR_CEF_ROOT` can point CMake at a user-provided CEF SDK
+- no CEF SDK is vendored in Git
+- suggested local unpack path: `third_party_local/cef/` (gitignored)
+- `LTOR_CEF_ROOT` can point CMake at a developer-provided CEF SDK (local only)
+- CI does not require CEF; placeholder builds work without it
 - no Chromium browser window is created
 - no proxy settings are applied
 - no browser storage policy is enforced
 - CEF policy enforcement plan scaffolding exists in the native host but **enforcement is not active**
+
+**Local setup:** see `docs/cef-local-build.md`
+
+**Optional check:** `./scripts/check-cef-local.sh` (does not download; not part of CI)
 
 CEF policy enforcement scaffolding:
 
@@ -21,7 +27,7 @@ CEF policy enforcement scaffolding:
 Expected local SDK placement:
 
 ```text
-/path/to/cef_binary/
+third_party_local/cef/cef_binary_VERSION_linux64/
   include/
   libcef_dll/
   Resources/
@@ -43,5 +49,6 @@ Future work in this directory should add:
 - command-line switches and request context configuration from the enforcement plan
 - `CefRequestHandler`, `CefDownloadHandler`, and permission handler registration
 - proxy enforcement tied to Tor readiness
+- wiring `CefActionGateHookAdapter` into real CEF callbacks
 
 See `docs/cef-enforcement-plan.md` for the policy-to-hook mapping.

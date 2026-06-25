@@ -21,6 +21,17 @@ Runtime scaffold:
 - startup report states `cef_runtime_active: false` and that L.T.O.R is not fully enforcing browser privacy yet
 - launch modes are documentation/runtime-state values only (`placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`)
 
+## Transition path toward CEF
+
+| Stage | What exists | CEF SDK required? |
+|-------|-------------|-------------------|
+| **Today — placeholder shell** | Policy bridges, runtime scaffold, hook stubs, action gate adapter | No |
+| **Local SDK detection** | `LTOR_CEF_ROOT` / `third_party_local/cef/`; CMake sets `LTOR_CEF_SDK_CONFIGURED` | Optional (local only) |
+| **Future — basic browser window** | `CefInitialize`, resources copy, minimal browser view, React UI load | Yes (local) |
+| **Future — enforcement** | Real CEF callbacks wired to `CefActionGateHookAdapter` | Yes (local) |
+
+Local CEF setup is documented in `docs/cef-local-build.md`. CI does not download or use the SDK.
+
 Policy bridge placeholder:
 
 - Rust crate `ltor-native-bridge` generates `generated/policy_summary.json`
@@ -31,8 +42,7 @@ CEF policy enforcement scaffolding:
 
 - `cef_policy_enforcement.hpp` / `cef_policy_enforcement.cpp` define compile-safe placeholder types
 - `CefPolicyEnforcementPlan` maps Rust policy modules to future CEF/Chromium hooks
-- `BrowserShell::print_cef_policy_enforcement_summary()` runs at startup before placeholder CEF lifecycle
-- `enforcement_active` is always `false` in placeholder builds
+- runtime scaffold reports planned hook count and `enforcement_active: false`
 - no real CEF headers are required when the SDK is missing
 
 Planned CEF handlers and hooks (documented, not wired):
@@ -47,6 +57,6 @@ Planned CEF handlers and hooks (documented, not wired):
 | Navigation | Before-browse handler, scheme validation, Tor readiness lock, New Identity wipe lock, external scheme blocking |
 | Downloads | Download handler, metadata rules, same-session resume, dangerous file warning, partial-download wipe |
 
-See `docs/cef-enforcement-plan.md` for the full hook-to-CEF integration mapping.
+See `docs/cef-enforcement-plan.md` for the full hook-to-CEF integration mapping and `docs/cef-local-build.md` for local SDK placement.
 
 Future work should add CEF startup, Linux window integration, Rust FFI boundaries, Tor readiness gating, handler registration, and session cleanup calls.
