@@ -188,6 +188,7 @@ Planned work after this documentation milestone:
 - `docs/local-demo.md` — prototype launcher and dry-runs
 - `docs/dev-environment.md` — developer setup and script index
 - `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder (future `.app` / DMG work)
+- `docs/open-source-governance.md` — contribution, conduct, and security disclosure governance
 
 ## Checker
 

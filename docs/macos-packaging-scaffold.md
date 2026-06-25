@@ -174,6 +174,7 @@ Planned on separate branches (not this scaffold):
 - `docs/runtime-leak-validation.md` — manual runtime validation plan
 - `docs/local-demo.md` — prototype launcher
 - `apps/desktop/cef/README.md` — local CEF optional setup
+- `docs/open-source-governance.md` — contribution and vendoring boundaries
 
 ## Checker
 

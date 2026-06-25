@@ -177,6 +177,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/local-demo.md` — prototype launcher and dry-run demos
 - `docs/prototype-roadmap.md` — milestone tracking
 - `docs/prototype-release-prep.md` — alpha release-readiness checklist and safe release wording
+- `docs/open-source-governance.md` — open-source governance and safe wording policy
 
 ## Checker
 

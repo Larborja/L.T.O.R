@@ -183,6 +183,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-security-threat-model.sh` | alpha security threat model validator | see `docs/security-threat-model-alpha.md` |
 | `scripts/check-prototype-release-prep.sh` | prototype release prep validator | see `docs/prototype-release-prep.md` |
 | `scripts/check-macos-packaging-scaffold.sh` | macOS packaging scaffold validator | see `docs/macos-packaging-scaffold.md` |
+| `scripts/check-open-source-governance.sh` | open-source governance validator | see `docs/open-source-governance.md` |
 | `scripts/package-macos-scaffold.sh` | local unsigned macOS scaffold generator | see `docs/macos-packaging-scaffold.md` |
 | `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
