@@ -166,10 +166,13 @@ function(ltor_cef_try_link_libcef target_name cef_root)
       "LTOR_CEF_LINK_LIBCEF=ON requires a libcef binary under ${cef_root}/Release/")
   endif()
 
+  # CEF's FindCEF.cmake expects CEF_ROOT (upstream name), not LTOR_CEF_ROOT.
+  set(CEF_ROOT "${cef_root}" CACHE PATH "CEF binary distribution root" FORCE)
+
   list(APPEND CMAKE_MODULE_PATH "${cef_root}/cmake")
   find_package(CEF REQUIRED)
 
-  add_subdirectory(${CEF_LIBCEF_DLL_PATH} ltor_libcef_dll_wrapper)
+  add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" ltor_libcef_dll_wrapper)
 
   target_link_libraries(${target_name} PRIVATE libcef_dll_wrapper ${CEF_STANDARD_LIBS})
   target_compile_definitions(${target_name} PRIVATE LTOR_CEF_LIBCEF_LINKED=1)

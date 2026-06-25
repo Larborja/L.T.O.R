@@ -133,7 +133,12 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   }
 
   CefWindowInfo window_info;
-  window_info.SetAsPopup(nullptr, config.app_name.c_str());
+#if defined(__APPLE__)
+  window_info.SetAsChild(nullptr, CefRect(0, 0, 800, 600));
+#else
+  window_info.bounds = CefRect(0, 0, 800, 600);
+  window_info.hidden = false;
+#endif
 
   CefBrowserSettings browser_settings;
   CefRefPtr<LtorFirstWindowClient> client(new LtorFirstWindowClient());

@@ -12,6 +12,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 
 DOC="docs/cef-local-build.md"
 BUILD_DIR="$ROOT/build/local-cef-demo"
+LINK_CHECK_BUILD_DIR="$ROOT/build/local-cef-link-check"
 MODE="--check-only"
 ATTEMPT_WINDOW=0
 START_PAGE_MODE=0
@@ -19,7 +20,7 @@ LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window|--help]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -31,13 +32,14 @@ Modes:
   --protocol-check      Print CEF external protocol action-gate dry-run report (CI-safe)
   --proxy-check         Print CEF Tor proxy settings dry-run report (CI-safe)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
+  --link-check          Build with libcef linked and verify libcef_linked: true (local only)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
   --help                Show this help
 
 Environment:
   LTOR_CEF_ROOT                      Path to unpacked CEF SDK
-  LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--attempt-window
+  LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--link-check/--attempt-window
   LTOR_CEF_ATTEMPT_FIRST_WINDOW      Set to 1 during --run/--attempt-window to try a window
   LTOR_CEF_START_PAGE_MODE           about_blank (default), generated_static, local_file, local_ui_dev_server
   LTOR_CEF_GENERATED_START_PAGE_PATH Output path for generated static start page HTML
@@ -52,7 +54,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --run | --attempt-window)
+    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -316,6 +318,7 @@ run_check_only() {
     echo "Next steps (developer machine only):"
     echo "  ./scripts/run-local-cef-demo.sh --start-page"
     echo "  ./scripts/run-local-cef-demo.sh --build"
+    echo "  ./scripts/run-local-cef-demo.sh --link-check       # verify libcef link (local only)"
     echo "  ./scripts/run-local-cef-demo.sh --attempt-window   # requires complete SDK + libcef link"
   else
     echo "Local CEF SDK: not detected"
@@ -342,25 +345,50 @@ require_cef_sdk() {
 
 build_runtime() {
   require_cef_sdk
+  _ltor_build_runtime_dir="$BUILD_DIR"
+  _ltor_build_link_libcef="$LINK_LIBCEF"
+  _ltor_do_build_runtime
+}
+
+build_linked_runtime() {
+  require_cef_sdk
+  _ltor_build_runtime_dir="$LINK_CHECK_BUILD_DIR"
+  _ltor_build_link_libcef=ON
+  _ltor_do_build_runtime
+}
+
+_ltor_do_build_runtime() {
   ltor_print_local_cef_demo_intro
   echo
   echo "==> Configuring local CEF runtime demo"
   echo "LTOR_CEF_ROOT=$LTOR_CEF_ROOT"
-  echo "LTOR_CEF_LINK_LIBCEF=$LINK_LIBCEF"
-  echo "Build directory: $BUILD_DIR"
+  echo "LTOR_CEF_LINK_LIBCEF=$_ltor_build_link_libcef"
+  echo "Build directory: $_ltor_build_runtime_dir"
   echo
 
-  ltor_validate_cef_sdk_layout "$LTOR_CEF_ROOT" || true
+  if ! ltor_validate_cef_sdk_layout "$LTOR_CEF_ROOT"; then
+    if [ "$_ltor_build_link_libcef" = "ON" ]; then
+      echo "error: CEF SDK layout is incomplete for libcef linking." >&2
+      exit 1
+    fi
+    echo "warning: CEF SDK layout incomplete; runtime may report local_launch_unavailable."
+  elif [ "$_ltor_build_link_libcef" = "ON" ] && [ "${LTOR_CEF_SDK_LINK_READY:-0}" -ne 1 ]; then
+    echo "error: libcef linking prerequisites are not met." >&2
+    echo "  layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND:-unknown}" >&2
+    echo "  required: libcef_dll/, cmake/, and libcef binary under Release/" >&2
+    exit 1
+  fi
   echo
 
-  rm -rf "$BUILD_DIR"
-  cmake -S "$ROOT" -B "$BUILD_DIR" \
+  rm -rf "$_ltor_build_runtime_dir"
+  cmake -S "$ROOT" -B "$_ltor_build_runtime_dir" \
     -DLTOR_ENABLE_LOCAL_CEF=ON \
     -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT" \
-    -DLTOR_CEF_LINK_LIBCEF="$LINK_LIBCEF"
-  cmake --build "$BUILD_DIR" --target ltor-cef-runtime
+    -DLTOR_CEF_LINK_LIBCEF="$_ltor_build_link_libcef" \
+    -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$_ltor_build_runtime_dir" --target ltor-cef-runtime
 
-  BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
+  BINARY="$(ltor_cef_runtime_binary_path "$_ltor_build_runtime_dir")"
   if [ ! -x "$BINARY" ]; then
     echo "error: expected executable at $BINARY" >&2
     exit 1
@@ -368,6 +396,66 @@ build_runtime() {
 
   echo
   echo "OK: built ltor-cef-runtime at $BINARY"
+}
+
+run_link_check() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: link-check (local developer machine only; requires LTOR_CEF_ROOT)"
+  echo
+
+  build_linked_runtime
+
+  BINARY="$(ltor_cef_runtime_binary_path "$LINK_CHECK_BUILD_DIR")"
+  LOG="$LINK_CHECK_BUILD_DIR/link-check.log"
+
+  echo
+  echo "==> Running libcef link validation (no window attempt)"
+  echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW is not set; CefInitialize remains a placeholder."
+  echo
+
+  unset LTOR_CEF_ATTEMPT_FIRST_WINDOW
+  set +e
+  "$BINARY" >"$LOG" 2>&1
+  exit_code=$?
+  set -e
+
+  cat "$LOG"
+
+  case "$exit_code" in
+    0|4)
+      ;;
+    *)
+      echo "error: ltor-cef-runtime exited with status $exit_code during link-check." >&2
+      exit 1
+      ;;
+  esac
+
+  for pattern in \
+    "libcef_linked: true" \
+    "sdk_layout_valid: true" \
+    "CEF init placeholder: CefInitialize is not called in this scaffold." \
+    "runtime_privacy_enforcement: not_complete" \
+    "does not guarantee anonymity"
+  do
+    if ! grep -q "$pattern" "$LOG"; then
+      echo "error: link-check output missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if grep -q "local_launch_attempted" "$LOG"; then
+    echo "error: link-check must not attempt a real browser window." >&2
+    exit 1
+  fi
+
+  echo
+  echo "OK: local libcef link validation completed."
+  echo "  libcef_linked: true"
+  echo "  CefInitialize: intentionally skipped (placeholder scaffold)"
+  echo "  browser window: intentionally skipped"
+  echo "Note: experimental prototype — manual validation required; not production ready."
 }
 
 run_runtime() {
@@ -463,6 +551,9 @@ case "$MODE" in
     ;;
   --build)
     build_runtime
+    ;;
+  --link-check)
+    run_link_check
     ;;
   --run | --attempt-window | --start-page)
     if [ "$MODE" = "--attempt-window" ]; then
