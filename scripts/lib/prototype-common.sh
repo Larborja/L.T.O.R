@@ -46,6 +46,7 @@ Experimental prototype — does not guarantee anonymity.
   storage_mode: ephemeral_session (best-effort cleanup only)
   fingerprint_mode: standard (preference scaffold; not complete protection)
   runtime_leak_validation: ci_static plan available (manual runtime checks documented)
+  security_threat_model: docs/security-threat-model-alpha.md (CI-safe checker)
   cef_proxy_mode: tor_socks_planned (clearnet fallback disabled)
   browsing: locked until explicit local Tor readiness (can_browse false by default)
   backend_required: false
@@ -67,6 +68,7 @@ Experimental prototype — does not guarantee anonymity.
   local_storage_dry_run: ./scripts/run-local-storage-demo.sh --check-only
   local_fingerprint_dry_run: ./scripts/run-local-fingerprint-demo.sh --check-only
   runtime_leak_validation: ./scripts/run-runtime-leak-validation.sh --check-only
+  security_threat_model: ./scripts/check-security-threat-model.sh
   tor_readiness_demo: ./scripts/run-local-tor-demo.sh --readiness
   runtime_integration: ./scripts/run-local-runtime-integration.sh --check-only
   full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
@@ -77,6 +79,6 @@ Experimental prototype — does not guarantee anonymity.
   Live automated leak tests (manual plan only)
   Packaged installer / GitHub Release binaries
 
-Docs: docs/local-demo.md · docs/visible-prototype.md · docs/prototype-roadmap.md
+Docs: docs/local-demo.md · docs/visible-prototype.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md
 EOF
 }

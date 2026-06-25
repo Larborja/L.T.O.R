@@ -160,6 +160,7 @@ Individual checks:
 ./scripts/run-local-storage-demo.sh --check-only  # optional: storage isolation demo (CI-safe)
 ./scripts/run-local-fingerprint-demo.sh --check-only  # optional: fingerprint preferences demo (CI-safe)
 ./scripts/run-runtime-leak-validation.sh --check-only  # optional: runtime leak validation plan (CI-safe)
+./scripts/check-security-threat-model.sh              # optional: alpha threat model validator (CI-safe)
 ```
 
 **Local Tor runtime demo** (developer check; does not spawn Tor):

@@ -106,3 +106,4 @@ Prohibited phrases include: `untraceable`, `guaranteed anonymous`, `leak-free`, 
 - `docs/tor-proxy-settings.md` — Tor SOCKS proxy scaffold
 - `docs/fingerprint-runtime-preferences.md` — fingerprint preference scaffold
 - `docs/storage-isolation.md` — ephemeral storage and cleanup planning
+- `docs/security-threat-model-alpha.md` — alpha threat model and claim boundaries
