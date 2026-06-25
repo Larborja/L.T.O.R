@@ -1,0 +1,66 @@
+#!/bin/sh
+# Shared helpers for the L.T.O.R prototype app launcher.
+# Source from scripts/*.sh after setting ROOT.
+
+LTOR_PROJECT_VERSION="${LTOR_PROJECT_VERSION:-0.1.0}"
+
+ltor_read_project_version() {
+  root="$1"
+  if [ -f "$root/Cargo.toml" ]; then
+    version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n 1)"
+    if [ -n "$version" ]; then
+      LTOR_PROJECT_VERSION="$version"
+      export LTOR_PROJECT_VERSION
+      return 0
+    fi
+  fi
+  if [ -f "$root/CMakeLists.txt" ]; then
+    version="$(sed -n 's/^project(ltor_browser VERSION \([^)]*\).*/\1/p' "$root/CMakeLists.txt" | head -n 1)"
+    if [ -n "$version" ]; then
+      LTOR_PROJECT_VERSION="$version"
+      export LTOR_PROJECT_VERSION
+    fi
+  fi
+}
+
+ltor_print_prototype_status() {
+  root="$1"
+  ltor_read_project_version "$root"
+
+  cat <<EOF
+L.T.O.R prototype app launcher
+Project: L.T.O.R v${LTOR_PROJECT_VERSION}
+Repository: $root
+
+Prototype state: visible dashboards and local dry-run demos
+Experimental prototype — does not guarantee anonymity.
+
+== Runtime (defaults) ==
+  cef_runtime_active: false
+  tor_runtime_spawned: false
+  browsing: locked until Tor is ready (tor_status.json placeholder)
+  backend_required: false
+  database_required: false
+
+== Available commands ==
+  ./scripts/ltor-prototype.sh status   # this summary
+  ./scripts/ltor-prototype.sh check    # CI-safe demo dry-runs
+  ./scripts/ltor-prototype.sh native   # native status dashboard
+  ./scripts/ltor-prototype.sh ui        # React UI dashboard (dev server)
+  ./scripts/ltor-prototype.sh all       # native then UI demo
+
+== Local demos ==
+  local_demo: ./scripts/run-local-demo.sh
+  local_cef_dry_run: ./scripts/run-local-cef-demo.sh --check-only
+  local_tor_dry_run: ./scripts/run-local-tor-demo.sh --check-only
+  full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
+
+== Not active yet ==
+  Real CEF/Chromium browsing window
+  Tor process spawn (planning scaffold only)
+  Runtime leak protection
+  Packaged installer / GitHub Release binaries
+
+Docs: docs/local-demo.md · docs/visible-prototype.md · docs/prototype-roadmap.md
+EOF
+}

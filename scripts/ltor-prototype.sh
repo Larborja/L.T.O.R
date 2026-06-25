@@ -1,0 +1,133 @@
+#!/bin/sh
+# Unified L.T.O.R prototype app launcher.
+# Coordinates local demo, native/UI dashboards, and CEF/Tor dry-run checks.
+# Does not require CEF SDK, Tor, backend services, or a database.
+# Not a replacement for scripts/check-all.sh (CI validation).
+
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/demo-common.sh
+. "$ROOT/scripts/lib/demo-common.sh"
+# shellcheck source=scripts/lib/prototype-common.sh
+. "$ROOT/scripts/lib/prototype-common.sh"
+
+usage() {
+  cat <<EOF
+Usage: $0 <command>
+
+Commands:
+  status, --status   Print prototype capability summary (default)
+  check, --check     Run CI-safe demo dry-runs (no UI dev server)
+  native, --native   Run native placeholder status dashboard
+  ui, --ui           Run React UI dashboard (starts Vite dev server)
+  all, --all         Run native dashboard excerpt, then UI dev server
+  help, --help       Show this help
+
+Examples:
+  ./scripts/ltor-prototype.sh status
+  ./scripts/ltor-prototype.sh check
+  ./scripts/ltor-prototype.sh all
+
+Reuses: run-local-demo.sh, run-local-cef-demo.sh, run-local-tor-demo.sh
+See docs/local-demo.md
+EOF
+}
+
+normalize_command() {
+  case "$1" in
+    status | --status)
+      printf '%s\n' status
+      ;;
+    check | --check)
+      printf '%s\n' check
+      ;;
+    native | --native)
+      printf '%s\n' native
+      ;;
+    ui | --ui)
+      printf '%s\n' ui
+      ;;
+    all | --all)
+      printf '%s\n' all
+      ;;
+    help | --help | -h)
+      printf '%s\n' help
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+COMMAND=""
+
+if [ "$#" -eq 0 ]; then
+  COMMAND="status"
+else
+  if ! COMMAND="$(normalize_command "$1")"; then
+    echo "error: unknown command: $1" >&2
+    usage >&2
+    exit 1
+  fi
+fi
+
+run_check() {
+  FAILED=0
+
+  run_step() {
+    name="$1"
+    shift
+
+    echo ""
+    echo "============================================================"
+    echo "$name"
+    echo "============================================================"
+    if "$@"; then
+      echo "PASSED: $name"
+    else
+      echo "FAILED: $name" >&2
+      FAILED=1
+    fi
+  }
+
+  echo "L.T.O.R prototype check (CI-safe dry-runs)"
+  echo "Repository: $ROOT"
+  echo "No CEF SDK, Tor spawn, backend, or database required."
+  echo "This does not start the UI dev server."
+
+  run_step "Local demo prerequisites" "$ROOT/scripts/run-local-demo.sh" --check-only
+  run_step "Local CEF runtime dry-run" "$ROOT/scripts/run-local-cef-demo.sh" --check-only
+  run_step "Local Tor runtime dry-run" "$ROOT/scripts/run-local-tor-demo.sh" --check-only
+
+  echo ""
+  if [ "$FAILED" -ne 0 ]; then
+    echo "One or more prototype checks failed." >&2
+    exit 1
+  fi
+
+  echo "All prototype checks passed."
+  echo "Run dashboards: ./scripts/ltor-prototype.sh all"
+  echo "Full CI validation: ./scripts/check-all.sh"
+}
+
+case "$COMMAND" in
+  status)
+    ltor_print_prototype_status "$ROOT"
+    ;;
+  check)
+    run_check
+    ;;
+  native)
+    exec "$ROOT/scripts/run-local-demo.sh" --native
+    ;;
+  ui)
+    exec "$ROOT/scripts/run-local-demo.sh" --ui
+    ;;
+  all)
+    exec "$ROOT/scripts/run-local-demo.sh" --all
+    ;;
+  help)
+    usage
+    ;;
+esac

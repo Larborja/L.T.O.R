@@ -6,7 +6,7 @@ L.T.O.R does **not** publish release binaries today. This document describes the
 
 - Source-only repository
 - CI validates UI build, Rust tests, and native placeholder smoke output
-- Local demos run from checkout via `scripts/run-local-demo.sh`
+- Local demos run from checkout via `scripts/ltor-prototype.sh` (or `scripts/run-local-demo.sh`)
 - No installer, AppImage, `.deb`, `.dmg`, or signed artifacts exist yet
 
 ## Future GitHub Releases concept
@@ -32,7 +32,7 @@ git push origin v0.1.0-alpha.1
 
 ## Packaging path (planned)
 
-1. **Developer checkout** (today) — `docs/local-demo.md`
+1. **Developer checkout** (today) — `./scripts/ltor-prototype.sh status` / `docs/local-demo.md`
 2. **Local CEF build** — `docs/cef-local-build.md` with `LTOR_ENABLE_LOCAL_CEF`
 3. **Reproducible Linux bundle** — after CEF window and Tor supervision exist
 4. **GitHub Release artifact** — after smoke tests pass on clean machines

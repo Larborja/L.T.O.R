@@ -15,6 +15,7 @@ Honest checklist for L.T.O.R v0.1 scaffolding. This is planning documentation â€
 - Tor-gated start page scaffold (`start_page_summary.json`)
 - **Prototype status dashboards** in native shell and React UI
 - Local demo runner (`scripts/run-local-demo.sh`) and documentation
+- Unified prototype app launcher (`scripts/ltor-prototype.sh`)
 - Local-only CEF runtime demo path (`scripts/run-local-cef-demo.sh`, `ltor-cef-runtime` scaffold)
 - Local-only Tor runtime demo path (`scripts/run-local-tor-demo.sh`, launch planning scaffold)
 
@@ -24,8 +25,10 @@ What you can run and inspect today:
 
 | Surface | Command | Shows |
 |---------|---------|-------|
-| Native dashboard | `./scripts/run-local-demo.sh --native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
-| React dashboard | `./scripts/run-local-demo.sh --ui` | Same categories as static UI panels |
+| Prototype status | `./scripts/ltor-prototype.sh status` | Capability summary and safe defaults |
+| Prototype check | `./scripts/ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor) |
+| Native dashboard | `./scripts/ltor-prototype.sh native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
+| React dashboard | `./scripts/ltor-prototype.sh ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, action gate before start page, placeholder lifecycle |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
 | Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |

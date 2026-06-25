@@ -2,9 +2,21 @@
 
 This guide explains how to run the current L.T.O.R **visible prototype** locally. The prototype shows what is wired, what is pending, and what is blocked — without requiring CEF, Tor, a backend, or a database.
 
-## Quick start
+## Primary command
 
-From the repository root (after `chmod +x scripts/*.sh` if needed):
+Use the unified prototype launcher from the repository root (after `chmod +x scripts/*.sh` if needed):
+
+```sh
+./scripts/ltor-prototype.sh status   # capability summary
+./scripts/ltor-prototype.sh check    # CI-safe dry-runs (no UI dev server)
+./scripts/ltor-prototype.sh all      # native dashboard + React UI dev server
+```
+
+Other modes: `native`, `ui`, `help`.
+
+## Quick start (lower-level scripts)
+
+The launcher reuses these scripts:
 
 ```sh
 # Verify prerequisites only (CI-safe)
