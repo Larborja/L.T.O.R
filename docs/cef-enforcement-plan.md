@@ -168,7 +168,9 @@ Storage wipe verification (`storage_wipe_verification`) exercises session wipe p
 
 C++ hook interface stubs (`cef_hook_interfaces.hpp` / `cef_hook_interfaces.cpp`) define planned callback boundaries without CEF headers. `CefActionGateHookAdapter` maps hook requests to action gate summary decisions for placeholder startup inspection.
 
-See `docs/security-tests.md` for the expectation matrix.
+Privacy leak test fixtures (`ltor_policy_tests::leak_tests`) model planned runtime leak validation categories (DNS, clearnet, WebRTC, storage, fingerprint, telemetry, downloads, file URLs, external protocols). Normal CI runs policy/static tests only; runtime validation rows map to future CEF/Tor hook wiring documented here.
+
+See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.md` for fixture details.
 
 ## Related Documents
 
