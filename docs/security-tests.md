@@ -309,9 +309,12 @@ Verified expectations (placeholder state):
 
 Smoke checks (`check-native-placeholder.sh`):
 
-- output includes navigation gating summary
+- output includes `prototype status dashboard` header
+- includes navigation gating summary
 - includes unsafe file URL sample and `tor_not_ready` note
-- states CEF runtime enforcement is not active
+- states CEF runtime enforcement is not active (`cef_runtime_active: false`)
+
+Optional local demo: `./scripts/run-visible-shell-demo.sh` prints the native dashboard excerpt without CEF or Tor. See `docs/visible-prototype.md`.
 
 Still placeholder:
 

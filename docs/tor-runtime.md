@@ -85,7 +85,7 @@ Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch test
 
 ## Native Shell
 
-The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor runtime: pending** during placeholder startup based on `tor_status.json` (`can_browse` remains false until Tor reaches `Ready`). Real process launch is not wired into normal native startup yet.
+The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains pending based on `tor_status.json` (`can_browse` stays false until Tor reaches `Ready`). Real process launch is not wired into normal native startup yet.
 
 ### Native runtime planning summary
 
@@ -94,7 +94,7 @@ The native runtime scaffold (`NativeRuntimeShell`) continues to report **Tor run
 - Generator: `cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary`
 - JSON output: `apps/desktop/native/generated/tor_runtime_summary.json`
 - C++ bridge: `tor_runtime_bridge.cpp` loads the summary at startup
-- Startup report includes `Tor runtime planning:` with `internal_reason_code` and a safe user message
+- Startup report includes Tor runtime planning with `internal_reason_code` and a safe user message (inside the prototype status dashboard)
 
 Default CI/checkout values:
 
@@ -116,6 +116,8 @@ When browsing is locked, `start_page_summary.json` provides:
 - experimental disclaimer without guaranteed-anonymity claims
 
 Generator: `cargo run -p ltor-native-bridge --bin ltor-start-page-summary`
+
+The React UI renders the same summaries in `StatusDashboard.tsx` (static snapshots; no runtime bridge). See `docs/visible-prototype.md`.
 
 ## Future Work
 

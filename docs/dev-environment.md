@@ -371,7 +371,7 @@ Regenerate the native planning snapshot (reads current env; default is `runtime_
 cargo run -p ltor-native-bridge --bin ltor-tor-runtime-summary
 ```
 
-The native placeholder shell loads `apps/desktop/native/generated/tor_runtime_summary.json` and prints `Tor runtime planning:` in the startup report.
+The native placeholder shell loads `apps/desktop/native/generated/tor_runtime_summary.json` and prints Tor runtime planning in the **prototype status dashboard** startup report.
 
 Regenerate the Tor-gated start page snapshot:
 
@@ -379,7 +379,13 @@ Regenerate the Tor-gated start page snapshot:
 cargo run -p ltor-native-bridge --bin ltor-start-page-summary
 ```
 
-The native shell and React UI placeholder read `start_page_summary.json` to explain locked browsing, Tor status, and safe next actions.
+The native shell and React UI placeholder read `start_page_summary.json` and related static snapshots to render locked browsing, Tor status, policy defaults, action gate samples, and readiness checklist panels. See `docs/visible-prototype.md`.
+
+Optional visible demo (no CEF/Tor/network):
+
+```sh
+./scripts/run-visible-shell-demo.sh
+```
 
 ## Manual Commands (without scripts)
 

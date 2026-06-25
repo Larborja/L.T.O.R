@@ -65,8 +65,8 @@ run_smoke_test() {
     exit 1
   fi
 
-  if ! grep -q "native runtime scaffold" "$output"; then
-    echo "error: native placeholder output did not include runtime scaffold summary." >&2
+  if ! grep -q "prototype status dashboard" "$output"; then
+    echo "error: native placeholder output did not include prototype status dashboard." >&2
     cat "$output" >&2
     exit 1
   fi
@@ -113,7 +113,7 @@ run_smoke_test() {
     exit 1
   fi
 
-  if ! grep -q "start_page_locked_waiting_for_tor" "$output"; then
+  if ! grep -q "Start page reason: start_page_locked_waiting_for_tor" "$output"; then
     echo "error: start page summary must report locked_waiting_for_tor by default." >&2
     cat "$output" >&2
     exit 1

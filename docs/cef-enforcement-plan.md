@@ -170,7 +170,7 @@ Storage wipe verification (`storage_wipe_verification`) exercises session wipe p
 
 C++ hook interface stubs (`cef_hook_interfaces.hpp` / `cef_hook_interfaces.cpp`) define planned callback boundaries without CEF headers. `CefActionGateHookAdapter` maps hook requests to action gate summary decisions for placeholder startup inspection.
 
-`NativeRuntimeShell` (`runtime_shell.hpp` / `runtime_shell.cpp`) centralizes native startup sequencing: config and bridge summaries, enforcement/action-gate state, CEF hook stub availability, Tor runtime pending status, and browser window placeholder state. It prints a concise runtime scaffold report at startup and documents launch modes (`placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`) without launching CEF or Tor.
+`NativeRuntimeShell` (`runtime_shell.hpp` / `runtime_shell.cpp`) centralizes native startup sequencing: config and bridge summaries, enforcement/action-gate state, CEF hook stub availability, Tor runtime pending status, and browser window placeholder state. It prints a concise **prototype status dashboard** at startup (Tor & browsing, policy & enforcement, CEF runtime inactive, readiness) and documents launch modes (`placeholder_only`, `cef_runtime_required`, `tor_runtime_required`, `future_full_runtime`) without launching CEF or Tor.
 
 `ltor-cef-runtime` (`apps/desktop/cef/`) is a separate **local-only CEF browser runtime scaffold** built only when `LTOR_ENABLE_LOCAL_CEF=ON` and `LTOR_CEF_ROOT` is valid. It models future browser window lifecycle placeholders and hook connection points. It is not built in CI and is not a fully functional browser.
 
@@ -188,5 +188,6 @@ See `docs/security-tests.md` for the expectation matrix and `docs/leak-testing.m
 
 - `docs/architecture.md` — system architecture and policy crate overview
 - `docs/security-tests.md` — planned enforcement verification tests
+- `docs/visible-prototype.md` — native/UI status dashboard and roadmap milestones
 - `apps/desktop/cef/README.md` — CEF SDK setup and scaffolding notes
 - `apps/desktop/native/README.md` — native host and enforcement summary output

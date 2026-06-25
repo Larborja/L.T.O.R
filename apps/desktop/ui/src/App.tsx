@@ -17,62 +17,17 @@ import {
   evaluateNavigationPlaceholder,
   navigationDecisionLabel,
 } from "./navigationPolicy";
-import {
-  startPageBrowsingLabel,
-  startPageDisplayLabel,
-  startPageSnapshot,
-} from "./startPage";
-import {
-  torStatusDisplayLabel,
-  torStatusSnapshot,
-  torStatusTone,
-} from "./torStatus";
-
-type StatusTone = "waiting" | "ready" | "blocked";
-
-type StatusItem = {
-  label: string;
-  value: string;
-  tone: StatusTone;
-};
+import { StatusDashboard } from "./StatusDashboard";
+import { torStatusSnapshot } from "./torStatus";
 
 type TabItem = {
   title: string;
   active: boolean;
 };
 
-type SecurityLevelOption = {
-  id: "standard" | "safer" | "safest";
-  label: string;
-  active: boolean;
-  disabled: boolean;
-};
-
-const torTone = torStatusTone(torStatusSnapshot);
-
-const statusItems: StatusItem[] = [
-  {
-    label: "Tor",
-    value: torStatusDisplayLabel(torStatusSnapshot.tor_status),
-    tone: torTone,
-  },
-  {
-    label: "Start Page",
-    value: startPageDisplayLabel(startPageSnapshot.page_state),
-    tone: startPageSnapshot.browsing_locked ? "waiting" : "ready",
-  },
-  { label: "Security Level", value: startPageSnapshot.security_level, tone: "ready" },
-];
-
 const tabs: TabItem[] = [
   { title: "New private tab", active: true },
   { title: "Placeholder tab", active: false },
-];
-
-const securityLevelOptions: SecurityLevelOption[] = [
-  { id: "standard", label: "Standard", active: true, disabled: false },
-  { id: "safer", label: "Safer", active: false, disabled: true },
-  { id: "safest", label: "Safest", active: false, disabled: true },
 ];
 
 export function App() {
@@ -148,101 +103,14 @@ export function App() {
         <div className="brand-block">
           <h1>L.T.O.R</h1>
           <p>
-            L.T.O.R is an experimental Tor-first research browser. It is
-            designed to minimize local browsing data and route browsing through
-            Tor by default, but it does not guarantee total anonymity.
+            L.T.O.R is an experimental Tor-first research browser prototype. It is
+            designed to minimize local browsing data and route browsing through Tor by
+            default, but it does not guarantee total anonymity.
           </p>
-        </div>
-        <div className="status-strip" aria-label="Browser status">
-          {statusItems.map((item) => (
-            <div className="status-pill" key={item.label}>
-              <span className={`status-dot status-dot-${item.tone}`} />
-              <span className="status-label">{item.label}</span>
-              <strong>{item.value}</strong>
-            </div>
-          ))}
         </div>
       </header>
 
-      <section className="tor-status-panel" aria-label="Tor runtime status">
-        <div className="tor-status-copy">
-          <h2>Tor: {torStatusDisplayLabel(torStatusSnapshot.tor_status)}</h2>
-          <p>{torStatusSnapshot.user_safe_message}</p>
-        </div>
-        <dl className="tor-status-details">
-          <div>
-            <dt>Bootstrap</dt>
-            <dd>
-              {torStatusSnapshot.bootstrap_percent}% ({torStatusSnapshot.bootstrap_phase})
-            </dd>
-          </div>
-          <div>
-            <dt>SOCKS proxy</dt>
-            <dd>
-              {torStatusSnapshot.socks_host}:{torStatusSnapshot.socks_port}
-            </dd>
-          </div>
-          <div>
-            <dt>Can browse</dt>
-            <dd>{torStatusSnapshot.can_browse ? "yes" : "no"}</dd>
-          </div>
-        </dl>
-        {!torStatusSnapshot.can_browse ? (
-          <p className="tor-browse-lock" role="status">
-            Browsing locked until Tor is ready.
-          </p>
-        ) : null}
-        {torStatusSnapshot.error_message ? (
-          <p className="tor-error-message" role="alert">
-            {torStatusSnapshot.error_message}
-          </p>
-        ) : null}
-      </section>
-
-      <section className="start-page-panel" aria-label="Tor-gated start page placeholder">
-        <div className="start-page-copy">
-          <h2>{startPageSnapshot.user_facing_title}</h2>
-          <p>{startPageSnapshot.user_facing_message}</p>
-          <p className="start-page-browse-lock" role="status">
-            {startPageBrowsingLabel(startPageSnapshot)}
-          </p>
-        </div>
-        <dl className="start-page-details">
-          <div>
-            <dt>Page state</dt>
-            <dd>{startPageDisplayLabel(startPageSnapshot.page_state)}</dd>
-          </div>
-          <div>
-            <dt>Security level</dt>
-            <dd>{startPageSnapshot.security_level}</dd>
-          </div>
-          <div>
-            <dt>New Identity</dt>
-            <dd>{newIdentityStateLabel(newIdentityState)}</dd>
-          </div>
-          <div>
-            <dt>Sample navigation</dt>
-            <dd>
-              {startPageSnapshot.navigation_sample.decision} (
-              {startPageSnapshot.navigation_sample.internal_reason})
-            </dd>
-          </div>
-        </dl>
-        <div className="start-page-actions" role="group" aria-label="Start page actions">
-          <button className="nav-button" disabled type="button">
-            {startPageSnapshot.primary_action_label}
-          </button>
-          <button
-            className="identity-button"
-            disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
-            onClick={handleNewIdentityClick}
-            type="button"
-          >
-            {startPageSnapshot.secondary_action_label}
-          </button>
-        </div>
-        <p className="start-page-disclaimer">{startPageSnapshot.warning_disclaimer}</p>
-      </section>
+      <StatusDashboard newIdentityState={newIdentityState} />
 
       <section className="browser-shell" aria-label="Browser chrome">
         <nav className="tab-strip" aria-label="Open tabs">
@@ -324,11 +192,6 @@ export function App() {
             <dd>{navigationDecision.blockReason || "none"}</dd>
           </div>
         </dl>
-        {!torStatusSnapshot.can_browse ? (
-          <p className="tor-browse-lock" role="status">
-            Browsing locked until Tor is ready.
-          </p>
-        ) : null}
         <p className="navigation-placeholder-note">
           Placeholder only: navigation policy is evaluated locally and does not load pages.
         </p>
@@ -357,53 +220,9 @@ export function App() {
             Preview
           </button>
         </div>
-        <dl className="download-policy-details">
-          <div>
-            <dt>Decision</dt>
-            <dd>{downloadDecisionLabel(downloadDecision.decision)}</dd>
-          </div>
-          <div>
-            <dt>Risk</dt>
-            <dd>{downloadDecision.riskLevel}</dd>
-          </div>
-          <div>
-            <dt>Resume mode</dt>
-            <dd>{downloadDecision.resumeMode}</dd>
-          </div>
-          <div>
-            <dt>Metadata persisted</dt>
-            <dd>{downloadDecision.metadataPersistenceAllowed ? "yes" : "no"}</dd>
-          </div>
-        </dl>
-        <ul className="download-policy-notes">
-          <li>Download metadata is not persisted by default.</li>
-          <li>Resume after browser close is disabled by default.</li>
-          <li>Partial-download tracking is wiped on New Identity and browser close.</li>
-        </ul>
         <p className="navigation-placeholder-note">
           Placeholder only: download policy is evaluated locally and does not write files.
         </p>
-      </section>
-
-      <section
-        className="new-identity-panel"
-        aria-label="New Identity placeholder controls"
-      >
-        <div className="new-identity-copy">
-          <h2>New Identity</h2>
-          <p>{newIdentitySnapshot.user_safe_warning}</p>
-          <p className="new-identity-status" role="status">
-            Status: {newIdentityStateLabel(newIdentityState)} — {newIdentityStatus}
-          </p>
-        </div>
-        <button
-          className="identity-button"
-          disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
-          onClick={handleNewIdentityClick}
-          type="button"
-        >
-          Plan New Identity
-        </button>
       </section>
 
       {showNewIdentityPanel ? (
@@ -412,74 +231,27 @@ export function App() {
           aria-label="New Identity planned actions"
         >
           <h3>Planned New Identity actions (placeholder)</h3>
+          <p className="new-identity-status" role="status">
+            Status: {newIdentityStateLabel(newIdentityState)} — {newIdentityStatus}
+          </p>
           <ul>
             {newIdentitySnapshot.planned_steps.map((step) => (
               <li key={step}>{formatNewIdentityStep(step)}</li>
             ))}
           </ul>
-          <p>
-            Storage wipe: {newIdentitySnapshot.requires_storage_wipe ? "yes" : "no"}
-            {" · "}
-            Site context wipe:{" "}
-            {newIdentitySnapshot.requires_site_context_wipe ? "yes" : "no"}
-            {" · "}
-            Tor circuit reset placeholder:{" "}
-            {newIdentitySnapshot.requires_tor_circuit_reset ? "yes" : "no"}
+          <p className="new-identity-placeholder-note">
+            Placeholder only: no real wiping occurred.
           </p>
-          {newIdentitySnapshot.placeholder_only ? (
-            <p className="new-identity-placeholder-note">
-              Placeholder only: no real wiping occurred.
-            </p>
-          ) : null}
         </section>
       ) : null}
-
-      <section
-        className="security-level-panel"
-        aria-label="Security level placeholder controls"
-      >
-        <div className="security-level-copy">
-          <h2>Security Level</h2>
-          <p>
-            The default policy uses Standard. Safer and Safest are shown as
-            placeholder controls only. Runtime switching is not implemented yet.
-          </p>
-        </div>
-        <div
-          className="security-level-options"
-          role="group"
-          aria-label="Security level options"
-        >
-          {securityLevelOptions.map((option) => (
-            <button
-              key={option.id}
-              className={
-                option.active
-                  ? "security-level-button security-level-button-active"
-                  : "security-level-button"
-              }
-              disabled={option.disabled}
-              title={
-                option.disabled
-                  ? "Placeholder only: runtime security-level switching is not implemented yet"
-                  : "Current default security level"
-              }
-              type="button"
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </section>
 
       <section className="viewport-placeholder" aria-label="Browser viewport">
         <div>
           <h2>CEF browser viewport placeholder</h2>
           <p>
-            Real browsing is blocked until CEF, Tor readiness, and policy
-            enforcement are implemented.
+            Real browsing is blocked until CEF, Tor readiness, and policy enforcement are
+            implemented. CEF runtime enforcement is not active yet.
           </p>
-          <p>{startPageSnapshot.user_facing_title}</p>
           {!torStatusSnapshot.can_browse ? (
             <p>Browsing locked until Tor is ready.</p>
           ) : null}
