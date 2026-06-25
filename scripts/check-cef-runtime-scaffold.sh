@@ -299,6 +299,16 @@ if ! grep -q "LTOR_CEF_MACOS_APP_BUNDLE" "$ROOT/apps/desktop/cef/src/cef_browser
   exit 1
 fi
 
+if ! grep -q "ltor_stage_macos_cef_bundle_contents" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must implement ltor_stage_macos_cef_bundle_contents for app bundle staging." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
+  exit 1
+fi
+
 if ! grep -q "attempt-window" "$ROOT/docs/cef-local-build.md"; then
   echo "error: docs/cef-local-build.md must document --attempt-window." >&2
   exit 1

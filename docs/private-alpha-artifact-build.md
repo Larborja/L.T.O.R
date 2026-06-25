@@ -40,7 +40,15 @@ Before `--build` on a maintainer machine:
 4. Run CI-safe checks — `./scripts/ltor-prototype.sh check`
 5. macOS maintainer machine for `--build` (package zip step uses local zip tooling)
 
-**CEF SDK and Tor are external** — not bundled in artifacts. Missing CEF/Tor is **not** a CI failure.
+**CEF SDK and Tor are external** — not bundled in default `--build-app` artifacts. Use `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` to stage a standalone CEF bundle into the zip at build time (local SDK required; output stays under `build/` only).
+
+```sh
+LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
+```
+
+When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip may contain `L.T.O.R.app` with bundled CEF framework/helpers. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**.
+
+Missing CEF/Tor is **not** a CI failure.
 
 ## Generated Files
 

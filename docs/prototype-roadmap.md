@@ -46,7 +46,7 @@ What you can run and inspect today:
 | Open-source governance (CI-safe) | `./scripts/check-open-source-governance.sh` | Contribution, conduct, security, and safe wording policy |
 | Alpha hardening checklist (CI-safe) | `./scripts/check-alpha-hardening-checklist.sh` | Final serious-alpha docs/scaffold consolidation |
 | Local alpha runtime validation (CI-safe) | `./scripts/run-local-alpha-runtime-validation.sh --check-only` | Local manual validation workflow and results template |
-| Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app` targets local CEF launcher path (not Safari); opt-in build |
+| Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app`; `--build-standalone-cef` bundles CEF into `build/` (opt-in, local SDK) |
 | Local CEF app launcher package (CI-safe) | `./scripts/check-local-cef-app-launcher-package.sh` | Validates launcher targets CEF path not Safari |
 | Brand icon assets (CI-safe) | `./scripts/check-brand-icon-assets.sh` | PNG brand icons for README/docs/local macOS package |
 | Private alpha release artifact (CI-safe) | `./scripts/check-private-alpha-artifact.sh` | Local artifact staging for manual private GitHub Release |

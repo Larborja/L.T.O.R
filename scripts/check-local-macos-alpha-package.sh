@@ -154,6 +154,7 @@ for cmd in \
   "--check-only" \
   "--plan" \
   "--build-app" \
+  "--build-standalone-cef" \
   "--zip" \
   "--clean"
 do
@@ -165,6 +166,8 @@ done
 
 # Builder script boundaries
 require_pattern_in "$builder_content" "build/local-macos-alpha-package" "builder output path" "build script"
+require_pattern_in "$builder_content" "build-standalone-cef" "standalone CEF build mode" "build script"
+require_pattern_in "$builder_content" "ltor_stage_macos_cef_bundle_contents" "standalone CEF staging" "build script"
 require_pattern_in "$builder_content" "does not guarantee anonymity" "builder safe wording" "build script"
 require_pattern_in "$builder_content" "not signed" "builder not signed" "build script"
 require_pattern_in "$builder_content" "not notarized" "builder not notarized" "build script"

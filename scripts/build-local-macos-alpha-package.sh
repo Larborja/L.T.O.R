@@ -6,28 +6,33 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/cef-common.sh
+. "$ROOT/scripts/lib/cef-common.sh"
 DOC="$ROOT/docs/local-macos-alpha-package.md"
 OUTPUT_ROOT="$ROOT/build/local-macos-alpha-package"
 APP_ROOT="$OUTPUT_ROOT/L.T.O.R.app"
+STANDALONE_CEF_BUILD_DIR="$ROOT/build/local-macos-standalone-cef"
 ZIP_PATH="$OUTPUT_ROOT/LTOR-local-macos-alpha.zip"
 LTOR_CEF_LAUNCHER_TEMPLATE="$ROOT/scripts/templates/macos/ltor-local-cef-launcher.sh"
 BRAND_DIR="$ROOT/assets/brand"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--plan|--build-app|--zip|--clean|--help]
+Usage: $0 [--check-only|--plan|--build-app|--build-standalone-cef|--zip|--clean|--help]
 
 Modes:
-  --check-only   Run CI-safe doc/build validator (default)
-  --plan         Print local unsigned package build plan
-  --build-app    Build local unsigned L.T.O.R.app under build/local-macos-alpha-package/
-  --zip          Build .app if needed, then create local LTOR-local-macos-alpha.zip
-  --clean        Remove build/local-macos-alpha-package/ only (normal file removal)
-  --help         Show this help
+  --check-only           Run CI-safe doc/build validator (default)
+  --plan                 Print local unsigned package build plan
+  --build-app            Build local unsigned L.T.O.R.app (repo-local CEF launcher)
+  --build-standalone-cef Build L.T.O.R.app with bundled CEF (local SDK required; macOS only)
+  --zip                  Build .app if needed, then create local LTOR-local-macos-alpha.zip
+  --clean                Remove build/local-macos-alpha-package/ only (normal file removal)
+  --help                 Show this help
 
 Local unsigned package — private/developer testing only.
 Not signed. Not notarized. Not production ready. Does not guarantee anonymity.
-No network calls. No upload. No tags/releases. CEF/Tor not bundled.
+No network calls. No upload. No tags/releases. Tor not bundled.
+--build-standalone-cef copies CEF into build/ only (not committed to git).
 
 See $DOC
 EOF
@@ -286,14 +291,111 @@ EOF
   echo "Built local unsigned app bundle: $APP_ROOT"
 }
 
-ltor_build_zip() {
-  if [ ! -d "$APP_ROOT" ]; then
-    echo "App bundle missing — building first..."
-    ltor_build_app
+ltor_build_standalone_cef_app() {
+  if [ "$(uname -s)" != "Darwin" ]; then
+    echo "error: --build-standalone-cef requires macOS." >&2
+    exit 1
   fi
+
+  cef_root=""
+  if [ -n "${LTOR_CEF_ROOT:-}" ] && [ -d "${LTOR_CEF_ROOT}/include" ]; then
+    cef_root="$LTOR_CEF_ROOT"
+  elif cef_root="$(ltor_find_cef_root "$ROOT" 2>/dev/null)"; then
+    :
+  else
+    echo "error: local CEF SDK required for standalone bundle build." >&2
+    ltor_print_cef_sdk_missing "docs/cef-local-build.md"
+    exit 1
+  fi
+
+  echo "Building local unsigned standalone CEF macOS app bundle..."
+  echo "Not signed. Not notarized. Local testing only."
+  echo "CEF framework will be copied into build/ (not committed)."
+  echo "LTOR_CEF_ROOT=$cef_root"
+  echo
+
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "error: cargo is required to prepare the Tor-gated start page." >&2
+    exit 1
+  fi
+  if ! command -v cmake >/dev/null 2>&1; then
+    echo "error: cmake is required to build linked ltor-cef-runtime." >&2
+    exit 1
+  fi
+
+  ltor_prepare_cef_start_page "$ROOT"
+  start_page="$(ltor_cef_generated_start_page_path "$ROOT")"
+
+  if ! ltor_build_linked_cef_runtime "$ROOT" "$STANDALONE_CEF_BUILD_DIR" "$cef_root"; then
+    exit 1
+  fi
+
+  ltor_build_app
+
+  if ! ltor_stage_macos_cef_bundle_contents "$APP_ROOT" "$STANDALONE_CEF_BUILD_DIR" "$cef_root" "$start_page"; then
+    exit 1
+  fi
+
+  version="$(ltor_read_version)"
+  commit="unknown"
+  if command -v git >/dev/null 2>&1; then
+    commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  fi
+
+  framework_used="Release"
+  if [ ! -f "$cef_root/Release/Chromium Embedded Framework.framework/Chromium Embedded Framework" ]; then
+    framework_used="Debug (Release framework binary missing locally)"
+  fi
+
+  cat >>"$APP_ROOT/Contents/Resources/README-LOCAL-ALPHA.txt" <<EOF
+
+Standalone CEF bundle (local unsigned):
+  - Bundled runtime: Contents/MacOS/ltor-cef-runtime
+  - Bundled framework: Contents/Frameworks/Chromium Embedded Framework.framework
+  - Helper apps: Contents/Frameworks/ltor-cef-runtime Helper*.app
+  - Start page: Contents/Resources/ltor-start-page.html
+  - CEF source at build time: $cef_root ($framework_used)
+  - Does not require LTOR_CEF_ROOT or repo checkout at runtime
+  - Tor is NOT bundled. External browsing is not enabled.
+  - macOS quarantine may block first launch — try: xattr -dr com.apple.quarantine L.T.O.R.app
+EOF
+
+  cat >"$OUTPUT_ROOT/BUILD-NOTES.txt" <<EOF
+L.T.O.R local unsigned standalone CEF macOS app bundle
+Experimental prototype — does not guarantee anonymity.
+Not signed. Not notarized. Not production ready. Manual validation required.
+
+Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date)
+Output: $APP_ROOT
+Git commit: $commit
+Version: $version-local-alpha
+Build mode: standalone-cef
+LTOR_CEF_ROOT at build time: $cef_root
+CEF framework source: $framework_used
+
+This directory is gitignored. Do not commit package output or CEF binaries.
+Not a public release. Tor is not bundled.
+EOF
+
+  echo
+  echo "Built standalone unsigned app bundle: $APP_ROOT"
+  echo "Run: $APP_ROOT/Contents/MacOS/ltor"
+  echo "Optional quarantine cleanup: xattr -dr com.apple.quarantine \"$APP_ROOT\""
+}
+
+ltor_build_zip() {
   if ! command -v zip >/dev/null 2>&1; then
     echo "error: zip command not found (required for --zip)" >&2
     exit 1
+  fi
+  if [ "${LTOR_INCLUDE_LOCAL_CEF_BUNDLE:-0}" = "1" ]; then
+    if [ ! -d "$APP_ROOT/Contents/Frameworks/Chromium Embedded Framework.framework" ]; then
+      echo "Standalone CEF bundle missing — building with --build-standalone-cef ..."
+      ltor_build_standalone_cef_app
+    fi
+  elif [ ! -d "$APP_ROOT" ]; then
+    echo "App bundle missing — building first..."
+    ltor_build_app
   fi
   (
     cd "$OUTPUT_ROOT" || exit 1
@@ -317,7 +419,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --plan | --build-app | --zip | --clean)
+    --check-only | --plan | --build-app | --build-standalone-cef | --zip | --clean)
       MODE="$1"
       ;;
     --help | -h)
@@ -344,6 +446,10 @@ case "$MODE" in
     echo "Building local unsigned macOS alpha package..."
     echo "Not signed. Not notarized. Local testing only."
     ltor_build_app
+    ltor_print_safe_footer
+    ;;
+  --build-standalone-cef)
+    ltor_build_standalone_cef_app
     ltor_print_safe_footer
     ;;
   --zip)
