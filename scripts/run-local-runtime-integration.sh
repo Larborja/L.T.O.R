@@ -92,6 +92,10 @@ validate_report() {
     "storage_mode: ephemeral_session" \
     "storage_secure_deletion_claimed: false" \
     "storage_new_identity_cleanup_available: true" \
+    "fingerprint_runtime_preferences_available: true" \
+    "fingerprint_mode: standard (webrtc: disabled)" \
+    "fingerprint_complete_protection_claimed: false" \
+    "fingerprint_runtime_enforcement_active: false" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \

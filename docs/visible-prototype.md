@@ -50,6 +50,7 @@ Run locally:
 - CEF protocol gate sample (`cef_protocol_sample`: block / `external_protocol_blocked` by default)
 - CEF Tor proxy settings (`cef_proxy_mode`: `tor_socks_planned` by default; `cef_proxy_clearnet_fallback_allowed: false`)
 - Storage isolation (`storage_mode`: `ephemeral_session`; `storage_secure_deletion_claimed: false`)
+- Fingerprint preferences (`fingerprint_mode`: `standard`; `fingerprint_complete_protection_claimed: false`)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones

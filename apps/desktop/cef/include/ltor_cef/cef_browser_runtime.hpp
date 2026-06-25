@@ -80,6 +80,10 @@ struct CefRuntimeConfigSummary {
   bool persist_session_cookies;
   bool download_metadata_persistence;
   bool storage_secure_deletion_claimed;
+  std::string fingerprint_mode;
+  std::string fingerprint_webrtc_policy;
+  bool fingerprint_complete_protection_claimed;
+  bool fingerprint_runtime_enforcement_active;
   NavigationGatePlaceholderResult start_page_gate;
 };
 

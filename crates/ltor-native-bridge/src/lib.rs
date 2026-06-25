@@ -7,6 +7,7 @@ mod cef_start_page;
 mod cef_tor_proxy;
 mod download;
 mod enforcement_state;
+mod fingerprint_runtime_preferences;
 mod navigation;
 mod new_identity;
 mod runtime_integration;
@@ -68,6 +69,12 @@ pub use enforcement_state::{
     EnforcementInternalReason, EnforcementState, EnforcementTransitionError,
     NativeEnforcementStateBridge, NativeEnforcementStateMachine, NativeEnforcementStateSummary,
     DEFAULT_ENFORCEMENT_STATE_RELATIVE_PATH,
+};
+pub use fingerprint_runtime_preferences::{
+    build_summary_for_security_level, control_as_policy_label, sensitive_permission_policy_label,
+    surface_reduction_enabled, FingerprintRuntimeEnforcementPhase,
+    FingerprintRuntimePreferencesAdapter, FingerprintRuntimePreferencesSummary,
+    DEFAULT_FINGERPRINT_RUNTIME_PREFERENCES_RELATIVE_PATH,
 };
 pub use navigation::{
     NativeNavigationBridge, NativeNavigationDecisionSummary, NativeNavigationFfiPlaceholder,

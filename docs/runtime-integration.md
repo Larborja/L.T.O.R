@@ -58,9 +58,10 @@ The Rust `RuntimeIntegrationSummary` composes existing bridge summaries:
 - `CefProtocolGateSummary` — CEF external protocol placeholder decisions (`ltor-cef-protocol-demo`)
 - `CefTorProxySummary` — CEF Tor SOCKS proxy settings scaffold (`ltor-cef-proxy-demo`)
 - `StorageIsolationSummary` — ephemeral session storage and cleanup planning (`ltor-storage-isolation-demo`)
+- `FingerprintRuntimePreferencesSummary` — planned CEF fingerprint preferences (`ltor-fingerprint-runtime-demo`)
 - `NativeNewIdentitySummary` — storage wipe planning
 
-CEF runtime state is reported as scaffold-only (`cef_runtime_active: false`, `cef_start_page_source: about_blank`, `cef_start_page_load_mode: placeholder_only`, `cef_action_gate_before_start_page: true`, `cef_navigation_gate_available: true`, `cef_download_gate_available: true`, `cef_permission_gate_available: true`, `cef_protocol_gate_available: true`, `cef_proxy_settings_available: true`, `cef_proxy_mode: tor_socks_planned`, `cef_proxy_clearnet_fallback_allowed: false`, `storage_isolation_available: true`, `storage_mode: ephemeral_session`, `storage_secure_deletion_claimed: false`).
+CEF runtime state is reported as scaffold-only (`cef_runtime_active: false`, `cef_start_page_source: about_blank`, `cef_start_page_load_mode: placeholder_only`, `cef_action_gate_before_start_page: true`, `cef_navigation_gate_available: true`, `cef_download_gate_available: true`, `cef_permission_gate_available: true`, `cef_protocol_gate_available: true`, `cef_proxy_settings_available: true`, `cef_proxy_mode: tor_socks_planned`, `cef_proxy_clearnet_fallback_allowed: false`, `storage_isolation_available: true`, `storage_mode: ephemeral_session`, `storage_secure_deletion_claimed: false`, `fingerprint_runtime_preferences_available: true`, `fingerprint_mode: standard`, `fingerprint_complete_protection_claimed: false`, `fingerprint_runtime_enforcement_active: false`).
 
 ## Safe wording
 
@@ -78,6 +79,7 @@ They do not claim untraceability or guaranteed anonymous protection.
 - `docs/tor-runtime.md` — Tor runtime planning scaffold
 - `docs/tor-proxy-settings.md` — CEF Tor SOCKS proxy settings scaffold
 - `docs/storage-isolation.md` — ephemeral session storage and cleanup planning
+- `docs/fingerprint-runtime-preferences.md` — planned CEF fingerprint preferences
 - `docs/cef-local-build.md` — local CEF runtime demo
 - `docs/visible-prototype.md` — UI/native dashboard panels
 - `docs/prototype-roadmap.md` — milestone checklist

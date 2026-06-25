@@ -3,9 +3,9 @@ use serde::{Deserialize, Serialize};
 use crate::{
     wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter,
     CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, CefTorProxyAdapter,
-    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
-    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary,
-    StorageIsolationAdapter, TorReadinessSummary, APP_NAME,
+    FingerprintRuntimePreferencesAdapter, NativeActionGateSummary, NativeBridgeError,
+    NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary, NativeTorRuntimeSummary,
+    NativeTorStatusSummary, StorageIsolationAdapter, TorReadinessSummary, APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -96,6 +96,16 @@ pub struct RuntimeIntegrationSummary {
     pub storage_secure_deletion_claimed: bool,
     #[serde(default)]
     pub storage_new_identity_cleanup_available: bool,
+    #[serde(default)]
+    pub fingerprint_runtime_preferences_available: bool,
+    #[serde(default)]
+    pub fingerprint_mode: String,
+    #[serde(default)]
+    pub fingerprint_webrtc_policy: String,
+    #[serde(default)]
+    pub fingerprint_complete_protection_claimed: bool,
+    #[serde(default)]
+    pub fingerprint_runtime_enforcement_active: bool,
     pub cef_sdk_layout_valid: bool,
     pub cef_start_page_source: String,
     pub cef_start_page_load_mode: String,
@@ -256,6 +266,41 @@ impl RuntimeIntegrationSummary {
                 new_identity_planned_steps: Vec::new(),
             });
 
+        let fingerprint_runtime =
+            FingerprintRuntimePreferencesAdapter::default_placeholder_summary().unwrap_or_else(
+                |_| crate::FingerprintRuntimePreferencesSummary {
+                    fingerprint_mode: "standard".to_string(),
+                    security_level: "standard".to_string(),
+                    webrtc_policy: "disabled".to_string(),
+                    media_devices_policy: "disabled".to_string(),
+                    geolocation_policy: "blocked_by_default".to_string(),
+                    notifications_policy: "blocked_by_default".to_string(),
+                    clipboard_policy: "deferred_placeholder".to_string(),
+                    canvas_policy: "restricted".to_string(),
+                    webgl_policy: "restricted".to_string(),
+                    language_policy: "normalized".to_string(),
+                    timezone_policy: "normalized".to_string(),
+                    user_agent_policy: "normalized".to_string(),
+                    hardware_concurrency_policy: "normalized".to_string(),
+                    device_memory_policy: "normalized".to_string(),
+                    fonts_policy: "restricted".to_string(),
+                    fingerprint_surface_reduction_enabled: true,
+                    complete_protection_claimed: false,
+                    policy_planned: true,
+                    preference_scaffold_present: true,
+                    runtime_enforcement_active: false,
+                    enforcement_phase: "not_complete_protection".to_string(),
+                    placeholder_only: true,
+                    tor_readiness_state: readiness.readiness_state.clone(),
+                    tor_can_browse: false,
+                    browsing_locked: true,
+                    intended_disable_webrtc_flag: "--disable-webrtc".to_string(),
+                    intended_webgl_policy_flag: "webgl_policy=restricted".to_string(),
+                    intended_timezone_override: "UTC".to_string(),
+                    intended_language_override: "en-US".to_string(),
+                },
+            );
+
         Ok(Self::from_components(
             &policy,
             &readiness,
@@ -271,6 +316,7 @@ impl RuntimeIntegrationSummary {
             &cef_protocol,
             &cef_tor_proxy,
             &storage_isolation,
+            &fingerprint_runtime,
         ))
     }
 
@@ -289,6 +335,7 @@ impl RuntimeIntegrationSummary {
         cef_protocol: &crate::CefProtocolGateSummary,
         cef_tor_proxy: &crate::CefTorProxySummary,
         storage_isolation: &crate::StorageIsolationSummary,
+        fingerprint_runtime: &crate::FingerprintRuntimePreferencesSummary,
     ) -> Self {
         Self {
             project_name: APP_NAME.to_string(),
@@ -347,6 +394,12 @@ impl RuntimeIntegrationSummary {
             storage_secure_deletion_claimed: storage_isolation.secure_deletion_claimed,
             storage_new_identity_cleanup_available: storage_isolation
                 .new_identity_cleanup_available,
+            fingerprint_runtime_preferences_available: true,
+            fingerprint_mode: fingerprint_runtime.fingerprint_mode.clone(),
+            fingerprint_webrtc_policy: fingerprint_runtime.webrtc_policy.clone(),
+            fingerprint_complete_protection_claimed: fingerprint_runtime
+                .complete_protection_claimed,
+            fingerprint_runtime_enforcement_active: fingerprint_runtime.runtime_enforcement_active,
             cef_sdk_layout_valid: false,
             cef_start_page_source: cef_start_page.source.as_str().to_string(),
             cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
@@ -530,6 +583,22 @@ impl RuntimeIntegrationSummary {
             self.storage_new_identity_cleanup_available
         ));
         output.push_str(&format!(
+            "  fingerprint_runtime_preferences_available: {}\n",
+            self.fingerprint_runtime_preferences_available
+        ));
+        output.push_str(&format!(
+            "  fingerprint_mode: {} (webrtc: {})\n",
+            self.fingerprint_mode, self.fingerprint_webrtc_policy
+        ));
+        output.push_str(&format!(
+            "  fingerprint_complete_protection_claimed: {}\n",
+            self.fingerprint_complete_protection_claimed
+        ));
+        output.push_str(&format!(
+            "  fingerprint_runtime_enforcement_active: {}\n",
+            self.fingerprint_runtime_enforcement_active
+        ));
+        output.push_str(&format!(
             "  cef_sdk_layout_valid: {}\n",
             self.cef_sdk_layout_valid
         ));
@@ -621,6 +690,10 @@ mod tests {
         assert_eq!(summary.storage_mode, "ephemeral_session");
         assert!(!summary.storage_secure_deletion_claimed);
         assert!(summary.storage_new_identity_cleanup_available);
+        assert_eq!(summary.fingerprint_mode, "standard");
+        assert!(!summary.fingerprint_complete_protection_claimed);
+        assert!(!summary.fingerprint_runtime_enforcement_active);
+        assert_eq!(summary.fingerprint_webrtc_policy, "disabled");
     }
 
     #[test]
@@ -731,6 +804,9 @@ mod tests {
         .build_summary();
         let storage_isolation =
             StorageIsolationAdapter::default_placeholder_summary().expect("storage summary");
+        let fingerprint_runtime =
+            FingerprintRuntimePreferencesAdapter::default_placeholder_summary()
+                .expect("fingerprint summary");
         let summary = RuntimeIntegrationSummary::from_components(
             &policy,
             &readiness,
@@ -746,6 +822,7 @@ mod tests {
             &cef_protocol,
             &cef_tor_proxy,
             &storage_isolation,
+            &fingerprint_runtime,
         );
 
         let _ = fs::remove_file(path);
