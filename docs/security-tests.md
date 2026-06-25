@@ -2,6 +2,15 @@
 
 This file describes planned test coverage. The tests are not implemented yet.
 
+For repeatable local validation of the current scaffolding, use the scripts in `scripts/` (see `docs/dev-environment.md`):
+
+- `scripts/check-ui.sh` — UI build smoke check
+- `scripts/check-rust.sh` — `cargo fmt --all --check` and `cargo test --workspace`
+- `scripts/check-native-placeholder.sh` — native placeholder build and smoke run
+- `scripts/check-all.sh` — runs all of the above
+
+These scripts verify formatting, unit tests, and placeholder honesty. They do not replace future leak tests, CEF enforcement verification, or Tor runtime checks.
+
 ## Native Shell Smoke Tests
 
 Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.

@@ -25,7 +25,7 @@ Implemented now:
 - Download policy foundation for privacy-first download decisions, metadata rules, and resume behavior placeholders.
 - CEF policy enforcement plan mapping Rust policies to future CEF/Chromium hooks, with native C++ scaffolding.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
-- Documentation for architecture, privacy claims, threat model, and planned security tests.
+- Documentation for architecture, privacy claims, threat model, planned security tests, and development environment setup.
 
 Still placeholder:
 
@@ -72,8 +72,35 @@ configs/
   tor/torrc
 docs/
   cef-enforcement-plan.md
+  dev-environment.md
+scripts/
+  check-ui.sh
+  check-rust.sh
+  check-native-placeholder.sh
+  check-all.sh
 tests/
 ```
+
+## Development Environment
+
+See `docs/dev-environment.md` for tool requirements, macOS/Linux notes, and optional CEF/Tor setup.
+
+Quick validation from the repository root:
+
+```sh
+chmod +x scripts/*.sh   # first time only
+./scripts/check-all.sh
+```
+
+Individual checks:
+
+```sh
+./scripts/check-ui.sh                  # Node.js + npm required
+./scripts/check-rust.sh                # cargo required
+./scripts/check-native-placeholder.sh  # CMake or C++ compiler required
+```
+
+Scripts do not install system packages, do not require CEF, and do not require Tor. A healthy full checkout should pass all three checks when Rust, Node.js, and CMake (or a C++ compiler) are installed.
 
 ## Build The UI
 
@@ -364,7 +391,21 @@ Definition of done:
 
 ## Validation
 
-Run what is available locally:
+Preferred: run the validation scripts (see `docs/dev-environment.md`):
+
+```sh
+./scripts/check-all.sh
+```
+
+Manual equivalents:
+
+```sh
+./scripts/check-ui.sh
+./scripts/check-rust.sh
+./scripts/check-native-placeholder.sh
+```
+
+Or run commands directly:
 
 ```sh
 npm run build --prefix apps/desktop/ui
@@ -375,4 +416,4 @@ cmake --build build
 ./build/apps/desktop/native/ltor-desktop
 ```
 
-If a tool is not installed locally, treat that validation as not run.
+If a tool is not installed locally, the matching script exits with a clear error instead of pretending the check passed.

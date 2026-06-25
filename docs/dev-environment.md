@@ -1,0 +1,265 @@
+# Development Environment
+
+This document describes how to set up a local L.T.O.R checkout for development and how to run repeatable validation.
+
+L.T.O.R v0.1 targets **Linux desktop** as the primary runtime. **macOS** is supported for scaffolding work: UI builds, Rust policy crates, documentation, and native placeholder compilation. Full Tor/CEF integration and leak testing remain Linux-focused future work.
+
+## Required Tools
+
+| Tool | Required for | Notes |
+|------|--------------|-------|
+| Git | all contributors | Clone and branch workflow |
+| Node.js + npm | UI validation | Node.js 18+ recommended |
+| Rust toolchain (`cargo`, `rustfmt`) | Rust validation | Install via [rustup](https://rustup.rs/) |
+| CMake 3.20+ | native placeholder (preferred) | Optional if a C++ compiler is available |
+| C++17 compiler | native placeholder fallback | `c++`, `clang++`, or `g++` |
+
+## Optional / Future Tools
+
+| Tool | Purpose | Required now? |
+|------|---------|---------------|
+| CEF SDK | real Chromium embedding | No — do not vendor into the repo |
+| Tor binary or system Tor | live Tor process management | No — policy placeholders only |
+| Linux desktop libraries | future windowing / CEF runtime | No for current scaffolding |
+
+## Platform Notes
+
+### Linux (primary v0.1 target)
+
+Linux is the intended runtime for the first usable browser build. Use Linux when validating:
+
+- native placeholder builds with CMake
+- future CEF runtime integration
+- Tor process supervision
+- planned leak and persistence tests
+
+Typical packages on Debian/Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install git curl build-essential cmake nodejs npm
+```
+
+Install Rust separately with rustup (see below).
+
+### macOS (scaffolding / UI / docs)
+
+macOS is useful for:
+
+- React UI development and `npm run build`
+- Rust policy crate work and unit tests
+- documentation and architecture planning
+- compiling the native placeholder without CEF
+
+macOS is **not** the v0.1 shipping target. CEF/Tor runtime behavior may differ until Linux integration is complete.
+
+Install Xcode Command Line Tools for a C++ compiler:
+
+```sh
+xcode-select --install
+```
+
+Install other tools with Homebrew if desired:
+
+```sh
+brew install cmake node rustup-init
+rustup-init
+```
+
+## Installing Rust
+
+### macOS / Linux (recommended)
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+rustup component add rustfmt
+cargo --version
+```
+
+The validation script runs:
+
+```sh
+cargo fmt --all --check
+cargo test --workspace
+```
+
+## Installing CMake
+
+### macOS
+
+```sh
+brew install cmake
+```
+
+Or download installers from [cmake.org](https://cmake.org/download/).
+
+### Linux
+
+```sh
+sudo apt install cmake        # Debian/Ubuntu
+sudo dnf install cmake        # Fedora
+```
+
+Verify:
+
+```sh
+cmake --version
+```
+
+CMake 3.20 or newer is required by the root `CMakeLists.txt`.
+
+## Installing Node.js
+
+Use Node.js 18 or newer.
+
+- macOS: `brew install node`
+- Linux: distribution packages or [nodejs.org](https://nodejs.org/)
+
+Verify:
+
+```sh
+node --version
+npm --version
+```
+
+## Repository Layout
+
+```text
+apps/desktop/ui/          React browser chrome
+apps/desktop/native/      C++ desktop host placeholder
+apps/desktop/cef/         CEF SDK detection (optional)
+crates/                   Rust policy modules
+configs/                  default policy and torrc
+docs/                     architecture and dev docs
+scripts/                  validation scripts
+```
+
+Checked-in generated bridge JSON files live under `apps/desktop/native/generated/`. Regenerate them with Rust bridge binaries when policy output changes.
+
+## Validation Scripts
+
+All scripts are POSIX `sh` compatible and live in `scripts/`.
+
+| Script | What it checks | Required tools |
+|--------|----------------|----------------|
+| `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
+| `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace` | cargo, rustfmt |
+| `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, then smoke-run | CMake **or** C++ compiler |
+| `scripts/check-all.sh` | runs all three checks above | union of the above |
+
+Scripts:
+
+- fail clearly when a required tool is missing
+- do **not** install system packages
+- do **not** download CEF or Tor automatically
+- do **not** require CEF SDK or Tor
+
+### Quick start
+
+From the repository root:
+
+```sh
+./scripts/check-all.sh
+```
+
+Run individual checks:
+
+```sh
+./scripts/check-ui.sh
+./scripts/check-rust.sh
+./scripts/check-native-placeholder.sh
+```
+
+Make scripts executable if needed:
+
+```sh
+chmod +x scripts/*.sh
+```
+
+## Healthy Checkout Expectations
+
+A healthy checkout should satisfy:
+
+| Check | Expected result |
+|-------|-----------------|
+| `scripts/check-ui.sh` | `apps/desktop/ui/dist/` is produced |
+| `scripts/check-rust.sh` | formatting clean; workspace tests pass |
+| `scripts/check-native-placeholder.sh` | `ltor-desktop` builds and prints placeholder lifecycle output (exit `0` or `5` without Tor is OK) |
+| `scripts/check-all.sh` | all of the above when tools are installed |
+
+If a tool is missing, the corresponding script exits non-zero with an install hint. That is expected on partial environments (for example, UI-only work on a machine without Rust).
+
+Minimum validation without Rust or CMake:
+
+```sh
+./scripts/check-ui.sh
+```
+
+## Optional: CEF SDK Path (future integration)
+
+CEF binaries must **not** be committed to this repository.
+
+When you have a local CEF binary distribution:
+
+```sh
+cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
+cmake --build build
+```
+
+Expected layout:
+
+```text
+/path/to/cef_binary/
+  include/
+  libcef_dll/
+  Resources/
+  Release/
+  cmake/
+```
+
+Current builds remain placeholders even when `LTOR_CEF_ROOT` is set. See `docs/cef-enforcement-plan.md`.
+
+## Optional: Tor Binary Path (future integration)
+
+Tor is not required for current validation scripts.
+
+Future app-managed Tor startup will use configuration such as:
+
+- `TorProcessConfig::with_binary_path("/path/to/tor")`
+- optional torrc from `configs/tor/torrc`
+
+System Tor on `127.0.0.1:9050` is the default integration assumption. Placeholder code does not start Tor yet.
+
+## Manual Commands (without scripts)
+
+```sh
+# UI
+cd apps/desktop/ui && npm ci && npm run build
+
+# Rust
+cargo fmt --all --check
+cargo test --workspace
+cargo run -p ltor-native-bridge --bin ltor-policy-summary
+
+# Native placeholder
+cmake -S . -B build
+cmake --build build
+./build/apps/desktop/native/ltor-desktop
+```
+
+## Build Artifacts (ignored by Git)
+
+Local outputs should not be committed:
+
+- `target/` — Rust build output
+- `build/` — CMake and manual native compile output
+- `apps/desktop/ui/dist/` — Vite production build
+- `node_modules/` — npm dependencies
+
+## Related Documents
+
+- `README.md` — project overview
+- `docs/architecture.md` — component architecture
+- `docs/security-tests.md` — planned security verification, including script-based smoke checks
+- `docs/cef-enforcement-plan.md` — future CEF hook mapping
