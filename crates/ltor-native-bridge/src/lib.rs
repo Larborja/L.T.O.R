@@ -8,8 +8,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use ltor_core::{
-    load_default_policy, AppConfig, DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT,
-    PolicyConfigError,
+    load_default_policy, AppConfig, PolicyConfigError, DEFAULT_TOR_SOCKS_HOST,
+    DEFAULT_TOR_SOCKS_PORT,
 };
 use serde::{Deserialize, Serialize};
 
@@ -165,7 +165,10 @@ impl NativePolicySummary {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        !self.privacy_disclaimer.to_ascii_lowercase().contains("guaranteed anonymous")
+        !self
+            .privacy_disclaimer
+            .to_ascii_lowercase()
+            .contains("guaranteed anonymous")
             && !self
                 .privacy_disclaimer
                 .to_ascii_lowercase()
@@ -177,7 +180,9 @@ impl NativePolicySummary {
 pub struct NativePolicyBridge;
 
 impl NativePolicyBridge {
-    pub fn load_from_json_file(path: impl AsRef<Path>) -> Result<NativePolicySummary, NativeBridgeError> {
+    pub fn load_from_json_file(
+        path: impl AsRef<Path>,
+    ) -> Result<NativePolicySummary, NativeBridgeError> {
         let path = path.as_ref();
         let contents = fs::read_to_string(path).map_err(|error| {
             NativeBridgeError::read_failed(safe_path_label(path), error.to_string())
@@ -275,7 +280,9 @@ impl Display for NativeBridgeError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::PolicyLoader(error) => write!(formatter, "policy loader error: {error}"),
-            Self::JsonParse { reason } => write!(formatter, "failed to parse bridge JSON: {reason}"),
+            Self::JsonParse { reason } => {
+                write!(formatter, "failed to parse bridge JSON: {reason}")
+            }
             Self::Serialize { reason } => {
                 write!(formatter, "failed to serialize bridge JSON: {reason}")
             }
@@ -286,7 +293,10 @@ impl Display for NativeBridgeError {
                 write!(formatter, "failed to write bridge file {label}: {reason}")
             }
             Self::UnsafeSummaryValue { field, reason } => {
-                write!(formatter, "unsafe native policy summary value for {field}: {reason}")
+                write!(
+                    formatter,
+                    "unsafe native policy summary value for {field}: {reason}"
+                )
             }
             Self::Session { reason } => write!(formatter, "session bridge error: {reason}"),
             Self::Navigation { reason } => write!(formatter, "navigation bridge error: {reason}"),
@@ -317,8 +327,8 @@ mod tests {
 
     #[test]
     fn bridge_summary_defaults_are_privacy_preserving() {
-        let summary = NativePolicySummary::load_from_default_policy()
-            .expect("default summary should load");
+        let summary =
+            NativePolicySummary::load_from_default_policy().expect("default summary should load");
 
         assert!(summary.tor_required);
         assert!(!summary.clearnet_fallback_allowed);
@@ -333,8 +343,8 @@ mod tests {
 
     #[test]
     fn unsafe_config_values_are_rejected_by_loader() {
-        let mut summary = NativePolicySummary::load_from_default_policy()
-            .expect("default summary should load");
+        let mut summary =
+            NativePolicySummary::load_from_default_policy().expect("default summary should load");
         summary.telemetry_enabled = true;
 
         let error = summary
@@ -352,8 +362,8 @@ mod tests {
 
     #[test]
     fn generated_policy_summary_does_not_claim_guaranteed_anonymity() {
-        let summary = NativePolicySummary::load_from_default_policy()
-            .expect("default summary should load");
+        let summary =
+            NativePolicySummary::load_from_default_policy().expect("default summary should load");
 
         assert!(summary.does_not_claim_guaranteed_anonymity());
         assert!(summary
@@ -363,11 +373,10 @@ mod tests {
 
     #[test]
     fn json_round_trip_preserves_summary() {
-        let summary = NativePolicySummary::load_from_default_policy()
-            .expect("default summary should load");
+        let summary =
+            NativePolicySummary::load_from_default_policy().expect("default summary should load");
         let json = summary.to_json_pretty().expect("summary should serialize");
-        let parsed =
-            NativePolicyBridge::parse_json(&json).expect("summary json should parse");
+        let parsed = NativePolicyBridge::parse_json(&json).expect("summary json should parse");
 
         assert_eq!(parsed, summary);
     }

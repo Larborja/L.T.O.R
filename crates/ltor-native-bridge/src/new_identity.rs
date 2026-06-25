@@ -1,12 +1,13 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_session::{
     NewIdentityPlanner, NewIdentityRequest, NewIdentityState, NEW_IDENTITY_DISCLAIMER,
 };
 use serde::{Deserialize, Serialize};
 
-use crate::{NativeBridgeError, repo_root_from_manifest, safe_path_label};
+use crate::{repo_root_from_manifest, safe_path_label, NativeBridgeError};
 
 pub const DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/new_identity_summary.json";
@@ -37,7 +38,11 @@ impl NativeNewIdentitySummary {
             request_allowed,
             current_session_state: session_state.to_string(),
             new_identity_state: new_identity_state.to_string(),
-            planned_steps: plan.planned_step_labels().into_iter().map(str::to_string).collect(),
+            planned_steps: plan
+                .planned_step_labels()
+                .into_iter()
+                .map(str::to_string)
+                .collect(),
             requires_tor_circuit_reset: plan.requires_tor_circuit_reset,
             requires_storage_wipe: plan.requires_storage_wipe,
             requires_site_context_wipe: plan.requires_site_context_wipe,
@@ -85,10 +90,7 @@ impl NativeNewIdentitySummary {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        let lower = self.user_safe_warning.to_ascii_lowercase();
-        !lower.contains("guaranteed anonymous")
-            && !lower.contains("untraceable")
-            && !lower.contains("guarantee anonymity")
+        text_avoids_guaranteed_anonymity_claims(&self.user_safe_warning)
             && self.user_safe_warning.contains(NEW_IDENTITY_DISCLAIMER)
     }
 }
@@ -148,8 +150,7 @@ mod tests {
         let summary =
             NativeNewIdentitySummary::default_placeholder_summary().expect("summary should load");
         let json = summary.to_json_pretty().expect("summary should serialize");
-        let parsed =
-            NativeNewIdentityBridge::parse_json(&json).expect("summary json should parse");
+        let parsed = NativeNewIdentityBridge::parse_json(&json).expect("summary json should parse");
 
         assert_eq!(parsed, summary);
     }

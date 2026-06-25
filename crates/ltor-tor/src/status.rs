@@ -194,7 +194,9 @@ impl TorStatus {
     }
 
     pub fn error_message(&self) -> Option<&str> {
-        self.error.as_ref().map(|error| error.user_safe_message.as_str())
+        self.error
+            .as_ref()
+            .map(|error| error.user_safe_message.as_str())
     }
 }
 
@@ -351,6 +353,7 @@ mod tests {
             TorStatusKind::Failed,
             TorStatusKind::Stopping,
         ] {
+            let kind_debug = format!("{kind:?}");
             let status = TorStatus {
                 kind,
                 bootstrap: TorBootstrapProgress::idle(),
@@ -361,7 +364,10 @@ mod tests {
                 clearnet_fallback_allowed: false,
             };
 
-            assert!(!status.can_browse(), "expected browsing blocked for {kind:?}");
+            assert!(
+                !status.can_browse(),
+                "expected browsing blocked for {kind_debug}"
+            );
         }
     }
 

@@ -1,11 +1,9 @@
-use ltor_download_policy::{
-    DownloadContext, DownloadDecision, DownloadPolicy, DownloadRequest,
-};
+use ltor_download_policy::{DownloadContext, DownloadDecision, DownloadPolicy, DownloadRequest};
 use ltor_session::NewIdentityState;
 use ltor_tor::{TorProcessConfig, TorProcessManager, TorStatus};
 use serde::{Deserialize, Serialize};
 
-use crate::{NativeBridgeError, repo_root_from_manifest};
+use crate::{repo_root_from_manifest, NativeBridgeError};
 
 pub const DEFAULT_DOWNLOAD_POLICY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/download_policy_summary.json";
@@ -79,7 +77,10 @@ impl NativeDownloadDecisionSummary {
         summary.write_to_path(path)
     }
 
-    pub fn write_to_path(&self, path: impl AsRef<std::path::Path>) -> Result<(), NativeBridgeError> {
+    pub fn write_to_path(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(), NativeBridgeError> {
         let path = path.as_ref();
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|error| {

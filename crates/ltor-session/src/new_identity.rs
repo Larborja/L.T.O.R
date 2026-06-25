@@ -1,6 +1,6 @@
 use std::fmt::{Display, Formatter};
 
-use ltor_core::{load_default_policy, AppConfig};
+use ltor_core::{load_default_policy, text_avoids_guaranteed_anonymity_claims, AppConfig};
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan};
 use ltor_tor::{NewCircuitRequest, NewCircuitResult, TorProcessConfig, TorProcessManager};
@@ -102,9 +102,7 @@ impl NewIdentityStep {
             Self::ClearSiteIsolationContextsPlaceholder => {
                 "clear_site_isolation_contexts_placeholder"
             }
-            Self::ResetInMemoryPermissionsPlaceholder => {
-                "reset_in_memory_permissions_placeholder"
-            }
+            Self::ResetInMemoryPermissionsPlaceholder => "reset_in_memory_permissions_placeholder",
             Self::RequestNewTorCircuitPlaceholder => "request_new_tor_circuit_placeholder",
             Self::ReopenCleanStartPagePlaceholder => "reopen_clean_start_page_placeholder",
         }
@@ -135,10 +133,7 @@ impl NewIdentityPlan {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        let lower = self.user_safe_warning.to_ascii_lowercase();
-        !lower.contains("guaranteed anonymous")
-            && !lower.contains("untraceable")
-            && !lower.contains("guarantee anonymity")
+        text_avoids_guaranteed_anonymity_claims(&self.user_safe_warning)
     }
 }
 
@@ -188,10 +183,7 @@ impl NewIdentityResult {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        let lower = self.user_safe_message.to_ascii_lowercase();
-        !lower.contains("guaranteed anonymous")
-            && !lower.contains("untraceable")
-            && !lower.contains("guarantee anonymity")
+        text_avoids_guaranteed_anonymity_claims(&self.user_safe_message)
     }
 }
 
@@ -209,7 +201,10 @@ impl Display for NewIdentityError {
     fn fmt(&self, formatter: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidSessionState { state } => {
-                write!(formatter, "new identity is not allowed in session state {state}")
+                write!(
+                    formatter,
+                    "new identity is not allowed in session state {state}"
+                )
             }
             Self::AlreadyInProgress => {
                 write!(formatter, "new identity is already in progress")
@@ -233,9 +228,8 @@ pub struct NewIdentityPlanner {
 
 impl NewIdentityPlanner {
     pub fn from_default_policies() -> Result<Self, NewIdentityError> {
-        let document = load_default_policy().map_err(|error| {
-            NewIdentityError::PolicyLoader(error.to_string())
-        })?;
+        let document = load_default_policy()
+            .map_err(|error| NewIdentityError::PolicyLoader(error.to_string()))?;
 
         Ok(Self::from_app_config(&document.config)?)
     }
@@ -260,8 +254,8 @@ impl NewIdentityPlanner {
             .map_err(|error| NewIdentityError::IsolationPolicy(error.to_string()))?;
 
         let tor_manager = TorProcessManager::new(TorProcessConfig::system_default());
-        let tor_circuit_result = tor_manager
-            .request_new_circuit_placeholder(NewCircuitRequest::new_identity());
+        let tor_circuit_result =
+            tor_manager.request_new_circuit_placeholder(NewCircuitRequest::new_identity());
 
         Ok(NewIdentityPlan {
             steps: NewIdentityStep::all().to_vec(),

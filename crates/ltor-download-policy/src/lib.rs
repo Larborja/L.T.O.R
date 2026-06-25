@@ -1,7 +1,9 @@
 use std::fmt::{Display, Formatter};
 use std::path::Path;
 
-use ltor_core::{load_default_policy, AppConfig};
+use ltor_core::{
+    load_default_policy, raw_url_scheme, text_avoids_guaranteed_anonymity_claims, AppConfig,
+};
 use ltor_session::NewIdentityState;
 use ltor_storage_policy::{StorageCategory, StoragePolicy};
 use ltor_tor::{TorStatus, TorStatusKind};
@@ -225,8 +227,7 @@ impl DownloadPolicy {
             || config.persist_partial_download_tracking
             || config.persist_download_resume_tokens
         {
-            policy.metadata_policy.persist_categories =
-                DownloadMetadataCategory::all().to_vec();
+            policy.metadata_policy.persist_categories = DownloadMetadataCategory::all().to_vec();
         }
 
         policy.storage_policy.keep_download_history = config.persist_downloads_metadata;
@@ -248,8 +249,7 @@ impl DownloadPolicy {
             || storage.persist_partial_download_tracking
             || storage.persist_download_resume_tokens
         {
-            policy.metadata_policy.persist_categories =
-                DownloadMetadataCategory::all().to_vec();
+            policy.metadata_policy.persist_categories = DownloadMetadataCategory::all().to_vec();
         }
         policy.storage_policy.keep_download_history = storage.persist_downloads_metadata;
         policy
@@ -302,6 +302,18 @@ impl DownloadPolicy {
                 "Downloads are deferred until Tor is ready.",
                 self,
             ));
+        }
+
+        if let Some(scheme) = raw_url_scheme(trimmed) {
+            if is_external_scheme(scheme) {
+                return Ok(DownloadDecision::blocked(
+                    request.raw_url.clone(),
+                    "external_scheme",
+                    "External app download schemes are blocked by default.",
+                    self,
+                )
+                .with_requires_user_confirmation(true));
+            }
         }
 
         let parsed = parse_download_url(trimmed)?;
@@ -553,10 +565,7 @@ impl DownloadDecision {
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
-        let lower = self.user_safe_message.to_ascii_lowercase();
-        !lower.contains("guaranteed anonymous")
-            && !lower.contains("untraceable")
-            && !lower.contains("guarantee anonymity")
+        text_avoids_guaranteed_anonymity_claims(&self.user_safe_message)
     }
 }
 
@@ -599,7 +608,7 @@ fn parse_download_url(raw: &str) -> Result<Url, DownloadPolicyError> {
 }
 
 fn looks_like_bare_host(raw: &str) -> bool {
-    !raw.contains("://")
+    raw_url_scheme(raw).is_none()
 }
 
 fn is_supported_download_scheme(scheme: &str) -> bool {

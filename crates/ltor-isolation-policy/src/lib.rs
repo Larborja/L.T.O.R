@@ -330,18 +330,13 @@ impl IsolationPolicy {
     }
 
     pub fn planned_storage_partitions(&self) -> Vec<StoragePartitionPolicy> {
-        let cookie_persistence = partition_persistence_for_scope(
-            IsolationScope::PerSiteCookieJar,
-            self,
-        );
-        let local_storage_persistence = partition_persistence_for_scope(
-            IsolationScope::PerSiteLocalStorage,
-            self,
-        );
+        let cookie_persistence =
+            partition_persistence_for_scope(IsolationScope::PerSiteCookieJar, self);
+        let local_storage_persistence =
+            partition_persistence_for_scope(IsolationScope::PerSiteLocalStorage, self);
         let indexed_db_persistence =
             partition_persistence_for_scope(IsolationScope::PerSiteIndexedDb, self);
-        let cache_persistence =
-            partition_persistence_for_scope(IsolationScope::PerSiteCache, self);
+        let cache_persistence = partition_persistence_for_scope(IsolationScope::PerSiteCache, self);
         let permissions_persistence =
             partition_persistence_for_scope(IsolationScope::PerSitePermissions, self);
 
@@ -559,9 +554,7 @@ fn partition_persistence_for_scope(
     }
 }
 
-fn third_party_partition_persistence(
-    policy: ThirdPartyStoragePolicy,
-) -> PartitionPersistence {
+fn third_party_partition_persistence(policy: ThirdPartyStoragePolicy) -> PartitionPersistence {
     match policy {
         ThirdPartyStoragePolicy::Block => PartitionPersistence::Blocked,
         ThirdPartyStoragePolicy::Isolate => PartitionPersistence::PerSiteIsolated,
@@ -650,27 +643,36 @@ fn extract_origin_placeholder(url: &str) -> Result<String, IsolationPolicyError>
 
 fn extract_site_key_placeholder(url: &str) -> Result<String, IsolationPolicyError> {
     let origin = extract_origin_placeholder(url)?;
-    let host = origin
-        .split("://")
-        .nth(1)
-        .ok_or_else(|| IsolationPolicyError::InvalidUrlPlaceholder {
-            url: url.to_string(),
-        })?;
+    let host =
+        origin
+            .split("://")
+            .nth(1)
+            .ok_or_else(|| IsolationPolicyError::InvalidUrlPlaceholder {
+                url: url.to_string(),
+            })?;
 
     Ok(host.to_ascii_lowercase())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum IsolationPolicyError {
-    InvalidIsolationLevel { value: String },
-    InvalidThirdPartyStoragePolicy { value: String },
-    InvalidUrlPlaceholder { url: String },
+    InvalidIsolationLevel {
+        value: String,
+    },
+    InvalidThirdPartyStoragePolicy {
+        value: String,
+    },
+    InvalidUrlPlaceholder {
+        url: String,
+    },
     SiteIsolationDisabled,
     TorCircuitIsolationDisabledByDefault,
     CrossSiteCookiesDisabledByDefault,
     PersistentSiteIdentityDisabledByDefault,
     NewIdentityMustClearSiteContexts,
-    UniquelyIdentifyingConfiguration { reason: &'static str },
+    UniquelyIdentifyingConfiguration {
+        reason: &'static str,
+    },
     LevelOrderingViolation {
         scope: IsolationScope,
         stricter_level: &'static str,
@@ -748,7 +750,11 @@ mod tests {
         let policy = IsolationPolicy::default();
 
         assert!(!policy.cross_site_cookies_allowed);
-        assert!(!policy.planned_network_isolation().cross_site_cookies_allowed);
+        assert!(
+            !policy
+                .planned_network_isolation()
+                .cross_site_cookies_allowed
+        );
     }
 
     #[test]
@@ -788,9 +794,9 @@ mod tests {
         let policy = IsolationPolicy::default();
 
         assert!(policy.new_identity_clears_site_contexts);
-        assert!(policy.new_identity_reset_scopes().contains(
-            &IsolationScope::NewIdentityReset
-        ));
+        assert!(policy
+            .new_identity_reset_scopes()
+            .contains(&IsolationScope::NewIdentityReset));
         assert!(policy
             .new_identity_reset_scopes()
             .contains(&IsolationScope::PerSiteCookieJar));
@@ -823,7 +829,10 @@ mod tests {
             standard.third_party_storage_policy,
             ThirdPartyStoragePolicy::Isolate
         );
-        assert_eq!(strict.third_party_storage_policy, ThirdPartyStoragePolicy::Block);
+        assert_eq!(
+            strict.third_party_storage_policy,
+            ThirdPartyStoragePolicy::Block
+        );
         assert!(!standard.per_tab_temporary_identity);
         assert!(strict.per_tab_temporary_identity);
     }
@@ -839,7 +848,10 @@ mod tests {
             maximum.third_party_storage_policy,
             ThirdPartyStoragePolicy::Block
         );
-        assert_eq!(strict.third_party_storage_policy, ThirdPartyStoragePolicy::Block);
+        assert_eq!(
+            strict.third_party_storage_policy,
+            ThirdPartyStoragePolicy::Block
+        );
 
         let strict_policy = IsolationPolicy::for_level(IsolationLevel::Strict);
         let maximum_policy = IsolationPolicy::for_level(IsolationLevel::Maximum);
@@ -854,7 +866,10 @@ mod tests {
             .find(|partition| partition.scope == IsolationScope::PerSiteCache)
             .expect("cache partition should exist");
 
-        assert_eq!(strict_cache.persistence, PartitionPersistence::PerSiteIsolated);
+        assert_eq!(
+            strict_cache.persistence,
+            PartitionPersistence::PerSiteIsolated
+        );
         assert_eq!(maximum_cache.persistence, PartitionPersistence::Blocked);
     }
 
@@ -897,8 +912,8 @@ mod tests {
     #[test]
     fn policy_can_be_built_from_app_config() {
         let config = AppConfig::default();
-        let policy =
-            IsolationPolicy::from_app_config(&config).expect("default app config should map cleanly");
+        let policy = IsolationPolicy::from_app_config(&config)
+            .expect("default app config should map cleanly");
 
         assert_eq!(policy, IsolationPolicy::default());
     }

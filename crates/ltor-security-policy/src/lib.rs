@@ -3,8 +3,7 @@ use std::fmt::{Display, Formatter};
 use ltor_core::{
     AppConfig, DEFAULT_CLEARNET_FALLBACK_ALLOWED, DEFAULT_EXTENSIONS_ENABLED,
     DEFAULT_JAVASCRIPT_RESTRICTION_LEVEL, DEFAULT_MEDIA_DEVICES_DEFAULT,
-    DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS, DEFAULT_SECURITY_LEVEL,
-    DEFAULT_TELEMETRY_ENABLED,
+    DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS, DEFAULT_SECURITY_LEVEL, DEFAULT_TELEMETRY_ENABLED,
 };
 use ltor_fingerprint_policy::{FingerprintPolicy, FingerprintProtectionLevel};
 use ltor_isolation_policy::{IsolationLevel, IsolationPolicy};
@@ -133,9 +132,7 @@ impl SecurityFeature {
             Self::SiteIsolation => "site_isolation",
             Self::MediaDevices => "media_devices",
             Self::JavaScriptRestrictions => "javascript_restrictions",
-            Self::DownloadsMetadataPersistenceDisabled => {
-                "downloads_metadata_persistence_disabled"
-            }
+            Self::DownloadsMetadataPersistenceDisabled => "downloads_metadata_persistence_disabled",
             Self::ResumableDownloadsDisabled => "resumable_downloads_disabled",
             Self::ExternalFilterListsDisabled => "external_filter_lists_disabled",
             Self::ExtensionsDisabled => "extensions_disabled",
@@ -263,8 +260,7 @@ impl SecurityPolicy {
         let level = SecurityLevel::parse(&config.security_level)?;
         let mut policy = Self::for_level(level);
 
-        policy.profile.javascript_restriction_level =
-            config.javascript_restriction_level.clone();
+        policy.profile.javascript_restriction_level = config.javascript_restriction_level.clone();
         policy.profile.media_devices_default = config.media_devices_default.clone();
         policy.profile.extensions_enabled = config.extensions_enabled;
         policy.profile.telemetry_enabled = config.telemetry_enabled;
@@ -326,7 +322,7 @@ impl SecurityPolicy {
 
     /// Security levels reduce risk but do not guarantee anonymity.
     pub fn privacy_claim_disclaimer(&self) -> &'static str {
-        "Security levels reduce common privacy and tracking risks but do not guarantee anonymity against all adversaries."
+        "Security levels reduce common privacy and tracking risks but does not guarantee anonymity against all adversaries."
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {
@@ -483,7 +479,9 @@ fn control_for_feature(
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SecurityPolicyError {
-    InvalidSecurityLevel { value: String },
+    InvalidSecurityLevel {
+        value: String,
+    },
     ClearnetFallbackDisabledByDefault,
     ExtensionsDisabledByDefault,
     TelemetryDisabledByDefault,
@@ -580,22 +578,18 @@ mod tests {
         let standard = SecurityPolicy::for_level(SecurityLevel::Standard);
         let safer = SecurityPolicy::for_level(SecurityLevel::Safer);
 
-        assert!(
-            safer
-                .control_for(SecurityFeature::WebGl)
-                .unwrap()
-                .is_at_least_as_strict_as(standard.control_for(SecurityFeature::WebGl).unwrap())
-        );
-        assert!(
-            safer
-                .control_for(SecurityFeature::AudioFingerprinting)
-                .unwrap()
-                .is_at_least_as_strict_as(
-                    standard
-                        .control_for(SecurityFeature::AudioFingerprinting)
-                        .unwrap()
-                )
-        );
+        assert!(safer
+            .control_for(SecurityFeature::WebGl)
+            .unwrap()
+            .is_at_least_as_strict_as(standard.control_for(SecurityFeature::WebGl).unwrap()));
+        assert!(safer
+            .control_for(SecurityFeature::AudioFingerprinting)
+            .unwrap()
+            .is_at_least_as_strict_as(
+                standard
+                    .control_for(SecurityFeature::AudioFingerprinting)
+                    .unwrap()
+            ));
         assert_eq!(
             safer.profile.tracker_level,
             TrackerProtectionLevel::Aggressive
@@ -608,22 +602,18 @@ mod tests {
         let safer = SecurityPolicy::for_level(SecurityLevel::Safer);
         let safest = SecurityPolicy::for_level(SecurityLevel::Safest);
 
-        assert!(
-            safest
-                .control_for(SecurityFeature::Canvas)
-                .unwrap()
-                .is_at_least_as_strict_as(safer.control_for(SecurityFeature::Canvas).unwrap())
-        );
-        assert!(
-            safest
-                .control_for(SecurityFeature::JavaScriptRestrictions)
-                .unwrap()
-                .is_at_least_as_strict_as(
-                    safer
-                        .control_for(SecurityFeature::JavaScriptRestrictions)
-                        .unwrap()
-                )
-        );
+        assert!(safest
+            .control_for(SecurityFeature::Canvas)
+            .unwrap()
+            .is_at_least_as_strict_as(safer.control_for(SecurityFeature::Canvas).unwrap()));
+        assert!(safest
+            .control_for(SecurityFeature::JavaScriptRestrictions)
+            .unwrap()
+            .is_at_least_as_strict_as(
+                safer
+                    .control_for(SecurityFeature::JavaScriptRestrictions)
+                    .unwrap()
+            ));
         assert_eq!(
             safest.profile.fingerprint_level,
             FingerprintProtectionLevel::Safest
@@ -677,8 +667,8 @@ mod tests {
     #[test]
     fn policy_can_be_built_from_app_config() {
         let config = AppConfig::default();
-        let policy =
-            SecurityPolicy::from_app_config(&config).expect("default app config should map cleanly");
+        let policy = SecurityPolicy::from_app_config(&config)
+            .expect("default app config should map cleanly");
 
         assert_eq!(policy.level, SecurityLevel::Standard);
     }
@@ -692,7 +682,10 @@ mod tests {
             bundle.fingerprint_policy.level,
             FingerprintProtectionLevel::Safer
         );
-        assert_eq!(bundle.tracker_policy.level, TrackerProtectionLevel::Aggressive);
+        assert_eq!(
+            bundle.tracker_policy.level,
+            TrackerProtectionLevel::Aggressive
+        );
         assert_eq!(bundle.isolation_policy.level, IsolationLevel::Strict);
     }
 

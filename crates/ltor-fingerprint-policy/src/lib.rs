@@ -239,7 +239,9 @@ impl Default for FingerprintPolicy {
     }
 }
 
-pub fn controls_for_level(level: FingerprintProtectionLevel) -> Vec<(FingerprintSurface, FingerprintControl)> {
+pub fn controls_for_level(
+    level: FingerprintProtectionLevel,
+) -> Vec<(FingerprintSurface, FingerprintControl)> {
     match level {
         FingerprintProtectionLevel::Standard => vec![
             (FingerprintSurface::WebRtc, FingerprintControl::Disabled),
@@ -248,18 +250,39 @@ pub fn controls_for_level(level: FingerprintProtectionLevel) -> Vec<(Fingerprint
             (FingerprintSurface::Audio, FingerprintControl::Restricted),
             (FingerprintSurface::Timezone, FingerprintControl::Normalized),
             (FingerprintSurface::Language, FingerprintControl::Normalized),
-            (FingerprintSurface::UserAgent, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::UserAgent,
+                FingerprintControl::Normalized,
+            ),
             (FingerprintSurface::Fonts, FingerprintControl::Restricted),
-            (FingerprintSurface::ScreenSize, FingerprintControl::Normalized),
-            (FingerprintSurface::WindowSize, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::ScreenSize,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::WindowSize,
+                FingerprintControl::Normalized,
+            ),
             (
                 FingerprintSurface::HardwareConcurrency,
                 FingerprintControl::Normalized,
             ),
-            (FingerprintSurface::DeviceMemory, FingerprintControl::Normalized),
-            (FingerprintSurface::MediaDevices, FingerprintControl::Disabled),
-            (FingerprintSurface::PermissionsApi, FingerprintControl::Restricted),
-            (FingerprintSurface::BatteryStatus, FingerprintControl::Disabled),
+            (
+                FingerprintSurface::DeviceMemory,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::MediaDevices,
+                FingerprintControl::Disabled,
+            ),
+            (
+                FingerprintSurface::PermissionsApi,
+                FingerprintControl::Restricted,
+            ),
+            (
+                FingerprintSurface::BatteryStatus,
+                FingerprintControl::Disabled,
+            ),
             (
                 FingerprintSurface::NavigatorProperties,
                 FingerprintControl::Restricted,
@@ -272,18 +295,39 @@ pub fn controls_for_level(level: FingerprintProtectionLevel) -> Vec<(Fingerprint
             (FingerprintSurface::Audio, FingerprintControl::Disabled),
             (FingerprintSurface::Timezone, FingerprintControl::Normalized),
             (FingerprintSurface::Language, FingerprintControl::Normalized),
-            (FingerprintSurface::UserAgent, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::UserAgent,
+                FingerprintControl::Normalized,
+            ),
             (FingerprintSurface::Fonts, FingerprintControl::Disabled),
-            (FingerprintSurface::ScreenSize, FingerprintControl::Normalized),
-            (FingerprintSurface::WindowSize, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::ScreenSize,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::WindowSize,
+                FingerprintControl::Normalized,
+            ),
             (
                 FingerprintSurface::HardwareConcurrency,
                 FingerprintControl::Normalized,
             ),
-            (FingerprintSurface::DeviceMemory, FingerprintControl::Normalized),
-            (FingerprintSurface::MediaDevices, FingerprintControl::Disabled),
-            (FingerprintSurface::PermissionsApi, FingerprintControl::Disabled),
-            (FingerprintSurface::BatteryStatus, FingerprintControl::Disabled),
+            (
+                FingerprintSurface::DeviceMemory,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::MediaDevices,
+                FingerprintControl::Disabled,
+            ),
+            (
+                FingerprintSurface::PermissionsApi,
+                FingerprintControl::Disabled,
+            ),
+            (
+                FingerprintSurface::BatteryStatus,
+                FingerprintControl::Disabled,
+            ),
             (
                 FingerprintSurface::NavigatorProperties,
                 FingerprintControl::Restricted,
@@ -296,18 +340,39 @@ pub fn controls_for_level(level: FingerprintProtectionLevel) -> Vec<(Fingerprint
             (FingerprintSurface::Audio, FingerprintControl::Disabled),
             (FingerprintSurface::Timezone, FingerprintControl::Normalized),
             (FingerprintSurface::Language, FingerprintControl::Normalized),
-            (FingerprintSurface::UserAgent, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::UserAgent,
+                FingerprintControl::Normalized,
+            ),
             (FingerprintSurface::Fonts, FingerprintControl::Disabled),
-            (FingerprintSurface::ScreenSize, FingerprintControl::Normalized),
-            (FingerprintSurface::WindowSize, FingerprintControl::Normalized),
+            (
+                FingerprintSurface::ScreenSize,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::WindowSize,
+                FingerprintControl::Normalized,
+            ),
             (
                 FingerprintSurface::HardwareConcurrency,
                 FingerprintControl::Normalized,
             ),
-            (FingerprintSurface::DeviceMemory, FingerprintControl::Normalized),
-            (FingerprintSurface::MediaDevices, FingerprintControl::Disabled),
-            (FingerprintSurface::PermissionsApi, FingerprintControl::Disabled),
-            (FingerprintSurface::BatteryStatus, FingerprintControl::Disabled),
+            (
+                FingerprintSurface::DeviceMemory,
+                FingerprintControl::Normalized,
+            ),
+            (
+                FingerprintSurface::MediaDevices,
+                FingerprintControl::Disabled,
+            ),
+            (
+                FingerprintSurface::PermissionsApi,
+                FingerprintControl::Disabled,
+            ),
+            (
+                FingerprintSurface::BatteryStatus,
+                FingerprintControl::Disabled,
+            ),
             (
                 FingerprintSurface::NavigatorProperties,
                 FingerprintControl::Disabled,
@@ -391,7 +456,9 @@ fn cef_integration_note(surface: FingerprintSurface) -> &'static str {
     }
 }
 
-fn validate_common_group_alignment(policy: &FingerprintPolicy) -> Result<(), FingerprintPolicyError> {
+fn validate_common_group_alignment(
+    policy: &FingerprintPolicy,
+) -> Result<(), FingerprintPolicyError> {
     if policy.control_for(FingerprintSurface::UserAgent) == Some(FingerprintControl::Allowed) {
         return Err(FingerprintPolicyError::UniquelyIdentifyingConfiguration {
             surface: FingerprintSurface::UserAgent,
@@ -458,7 +525,9 @@ pub const DEFAULT_NORMALIZED_DEVICE_MEMORY_GB: &str = "8";
 pub enum FingerprintPolicyError {
     WebRtcMustStayDisabled,
     MediaDevicesBlockedByDefault,
-    InvalidProtectionLevel { value: String },
+    InvalidProtectionLevel {
+        value: String,
+    },
     UniquelyIdentifyingConfiguration {
         surface: FingerprintSurface,
         reason: &'static str,
@@ -654,10 +723,9 @@ mod tests {
 
     #[test]
     fn protection_level_parsing_matches_defaults() {
-        let parsed = FingerprintPolicy::from_protection_level_string(
-            DEFAULT_FINGERPRINT_PROTECTION_LEVEL,
-        )
-        .expect("default protection level should parse");
+        let parsed =
+            FingerprintPolicy::from_protection_level_string(DEFAULT_FINGERPRINT_PROTECTION_LEVEL)
+                .expect("default protection level should parse");
 
         assert_eq!(parsed, FingerprintPolicy::default());
     }

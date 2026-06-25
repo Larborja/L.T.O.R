@@ -29,8 +29,9 @@ mod tests {
 
     #[test]
     fn app_managed_start_requires_binary_path() {
-        let mut manager =
-            TorProcessManager::new(TorProcessConfig::app_managed_without_binary("configs/tor/torrc"));
+        let mut manager = TorProcessManager::new(TorProcessConfig::app_managed_without_binary(
+            "configs/tor/torrc",
+        ));
         let result = manager.start();
 
         assert_eq!(result, Err(TorError::MissingBinaryPath));

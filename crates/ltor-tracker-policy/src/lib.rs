@@ -3,8 +3,7 @@ use std::fmt::{Display, Formatter};
 use ltor_core::{
     AppConfig, DEFAULT_BLOCK_CRYPTOMINERS, DEFAULT_BLOCK_THIRD_PARTY_COOKIES,
     DEFAULT_BLOCK_TRACKING_PIXELS, DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED,
-    DEFAULT_TRACKER_BLOCKING_ENABLED, DEFAULT_TRACKER_PROTECTION_LEVEL,
-    DEFAULT_USER_RULES_ENABLED,
+    DEFAULT_TRACKER_BLOCKING_ENABLED, DEFAULT_TRACKER_PROTECTION_LEVEL, DEFAULT_USER_RULES_ENABLED,
 };
 
 /// How aggressively L.T.O.R blocks trackers and related content.
@@ -381,10 +380,10 @@ pub fn rules_for_level(level: TrackerProtectionLevel) -> Vec<ContentBlockingRule
 
 fn categories_blocked_at_level(level: TrackerProtectionLevel) -> Vec<TrackerCategory> {
     let mut categories = vec![
-        TrackerCategory::ThirdPartyTrackers,
-        TrackerCategory::ThirdPartyCookies,
-        TrackerCategory::TrackingPixels,
         TrackerCategory::Cryptominers,
+        TrackerCategory::TrackingPixels,
+        TrackerCategory::ThirdPartyCookies,
+        TrackerCategory::ThirdPartyTrackers,
     ];
 
     if level >= TrackerProtectionLevel::Aggressive {
@@ -405,7 +404,6 @@ fn categories_blocked_at_level(level: TrackerProtectionLevel) -> Vec<TrackerCate
         ]);
     }
 
-    categories.sort();
     categories.dedup();
     categories
 }
@@ -476,7 +474,9 @@ fn category_matches_request(
             request.is_third_party
                 && matches!(
                     request.resource_type,
-                    RequestResourceType::Script | RequestResourceType::Xhr | RequestResourceType::Fetch
+                    RequestResourceType::Script
+                        | RequestResourceType::Xhr
+                        | RequestResourceType::Fetch
                 )
         }
         TrackerCategory::ThirdPartyCookies => {
@@ -582,9 +582,7 @@ fn is_redirect_tracker_placeholder(url: &str) -> bool {
 
 fn is_fingerprinting_script_placeholder(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
-    lower.contains("fingerprint")
-        || lower.contains("fpjs")
-        || lower.contains("clientjs")
+    lower.contains("fingerprint") || lower.contains("fpjs") || lower.contains("clientjs")
 }
 
 fn validate_level_monotonicity() -> Result<(), TrackerPolicyError> {
@@ -638,12 +636,16 @@ fn validate_common_cohort_defaults(policy: &TrackerPolicy) -> Result<(), Tracker
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrackerPolicyError {
-    InvalidProtectionLevel { value: String },
+    InvalidProtectionLevel {
+        value: String,
+    },
     ExternalFilterListsDisabledByDefault,
     UserRulesDisabledByDefault,
     ExternalFilterListsNotImplemented,
     UserRulesNotImplemented,
-    UniquelyIdentifyingConfiguration { reason: &'static str },
+    UniquelyIdentifyingConfiguration {
+        reason: &'static str,
+    },
     LevelOrderingViolation {
         category: TrackerCategory,
         stricter_level: &'static str,
