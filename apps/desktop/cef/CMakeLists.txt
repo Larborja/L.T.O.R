@@ -37,10 +37,15 @@ if(LTOR_ENABLE_LOCAL_CEF)
 
   message(STATUS "Building local-only CEF browser runtime scaffold: ltor-cef-runtime")
 
+  set(LTOR_NATIVE_DIR "${CMAKE_SOURCE_DIR}/apps/desktop/native")
+
   add_executable(ltor-cef-runtime
     src/cef_browser_runtime.cpp
     src/cef_browser_runtime_local.cpp
     src/main.cpp
+    ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
+    ${LTOR_NATIVE_DIR}/src/cef_hook_interfaces.cpp
+    ${LTOR_NATIVE_DIR}/src/action_gate_bridge.cpp
   )
 
   target_compile_features(ltor-cef-runtime PRIVATE cxx_std_17)
@@ -48,11 +53,13 @@ if(LTOR_ENABLE_LOCAL_CEF)
   target_include_directories(ltor-cef-runtime
     PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/include
+      ${LTOR_NATIVE_DIR}/include
       "${LTOR_CEF_ROOT}/include"
   )
 
   set(_ltor_cef_runtime_defs
     LTOR_CEF_LOCAL_RUNTIME_SCAFFOLD=1
+    LTOR_CEF_NAVIGATION_GATE_WIRED=1
     LTOR_CEF_ROOT_PATH="${LTOR_CEF_ROOT}"
   )
 

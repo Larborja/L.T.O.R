@@ -204,6 +204,39 @@ Script: `scripts/check-cef-runtime-scaffold.sh` (not part of `check-all.sh` or G
 - Does **not** download CEF binaries
 - Confirms CI workflow does not enable `LTOR_ENABLE_LOCAL_CEF`
 
+## Placeholder Navigation Gate Wiring
+
+Goal: provide a CI-safe pre-navigation decision path from the native shell / CEF runtime scaffold into hook stubs and the action gate adapter.
+
+Implemented now:
+
+- `apps/desktop/native/include/ltor_desktop/navigation_gate.hpp`
+- `apps/desktop/native/src/navigation_gate.cpp`
+- `NavigationGate` routes requests through `CefPlaceholderHookHandler` (`before_navigation`)
+- Startup summary prints sample decisions via `print_sample_navigation_gate_decisions()`
+- `BrowserShell::navigate()` uses the navigation gate instead of direct navigation bridge evaluation
+
+Verified expectations (placeholder state):
+
+| URL | Expected |
+|-----|----------|
+| `https://example.com` | defer (`tor_not_ready` when Tor not ready) |
+| `https://example.onion` | defer when Tor not ready |
+| `file:///etc/passwd` | defer when Tor not ready; block when Tor ready |
+| `mailto:` / `magnet:` | defer when Tor not ready; block external protocol when Tor ready |
+| `about:blank` | allow for startup/internal pages |
+
+Smoke checks (`check-native-placeholder.sh`):
+
+- output includes navigation gating summary
+- includes unsafe file URL sample and `tor_not_ready` note
+- states CEF runtime enforcement is not active
+
+Still placeholder:
+
+- real CEF `OnBeforeBrowse` callback wiring
+- Rust FFI action gate instead of JSON bridge summaries
+
 ## Native Shell Smoke Tests
 
 Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.

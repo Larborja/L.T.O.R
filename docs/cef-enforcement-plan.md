@@ -116,6 +116,8 @@ Future work may add filter-list loading. Default policy uses built-in cohort rul
 
 Navigation policy defers permitted HTTPS/onion loads until CEF enforcement exists. The shell must not claim pages are protected until handlers are wired.
 
+Placeholder navigation wiring (`navigation_gate.hpp` / `navigation_gate.cpp`) routes shell and CEF runtime scaffold requests through `CefPlaceholderHookHandler::before_navigation` and the action gate adapter. This is not active CEF enforcement — real `OnBeforeBrowse` callbacks remain future work.
+
 ## Downloads
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

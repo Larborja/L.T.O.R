@@ -77,6 +77,30 @@ run_smoke_test() {
     exit 1
   fi
 
+  if ! grep -q "Navigation gating" "$output"; then
+    echo "error: native placeholder output missing navigation gating summary." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "file:///etc/passwd" "$output"; then
+    echo "error: navigation gating summary missing unsafe file URL sample." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "tor_not_ready" "$output"; then
+    echo "error: navigation gating summary missing Tor-gated navigation note." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
+  if ! grep -q "CEF runtime enforcement is not active" "$output"; then
+    echo "error: navigation gating summary must state CEF enforcement is not active." >&2
+    cat "$output" >&2
+    exit 1
+  fi
+
   echo "OK: native placeholder built and smoke-run succeeded."
 }
 
@@ -139,6 +163,7 @@ build_with_compiler() {
     "$NATIVE_DIR/src/download_bridge.cpp" \
     "$NATIVE_DIR/src/cef_policy_enforcement.cpp" \
     "$NATIVE_DIR/src/cef_hook_interfaces.cpp" \
+    "$NATIVE_DIR/src/navigation_gate.cpp" \
     "$NATIVE_DIR/src/runtime_shell.cpp"
 }
 

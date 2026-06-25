@@ -36,6 +36,7 @@ Implemented now:
 - Native shell runtime scaffold centralizing startup sequencing, bridge summaries, and future CEF/Tor wiring points.
 - Local CEF SDK build documentation and `third_party_local/cef/` convention (SDK not vendored; optional local path only).
 - Local-only CEF browser runtime scaffold (`ltor-cef-runtime`) behind `LTOR_ENABLE_LOCAL_CEF` (not built in CI).
+- Placeholder navigation gate wiring from native shell / CEF runtime scaffold through hook stubs to the action gate adapter.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
