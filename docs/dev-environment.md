@@ -173,6 +173,8 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 | `scripts/run-local-demo.sh` | local prototype runner (`--all`, `--native`, `--ui`, `--check-only`) | see `docs/local-demo.md` |
+| `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--build`, `--run`) | see `docs/cef-local-build.md` |
+| `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
 | `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |
 
 Scripts:
@@ -214,7 +216,16 @@ Run the visible status dashboards without CEF, Tor, a backend, or a database:
 | `--ui` | Build UI and start Vite on `http://127.0.0.1:5173` |
 | `--all` | Native excerpt, then UI dev server (default) |
 
-See `docs/local-demo.md`, `docs/visible-prototype.md`, and `docs/prototype-roadmap.md`.
+See `docs/local-demo.md`, `docs/visible-prototype.md`, `docs/prototype-roadmap.md`, and `docs/cef-local-build.md`.
+
+### Local CEF runtime demo (optional)
+
+Requires a local CEF SDK for `--build` and `--run`. `--check-only` is CI-safe:
+
+```sh
+./scripts/run-local-cef-demo.sh --check-only
+./scripts/run-local-cef-demo.sh --run
+```
 
 Make scripts executable if needed:
 
