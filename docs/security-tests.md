@@ -452,6 +452,37 @@ Planned checks:
 - Local file URLs: confirm `file://` remains blocked by default.
 - Disclaimer: confirm navigation messages do not claim guaranteed anonymity.
 
+## Download Policy
+
+Goal: verify download requests follow privacy-first metadata and resume rules before a real download manager exists.
+
+Implemented now:
+
+- `ltor-download-policy` decision model with Allow, Block, DeferUntilTorReady, WarnThenAllow, and RequireUserConfirmation placeholders.
+- Tor readiness gating, metadata non-persistence defaults, same-session-only resume, and partial-download wipe integration.
+- `ltor-download-summary` example output at `apps/desktop/native/generated/download_policy_summary.json`.
+- C++ `request_download_placeholder()` logging without file writes.
+- React UI download policy panel and preview decisions.
+- Unit tests for Tor deferral, HTTPS/onion allow paths, file/external blocks, executable warnings, and New Identity wipe categories.
+
+Still placeholder:
+
+- real CEF download interception and file writing
+- malware/phishing scanning
+- download manager UI
+- cross-session resume opt-in UX
+
+Planned checks:
+
+- Tor lock: confirm downloads defer when Tor is not Ready.
+- Metadata: confirm original URLs, referrers, cookies, headers, and resume tokens are not persisted by default.
+- Partial files: confirm partial-download tracking is wiped on New Identity and close.
+- Resume: confirm cross-session resume stays disabled by default.
+- Schemes: confirm `file://` and external schemes are blocked by default.
+- Risk warnings: confirm executable, archive, and document downloads use warning/confirmation placeholders.
+- Onion/HTTPS: confirm allowed paths when Tor is Ready.
+- Disclaimer: confirm user-facing messages do not claim guaranteed anonymity.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

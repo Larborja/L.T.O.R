@@ -218,7 +218,7 @@ impl NavigationPolicy {
                 request.raw_url.clone(),
                 String::new(),
                 NavigationBlockReason::DownloadHandoffPlaceholder,
-                "Download navigation is deferred to future download policy handling.",
+                "Download request handed off to download policy for evaluation. Real download handling is not implemented yet.",
                 false,
             ));
         }

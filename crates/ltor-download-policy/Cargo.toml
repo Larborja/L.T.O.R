@@ -1,0 +1,15 @@
+[package]
+name = "ltor-download-policy"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ltor-core = { path = "../ltor-core" }
+ltor-session = { path = "../ltor-session" }
+ltor-storage-policy = { path = "../ltor-storage-policy" }
+ltor-tor = { path = "../ltor-tor" }
+url = "2"

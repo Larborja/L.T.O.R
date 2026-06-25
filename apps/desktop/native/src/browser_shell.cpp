@@ -36,6 +36,10 @@ int BrowserShell::run() {
     }
   }
 
+  if (const char* download_url = std::getenv("LTOR_TRIGGER_DOWNLOAD")) {
+    request_download_placeholder(download_url);
+  }
+
   if (!navigate(config_.default_url)) {
     shutdown();
     return 5;
@@ -110,9 +114,49 @@ bool BrowserShell::navigate(const std::string& url) {
     return false;
   }
 
+  if (is_likely_download_url(url)) {
+    return request_download_placeholder(url);
+  }
+
   // Placeholder: navigation must remain blocked until CEF proxy enforcement is implemented.
   std::cout << "Navigation placeholder requested for: " << url << '\n';
   std::cout << "Real page loading is disabled in this build.\n";
+  return true;
+}
+
+bool BrowserShell::request_download_placeholder(const std::string& url) {
+  const DownloadEvaluationInput input{
+      config_.tor_status_summary.can_browse,
+      new_identity_wipe_in_progress_,
+  };
+  const auto decision = evaluate_download_policy(url, input);
+
+  std::cout << "Download policy decision: " << decision.decision << '\n';
+  std::cout << "Download risk level: " << decision.risk_level << '\n';
+  std::cout << "Download resume mode: " << decision.resume_mode << '\n';
+  std::cout << "Metadata persistence allowed: "
+            << bool_label(decision.metadata_persistence_allowed) << '\n';
+  std::cout << "Wipe on New Identity: " << bool_label(decision.wipe_on_new_identity) << '\n';
+  std::cout << "Download message: " << decision.user_safe_message << '\n';
+  std::cout << "Download placeholder: no files were written in this build.\n";
+
+  if (!download_is_permitted(decision)
+      && decision.decision != "defer_until_tor_ready"
+      && decision.decision != "require_user_confirmation") {
+    std::cerr << decision.user_safe_message << '\n';
+    return false;
+  }
+
+  if (decision.decision == "defer_until_tor_ready") {
+    std::cout << "Download deferred until Tor is ready.\n";
+    return false;
+  }
+
+  if (decision.decision == "require_user_confirmation") {
+    std::cout << "Download requires future user confirmation placeholder.\n";
+    return false;
+  }
+
   return true;
 }
 

@@ -1,5 +1,11 @@
 import { useState, type FormEvent } from "react";
 import {
+  defaultDownloadPreviewUrl,
+  downloadDecisionLabel,
+  downloadPolicySnapshot,
+  evaluateDownloadPlaceholder,
+} from "./downloadPolicy";
+import {
   formatNewIdentityStep,
   newIdentitySnapshot,
   newIdentityStateLabel,
@@ -73,9 +79,20 @@ export function App() {
       ? "Enter an address to preview navigation policy decisions."
       : "Browsing locked until Tor is ready.",
   );
+  const [downloadPreviewUrl, setDownloadPreviewUrl] = useState(
+    defaultDownloadPreviewUrl,
+  );
+  const [downloadMessage, setDownloadMessage] = useState(
+    downloadPolicySnapshot.disclaimer,
+  );
 
   const navigationDecision = evaluateNavigationPlaceholder(
     addressBarValue,
+    newIdentityState,
+  );
+
+  const downloadDecision = evaluateDownloadPlaceholder(
+    downloadPreviewUrl,
     newIdentityState,
   );
 
@@ -84,6 +101,13 @@ export function App() {
     const decision = evaluateNavigationPlaceholder(addressBarValue, newIdentityState);
     setNavigationMessage(
       `${navigationDecisionLabel(decision.decision)}: ${decision.userSafeMessage} Placeholder only: no real navigation occurred.`,
+    );
+  }
+
+  function handleDownloadPreview() {
+    const decision = evaluateDownloadPlaceholder(downloadPreviewUrl, newIdentityState);
+    setDownloadMessage(
+      `${downloadDecisionLabel(decision.decision)}: ${decision.userSafeMessage} Placeholder only: no file was downloaded.`,
     );
   }
 
@@ -252,6 +276,57 @@ export function App() {
         ) : null}
         <p className="navigation-placeholder-note">
           Placeholder only: navigation policy is evaluated locally and does not load pages.
+        </p>
+      </section>
+
+      <section className="download-policy-panel" aria-label="Download policy placeholder">
+        <div className="download-policy-copy">
+          <h2>Download Policy</h2>
+          <p>{downloadPolicySnapshot.disclaimer}</p>
+          <p role="status">{downloadMessage}</p>
+        </div>
+        <div className="download-policy-controls">
+          <label className="address-bar-label" htmlFor="download-preview-url">
+            Download URL preview
+          </label>
+          <input
+            id="download-preview-url"
+            className="address-bar"
+            type="text"
+            inputMode="url"
+            value={downloadPreviewUrl}
+            onChange={(event) => setDownloadPreviewUrl(event.target.value)}
+            placeholder="Preview download policy placeholder"
+          />
+          <button className="nav-button nav-go-button" onClick={handleDownloadPreview} type="button">
+            Preview
+          </button>
+        </div>
+        <dl className="download-policy-details">
+          <div>
+            <dt>Decision</dt>
+            <dd>{downloadDecisionLabel(downloadDecision.decision)}</dd>
+          </div>
+          <div>
+            <dt>Risk</dt>
+            <dd>{downloadDecision.riskLevel}</dd>
+          </div>
+          <div>
+            <dt>Resume mode</dt>
+            <dd>{downloadDecision.resumeMode}</dd>
+          </div>
+          <div>
+            <dt>Metadata persisted</dt>
+            <dd>{downloadDecision.metadataPersistenceAllowed ? "yes" : "no"}</dd>
+          </div>
+        </dl>
+        <ul className="download-policy-notes">
+          <li>Download metadata is not persisted by default.</li>
+          <li>Resume after browser close is disabled by default.</li>
+          <li>Partial-download tracking is wiped on New Identity and browser close.</li>
+        </ul>
+        <p className="navigation-placeholder-note">
+          Placeholder only: download policy is evaluated locally and does not write files.
         </p>
       </section>
 

@@ -22,6 +22,7 @@ Implemented now:
 - Native Tor status bridge placeholder between Rust Tor runtime state and the C++ desktop shell and React UI.
 - New Identity session wipe foundation coordinating storage, site isolation, and Tor circuit reset placeholders.
 - Browser navigation policy foundation for allow/block/defer decisions based on Tor readiness, wipe state, and URL safety.
+- Download policy foundation for privacy-first download decisions, metadata rules, and resume behavior placeholders.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -32,7 +33,8 @@ Still placeholder:
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
 - Live Tor status updates from the process manager to the native shell and UI.
 - Real filesystem deletion, CEF storage clearing, or Tor control port circuit rotation for New Identity.
-- Real CEF navigation request interception and download manager integration.
+- Real CEF navigation request interception.
+- Real CEF download handler and file writing.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
 - CEF/Chromium storage partitions and site isolation enforcement.
@@ -55,6 +57,7 @@ crates/
   ltor-tor/
   ltor-network-policy/
   ltor-navigation-policy/
+  ltor-download-policy/
   ltor-storage-policy/
   ltor-fingerprint-policy/
   ltor-tracker-policy/
@@ -291,6 +294,22 @@ New Identity clears local/session state in the plan model only. It does not guar
 - React UI previews navigation decisions from the address bar without loading real pages
 
 Navigation policy reduces risk from unsafe URLs and premature browsing, but does not guarantee anonymity.
+
+## Download Policy Placeholder
+
+`crates/ltor-download-policy` models privacy-first download handling without a real download manager:
+
+- `DownloadPolicy`, `DownloadDecision`, `DownloadDecisionKind`, `DownloadRequest`, `DownloadRisk`, `DownloadMetadataPolicy`, `DownloadResumePolicy`, `DownloadStoragePolicy`, and `DownloadPolicyError`
+- decisions: Allow, Block, DeferUntilTorReady, WarnThenAllow, and RequireUserConfirmation placeholders
+- default behavior: downloads only when Tor is Ready; no persistent metadata; same-session-only resume; partial-download tracking wiped on New Identity and close
+- metadata categories modeled for original/final URL, referrer, headers, cookies, ETag, byte-range state, paths, MIME type, timestamps, source site context, and malware scan placeholder
+- blocks `file://`, external schemes, and executable downloads by default; warns on HTTP, archives, and documents
+- integrates with storage wipe categories, New Identity plans, Tor status, and navigation handoff
+- `ltor-download-summary` writes `apps/desktop/native/generated/download_policy_summary.json`
+- C++ `request_download_placeholder()` logs planned decisions without writing files
+- React UI shows download policy defaults and preview decisions
+
+Resumable downloads across sessions remain an explicit opt-in because persistent download metadata can reveal browsing history.
 
 ## Future CEF SDK Integration
 

@@ -14,6 +14,7 @@ class BrowserShell {
   bool initialize();
   bool create_window();
   bool navigate(const std::string& url);
+  bool request_download_placeholder(const std::string& url);
   bool request_new_identity_placeholder();
   void shutdown();
 

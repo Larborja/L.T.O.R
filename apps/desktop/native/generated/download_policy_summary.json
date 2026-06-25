@@ -1,0 +1,11 @@
+{
+  "requested_url": "https://example.com/file.zip",
+  "decision": "defer_until_tor_ready",
+  "risk_level": "unknown",
+  "resume_mode": "same_session_only",
+  "metadata_persistence_allowed": false,
+  "user_safe_message": "Downloads are deferred until Tor is ready.",
+  "requires_user_confirmation": false,
+  "wipe_on_new_identity": true,
+  "bridge_mode": "json_file_placeholder"
+}

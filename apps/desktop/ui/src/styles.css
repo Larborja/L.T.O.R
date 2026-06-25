@@ -418,6 +418,71 @@ input {
   font-size: 13px;
 }
 
+.download-policy-panel {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #cfd8d1;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.download-policy-copy h2 {
+  margin: 0;
+  color: #121712;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.download-policy-copy p {
+  max-width: 720px;
+  margin: 6px 0 0;
+  color: #506158;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.download-policy-controls {
+  display: grid;
+  grid-template-columns: auto minmax(160px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.download-policy-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.download-policy-details div {
+  display: grid;
+  gap: 2px;
+}
+
+.download-policy-details dt {
+  color: #627166;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.download-policy-details dd {
+  margin: 0;
+  color: #17201b;
+  font-size: 14px;
+}
+
+.download-policy-notes {
+  margin: 0;
+  padding-left: 20px;
+  color: #506158;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .viewport-placeholder {
   display: grid;
   min-height: 420px;
