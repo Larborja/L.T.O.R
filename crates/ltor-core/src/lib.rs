@@ -2,7 +2,7 @@ pub mod config;
 pub mod error;
 pub mod policy;
 
-pub use config::{AppConfig, PrivacyDefaults};
+pub use config::{AppConfig, PrivacyDefaults, DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT};
 pub use error::{LtorError, LtorResult};
 pub use policy::{load_default_policy, PolicyDocument, PolicyLoadRequest, PolicySource};
 

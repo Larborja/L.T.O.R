@@ -1,4 +1,11 @@
-use ltor_core::{LtorError, LtorResult};
+use ltor_core::{LtorError, LtorResult, DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PolicyControlState {
+    Enforced,
+    Planned,
+    Disabled,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProxyPolicy {
@@ -9,8 +16,8 @@ pub struct ProxyPolicy {
 impl ProxyPolicy {
     pub fn tor_socks_default() -> Self {
         Self {
-            socks_host: "127.0.0.1".to_string(),
-            socks_port: 9050,
+            socks_host: DEFAULT_TOR_SOCKS_HOST.to_string(),
+            socks_port: DEFAULT_TOR_SOCKS_PORT,
         }
     }
 
@@ -24,6 +31,8 @@ pub struct NetworkPolicy {
     pub tor_required: bool,
     pub clearnet_fallback_allowed: bool,
     pub proxy: ProxyPolicy,
+    pub dns_leak_prevention: PolicyControlState,
+    pub webrtc_blocking: PolicyControlState,
 }
 
 impl NetworkPolicy {
@@ -32,6 +41,8 @@ impl NetworkPolicy {
             tor_required: true,
             clearnet_fallback_allowed: false,
             proxy: ProxyPolicy::tor_socks_default(),
+            dns_leak_prevention: PolicyControlState::Planned,
+            webrtc_blocking: PolicyControlState::Planned,
         }
     }
 
@@ -58,6 +69,8 @@ impl NetworkPolicy {
             url: url.to_string(),
             proxy_endpoint: self.proxy.endpoint(),
             direct_connection_allowed: false,
+            dns_leak_prevention: self.dns_leak_prevention.clone(),
+            webrtc_blocking: self.webrtc_blocking.clone(),
         })
     }
 }
@@ -73,6 +86,8 @@ pub struct RouteDecision {
     pub url: String,
     pub proxy_endpoint: String,
     pub direct_connection_allowed: bool,
+    pub dns_leak_prevention: PolicyControlState,
+    pub webrtc_blocking: PolicyControlState,
 }
 
 #[cfg(test)]
@@ -85,6 +100,8 @@ mod tests {
 
         assert!(policy.tor_required);
         assert!(!policy.clearnet_fallback_allowed);
+        assert_eq!(policy.dns_leak_prevention, PolicyControlState::Planned);
+        assert_eq!(policy.webrtc_blocking, PolicyControlState::Planned);
         assert!(policy.validate().is_ok());
     }
 
@@ -97,5 +114,7 @@ mod tests {
 
         assert_eq!(decision.proxy_endpoint, "socks5://127.0.0.1:9050");
         assert!(!decision.direct_connection_allowed);
+        assert_eq!(decision.dns_leak_prevention, PolicyControlState::Planned);
+        assert_eq!(decision.webrtc_blocking, PolicyControlState::Planned);
     }
 }

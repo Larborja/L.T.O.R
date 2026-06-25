@@ -8,9 +8,8 @@ pub struct SessionId(pub String);
 pub enum SessionState {
     Created,
     WaitingForTor,
-    Active,
-    IdentityRotationPending,
-    Closing,
+    Ready,
+    Wiping,
     Closed,
 }
 
@@ -28,6 +27,7 @@ pub enum SessionEffect {
     WaitForTor,
     AllowNavigation,
     ClearActiveBrowserState,
+    WipeSession(WipePlan),
     WipeOnClose(WipePlan),
 }
 
@@ -57,7 +57,7 @@ impl BrowserSession {
                 Ok(SessionEffect::WaitForTor)
             }
             SessionAction::TorReady => {
-                self.state = SessionState::Active;
+                self.state = SessionState::Ready;
                 Ok(SessionEffect::AllowNavigation)
             }
             SessionAction::NewIdentity => {
@@ -69,11 +69,10 @@ impl BrowserSession {
 
                 // Placeholder: future work must clear CEF state and request a new
                 // Tor circuit through the control port when available.
-                self.state = SessionState::IdentityRotationPending;
+                self.state = SessionState::Wiping;
                 Ok(SessionEffect::ClearActiveBrowserState)
             }
             SessionAction::Close => {
-                self.state = SessionState::Closing;
                 let plan = self.storage_policy.plan_wipe();
                 self.state = SessionState::Closed;
                 Ok(SessionEffect::WipeOnClose(plan))
@@ -99,7 +98,22 @@ mod tests {
     }
 
     #[test]
-    fn new_identity_clears_active_state_placeholder() {
+    fn tor_ready_marks_session_ready() {
+        let mut session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
+        session
+            .handle_action_placeholder(SessionAction::Start)
+            .expect("start should succeed");
+
+        let effect = session
+            .handle_action_placeholder(SessionAction::TorReady)
+            .expect("tor ready should activate session");
+
+        assert_eq!(effect, SessionEffect::AllowNavigation);
+        assert_eq!(session.state, SessionState::Ready);
+    }
+
+    #[test]
+    fn new_identity_enters_wiping_state_placeholder() {
         let mut session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
         session
             .handle_action_placeholder(SessionAction::Start)
@@ -113,7 +127,7 @@ mod tests {
             .expect("placeholder identity rotation should be representable");
 
         assert_eq!(effect, SessionEffect::ClearActiveBrowserState);
-        assert_eq!(session.state, SessionState::IdentityRotationPending);
+        assert_eq!(session.state, SessionState::Wiping);
     }
 
     #[test]

@@ -1,5 +1,8 @@
 use crate::{LtorError, LtorResult};
 
+pub const DEFAULT_TOR_SOCKS_HOST: &str = "127.0.0.1";
+pub const DEFAULT_TOR_SOCKS_PORT: u16 = 9050;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppConfig {
     pub tor_required: bool,
@@ -72,5 +75,13 @@ pub struct PrivacyDefaults;
 impl PrivacyDefaults {
     pub fn browser_policy() -> AppConfig {
         AppConfig::privacy_defaults()
+    }
+
+    pub fn tor_socks_host() -> &'static str {
+        DEFAULT_TOR_SOCKS_HOST
+    }
+
+    pub fn tor_socks_port() -> u16 {
+        DEFAULT_TOR_SOCKS_PORT
     }
 }
