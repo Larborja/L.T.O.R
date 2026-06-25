@@ -2,7 +2,9 @@
 
 L.T.O.R includes a **prototype status dashboard** in both the native placeholder shell and the React UI chrome. It explains what is wired, what is pending, and what is blocked — without requiring CEF, Tor, or network access.
 
-**Start here:** `docs/local-demo.md` — run `./scripts/run-local-demo.sh --all` for the full local experience.
+**Start here:** `./scripts/ltor-prototype.sh status` — or `./scripts/ltor-prototype.sh all` for the full local experience.
+
+See `docs/local-demo.md` for details.
 
 ## Native shell dashboard
 
@@ -22,6 +24,8 @@ Navigation gating (sample decisions)
 Run locally:
 
 ```sh
+./scripts/ltor-prototype.sh native
+# or lower-level:
 ./scripts/run-local-demo.sh --native
 # or lower-level:
 ./scripts/check-native-placeholder.sh
@@ -46,6 +50,8 @@ Run locally:
 Run locally:
 
 ```sh
+./scripts/ltor-prototype.sh ui
+# or:
 ./scripts/run-local-demo.sh --ui
 ```
 

@@ -56,5 +56,6 @@ fi
 
 echo "All checks passed."
 echo ""
-echo "Optional: run the visible prototype locally with ./scripts/run-local-demo.sh --check-only"
-echo "           then ./scripts/run-local-demo.sh --all (see docs/local-demo.md)."
+echo "Prototype launcher: ./scripts/ltor-prototype.sh status"
+echo "Prototype dry-runs: ./scripts/ltor-prototype.sh check"
+echo "Visible demo:       ./scripts/ltor-prototype.sh all (see docs/local-demo.md)"

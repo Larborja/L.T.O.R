@@ -96,6 +96,7 @@ docs/
   releases.md
   visible-prototype.md
 scripts/
+  ltor-prototype.sh
   check-ui.sh
   check-rust.sh
   check-native-placeholder.sh
@@ -105,6 +106,7 @@ scripts/
   run-local-tor-demo.sh
   lib/demo-common.sh
   lib/cef-common.sh
+  lib/prototype-common.sh
   lib/tor-common.sh
   check-all.sh
 tests/
@@ -121,14 +123,15 @@ chmod +x scripts/*.sh   # first time only
 ./scripts/check-all.sh
 ```
 
-**Run the visible prototype locally** (no CEF, Tor, backend, or database):
+**Primary prototype command** (dashboards and local dry-runs):
 
 ```sh
-./scripts/run-local-demo.sh --check-only   # verify prerequisites
-./scripts/run-local-demo.sh --all          # native dashboard + React UI dev server
+./scripts/ltor-prototype.sh status   # capability summary
+./scripts/ltor-prototype.sh check    # CI-safe dry-runs (no UI dev server)
+./scripts/ltor-prototype.sh all        # native dashboard + React UI dev server
 ```
 
-See `docs/local-demo.md` for modes (`--native`, `--ui`, `--check-only`) and what is real vs placeholder.
+See `docs/local-demo.md` for all modes (`native`, `ui`, `help`).
 
 Individual checks:
 
@@ -522,10 +525,8 @@ Manual equivalents:
 ./scripts/check-ui.sh
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
-./scripts/run-local-demo.sh --check-only   # optional demo prerequisites
-./scripts/run-local-cef-demo.sh --check-only  # optional CEF demo
-./scripts/run-local-tor-demo.sh --check-only  # optional Tor demo
-./scripts/run-local-demo.sh --all          # optional full local prototype
+./scripts/ltor-prototype.sh check        # optional prototype dry-runs
+./scripts/ltor-prototype.sh all          # optional full visible prototype
 ```
 
 Or run commands directly:

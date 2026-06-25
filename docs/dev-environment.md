@@ -168,6 +168,7 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 
 | Script | What it checks | Required tools |
 |--------|----------------|----------------|
+| `scripts/ltor-prototype.sh` | unified prototype launcher (`status`, `check`, `native`, `ui`, `all`) | see `docs/local-demo.md` |
 | `scripts/check-ui.sh` | `npm ci`/`npm install` if needed, then `npm run build` | Node.js, npm |
 | `scripts/check-rust.sh` | `cargo fmt --all --check`, `cargo test --workspace`; optional Clippy with `LTOR_CLIPPY_CHECK=1` | cargo, rustfmt (from `rust-toolchain.toml`) |
 | `scripts/check-native-placeholder.sh` | CMake build or direct C++ compile, smoke-run, prototype status dashboard | CMake **or** C++ compiler |
@@ -202,21 +203,33 @@ Run individual checks:
 ./scripts/check-native-placeholder.sh
 ```
 
-### Local prototype demo
+### Local prototype launcher
 
-Run the visible status dashboards without CEF, Tor, a backend, or a database:
+Primary command for visible prototype development:
 
 ```sh
-./scripts/run-local-demo.sh --check-only
-./scripts/run-local-demo.sh --all
+./scripts/ltor-prototype.sh status
+./scripts/ltor-prototype.sh check
+./scripts/ltor-prototype.sh all
 ```
 
-| Mode | What it does |
-|------|----------------|
-| `--check-only` | `check-ui.sh` + `check-native-placeholder.sh` (CI-safe) |
-| `--native` | Print native placeholder dashboard excerpt |
-| `--ui` | Build UI and start Vite on `http://127.0.0.1:5173` |
-| `--all` | Native excerpt, then UI dev server (default) |
+`check` runs CI-safe dry-runs via `run-local-demo.sh --check-only`, `run-local-cef-demo.sh --check-only`, and `run-local-tor-demo.sh --check-only`. It does not start the UI dev server.
+
+Lower-level scripts remain available — see `docs/local-demo.md`.
+
+### Local prototype demo
+
+Launcher modes:
+
+| Command | What it does |
+|---------|----------------|
+| `ltor-prototype.sh status` | Print capability summary (default) |
+| `ltor-prototype.sh check` | CI-safe dry-runs (demo + CEF + Tor; no UI dev server) |
+| `ltor-prototype.sh native` | Native placeholder dashboard excerpt |
+| `ltor-prototype.sh ui` | Build UI and start Vite on `http://127.0.0.1:5173` |
+| `ltor-prototype.sh all` | Native excerpt, then UI dev server |
+
+Lower-level `run-local-demo.sh` flags (`--check-only`, `--native`, `--ui`, `--all`) remain available.
 
 See `docs/local-demo.md`, `docs/visible-prototype.md`, `docs/prototype-roadmap.md`, and `docs/cef-local-build.md`.
 
