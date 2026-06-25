@@ -20,6 +20,10 @@ name = "ltor-tor-runtime-summary"
 path = "src/bin/generate_tor_runtime_summary.rs"
 
 [[bin]]
+name = "ltor-tor-runtime-demo"
+path = "src/bin/tor_runtime_demo.rs"
+
+[[bin]]
 name = "ltor-tor-status"
 path = "src/bin/generate_tor_status.rs"
 

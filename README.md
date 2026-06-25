@@ -102,8 +102,10 @@ scripts/
   run-visible-shell-demo.sh
   run-local-demo.sh
   run-local-cef-demo.sh
+  run-local-tor-demo.sh
   lib/demo-common.sh
   lib/cef-common.sh
+  lib/tor-common.sh
   check-all.sh
 tests/
 ```
@@ -137,6 +139,15 @@ Individual checks:
 ./scripts/run-visible-shell-demo.sh    # optional: prints native status dashboard
 ./scripts/run-local-demo.sh            # optional: local prototype runner (see docs/local-demo.md)
 ./scripts/run-local-cef-demo.sh --check-only  # optional: CEF runtime demo scaffold (CI-safe)
+./scripts/run-local-tor-demo.sh --check-only  # optional: Tor runtime demo (CI-safe)
+```
+
+**Local Tor runtime demo** (developer check; does not spawn Tor):
+
+```sh
+./scripts/run-local-tor-demo.sh --check-only
+./scripts/run-local-tor-demo.sh --plan
+# LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
 ```
 
 **Local CEF runtime demo** (requires local SDK for `--build` / `--run`; not CI):
@@ -512,6 +523,8 @@ Manual equivalents:
 ./scripts/check-rust.sh
 ./scripts/check-native-placeholder.sh
 ./scripts/run-local-demo.sh --check-only   # optional demo prerequisites
+./scripts/run-local-cef-demo.sh --check-only  # optional CEF demo
+./scripts/run-local-tor-demo.sh --check-only  # optional Tor demo
 ./scripts/run-local-demo.sh --all          # optional full local prototype
 ```
 

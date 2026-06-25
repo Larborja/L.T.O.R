@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use ltor_tor::runtime::{
-    build_launch_plan, TorRuntimeEnvConfig, TorRuntimeError, TorRuntimeLaunchPhase,
-    TorRuntimeLaunchPlan,
+    build_launch_plan, safe_tor_binary_path_label, tor_spawn_enabled, TorRuntimeEnvConfig,
+    TorRuntimeError, TorRuntimeLaunchPhase, TorRuntimeLaunchPlan, RUNTIME_LAUNCH_MODE,
 };
 use ltor_tor::TorBootstrapStatus;
 use serde::{Deserialize, Serialize};
@@ -18,15 +18,35 @@ pub const DEFAULT_TOR_RUNTIME_SUMMARY_RELATIVE_PATH: &str =
 pub struct NativeTorRuntimeSummary {
     pub runtime_enabled_by_env: bool,
     pub tor_binary_configured: bool,
+    #[serde(default)]
+    pub tor_binary_detected: bool,
+    #[serde(default = "default_tor_binary_path_label")]
+    pub tor_binary_path_label: String,
     pub socks_host: String,
     pub socks_port: u16,
+    #[serde(default)]
+    pub socks_endpoint: String,
+    #[serde(default = "default_launch_mode")]
+    pub launch_mode: String,
     pub launch_phase: String,
     pub bootstrap_status: String,
     pub process_id_present: bool,
+    #[serde(default)]
+    pub tor_spawn_enabled: bool,
+    #[serde(default)]
+    pub data_dir_configured: bool,
     pub user_safe_message: String,
     pub internal_reason_code: String,
     pub no_guaranteed_anonymity_claim: bool,
     pub bridge_mode: String,
+}
+
+fn default_tor_binary_path_label() -> String {
+    "not_configured".to_string()
+}
+
+fn default_launch_mode() -> String {
+    RUNTIME_LAUNCH_MODE.to_string()
 }
 
 impl NativeTorRuntimeSummary {
@@ -77,7 +97,107 @@ impl NativeTorRuntimeSummary {
     }
 
     pub fn does_not_leak_absolute_paths(&self) -> bool {
-        !self.user_safe_message.contains('/')
+        !self.user_safe_message.contains('/') && !self.tor_binary_path_label.contains('/')
+    }
+
+    /// Human-readable local Tor runtime demo report for developer scripts.
+    pub fn format_local_demo_report(&self) -> String {
+        let mut output = String::new();
+        output.push_str("L.T.O.R local-only Tor runtime demo\n");
+        output.push_str("Experimental prototype — does not guarantee anonymity.\n");
+        output.push_str("Developer check only — not a guarantee of anonymous browsing.\n\n");
+
+        output.push_str("== Opt-in ==\n");
+        output.push_str(&format!(
+            "  runtime_enabled_by_env: {}\n",
+            self.runtime_enabled_by_env
+        ));
+        output.push_str(&format!(
+            "  tor_spawn_enabled: {}\n",
+            self.tor_spawn_enabled
+        ));
+        output.push_str("  note: Tor is never spawned by this scaffold\n\n");
+
+        output.push_str("== Tor binary ==\n");
+        output.push_str(&format!(
+            "  tor_binary_configured: {}\n",
+            self.tor_binary_configured
+        ));
+        output.push_str(&format!(
+            "  tor_binary_detected: {}\n",
+            self.tor_binary_detected
+        ));
+        output.push_str(&format!(
+            "  tor_binary_path_label: {}\n\n",
+            self.tor_binary_path_label
+        ));
+
+        output.push_str("== SOCKS endpoint ==\n");
+        output.push_str(&format!("  socks_endpoint: {}\n", self.socks_endpoint));
+        output.push_str(&format!(
+            "  socks_host: {}  socks_port: {}\n\n",
+            self.socks_host, self.socks_port
+        ));
+
+        output.push_str("== Runtime planning ==\n");
+        output.push_str(&format!("  launch_mode: {}\n", self.launch_mode));
+        output.push_str(&format!("  launch_phase: {}\n", self.launch_phase));
+        output.push_str(&format!("  bootstrap_status: {}\n", self.bootstrap_status));
+        output.push_str(&format!(
+            "  internal_reason_code: {}\n",
+            self.internal_reason_code
+        ));
+        output.push_str(&format!(
+            "  process_id_present: {}\n",
+            self.process_id_present
+        ));
+        output.push_str(&format!(
+            "  data_dir_configured: {}\n",
+            self.data_dir_configured
+        ));
+        output.push_str(&format!(
+            "  user_safe_message: {}\n\n",
+            self.user_safe_message
+        ));
+
+        output.push_str("== Browsing readiness ==\n");
+        output.push_str("  tor_status.json: still governs can_browse in placeholder builds\n");
+        output.push_str("  action_gate: navigation deferred until Tor is ready\n");
+        output.push_str(
+            "  future: wire live readiness from Tor supervision into the action gate\n\n",
+        );
+
+        output.push_str("== Safe next steps ==\n");
+        match self.internal_reason_code.as_str() {
+            "runtime_disabled" => {
+                output.push_str(
+                    "  - Set LTOR_RUN_TOR_RUNTIME_TESTS=1 for local launch planning validation\n",
+                );
+                output
+                    .push_str("  - Set LTOR_TOR_BINARY to a developer-installed Tor binary path\n");
+                output.push_str("  - Run: ./scripts/run-local-tor-demo.sh --plan\n");
+            }
+            "runtime_missing_binary" => {
+                output.push_str("  - Set LTOR_TOR_BINARY to a local Tor binary path\n");
+                output.push_str("  - Run: ./scripts/run-local-tor-demo.sh --with-binary\n");
+            }
+            "runtime_binary_not_found" => {
+                output.push_str("  - Verify LTOR_TOR_BINARY points at an existing Tor binary\n");
+                output.push_str("  - Re-run: ./scripts/run-local-tor-demo.sh --with-binary\n");
+            }
+            "runtime_planned" => {
+                output
+                    .push_str("  - Launch plan validated; process spawn is still scaffold-only\n");
+                output.push_str("  - Future work will supervise Tor and update tor_status.json\n");
+            }
+            _ => {
+                output.push_str("  - See docs/tor-runtime.md for opt-in environment variables\n");
+                output.push_str("  - Run: ./scripts/run-local-tor-demo.sh --check-only\n");
+            }
+        }
+        output.push_str("  - This demo does not download Tor or implement Tor protocol\n");
+
+        output
     }
 
     fn from_launch_plan(config: &TorRuntimeEnvConfig, plan: &TorRuntimeLaunchPlan) -> Self {
@@ -85,11 +205,17 @@ impl NativeTorRuntimeSummary {
         Self {
             runtime_enabled_by_env: config.launch_opt_in,
             tor_binary_configured: config.binary_path.is_some(),
+            tor_binary_detected: tor_binary_exists_at_configured_path_for_config(config),
+            tor_binary_path_label: safe_tor_binary_path_label(config).to_string(),
             socks_host: config.socks_host.clone(),
             socks_port: config.socks_port,
+            socks_endpoint: plan.socks_endpoint.clone(),
+            launch_mode: plan.launch_mode.to_string(),
             launch_phase: plan.phase.as_str().to_string(),
             bootstrap_status: bootstrap_status_label(&plan.bootstrap_status).to_string(),
             process_id_present: plan.process_id.is_some(),
+            tor_spawn_enabled: tor_spawn_enabled(),
+            data_dir_configured: config.data_dir.is_some(),
             user_safe_message: user_safe_message.clone(),
             internal_reason_code: internal_reason_code_for_plan(plan, config).to_string(),
             no_guaranteed_anonymity_claim: wording_avoids_anonymity_claims(&user_safe_message),
@@ -100,20 +226,36 @@ impl NativeTorRuntimeSummary {
     fn from_runtime_error(config: &TorRuntimeEnvConfig, error: &TorRuntimeError) -> Self {
         let user_safe_message = error.user_safe_message();
         let launch_phase = launch_phase_for_error(error, config);
+        let socks_endpoint = config.socks_proxy().endpoint();
         Self {
             runtime_enabled_by_env: config.launch_opt_in,
             tor_binary_configured: config.binary_path.is_some(),
+            tor_binary_detected: tor_binary_exists_at_configured_path_for_config(config),
+            tor_binary_path_label: safe_tor_binary_path_label(config).to_string(),
             socks_host: config.socks_host.clone(),
             socks_port: config.socks_port,
+            socks_endpoint,
+            launch_mode: RUNTIME_LAUNCH_MODE.to_string(),
             launch_phase: launch_phase.to_string(),
             bootstrap_status: "failed".to_string(),
             process_id_present: false,
+            tor_spawn_enabled: tor_spawn_enabled(),
+            data_dir_configured: config.data_dir.is_some(),
             user_safe_message: user_safe_message.clone(),
             internal_reason_code: internal_reason_code_for_error(error).to_string(),
             no_guaranteed_anonymity_claim: wording_avoids_anonymity_claims(&user_safe_message),
             bridge_mode: "json_file_placeholder".to_string(),
         }
     }
+}
+
+fn tor_binary_exists_at_configured_path_for_config(config: &TorRuntimeEnvConfig) -> bool {
+    config
+        .binary_path
+        .as_deref()
+        .map(std::path::Path::new)
+        .map(std::path::Path::is_file)
+        .unwrap_or(false)
 }
 
 /// Loads a native Tor runtime summary from JSON generated by `ltor-tor-runtime-summary`.
@@ -207,6 +349,10 @@ mod tests {
 
         assert!(!summary.runtime_enabled_by_env);
         assert!(!summary.tor_binary_configured);
+        assert!(!summary.tor_binary_detected);
+        assert_eq!(summary.tor_binary_path_label, "not_configured");
+        assert_eq!(summary.socks_endpoint, "127.0.0.1:9050");
+        assert!(!summary.tor_spawn_enabled);
         assert_eq!(summary.launch_phase, "disabled");
         assert_eq!(summary.internal_reason_code, "runtime_disabled");
         assert!(!summary.process_id_present);
@@ -287,5 +433,39 @@ mod tests {
         assert!(summary.does_not_claim_guaranteed_anonymity());
 
         let _ = std::fs::remove_file(temp_binary);
+    }
+
+    #[test]
+    fn local_demo_report_is_safe_without_tor() {
+        let summary = NativeTorRuntimeSummary::default_placeholder_summary();
+        let report = summary.format_local_demo_report();
+
+        assert!(report.contains("local-only Tor runtime demo"));
+        assert!(report.contains("does not guarantee anonymity"));
+        assert!(report.contains("tor_spawn_enabled: false"));
+        assert!(report.contains("socks_endpoint: 127.0.0.1:9050"));
+        assert!(!report.contains("untraceable"));
+        assert!(!report.contains("guaranteed anonymous"));
+    }
+
+    #[test]
+    fn legacy_json_without_new_fields_still_parses() {
+        let legacy = r#"{
+  "runtime_enabled_by_env": false,
+  "tor_binary_configured": false,
+  "socks_host": "127.0.0.1",
+  "socks_port": 9050,
+  "launch_phase": "disabled",
+  "bootstrap_status": "not_started",
+  "process_id_present": false,
+  "user_safe_message": "placeholder",
+  "internal_reason_code": "runtime_disabled",
+  "no_guaranteed_anonymity_claim": true,
+  "bridge_mode": "json_file_placeholder"
+}"#;
+
+        let parsed = NativeTorRuntimeBridge::parse_json(legacy).expect("legacy json should parse");
+        assert_eq!(parsed.tor_binary_path_label, "not_configured");
+        assert!(!parsed.tor_spawn_enabled);
     }
 }
