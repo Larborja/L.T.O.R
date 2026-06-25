@@ -78,6 +78,7 @@ validate_report() {
     "cef_start_page_load_mode: placeholder_only" \
     "cef_action_gate_before_start_page: true" \
     "browsing_locked: true" \
+    "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \
     "action_gate: available"
   do

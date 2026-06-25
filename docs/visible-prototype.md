@@ -38,6 +38,7 @@ Run locally:
 
 - Tor lifecycle
 - Tor runtime planning
+- Tor readiness state (`not_configured` by default; opt-in status file for local demos)
 - CEF runtime (`cef_runtime_active: false`)
 - Tor-gated start page / browsing lock
 - Security & privacy defaults

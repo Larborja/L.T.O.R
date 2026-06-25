@@ -6,6 +6,7 @@ mod navigation;
 mod new_identity;
 mod runtime_integration;
 mod start_page;
+mod tor_readiness;
 mod tor_runtime;
 mod tor_status;
 
@@ -56,6 +57,11 @@ pub use runtime_integration::{
 pub use start_page::{
     NativeStartPageBridge, NativeStartPageSummary, StartPageNavigationSample, StartPageState,
     DEFAULT_START_PAGE_SUMMARY_RELATIVE_PATH,
+};
+pub use tor_readiness::{
+    default_local_readiness_demo_status_path, prepare_ready_status_file, wire_local_tor_readiness,
+    TorReadinessResolver, TorReadinessState, TorReadinessSummary,
+    DEFAULT_LOCAL_TOR_READINESS_STATUS_RELATIVE_PATH,
 };
 pub use tor_runtime::{
     NativeTorRuntimeBridge, NativeTorRuntimeFfiPlaceholder, NativeTorRuntimeSummary,

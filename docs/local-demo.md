@@ -155,6 +155,7 @@ Separate from the general prototype demo. **Does not spawn Tor** and does not do
 ```sh
 ./scripts/run-local-tor-demo.sh --check-only   # CI-safe
 ./scripts/run-local-tor-demo.sh --plan         # regenerate tor_runtime_summary.json
+./scripts/run-local-tor-demo.sh --readiness    # prepare demo ready status + wiring report
 LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
 ```
 
@@ -167,7 +168,7 @@ export LTOR_TOR_BINARY=/path/to/tor
 ./scripts/check-tor-runtime.sh
 ```
 
-This is a **developer check** for binary configuration and SOCKS planning. It does not guarantee anonymity. Browsing lock still comes from `tor_status.json` until future readiness wiring reaches the action gate.
+This is a **developer check** for binary configuration, SOCKS planning, and local Tor readiness wiring. It does not guarantee anonymity. Browsing stays locked by default (`can_browse: false`). Opt-in status files can report ready for integration demos without spawning Tor.
 
 See `docs/tor-runtime.md`.
 

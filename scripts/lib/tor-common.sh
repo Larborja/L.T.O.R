@@ -8,10 +8,25 @@ L.T.O.R local-only Tor runtime demo
 ------------------------------------
 Experimental prototype — does not guarantee anonymity.
 
-This is a developer check for Tor binary configuration and launch planning.
-Tor is never spawned by this scaffold. Browsing readiness still comes from
-tor_status.json in placeholder builds.
+This is a developer check for Tor binary configuration, launch planning,
+and local Tor readiness wiring. Tor is never spawned by this scaffold.
+Browsing remains locked unless an explicit local status file opt-in reports ready.
 EOF
+}
+
+ltor_run_tor_readiness_demo_report() {
+  root="$1"
+  ltor_require_cargo
+  cd "$root"
+  cargo run -q -p ltor-native-bridge --bin ltor-tor-readiness-demo
+}
+
+ltor_prepare_tor_readiness_demo_status() {
+  root="$1"
+  output_path="${2:-$root/build/local-tor-demo/tor_status_ready.json}"
+  ltor_require_cargo
+  cd "$root"
+  cargo run -q -p ltor-native-bridge --bin ltor-prepare-tor-readiness-demo -- "$output_path"
 }
 
 ltor_require_cargo() {

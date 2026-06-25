@@ -41,6 +41,7 @@ Implemented now:
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
+- Local Tor readiness wiring (`TorReadinessResolver`) feeding start page, integration, and action-gate summaries without spawning Tor by default.
 
 Still placeholder:
 
@@ -154,7 +155,16 @@ Individual checks:
 ```sh
 ./scripts/run-local-tor-demo.sh --check-only
 ./scripts/run-local-tor-demo.sh --plan
+./scripts/run-local-tor-demo.sh --readiness   # local readiness demo (no spawn)
 # LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
+```
+
+**Local Tor readiness** (explicit opt-in status file; does not spawn Tor):
+
+```sh
+export LTOR_TOR_READINESS_FROM_STATUS=1
+export LTOR_TOR_STATUS_PATH=build/local-tor-demo/tor_status_ready.json
+./scripts/run-local-tor-demo.sh --readiness
 ```
 
 **Local CEF runtime demo** (requires local SDK for `--build` / `--run`; not CI):
