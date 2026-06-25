@@ -8,6 +8,7 @@ For repeatable local validation of the current scaffolding, use the scripts in `
 - `scripts/check-rust.sh` — `cargo fmt --all --check` and `cargo test --workspace` (pinned `rust-toolchain.toml`; optional Clippy with `LTOR_CLIPPY_CHECK=1`)
 - `scripts/check-native-placeholder.sh` — native placeholder build and smoke run
 - `scripts/check-all.sh` — runs all of the above
+- `scripts/check-tor-connectivity.sh` — **optional**, explicit opt-in Tor SOCKS reachability (not part of `check-all.sh` or CI)
 
 These scripts verify formatting, unit tests, and placeholder honesty. They do not replace future leak tests, CEF enforcement verification, or Tor runtime checks.
 
@@ -40,10 +41,48 @@ Implemented harness expectations:
 Still not covered by this harness:
 
 - real CEF/Chromium handler enforcement
-- Tor process bootstrap and SOCKS routing
+- Tor process bootstrap and SOCKS routing (optional TCP probe available; see below)
 - DNS/WebRTC/proxy leak tests
 - filesystem wipe verification
 - live filter-list loading
+
+## Optional Tor Connectivity Fixtures
+
+Crate: `crates/ltor-policy-tests` (`ltor_policy_tests::tor_connectivity`)
+
+**Disabled by default.** These fixtures document how future runtime Tor validation will work without requiring a Tor daemon in CI or normal `cargo test --workspace` runs.
+
+| Environment variable | Purpose | Default |
+|---------------------|---------|---------|
+| `LTOR_RUN_TOR_CONNECTIVITY_TESTS` | Set to `1` to enable optional tests | unset (disabled) |
+| `LTOR_TOR_SOCKS_HOST` | SOCKS host for TCP reachability probe | `127.0.0.1` |
+| `LTOR_TOR_SOCKS_PORT` | SOCKS port for TCP reachability probe | `9050` |
+
+Helpers:
+
+- `tor_connectivity_tests_enabled()`
+- `tor_socks_host_from_env()` / `tor_socks_port_from_env()`
+- `skip_reason_for_disabled_tor_tests()`
+- `format_connect_error()` — safe errors (error kind only, no filesystem paths)
+- `probe_tor_socks_endpoint()` — TCP socket connect only (`CONNECTIVITY_PROBE_METHOD = tcp_socket_connect_only`)
+
+When disabled, integration tests in `tests/tor_connectivity.rs` skip with a clear message. When enabled:
+
+- Verifies the configured Tor SOCKS endpoint is TCP-reachable.
+- Confirms the harness does not perform direct HTTP(S) clearnet requests.
+- Documents `.onion` validation as planned manual work (`onion_manual_validation_note()`), not a live dependency.
+
+Enable locally:
+
+```sh
+# With system Tor listening on 127.0.0.1:9050
+LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 cargo test -p ltor-policy-tests --test tor_connectivity
+
+# Or use the opt-in script
+LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
+```
+
+GitHub Actions CI does **not** set `LTOR_RUN_TOR_CONNECTIVITY_TESTS` and does not start a Tor daemon.
 
 ## Continuous Integration Smoke Checks
 
@@ -60,7 +99,7 @@ CI does **not** yet run:
 - `cargo clippy --workspace --all-targets -- -D warnings` (available locally with `LTOR_CLIPPY_CHECK=1`)
 - leak tests (DNS, WebRTC, proxy bypass)
 - CEF SDK builds or handler enforcement verification
-- Tor daemon or app-managed Tor startup tests
+- Tor daemon or app-managed Tor startup tests (optional local fixtures exist; see `docs/security-tests.md`)
 - storage persistence or wipe filesystem checks
 - browser integration or end-to-end UI tests
 

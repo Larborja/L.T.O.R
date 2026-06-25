@@ -39,6 +39,7 @@ echo "Optional / future (not required by these scripts):"
 echo "  - Clippy (LTOR_CLIPPY_CHECK=1 with scripts/check-rust.sh)"
 echo "  - CEF SDK (LTOR_CEF_ROOT)"
 echo "  - Tor binary or system Tor daemon"
+echo "  - Tor connectivity (LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 via scripts/check-tor-connectivity.sh)"
 
 run_check "UI check" "$ROOT/scripts/check-ui.sh"
 run_check "Rust check" "$ROOT/scripts/check-rust.sh"
