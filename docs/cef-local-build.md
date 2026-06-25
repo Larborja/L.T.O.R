@@ -254,7 +254,27 @@ runtime_privacy_enforcement: not_complete
 | Window opens blank or exits immediately | Generated `file://` start page path or CEF resource staging incomplete |
 | Exit code `139` (SIGSEGV) | Next blocker after bundle staging — often window/view creation or runtime style |
 
-**Not in scope for this branch:** signed/notarized `.app` bundles, standalone release packaging, or external HTTPS navigation.
+**Not in scope for this branch:** signed/notarized `.app` bundles or external HTTPS navigation.
+
+### Standalone local macOS CEF bundle (unsigned private alpha)
+
+After `--attempt-window` helper staging works, build a **standalone unsigned `L.T.O.R.app`** that carries CEF inside the app bundle (under `build/` only — not committed):
+
+```sh
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+./scripts/build-local-macos-alpha-package.sh --build-standalone-cef
+./build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor
+```
+
+The launcher prefers bundled `ltor-cef-runtime` + framework + helpers when present. No `LTOR_CEF_ROOT` or repo checkout is required at **runtime**. Tor is **not** bundled. External browsing remains disabled/deferred. Runtime privacy enforcement remains incomplete.
+
+Private alpha artifact with bundled CEF (opt-in):
+
+```sh
+LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
+```
+
+See `docs/local-macos-alpha-package.md` and `docs/private-alpha-artifact-build.md`.
 
 ### Runtime configuration (local demo)
 

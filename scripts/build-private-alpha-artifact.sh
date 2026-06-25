@@ -29,6 +29,9 @@ Modes:
   --clean        Remove build/private-alpha-release/ only (normal file removal)
   --help         Show this help
 
+Environment:
+  LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1   Build standalone CEF bundle into .app before zipping (local SDK required)
+
 Private alpha — local unsigned package — manual GitHub Release upload only.
 Not signed. Not notarized. Not production ready. Does not guarantee anonymity.
 No tags. No GitHub Release. No upload. No GitHub API calls.
@@ -86,7 +89,7 @@ Manual upload boundary:
 Warnings:
   - Unsigned local macOS test artifact
   - Not notarized. Not App Store ready.
-  - CEF SDK and Tor are NOT bundled
+  - CEF SDK and Tor are NOT bundled (unless LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 at build time)
   - Private repository assumption — trusted testers only
 
 See: $DOC
@@ -120,7 +123,21 @@ ltor_build_artifact() {
   rm -rf "$OUTPUT_ROOT"
   mkdir -p "$OUTPUT_ROOT"
 
-  if ! "$PACKAGE_BUILDER" --zip; then
+  if [ "${LTOR_INCLUDE_LOCAL_CEF_BUNDLE:-0}" = "1" ]; then
+    echo "LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 — building standalone CEF app bundle first."
+    if ! "$PACKAGE_BUILDER" --build-standalone-cef; then
+      echo "error: standalone CEF macOS package build failed" >&2
+      exit 1
+    fi
+    if [ ! -d "$ROOT/build/local-macos-alpha-package/L.T.O.R.app" ]; then
+      echo "error: expected standalone app bundle missing after build" >&2
+      exit 1
+    fi
+    if ! "$PACKAGE_BUILDER" --zip; then
+      echo "error: zip creation failed after standalone build" >&2
+      exit 1
+    fi
+  elif ! "$PACKAGE_BUILDER" --zip; then
     echo "error: local macOS package build failed" >&2
     echo "See docs/local-macos-alpha-package.md and docs/private-alpha-artifact-build.md" >&2
     exit 1
@@ -197,7 +214,7 @@ Boundaries:
   - No GitHub Release created by this script
   - No upload performed
   - No signing or notarization
-  - CEF SDK and Tor not bundled
+  - CEF SDK and Tor not bundled (unless LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1)
   - Upload manually via private GitHub Release UI
 
 See: $DOC

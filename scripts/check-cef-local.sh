@@ -36,7 +36,17 @@ if ! grep -q "Helper" "$ROOT/docs/cef-local-build.md"; then
   exit 1
 fi
 
-echo "OK: local libcef link validation, first-window attempt, and macOS Helper staging documented."
+if ! grep -q "build-standalone-cef" "$ROOT/docs/local-macos-alpha-package.md"; then
+  echo "error: $DOC must document standalone CEF bundle build." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
+  exit 1
+fi
+
+echo "OK: local libcef link validation, first-window attempt, macOS Helper staging, and standalone bundle docs documented."
 echo ""
 
 print_setup_instructions() {

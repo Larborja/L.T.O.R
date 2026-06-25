@@ -93,7 +93,10 @@ require_pattern_in "$template_content" "run-local-cef-demo.sh" "template CEF dem
 require_pattern_in "$template_content" "--start-page" "template start-page path"
 require_pattern_in "$template_content" "Local CEF SDK not detected" "missing CEF message"
 require_pattern_in "$template_content" "does not open Safari" "no Safari fallback"
-require_pattern_in "$template_content" "LTOR_REPO_ROOT" "repo root env"
+require_pattern_in "$template_content" "bundled_cef_runtime_detected" "bundled runtime diagnostics"
+require_pattern_in "$template_content" "cef_launch_mode: bundled_standalone" "bundled launch mode"
+require_pattern_in "$template_content" "build-standalone-cef" "standalone build hint"
+require_pattern_in "$builder_content" "build-standalone-cef" "standalone build command"
 
 # Must not open browser as primary behavior in template
 if printf '%s' "$template_content" | grep -q 'open.*start.html'; then

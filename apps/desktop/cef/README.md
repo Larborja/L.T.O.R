@@ -139,7 +139,15 @@ Compile-time guardrails:
 
 ### First window attempt (local only)
 
-`--attempt-window` builds linked `ltor-cef-runtime` and `ltor-cef-helper` in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, and on macOS stages an unsigned local dev `.app` (`L.T.O.R CEF Dev.app`) with CEF Helper app bundles under `Contents/Frameworks/`. It sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_MACOS_APP_BUNDLE=1`, then attempts `CefInitialize` plus a minimal local window loading only the staged start page. External browsing is not enabled. This is local unsigned developer validation — not standalone release packaging — and runtime privacy enforcement remains incomplete.
+`--attempt-window` builds linked `ltor-cef-runtime` and `ltor-cef-helper` in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, and on macOS stages an unsigned local dev `.app` (`L.T.O.R CEF Dev.app`) with CEF Helper app bundles under `Contents/Frameworks/`. It sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_MACOS_APP_BUNDLE=1`, then attempts `CefInitialize` plus a minimal local window loading only the staged start page. External browsing is not enabled. Runtime privacy enforcement remains incomplete.
+
+### Standalone macOS bundle (local unsigned)
+
+```sh
+./scripts/build-local-macos-alpha-package.sh --build-standalone-cef
+```
+
+Copies linked CEF runtime, framework, helpers, and the generated start page into `build/local-macos-alpha-package/L.T.O.R.app/`. Output is gitignored. Not signed. Not notarized. Does not guarantee anonymity. Tor is not bundled.
 
 ### Pending work (even with libcef linked)
 

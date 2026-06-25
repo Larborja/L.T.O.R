@@ -80,6 +80,7 @@ On a macOS developer machine after recording local runtime validation:
 1. **Run local alpha runtime validation checks** — `./scripts/run-local-alpha-runtime-validation.sh --check-only` (CI-safe) and manual plan as needed
 2. **Review build plan** — `./scripts/build-local-macos-alpha-package.sh --plan`
 3. **Build local unsigned `.app`** — `./scripts/build-local-macos-alpha-package.sh --build-app`
+   - Or **standalone CEF bundle:** `./scripts/build-local-macos-alpha-package.sh --build-standalone-cef` (local SDK required)
 4. **Optional local `.zip`** — `./scripts/build-local-macos-alpha-package.sh --zip`
 5. **Test locally** — open `build/local-macos-alpha-package/L.T.O.R.app` (expect unsigned-app warning)
 6. **Record results** — update `docs/templates/local-alpha-runtime-validation-results.md` copy if packaging affects testing
@@ -114,7 +115,41 @@ build/local-macos-alpha-package/
   BUILD-NOTES.txt
 ```
 
-**CEF and Tor are not vendored** by this branch. Resource notes explain external installation only.
+### Standalone CEF bundle layout (`--build-standalone-cef`)
+
+When built with a local CEF SDK present, the same `L.T.O.R.app` may include bundled CEF runtime files under `build/` only (never committed):
+
+```text
+build/local-macos-alpha-package/
+  L.T.O.R.app/
+    Contents/
+      MacOS/
+        ltor
+        ltor-cef-runtime              # linked CEF runtime (bundled)
+      Frameworks/
+        Chromium Embedded Framework.framework
+        ltor-cef-runtime Helper.app
+        ltor-cef-runtime Helper (Alerts).app
+        ltor-cef-runtime Helper (GPU).app
+        ltor-cef-runtime Helper (Plugin).app
+        ltor-cef-runtime Helper (Renderer).app
+      Resources/
+        ltor-start-page.html          # generated Tor-gated local start page
+        ltor-local-cef-launcher.sh
+        ...
+```
+
+Build command (local developer machine, macOS, requires `LTOR_CEF_ROOT` or `third_party_local/cef/`):
+
+```sh
+./scripts/build-local-macos-alpha-package.sh --build-standalone-cef
+```
+
+The launcher prefers bundled CEF when complete; otherwise falls back to repo-local `run-local-cef-demo.sh --start-page`.
+
+**Default `--build-app` mode:** CEF SDK is still external. Tor is **not** bundled.
+
+**Standalone mode:** CEF framework and helpers are **copied into `build/` only** — not committed to git. Tor is still **not** bundled.
 
 ## Brand icon resources
 
@@ -140,7 +175,7 @@ When `--zip` is explicitly passed:
 
 | Dependency | Policy |
 |------------|--------|
-| CEF SDK | Not bundled; install locally for future linked runtime builds |
+| CEF SDK | Not bundled in `--build-app`; copied into `build/` for `--build-standalone-cef` only (not committed) |
 | Tor | Not bundled; install locally for runtime validation |
 | Signing keys | Never used in this workflow |
 | Notarization | Not performed |
@@ -166,11 +201,19 @@ open build/local-macos-alpha-package/L.T.O.R.app
 ./build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor
 ```
 
+Optional quarantine cleanup for local unsigned developer testing:
+
+```sh
+xattr -dr com.apple.quarantine build/local-macos-alpha-package/L.T.O.R.app
+```
+
 **Expected behavior for unsigned local test output:**
 
 - macOS may show an unidentified-developer or security warning
 - Use **right-click → Open** the first time if Gatekeeper blocks launch
-- Launcher attempts the **local CEF runtime path** via `run-local-cef-demo.sh --start-page`
+- Launcher attempts the **local CEF runtime path**
+- **Standalone bundle:** uses bundled `ltor-cef-runtime` inside the app (no `LTOR_CEF_ROOT` at runtime)
+- **Repo-local bundle:** uses `run-local-cef-demo.sh --start-page` from a checkout
 - **Safari/default browser opening is not the target behavior** — treat as a bug if it occurs
 - If CEF SDK is missing, expect a **clear failure message** with setup instructions (not a browser window)
 - **Local testing only.** **Not production ready.** **Does not guarantee anonymity.**
@@ -260,6 +303,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 | `./scripts/check-brand-icon-assets.sh` | CI-safe brand icon assets validator |
 | `./scripts/build-local-macos-alpha-package.sh --check-only` | Default CI-safe check |
 | `./scripts/build-local-macos-alpha-package.sh --plan` | Print local build plan |
-| `./scripts/build-local-macos-alpha-package.sh --build-app` | Build unsigned `.app` |
+| `./scripts/build-local-macos-alpha-package.sh --build-app` | Build unsigned `.app` (repo-local CEF launcher) |
+| `./scripts/build-local-macos-alpha-package.sh --build-standalone-cef` | Build unsigned `.app` with bundled CEF (local SDK) |
 | `./scripts/build-local-macos-alpha-package.sh --zip` | Create local `.zip` |
 | `./scripts/build-local-macos-alpha-package.sh --clean` | Remove `build/local-macos-alpha-package/` |
