@@ -9,6 +9,7 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Session linkage across browsing sessions when wipe-on-close and New Identity behavior are correctly implemented.
 - Accidental direct network access outside the configured Tor SOCKS proxy.
 - Browser-exposed surfaces that commonly contribute to fingerprinting, including WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen and window dimensions, hardware concurrency, device memory, media devices, permissions API responses, battery status APIs, and other navigator properties.
+- Cross-site tracking through third-party trackers, cookies, analytics scripts, ads, social widgets, tracking pixels, redirect trackers, and cryptominers where blocking policy is correctly enforced.
 
 ## Adversaries Considered
 
@@ -27,7 +28,8 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - New Identity behavior that clears active session state and requests a new Tor circuit when the Tor control integration exists.
 - Policy files that make privacy-sensitive defaults explicit and testable.
 - A fingerprint policy model with Standard, Safer, and Safest protection levels that aims to keep users in a common low-entropy cohort.
-- Leak-test documentation for DNS, WebRTC, proxy bypass, storage persistence, and fingerprinting.
+- A tracker-blocking policy model with Standard, Aggressive, and Strict protection levels that uses common built-in blocking behavior instead of per-user custom defaults.
+- Leak-test documentation for DNS, WebRTC, proxy bypass, storage persistence, fingerprinting, and tracker blocking.
 
 ## Protections Out Of Scope
 
@@ -53,5 +55,6 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Tor routing must be tested continuously; a UI indicator is not proof that traffic is routed through Tor.
 - Browser fingerprinting is difficult to prevent. Reducing fingerprinting surface is not the same as eliminating fingerprintability.
 - Fingerprint policy defaults reduce some identifying browser APIs, but they do not guarantee anonymity against all adversaries.
+- Tracker blocking reduces common cross-site tracking, but it does not guarantee anonymity against all adversaries.
 - Installing extensions, changing proxy settings, enabling WebRTC, or persisting profiles can weaken the privacy model.
 - For high-risk real-world anonymity needs, use Tor Browser and follow Tor Project guidance.

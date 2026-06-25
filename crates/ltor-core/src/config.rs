@@ -23,6 +23,13 @@ pub const DEFAULT_WEBRTC_ENABLED: bool = false;
 pub const DEFAULT_FINGERPRINT_PROTECTION_LEVEL: &str = "standard";
 pub const DEFAULT_NORMALIZED_TIMEZONE: &str = "UTC";
 pub const DEFAULT_NORMALIZED_LANGUAGE: &str = "en-US";
+pub const DEFAULT_TRACKER_BLOCKING_ENABLED: bool = true;
+pub const DEFAULT_TRACKER_PROTECTION_LEVEL: &str = "standard";
+pub const DEFAULT_BLOCK_THIRD_PARTY_COOKIES: bool = true;
+pub const DEFAULT_BLOCK_TRACKING_PIXELS: bool = true;
+pub const DEFAULT_BLOCK_CRYPTOMINERS: bool = true;
+pub const DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED: bool = false;
+pub const DEFAULT_USER_RULES_ENABLED: bool = false;
 pub const DEFAULT_TELEMETRY_ENABLED: bool = false;
 pub const DEFAULT_EXTENSIONS_ENABLED: bool = false;
 pub const DEFAULT_WIPE_ON_CLOSE: bool = true;
@@ -48,6 +55,13 @@ pub struct AppConfig {
     pub autofill_enabled: bool,
     pub webrtc_enabled: bool,
     pub fingerprint_protection_level: String,
+    pub tracker_blocking_enabled: bool,
+    pub tracker_protection_level: String,
+    pub block_third_party_cookies: bool,
+    pub block_tracking_pixels: bool,
+    pub block_cryptominers: bool,
+    pub external_filter_lists_enabled: bool,
+    pub user_rules_enabled: bool,
     pub telemetry_enabled: bool,
     pub extensions_enabled: bool,
     pub wipe_on_close: bool,
@@ -75,6 +89,13 @@ impl AppConfig {
             autofill_enabled: DEFAULT_AUTOFILL_ENABLED,
             webrtc_enabled: DEFAULT_WEBRTC_ENABLED,
             fingerprint_protection_level: DEFAULT_FINGERPRINT_PROTECTION_LEVEL.to_string(),
+            tracker_blocking_enabled: DEFAULT_TRACKER_BLOCKING_ENABLED,
+            tracker_protection_level: DEFAULT_TRACKER_PROTECTION_LEVEL.to_string(),
+            block_third_party_cookies: DEFAULT_BLOCK_THIRD_PARTY_COOKIES,
+            block_tracking_pixels: DEFAULT_BLOCK_TRACKING_PIXELS,
+            block_cryptominers: DEFAULT_BLOCK_CRYPTOMINERS,
+            external_filter_lists_enabled: DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED,
+            user_rules_enabled: DEFAULT_USER_RULES_ENABLED,
             telemetry_enabled: DEFAULT_TELEMETRY_ENABLED,
             extensions_enabled: DEFAULT_EXTENSIONS_ENABLED,
             wipe_on_close: DEFAULT_WIPE_ON_CLOSE,

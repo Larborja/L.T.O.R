@@ -39,6 +39,33 @@
     "battery_status": "disabled",
     "navigator_properties": "restricted"
   },
+  "tracker_blocking_enabled": true,
+  "tracker_protection_level": "standard",
+  "block_third_party_cookies": true,
+  "block_tracking_pixels": true,
+  "block_cryptominers": true,
+  "external_filter_lists_enabled": false,
+  "user_rules_enabled": false,
+  "tracker_blocking": {
+    "third_party_trackers": "block",
+    "third_party_cookies": "block",
+    "tracking_pixels": "block",
+    "cryptominers": "block",
+    "ads": "allow",
+    "analytics_scripts": "allow",
+    "social_widgets": "allow",
+    "redirect_trackers": "allow",
+    "fingerprinting_scripts": "allow",
+    "malware_phishing_lists": "planned",
+    "bounce_tracking": "planned",
+    "cname_cloaking": "planned",
+    "rule_sources": {
+      "built_in": "modeled",
+      "external_filter_lists": "disabled",
+      "user_rules": "disabled",
+      "temporary_session": "planned"
+    }
+  },
   "telemetry_enabled": false,
   "extensions_enabled": false,
   "wipe_on_close": true

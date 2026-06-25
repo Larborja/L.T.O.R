@@ -10,10 +10,14 @@ pub use config::{
     DEFAULT_PERSIST_HISTORY, DEFAULT_PERSIST_INDEXED_DB, DEFAULT_PERSIST_LOCAL_STORAGE,
     DEFAULT_PERSIST_PARTIAL_DOWNLOAD_TRACKING,
     DEFAULT_PERSIST_SERVICE_WORKERS, DEFAULT_PERSIST_SITE_PERMISSIONS, DEFAULT_SAVE_PASSWORDS,
+    DEFAULT_BLOCK_CRYPTOMINERS, DEFAULT_BLOCK_THIRD_PARTY_COOKIES,
+    DEFAULT_BLOCK_TRACKING_PIXELS, DEFAULT_EXTENSIONS_ENABLED, DEFAULT_EXTERNAL_FILTER_LISTS_ENABLED,
     DEFAULT_FINGERPRINT_PROTECTION_LEVEL, DEFAULT_NORMALIZED_LANGUAGE,
     DEFAULT_NORMALIZED_TIMEZONE, DEFAULT_RESUMABLE_DOWNLOADS_ACROSS_SESSIONS,
     DEFAULT_TELEMETRY_ENABLED, DEFAULT_TOR_REQUIRED, DEFAULT_TOR_SOCKS_HOST,
-    DEFAULT_TOR_SOCKS_PORT, DEFAULT_WEBRTC_ENABLED, DEFAULT_WIPE_ON_CLOSE,
+    DEFAULT_TOR_SOCKS_PORT, DEFAULT_TRACKER_BLOCKING_ENABLED,
+    DEFAULT_TRACKER_PROTECTION_LEVEL, DEFAULT_USER_RULES_ENABLED, DEFAULT_WEBRTC_ENABLED,
+    DEFAULT_WIPE_ON_CLOSE,
 };
 pub use error::{LtorError, LtorResult};
 pub use policy::{load_default_policy, PolicyDocument, PolicyLoadRequest, PolicySource};
@@ -48,6 +52,16 @@ mod tests {
             config.fingerprint_protection_level,
             DEFAULT_FINGERPRINT_PROTECTION_LEVEL
         );
+        assert!(config.tracker_blocking_enabled);
+        assert_eq!(
+            config.tracker_protection_level,
+            DEFAULT_TRACKER_PROTECTION_LEVEL
+        );
+        assert!(config.block_third_party_cookies);
+        assert!(config.block_tracking_pixels);
+        assert!(config.block_cryptominers);
+        assert!(!config.external_filter_lists_enabled);
+        assert!(!config.user_rules_enabled);
         assert!(!config.telemetry_enabled);
         assert!(!config.extensions_enabled);
         assert!(config.wipe_on_close);
