@@ -10,6 +10,8 @@ struct FirstWindowAttemptResult {
   bool requested;
   bool attempted;
   bool succeeded;
+  bool cef_initialize_called;
+  bool browser_window_created;
   const char* launch_status;
   std::string detail;
 };

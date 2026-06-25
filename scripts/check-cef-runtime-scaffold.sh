@@ -269,6 +269,26 @@ if ! grep -q "\-\-link-check" "$ROOT/scripts/run-local-cef-demo.sh"; then
   exit 1
 fi
 
+if ! grep -q "run_attempt_window" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh must implement run_attempt_window for first-window validation." >&2
+  exit 1
+fi
+
+if ! grep -q "first_window_attempt_requested" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing first_window_attempt_requested reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_initialize_called" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp"; then
+  echo "error: CEF window attempt header missing cef_initialize_called reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "attempt-window" "$ROOT/docs/cef-local-build.md"; then
+  echo "error: docs/cef-local-build.md must document --attempt-window." >&2
+  exit 1
+fi
+
 if ! grep -q "CEF_ROOT" "$ROOT/apps/desktop/cef/cmake/LtorCefSdk.cmake"; then
   echo "error: LtorCefSdk.cmake must map LTOR_CEF_ROOT to CEF_ROOT for find_package(CEF)." >&2
   exit 1

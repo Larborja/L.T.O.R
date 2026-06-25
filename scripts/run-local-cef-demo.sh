@@ -13,6 +13,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 DOC="docs/cef-local-build.md"
 BUILD_DIR="$ROOT/build/local-cef-demo"
 LINK_CHECK_BUILD_DIR="$ROOT/build/local-cef-link-check"
+ATTEMPT_WINDOW_BUILD_DIR="$ROOT/build/local-cef-attempt-window"
 MODE="--check-only"
 ATTEMPT_WINDOW=0
 START_PAGE_MODE=0
@@ -34,7 +35,7 @@ Modes:
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --link-check          Build with libcef linked and verify libcef_linked: true (local only)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
-  --attempt-window      Build with libcef linking (if SDK complete) and opt-in window attempt
+  --attempt-window      Linked build + opt-in first CEF window (generated local start page only)
   --help                Show this help
 
 Environment:
@@ -352,9 +353,28 @@ build_runtime() {
 
 build_linked_runtime() {
   require_cef_sdk
-  _ltor_build_runtime_dir="$LINK_CHECK_BUILD_DIR"
+  _ltor_build_runtime_dir="${1:-$LINK_CHECK_BUILD_DIR}"
   _ltor_build_link_libcef=ON
   _ltor_do_build_runtime
+}
+
+ltor_stage_macos_cef_runtime_for_binary() {
+  binary="$1"
+  cef_root="$2"
+  binary_dir="$(CDPATH= cd -- "$(dirname -- "$binary")" && pwd)"
+  framework_src="$cef_root/Release/Chromium Embedded Framework.framework"
+  framework_dst="$binary_dir/Chromium Embedded Framework.framework"
+
+  if [ ! -d "$framework_src" ]; then
+    return 0
+  fi
+
+  if [ -e "$framework_dst" ]; then
+    rm -rf "$framework_dst"
+  fi
+  ln -s "$framework_src" "$framework_dst"
+  echo "Staged macOS CEF framework symlink for local runtime:"
+  echo "  $framework_dst -> $framework_src"
 }
 
 _ltor_do_build_runtime() {
@@ -458,6 +478,125 @@ run_link_check() {
   echo "Note: experimental prototype — manual validation required; not production ready."
 }
 
+run_attempt_window() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: attempt-window (local developer machine only; requires LTOR_CEF_ROOT)"
+  echo
+  echo "This path attempts a first local CEF window with the generated Tor-gated start page."
+  echo "External browsing is not enabled. Tor is not launched."
+  echo "Runtime privacy enforcement remains incomplete."
+  echo
+
+  prepare_start_page
+  GENERATED_START_PAGE="$(ltor_cef_generated_start_page_path "$ROOT")"
+  if [ ! -f "$GENERATED_START_PAGE" ]; then
+    echo "error: generated start page missing at $GENERATED_START_PAGE" >&2
+    exit 1
+  fi
+
+  build_linked_runtime "$ATTEMPT_WINDOW_BUILD_DIR"
+
+  BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
+  LOG="$ATTEMPT_WINDOW_BUILD_DIR/attempt-window.log"
+
+  ltor_stage_macos_cef_runtime_for_binary "$BINARY" "$LTOR_CEF_ROOT"
+
+  echo
+  echo "==> Running opt-in first CEF window attempt"
+  echo "first_window_attempt_requested: true"
+  echo "LTOR_CEF_ATTEMPT_FIRST_WINDOW=1"
+  echo "LTOR_CEF_START_PAGE_MODE=generated_static"
+  echo "Generated start page: $GENERATED_START_PAGE"
+  echo
+
+  export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+  export LTOR_CEF_START_PAGE_MODE=generated_static
+  export LTOR_CEF_GENERATED_START_PAGE_PATH="$GENERATED_START_PAGE"
+
+  set +e
+  "$BINARY" >"$LOG" 2>&1
+  exit_code=$?
+  set -e
+
+  cat "$LOG"
+
+  attempt_window_crash=0
+  case "$exit_code" in
+    0|4)
+      ;;
+    139)
+      attempt_window_crash=1
+      echo ""
+      echo "error: ltor-cef-runtime crashed with SIGSEGV (exit 139) during first-window attempt." >&2
+      echo "Likely macOS blocker: CefInitialize expects a proper .app bundle with CEF Helper" >&2
+      echo "processes; a framework symlink beside the bare binary is not sufficient yet." >&2
+      echo "Next branch: wire macOS Helper app bundles / app layout (no signing/notarization hack)." >&2
+      ;;
+    *)
+      echo "error: ltor-cef-runtime exited with status $exit_code during attempt-window." >&2
+      exit 1
+      ;;
+  esac
+
+  for pattern in \
+    "libcef_linked: true" \
+    "start_page_source: generated_static" \
+    "does not guarantee anonymity"
+  do
+    if ! grep -q "$pattern" "$LOG"; then
+      echo "error: attempt-window output missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
+
+  if [ "$attempt_window_crash" -eq 0 ]; then
+    for pattern in \
+      "first_window_attempt_requested: true" \
+      "runtime_privacy_enforcement: not_complete"
+    do
+      if ! grep -q "$pattern" "$LOG"; then
+        echo "error: attempt-window output missing expected line: $pattern" >&2
+        exit 1
+      fi
+    done
+  fi
+
+  echo
+  echo "==> First-window attempt summary"
+  echo "  local_launch_attempted: $(grep -q 'browser_window_launch: local_launch_attempted' "$LOG" && echo true || echo false)"
+  if grep -q "cef_initialize_called: true" "$LOG"; then
+    echo "  cef_initialize_called: true"
+  else
+    echo "  cef_initialize_called: false"
+  fi
+  if grep -q "browser_window_created: true" "$LOG"; then
+    echo "  browser_window_created: true"
+  else
+    echo "  browser_window_created: false"
+  fi
+  if grep -q "browser_window_launch: local_launch_attempted" "$LOG"; then
+    echo "  browser_window_launch: local_launch_attempted"
+  elif grep -q "browser_window_launch: local_launch_unavailable" "$LOG"; then
+    echo "  browser_window_launch: local_launch_unavailable"
+    grep "First window attempt:" "$LOG" || true
+  else
+    grep "browser_window_launch:" "$LOG" || true
+  fi
+  if grep -q "resolved_start_page_target:" "$LOG"; then
+    grep "resolved_start_page_target:" "$LOG" | head -n 1
+  fi
+
+  echo
+  echo "Note: experimental prototype — not a fully functional browser."
+  echo "External browsing remains disabled/deferred. Manual validation required."
+
+  if [ "$attempt_window_crash" -eq 1 ]; then
+    exit 1
+  fi
+}
+
 run_runtime() {
   if [ "$START_PAGE_MODE" -eq 1 ]; then
     prepare_start_page
@@ -555,10 +694,10 @@ case "$MODE" in
   --link-check)
     run_link_check
     ;;
-  --run | --attempt-window | --start-page)
-    if [ "$MODE" = "--attempt-window" ]; then
-      ATTEMPT_WINDOW=1
-    fi
+  --attempt-window)
+    run_attempt_window
+    ;;
+  --run | --start-page)
     if [ "$MODE" = "--start-page" ]; then
       START_PAGE_MODE=1
     fi

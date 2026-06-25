@@ -97,6 +97,9 @@ At startup the demo prints a **CEF runtime config summary**:
 | `sdk_layout_kind` | `generic`, `macos_framework`, or `unknown` |
 | `first_window_attempt_available` | SDK link prerequisites met or libcef linked |
 | `action_gate_before_start_page` | Always `true` |
+| `first_window_attempt_requested` | `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` at run time |
+| `cef_initialize_called` | true when opt-in attempt reached `CefInitialize` |
+| `browser_window_created` | true when `CefBrowserHost::CreateBrowser` succeeded |
 | `browser_window_launch` | `placeholder_only`, `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
 | `runtime_privacy_enforcement` | `not_complete` |
 
@@ -131,7 +134,12 @@ Compile-time guardrails:
 - `LTOR_ENABLE_LOCAL_CEF=OFF` (default) — `ltor-cef-runtime` target is not built
 - `LTOR_CEF_LINK_LIBCEF=OFF` (default) — `libcef` is not linked
 - `./scripts/run-local-cef-demo.sh --link-check` — local-only libcef link validation (requires SDK; not CI)
+- `./scripts/run-local-cef-demo.sh --attempt-window` — opt-in first window with generated local start page (not CI)
 - CEF headers included only when local CEF build is explicitly enabled
+
+### First window attempt (local only)
+
+`--attempt-window` builds a linked runtime in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`, and attempts `CefInitialize` plus a minimal local window. External browsing is not enabled. This is not standalone macOS app packaging and runtime privacy enforcement remains incomplete.
 
 ### Pending work (even with libcef linked)
 

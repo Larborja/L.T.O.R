@@ -62,6 +62,9 @@ struct CefRuntimeConfigSummary {
   bool sdk_layout_valid;
   const char* sdk_layout_kind;
   bool first_window_attempt_available;
+  bool first_window_attempt_requested;
+  bool cef_initialize_called;
+  bool browser_window_created;
   bool action_gate_before_start_page;
   bool libcef_linked;
   const char* browser_window_launch;
@@ -123,6 +126,9 @@ class CefBrowserRuntime {
   bool shutdown_complete_;
   std::string browser_window_launch_status_;
   std::string start_page_load_mode_status_;
+  bool first_window_attempt_requested_;
+  bool cef_initialize_called_;
+  bool browser_window_created_;
 };
 
 CefBrowserRuntimeConfig default_runtime_config();

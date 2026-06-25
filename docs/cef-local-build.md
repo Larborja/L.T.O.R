@@ -175,6 +175,52 @@ CEF init placeholder: CefInitialize is not called in this scaffold.
 
 This path is **not** part of CI or `./scripts/ltor-prototype.sh check` default validation.
 
+### Local first CEF window attempt (developer machine only)
+
+After `--link-check` succeeds, developers can opt in to a **first local CEF window** that loads only the generated Tor-gated static start page:
+
+```sh
+export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+./scripts/run-local-cef-demo.sh --attempt-window
+```
+
+This command:
+
+- requires `LTOR_CEF_ROOT` and a complete SDK layout (generic or macOS framework)
+- prepares `build/local-cef-demo/generated/ltor-start-page.html` (CI-safe Rust generator)
+- builds a linked `ltor-cef-runtime` into `build/local-cef-attempt-window/`
+- sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_START_PAGE_MODE=generated_static`
+- attempts `CefInitialize` and a minimal local browser window
+- does **not** launch Tor or enable external browsing
+
+Expected diagnostic lines (success or partial success):
+
+```text
+first_window_attempt_requested: true
+libcef_linked: true
+cef_initialize_called: true|false
+browser_window_created: true|false
+start_page_source: generated_static
+browser_window_launch: local_launch_attempted|local_launch_unavailable
+runtime_privacy_enforcement: not_complete
+```
+
+**Safe boundaries:** this is not a fully functional browser, not standalone macOS app packaging, and does not guarantee anonymity. Runtime privacy enforcement remains incomplete.
+
+**Likely macOS failure modes:**
+
+| Symptom | Likely cause |
+|---------|----------------|
+| `CefInitialize failed.` | Framework/resources not discoverable next to the binary; Helper/subprocess layout missing |
+| `CefBrowserHost::CreateBrowser failed.` | macOS requires valid window parent/view setup; app bundle helpers not wired yet |
+| Window opens blank or exits immediately | Generated `file://` start page path or CEF resource staging incomplete |
+| Crash on launch | Unsigned local binary loading CEF framework outside a proper `.app` bundle |
+| Exit code `139` (SIGSEGV) before `cef_initialize_called` | macOS CEF Helper app bundles not wired; subprocess routing deferred; `CefInitialize` may crash without proper app layout |
+
+**Observed on macOS (local validation):** `--attempt-window` may reach scaffold output with `libcef_linked: true` and `start_page_source: generated_static`, then crash with exit `139` before printing `cef_initialize_called`. This is a documented blocker — not a success claim.
+
+**Not in scope for this branch:** signed/notarized `.app` bundles, CEF Helper apps, standalone release packaging, or external HTTPS navigation.
+
 ### Runtime configuration (local demo)
 
 When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
@@ -319,9 +365,10 @@ Current (local CEF runtime demo scaffold)
   -> browser_window_launch: local_build_ready when layout valid
 
 Current (opt-in first window attempt — local developer only)
-  -> -DLTOR_CEF_LINK_LIBCEF=ON + complete SDK (libcef_dll/, cmake/, Release/libcef*)
-  -> LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 at run time
-  -> minimal CefInitialize + about:blank popup attempt
+  -> ./scripts/run-local-cef-demo.sh --attempt-window
+  -> linked build in build/local-cef-attempt-window/
+  -> generated_static Tor-gated local start page only
+  -> CefInitialize + minimal window attempt when macOS runtime layout permits
   -> runtime privacy enforcement still not complete
 
 Future (basic CEF browser window)

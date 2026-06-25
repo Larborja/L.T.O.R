@@ -147,7 +147,10 @@ CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
       hook_interface_connected_placeholder_(false),
       shutdown_complete_(false),
       browser_window_launch_status_("placeholder_only"),
-      start_page_load_mode_status_("placeholder_only") {}
+      start_page_load_mode_status_("placeholder_only"),
+      first_window_attempt_requested_(false),
+      cef_initialize_called_(false),
+      browser_window_created_(false) {}
 
 int CefBrowserRuntime::run(int argc, char** argv) {
   print_scaffold_report(std::cout);
@@ -272,8 +275,17 @@ int CefBrowserRuntime::run(int argc, char** argv) {
       sdk_layout, libcef_linked, attempt_requested);
 
   if (attempt_requested) {
+    first_window_attempt_requested_ = true;
+    std::cout << "first_window_attempt_requested: true\n";
     std::cout << "First window attempt requested (LTOR_CEF_ATTEMPT_FIRST_WINDOW=1).\n";
+    std::cout.flush();
     const auto attempt = maybe_attempt_first_browser_window(config_, argc, argv);
+    cef_initialize_called_ = attempt.cef_initialize_called;
+    browser_window_created_ = attempt.browser_window_created;
+    std::cout << "cef_initialize_called: "
+              << (cef_initialize_called_ ? "true" : "false") << '\n';
+    std::cout << "browser_window_created: "
+              << (browser_window_created_ ? "true" : "false") << '\n';
     if (attempt.requested) {
       if (attempt.launch_status != nullptr) {
         browser_window_launch_status_ = attempt.launch_status;
@@ -309,7 +321,16 @@ int CefBrowserRuntime::run(int argc, char** argv) {
 
 bool CefBrowserRuntime::initialize_cef_placeholder() {
   phase_ = CefBrowserRuntimePhase::CefInitPlaceholder;
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  if (first_window_attempt_requested_from_environment()) {
+    std::cout << "CEF init placeholder: scaffold phase only; opt-in CefInitialize may run "
+                 "later in this process.\n";
+  } else {
+    std::cout << "CEF init placeholder: CefInitialize is not called in this scaffold.\n";
+  }
+#else
   std::cout << "CEF init placeholder: CefInitialize is not called in this scaffold.\n";
+#endif
   if (local_cef_scaffold_enabled()) {
     std::cout << "Local CEF SDK path: " << config_.cef_root << '\n';
   } else {
@@ -470,6 +491,9 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
                                                               : "unknown";
   summary.first_window_attempt_available =
       cef_first_window_attempt_available(sdk_layout, libcef_linked);
+  summary.first_window_attempt_requested = first_window_attempt_requested_;
+  summary.cef_initialize_called = cef_initialize_called_;
+  summary.browser_window_created = browser_window_created_;
   summary.action_gate_before_start_page = true;
   summary.libcef_linked = libcef_linked;
   summary.browser_window_launch = browser_window_launch_status_.empty()
@@ -583,6 +607,12 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  sdk_layout_kind: " << summary.sdk_layout_kind << '\n';
   output << "  first_window_attempt_available: "
          << (summary.first_window_attempt_available ? "true" : "false") << '\n';
+  output << "  first_window_attempt_requested: "
+         << (summary.first_window_attempt_requested ? "true" : "false") << '\n';
+  output << "  cef_initialize_called: "
+         << (summary.cef_initialize_called ? "true" : "false") << '\n';
+  output << "  browser_window_created: "
+         << (summary.browser_window_created ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
   output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
   output << "  configured_start_page: " << summary.configured_start_page << '\n';

@@ -26,7 +26,12 @@ if ! grep -q "link-check" "$ROOT/$DOC"; then
   exit 1
 fi
 
-echo "OK: local libcef link validation command documented."
+if ! grep -q "attempt-window" "$ROOT/$DOC"; then
+  echo "error: $DOC must document local first-window attempt." >&2
+  exit 1
+fi
+
+echo "OK: local libcef link validation and first-window attempt commands documented."
 echo ""
 
 print_setup_instructions() {
@@ -84,6 +89,7 @@ if [ -n "${LTOR_CEF_ROOT:-}" ]; then
   echo "Checking LTOR_CEF_ROOT=$LTOR_CEF_ROOT"
   if validate_cef_root "$LTOR_CEF_ROOT" "LTOR_CEF_ROOT"; then
     echo "  next: ./scripts/run-local-cef-demo.sh --link-check"
+    echo "  next: ./scripts/run-local-cef-demo.sh --attempt-window"
     exit 0
   fi
   echo ""
