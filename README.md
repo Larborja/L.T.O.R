@@ -1,8 +1,14 @@
 # L.T.O.R
 
+<p align="center">
+  <img src="assets/brand/ltor-icon-128.png" alt="L.T.O.R brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
+</p>
+
 ![CI](https://github.com/Larborja/L.T.O.R/actions/workflows/ci.yml/badge.svg)
 
 L.T.O.R is an experimental Tor-first privacy browser project for cybersecurity research. The v0.1 direction is a Linux desktop browser shell that uses CEF / Chromium Embedded Framework for rendering, C++ for native integration, Rust for policy modules, and TypeScript + React for browser chrome.
+
+The logo above is a **brand asset only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity.
 
 L.T.O.R is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
 
@@ -15,6 +21,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
 - [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
+- [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (manual upload only)
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
 - [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
@@ -25,7 +32,8 @@ Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.s
 Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
 Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
 Validate local CEF app launcher package: `./scripts/check-local-cef-app-launcher-package.sh`  
-Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies.
+Validate brand icon assets: `./scripts/check-brand-icon-assets.sh`  
+Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies. Brand icons copy into package resources when present (`assets/brand/`).
 Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`
 
 ## Current Status
@@ -200,7 +208,9 @@ Individual checks:
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)
 ./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
-./scripts/ltor-prototype.sh local-cef-app-launcher-check
+./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
+./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
+./scripts/ltor-prototype.sh brand-icons-check
 ./scripts/build-local-macos-alpha-package.sh --plan # optional: local unsigned macOS package build plan
 ./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app targeting CEF path (opt-in)
 ./scripts/check-private-alpha-release-prep.sh      # optional: private alpha release prep validator (CI-safe)

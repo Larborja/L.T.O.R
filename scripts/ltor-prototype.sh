@@ -33,6 +33,8 @@ Commands:
   local-alpha-detect, --local-alpha-detect  Detect local CEF SDK and Tor presence (informational)
   local-macos-package-check, --local-macos-package-check  Validate local macOS alpha package docs (CI-safe)
   local-cef-app-launcher-check, --local-cef-app-launcher-check  Validate local CEF app launcher package (CI-safe)
+  brand-icons-check, --brand-icons-check  Validate brand icon assets (CI-safe)
+  generate-brand-icons, --generate-brand-icons  Generate brand icon PNG variants (local; uses sips)
   local-macos-package-plan, --local-macos-package-plan  Print local unsigned macOS package build plan
   build-local-macos-app, --build-local-macos-app  Build local unsigned L.T.O.R.app (opt-in)
   zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
@@ -106,6 +108,12 @@ normalize_command() {
       ;;
     local-cef-app-launcher-check | --local-cef-app-launcher-check)
       printf '%s\n' local-cef-app-launcher-check
+      ;;
+    brand-icons-check | --brand-icons-check)
+      printf '%s\n' brand-icons-check
+      ;;
+    generate-brand-icons | --generate-brand-icons)
+      printf '%s\n' generate-brand-icons
       ;;
     local-macos-package-plan | --local-macos-package-plan)
       printf '%s\n' local-macos-package-plan
@@ -199,6 +207,7 @@ run_check() {
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
   run_step "Local CEF app launcher package" "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
+  run_step "Brand icon assets" "$ROOT/scripts/check-brand-icon-assets.sh"
   run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
@@ -267,6 +276,12 @@ case "$COMMAND" in
     ;;
   local-cef-app-launcher-check)
     exec "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
+    ;;
+  brand-icons-check)
+    exec "$ROOT/scripts/check-brand-icon-assets.sh"
+    ;;
+  generate-brand-icons)
+    exec "$ROOT/scripts/generate-brand-icon-assets.sh"
     ;;
   local-macos-package-plan)
     exec "$ROOT/scripts/build-local-macos-alpha-package.sh" --plan

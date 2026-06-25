@@ -66,6 +66,7 @@ Normal CI and doc validation:
 
 - `./scripts/check-local-macos-alpha-package.sh`
 - `./scripts/check-local-cef-app-launcher-package.sh`
+- `./scripts/check-brand-icon-assets.sh`
 - `./scripts/ltor-prototype.sh local-macos-package-check`
 - `./scripts/ltor-prototype.sh local-cef-app-launcher-check`
 - `./scripts/ltor-prototype.sh check`
@@ -104,6 +105,9 @@ build/local-macos-alpha-package/
         LTOR_REPO_ROOT_hint.txt     # build-time repo path hint
         README-LOCAL-ALPHA.txt
         start.html              # local alpha start page (generated or bundled)
+        ltor-icon-1024.png      # brand icon (from assets/brand/; brand asset only)
+        favicon.png               # favicon placeholder (from assets/brand/)
+        ltor-icon.icns            # optional macOS app icon (if generated locally)
         cef/DEPENDENCY-NOTES.txt
         tor/DEPENDENCY-NOTES.txt
   LTOR-local-macos-alpha.zip    # optional; --zip only
@@ -111,6 +115,17 @@ build/local-macos-alpha-package/
 ```
 
 **CEF and Tor are not vendored** by this branch. Resource notes explain external installation only.
+
+## Brand icon resources
+
+When `assets/brand/` contains generated icons, `--build-app` copies:
+
+- `ltor-icon-1024.png` and `favicon.png` into `Contents/Resources/`
+- optional `ltor-icon.icns` — if present locally, sets `CFBundleIconFile` in `Info.plist`
+
+Icons are **brand assets only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity. Regenerate locally with `./scripts/generate-brand-icon-assets.sh`. See `assets/brand/README.md`.
+
+`.icns` generation is optional and uses macOS `iconutil` — **not required for normal CI**.
 
 ## Optional Local Archive
 
@@ -241,6 +256,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 |---------|------|
 | `./scripts/check-local-macos-alpha-package.sh` | CI-safe doc/build-script validator |
 | `./scripts/check-local-cef-app-launcher-package.sh` | CI-safe CEF launcher behavior validator |
+| `./scripts/check-brand-icon-assets.sh` | CI-safe brand icon assets validator |
 | `./scripts/build-local-macos-alpha-package.sh --check-only` | Default CI-safe check |
 | `./scripts/build-local-macos-alpha-package.sh --plan` | Print local build plan |
 | `./scripts/build-local-macos-alpha-package.sh --build-app` | Build unsigned `.app` |
