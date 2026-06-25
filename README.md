@@ -13,6 +13,7 @@ Implemented now:
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
 - Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, and session lifecycle placeholders.
+- Fingerprint policy model with Standard, Safer, and Safest protection levels and per-surface planned controls.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -24,7 +25,7 @@ Still placeholder:
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - Tracker blocking.
 - Real CEF storage integration and filesystem deletion.
-- Fingerprint reduction controls.
+- CEF/Chromium enforcement of fingerprint controls.
 - Automated leak tests.
 
 ## Repository Structure
@@ -108,6 +109,28 @@ The default policy disables persistence for personal browsing data and enables w
 Paused downloads may only resume within the same active browser session by default. Downloads must not resume after browser close unless a future user-facing opt-in resumable-download policy is enabled. That opt-in is modeled as disabled by default because persistent download metadata can reveal browsing history through local records such as original URLs, referrers, cookies, headers, or resume tokens.
 
 Future CEF work must map these categories to Chromium storage locations and execute deletion only inside the validated app storage root.
+
+## Fingerprint Policy Placeholder
+
+`crates/ltor-fingerprint-policy` models browser fingerprint resistance without configuring CEF yet:
+
+- protection levels: `Standard`, `Safer`, and `Safest`
+- surfaces: WebRTC, WebGL, canvas, audio, timezone, language, user agent, fonts, screen size, window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties
+- controls: `Disabled`, `Restricted`, `Normalized`, and `Allowed`
+
+Default Standard policy is privacy-preserving:
+
+- WebRTC disabled
+- WebGL, canvas, audio, and fonts restricted
+- timezone normalized to `UTC`
+- language normalized to `en-US`
+- media devices blocked
+- screen and window metrics bucketed with planned letterboxing
+- hardware concurrency and device memory normalized where exposed
+
+The policy aims to keep users in a common cohort instead of exposing bespoke settings that could themselves become identifiers. Fingerprint resistance reduces risk but does not guarantee anonymity.
+
+`planned_controls()`, `controls_for_level(level)`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real Chromium flag and API enforcement remains placeholder work.
 
 ## Future CEF SDK Integration
 

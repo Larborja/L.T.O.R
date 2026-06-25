@@ -81,7 +81,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-tor`: Tor process configuration, runtime state, bootstrap status, clear Tor startup errors, and SOCKS proxy configuration placeholders.
 - `ltor-network-policy`: rules for requiring Tor, forbidding clear-net fallback, SOCKS proxy models, and planned DNS/WebRTC leak controls.
 - `ltor-storage-policy`: ephemeral profile policy, storage categories, safe app-root wipe planning, and session wipe interface placeholder.
-- `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, and window-size normalization.
+- `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen/window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
 ## Role of Tor Daemon
@@ -213,6 +213,50 @@ Current network policy model includes:
 - SOCKS proxy endpoint configuration.
 - Planned DNS leak prevention control.
 - Planned WebRTC blocking control.
+
+## Fingerprint Resistance Lifecycle
+
+```text
+Load policy: fingerprint_protection_level = standard
+  -> derive per-surface controls from ltor-fingerprint-policy
+  -> disable WebRTC by default
+  -> restrict WebGL, canvas, audio, and fonts by default
+  -> normalize timezone to UTC and language to en-US
+  -> block media devices unless a future explicit policy enables them
+  -> bucket screen and window metrics with planned letterboxing
+  -> normalize hardware concurrency and device memory where exposed
+  -> restrict permissions API and navigator properties
+  -> disable battery status APIs where applicable
+  -> apply stricter controls when the user selects Safer or Safest
+  -> run fingerprint surface tests after CEF integration exists
+```
+
+Fingerprint resistance is policy-only today. The Rust model can produce `planned_controls()`, `controls_for_level(level)`, and `surfaces_requiring_cef_integration()`, but CEF/Chromium is not configured from these values yet.
+
+Current fingerprint policy model includes:
+
+- `FingerprintProtectionLevel`: `Standard`, `Safer`, and `Safest`.
+- `FingerprintSurface`: WebRTC, WebGL, canvas, audio, timezone, language, user agent, fonts, screen size, window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
+- `FingerprintControl`: `Disabled`, `Restricted`, `Normalized`, and `Allowed`.
+- Privacy-preserving Standard defaults that aim to keep users in a common low-entropy cohort rather than bespoke per-user settings.
+- Validation that rejects WebRTC allow-lists and media-device allow-lists in the default policy.
+- An explicit disclaimer that fingerprint resistance reduces risk but does not guarantee anonymity.
+
+Future CEF integration points:
+
+- map `FingerprintSurface::WebRtc` to Chromium WebRTC and ICE disable flags
+- map `FingerprintSurface::WebGl` to WebGL vendor/renderer reporting constraints
+- map `FingerprintSurface::Canvas` to canvas readback noise or permission gating
+- map `FingerprintSurface::Audio` to AudioContext processing constraints
+- map `FingerprintSurface::Timezone` and `FingerprintSurface::Language` to JavaScript and Intl overrides
+- map `FingerprintSurface::UserAgent` to a cohort-stable user agent string
+- map `FingerprintSurface::Fonts` to font enumeration limits
+- map `FingerprintSurface::ScreenSize` and `FingerprintSurface::WindowSize` to letterboxing and viewport buckets
+- map `FingerprintSurface::HardwareConcurrency` and `FingerprintSurface::DeviceMemory` to normalized navigator values
+- map `FingerprintSurface::MediaDevices` to `enumerateDevices` blocking
+- map `FingerprintSurface::PermissionsApi` to coarse permission reporting
+- map `FingerprintSurface::BatteryStatus` to API disablement
+- map `FingerprintSurface::NavigatorProperties` to platform, plugin, and related property normalization
 
 ## CEF SDK Layout
 
