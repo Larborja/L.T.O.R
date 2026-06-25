@@ -40,6 +40,9 @@ Commands:
   zip-local-macos-app, --zip-local-macos-app  Create local unsigned macOS alpha zip (opt-in)
   clean-local-macos-package, --clean-local-macos-package  Remove build/local-macos-alpha-package/
   private-alpha-release-check, --private-alpha-release-check  Validate private alpha release prep (CI-safe)
+  private-alpha-artifact-check, --private-alpha-artifact-check  Validate private alpha artifact workflow (CI-safe)
+  private-alpha-artifact-plan, --private-alpha-artifact-plan  Print private alpha artifact build plan
+  build-private-alpha-artifact, --build-private-alpha-artifact  Stage private alpha release artifacts (opt-in)
   private-alpha-release-notes, --private-alpha-release-notes  Print private alpha release notes template
   private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
   integration, --integration  Print local runtime integration report
@@ -130,6 +133,15 @@ normalize_command() {
     private-alpha-release-check | --private-alpha-release-check)
       printf '%s\n' private-alpha-release-check
       ;;
+    private-alpha-artifact-check | --private-alpha-artifact-check)
+      printf '%s\n' private-alpha-artifact-check
+      ;;
+    private-alpha-artifact-plan | --private-alpha-artifact-plan)
+      printf '%s\n' private-alpha-artifact-plan
+      ;;
+    build-private-alpha-artifact | --build-private-alpha-artifact)
+      printf '%s\n' build-private-alpha-artifact
+      ;;
     private-alpha-release-notes | --private-alpha-release-notes)
       printf '%s\n' private-alpha-release-notes
       ;;
@@ -209,6 +221,7 @@ run_check() {
   run_step "Local CEF app launcher package" "$ROOT/scripts/check-local-cef-app-launcher-package.sh"
   run_step "Brand icon assets" "$ROOT/scripts/check-brand-icon-assets.sh"
   run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
+  run_step "Private alpha release artifact" "$ROOT/scripts/check-private-alpha-artifact.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -297,6 +310,15 @@ case "$COMMAND" in
     ;;
   private-alpha-release-check)
     exec "$ROOT/scripts/check-private-alpha-release-prep.sh"
+    ;;
+  private-alpha-artifact-check)
+    exec "$ROOT/scripts/check-private-alpha-artifact.sh"
+    ;;
+  private-alpha-artifact-plan)
+    exec "$ROOT/scripts/build-private-alpha-artifact.sh" --plan
+    ;;
+  build-private-alpha-artifact)
+    exec "$ROOT/scripts/build-private-alpha-artifact.sh" --build
     ;;
   private-alpha-release-notes)
     template="$ROOT/docs/templates/private-alpha-release-notes.md"

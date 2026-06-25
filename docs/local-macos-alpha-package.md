@@ -230,9 +230,9 @@ If build or local run fails:
 
 ## Recommended Next Phase
 
-**Next branch:** `feature/private-alpha-release-prep` (see `docs/private-alpha-release-prep.md`)
+**Next:** `feature/private-alpha-release-artifact` (see `docs/private-alpha-artifact-build.md`) — stage `LTOR-macOS-private-alpha-unsigned.zip` with checksum and release notes under `build/private-alpha-release/`.
 
-After local unsigned package testing is documented on at least one macOS machine, use private alpha release prep for **manual private GitHub Release** upload — no repo automation.
+Then use `docs/private-alpha-release-prep.md` for manual private GitHub Release upload — no repo automation.
 
 Future research branches (not complete today):
 
@@ -248,6 +248,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - `docs/alpha-hardening-checklist.md` — docs/scaffold roadmap completion
 - `docs/prototype-release-prep.md` — release artifact boundaries
 - `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
+- `docs/private-alpha-artifact-build.md` — local private alpha artifact staging
 - `docs/prototype-roadmap.md` — milestone tracking
 
 ## Commands

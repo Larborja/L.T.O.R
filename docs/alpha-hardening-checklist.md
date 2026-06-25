@@ -195,7 +195,8 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 6. Fix real runtime issues found during manual validation
 7. Then package local unsigned macOS build with local CEF launcher path (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md`)
 8. Add brand icon assets for README/docs/package (`feature/brand-icon-assets` — see `assets/brand/README.md`)
-9. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
+9. Stage private alpha release artifacts (`feature/private-alpha-release-artifact` — see `docs/private-alpha-artifact-build.md`)
+10. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
 
 ## Future Hardening Work
 
@@ -211,4 +212,4 @@ The following may follow in later branches — **none are complete today**:
 - Issue tracker cleanup and contributor onboarding polish
 - Private alpha release preparation with explicit non-production warnings
 
-See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`.
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.

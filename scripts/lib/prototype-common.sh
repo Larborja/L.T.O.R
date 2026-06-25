@@ -56,6 +56,7 @@ Experimental prototype — does not guarantee anonymity.
   local_cef_app_launcher_package: docs/local-macos-alpha-package.md#local-cef-launcher-path (CI-safe CEF launcher checker)
   brand_icon_assets: assets/brand/README.md (CI-safe checker; local PNG/.icns generation)
   private_alpha_release_prep: docs/private-alpha-release-prep.md (CI-safe checker; manual private release templates)
+  private_alpha_release_artifact: docs/private-alpha-artifact-build.md (CI-safe checker; local artifact staging)
   cef_proxy_mode: tor_socks_planned (clearnet fallback disabled)
   browsing: locked until explicit local Tor readiness (can_browse false by default)
   backend_required: false
@@ -95,6 +96,10 @@ Experimental prototype — does not guarantee anonymity.
   zip_local_macos_app: ./scripts/build-local-macos-alpha-package.sh --zip
   clean_local_macos_package: ./scripts/build-local-macos-alpha-package.sh --clean
   private_alpha_release_check: ./scripts/check-private-alpha-release-prep.sh
+  private_alpha_artifact_check: ./scripts/check-private-alpha-artifact.sh
+  private_alpha_artifact_plan: ./scripts/build-private-alpha-artifact.sh --plan
+  build_private_alpha_artifact: ./scripts/build-private-alpha-artifact.sh --build
+  clean_private_alpha_artifact: ./scripts/build-private-alpha-artifact.sh --clean
   private_alpha_release_notes: ./scripts/ltor-prototype.sh private-alpha-release-notes
   private_alpha_artifact_checklist: ./scripts/ltor-prototype.sh private-alpha-artifact-checklist
   tor_readiness_demo: ./scripts/run-local-tor-demo.sh --readiness
@@ -107,6 +112,6 @@ Experimental prototype — does not guarantee anonymity.
   Live automated leak tests (manual plan only)
   Packaged installer / GitHub Release binaries (local unsigned macOS alpha package targets local CEF path; no signed release)
 
-Docs: docs/local-demo.md · assets/brand/README.md · docs/private-alpha-release-prep.md · docs/local-macos-alpha-package.md · docs/local-alpha-runtime-validation.md · docs/alpha-hardening-checklist.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
+Docs: docs/local-demo.md · assets/brand/README.md · docs/private-alpha-release-prep.md · docs/private-alpha-artifact-build.md · docs/local-macos-alpha-package.md · docs/local-alpha-runtime-validation.md · docs/alpha-hardening-checklist.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
 EOF
 }

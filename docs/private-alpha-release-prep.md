@@ -66,15 +66,25 @@ Acceptable **private alpha** artifacts (created **locally**, then uploaded **man
 | `LTOR-macOS-private-alpha-unsigned.sha256.txt` | Optional checksum file generated **locally without network** |
 | Release notes markdown | From `docs/templates/private-alpha-release-notes.md` |
 
-**This branch does not create the artifact itself.** Generate locally:
+**This branch does not create the artifact itself.** Use the private alpha artifact staging workflow:
+
+```sh
+./scripts/build-private-alpha-artifact.sh --plan
+./scripts/build-private-alpha-artifact.sh --build
+# Output: build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip
+```
+
+Or build the macOS package directly:
 
 ```sh
 ./scripts/build-local-macos-alpha-package.sh --build-app
 ./scripts/build-local-macos-alpha-package.sh --zip
 # Rename for private release, e.g.:
 # cp build/local-macos-alpha-package/LTOR-local-macos-alpha.zip \
-#    build/local-macos-alpha-package/LTOR-macOS-private-alpha-unsigned.zip
+#    build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip
 ```
+
+See `docs/private-alpha-artifact-build.md` for checksum, release notes, and checklist staging.
 
 Contents: local unsigned `.app` from repo-owned scripts — **not signed**, **not notarized**, CEF/Tor **not bundled**. Launcher targets **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — not Safari/default browser. Brand icons (`ltor-icon-1024.png`, `favicon.png`, optional `ltor-icon.icns`) copy from `assets/brand/` when present — **brand asset only**, not a security guarantee.
 
@@ -86,6 +96,9 @@ Run before preparing a private GitHub Release (CEF/Tor live checks may be **not-
 - `./scripts/check-local-macos-alpha-package.sh`
 - `./scripts/check-local-cef-app-launcher-package.sh`
 - `./scripts/check-brand-icon-assets.sh`
+- `./scripts/check-private-alpha-artifact.sh`
+- `./scripts/build-private-alpha-artifact.sh --check-only`
+- `./scripts/ltor-prototype.sh private-alpha-artifact-check`
 - `./scripts/check-local-alpha-runtime-validation.sh`
 - `./scripts/run-local-alpha-runtime-validation.sh --manual-plan`
 - `./scripts/build-local-macos-alpha-package.sh --zip` (local macOS maintainer machine)
@@ -205,8 +218,10 @@ If private release prep fails or is blocked:
 
 ## Recommended Next Phase
 
-After private alpha release prep is documented and a maintainer completes one manual private release (outside repo automation):
+After private alpha release prep is documented:
 
+- `feature/private-alpha-release-artifact` — local artifact staging (`docs/private-alpha-artifact-build.md`)
+- Then maintainer completes one **manual private GitHub Release** upload (outside repo automation)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 
@@ -216,6 +231,7 @@ Signing/notarization research remains a **separate future branch** — not signe
 
 - `docs/local-macos-alpha-package.md` — build local unsigned `.app` / `.zip` (local CEF launcher path; brand icons)
 - `assets/brand/README.md` — brand icon assets for README/docs/package
+- `docs/private-alpha-artifact-build.md` — local private alpha artifact staging workflow
 - `docs/local-alpha-runtime-validation.md` — validation before packaging
 - `docs/prototype-release-prep.md` — general release prep boundaries
 - `docs/templates/private-alpha-release-notes.md` — release notes template
