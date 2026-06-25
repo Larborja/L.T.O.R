@@ -301,6 +301,23 @@ Future app-managed Tor startup will use configuration such as:
 
 System Tor on `127.0.0.1:9050` is the default integration assumption. Placeholder code does not start Tor yet.
 
+## Optional: Tor Connectivity Validation (explicit opt-in)
+
+Tor is **not** required for `check-all.sh`, CI, or normal `cargo test --workspace`.
+
+For manual validation when a local Tor SOCKS proxy is available:
+
+```sh
+LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
+```
+
+Optional overrides:
+
+- `LTOR_TOR_SOCKS_HOST` (default `127.0.0.1`)
+- `LTOR_TOR_SOCKS_PORT` (default `9050`)
+
+The script performs a TCP reachability probe only — no HTTP(S) clearnet requests. `.onion` browsing remains planned manual validation. See `docs/security-tests.md` for fixture details.
+
 ## Manual Commands (without scripts)
 
 ```sh
