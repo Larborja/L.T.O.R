@@ -1,0 +1,82 @@
+#pragma once
+
+#include <iosfwd>
+#include <string>
+
+namespace ltor_cef {
+
+/// Lifecycle phase for the local-only CEF browser runtime scaffold.
+enum class CefBrowserRuntimePhase {
+  Uninitialized,
+  CefInitPlaceholder,
+  WindowCreatePlaceholder,
+  TorGatePlaceholder,
+  ActionGatePlaceholder,
+  StartPagePlaceholder,
+  ReadyForFutureNavigation,
+  ShutdownPlaceholder,
+  Failed,
+};
+
+const char* cef_browser_runtime_phase_label(CefBrowserRuntimePhase phase);
+
+/// Result of the action-gate placeholder before navigation (not wired to CEF callbacks yet).
+struct NavigationGatePlaceholderResult {
+  bool allowed;
+  bool deferred;
+  bool blocked;
+  std::string reason_code;
+  std::string user_safe_message;
+  bool placeholder_only;
+  bool tor_readiness_required;
+};
+
+/// Configuration for the local-only CEF runtime scaffold.
+struct CefBrowserRuntimeConfig {
+  std::string cef_root;
+  std::string start_page_url;
+  std::string ui_entry_point;
+  bool tor_can_browse;
+  bool tor_required;
+  bool session_wipe_in_progress;
+};
+
+/// Local-only CEF browser runtime scaffold (future browser window — not fully functional).
+class CefBrowserRuntime {
+ public:
+  explicit CefBrowserRuntime(CefBrowserRuntimeConfig config);
+
+  /// Run scaffold lifecycle placeholders. Does not start a fully functional browser.
+  int run();
+
+  bool initialize_cef_placeholder();
+  bool create_browser_window_placeholder();
+  bool tor_gate_allows_loading() const;
+  NavigationGatePlaceholderResult evaluate_action_gate_before_navigation(
+      const std::string& url) const;
+  bool connect_hook_interface_placeholder();
+  bool load_start_page_placeholder();
+  void shutdown_placeholder();
+
+  CefBrowserRuntimePhase phase() const;
+  bool local_cef_scaffold_enabled() const;
+  bool cef_headers_compiled() const;
+  const CefBrowserRuntimeConfig& config() const;
+
+  void print_scaffold_report(std::ostream& output) const;
+
+ private:
+  CefBrowserRuntimeConfig config_;
+  CefBrowserRuntimePhase phase_;
+  bool cef_initialized_placeholder_;
+  bool window_created_placeholder_;
+  bool hook_interface_connected_placeholder_;
+  bool shutdown_complete_;
+};
+
+CefBrowserRuntimeConfig default_runtime_config();
+
+/// Returns true when the local CEF runtime scaffold was compiled in (CMake option).
+bool local_cef_runtime_scaffold_compiled();
+
+}  // namespace ltor_cef

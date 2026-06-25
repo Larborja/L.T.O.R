@@ -34,7 +34,10 @@ L.T.O.R does not vendor CEF binaries. To prepare a local-only SDK path:
 Current placeholder builds work without CEF:
   ./scripts/check-native-placeholder.sh
 
-Real CEF runtime (CefInitialize, browser window) is not active yet.
+Real CEF runtime (CefInitialize, browser window) is not active in the native placeholder.
+
+For the local-only browser runtime scaffold, see docs/cef-local-build.md and:
+  ./scripts/check-cef-runtime-scaffold.sh
 EOF
 }
 
@@ -68,8 +71,8 @@ validate_cef_root() {
     echo "  libcef_dll/: present (future wrapper build)"
   fi
   echo ""
-  echo "Note: LTOR_CEF_ROOT enables SDK detection only. Placeholder shell still"
-  echo "      does not initialize CEF or open a real browser window."
+  echo "Note: LTOR_CEF_ROOT enables SDK detection for placeholder and optional"
+  echo "      ltor-cef-runtime scaffold builds (LTOR_ENABLE_LOCAL_CEF=ON)."
   return 0
 }
 
