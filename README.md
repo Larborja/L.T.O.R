@@ -44,6 +44,7 @@ Implemented now:
 - CEF permission/popup action-gate adapter (`CefPermissionGateAdapter`) for future permission and new-window callbacks (CI-safe dry-run; sensitive permissions blocked by default).
 - CEF external protocol action-gate adapter (`CefProtocolGateAdapter`) for future OnProtocolExecution callbacks (CI-safe dry-run; external handlers blocked by default).
 - CEF Tor SOCKS proxy settings scaffold (`CefTorProxyAdapter`) for future Chromium proxy flags (CI-safe dry-run; clearnet fallback disabled by default).
+- Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
@@ -155,6 +156,7 @@ Individual checks:
 ./scripts/run-local-demo.sh            # optional: local prototype runner (see docs/local-demo.md)
 ./scripts/run-local-cef-demo.sh --check-only  # optional: CEF runtime demo scaffold (CI-safe)
 ./scripts/run-local-tor-demo.sh --check-only  # optional: Tor runtime demo (CI-safe)
+./scripts/run-local-storage-demo.sh --check-only  # optional: storage isolation demo (CI-safe)
 ```
 
 **Local Tor runtime demo** (developer check; does not spawn Tor):

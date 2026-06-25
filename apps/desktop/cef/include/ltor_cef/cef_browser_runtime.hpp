@@ -74,6 +74,12 @@ struct CefRuntimeConfigSummary {
   std::string proxy_reason_code;
   std::string proxy_socks_endpoint;
   bool proxy_clearnet_fallback_allowed;
+  std::string storage_mode;
+  std::string storage_profile_path_label;
+  std::string storage_cache_path_label;
+  bool persist_session_cookies;
+  bool download_metadata_persistence;
+  bool storage_secure_deletion_claimed;
   NavigationGatePlaceholderResult start_page_gate;
 };
 

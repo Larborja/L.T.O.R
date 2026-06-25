@@ -7,7 +7,10 @@ use ltor_session::{
 };
 use serde::{Deserialize, Serialize};
 
-use crate::{repo_root_from_manifest, safe_path_label, NativeBridgeError};
+use crate::{
+    plan_ephemeral_session_paths, repo_root_from_manifest, safe_path_label, NativeBridgeError,
+    StorageIsolationMode, CLEANUP_METHOD_BEST_EFFORT,
+};
 
 pub const DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/new_identity_summary.json";
@@ -25,6 +28,22 @@ pub struct NativeNewIdentitySummary {
     pub user_safe_warning: String,
     pub placeholder_only: bool,
     pub bridge_mode: String,
+    #[serde(default = "default_storage_isolation_mode")]
+    pub storage_isolation_mode: String,
+    #[serde(default)]
+    pub profile_root_path_label: String,
+    #[serde(default = "default_cleanup_method")]
+    pub cleanup_method: String,
+    #[serde(default)]
+    pub secure_deletion_claimed: bool,
+}
+
+fn default_storage_isolation_mode() -> String {
+    StorageIsolationMode::EphemeralSession.as_str().to_string()
+}
+
+fn default_cleanup_method() -> String {
+    CLEANUP_METHOD_BEST_EFFORT.to_string()
 }
 
 impl NativeNewIdentitySummary {
@@ -49,6 +68,10 @@ impl NativeNewIdentitySummary {
             user_safe_warning: plan.user_safe_warning.clone(),
             placeholder_only: plan.placeholder_only,
             bridge_mode: "json_file_placeholder".to_string(),
+            storage_isolation_mode: StorageIsolationMode::EphemeralSession.as_str().to_string(),
+            profile_root_path_label: String::new(),
+            cleanup_method: CLEANUP_METHOD_BEST_EFFORT.to_string(),
+            secure_deletion_claimed: false,
         }
     }
 
@@ -59,12 +82,10 @@ impl NativeNewIdentitySummary {
             .plan(NewIdentityRequest::default_placeholder())
             .map_err(|error| NativeBridgeError::session(error.to_string()))?;
 
-        Ok(Self::from_plan(
-            &plan,
-            "ready",
-            NewIdentityState::Idle.as_str(),
-            true,
-        ))
+        let paths = plan_ephemeral_session_paths(crate::default_session_id())?;
+        let mut summary = Self::from_plan(&plan, "ready", NewIdentityState::Idle.as_str(), true);
+        summary.profile_root_path_label = paths.profile_root_path_label;
+        Ok(summary)
     }
 
     pub fn to_json_pretty(&self) -> Result<String, NativeBridgeError> {
@@ -135,6 +156,10 @@ mod tests {
         assert!(summary.requires_tor_circuit_reset);
         assert!(summary.placeholder_only);
         assert!(!summary.planned_steps.is_empty());
+        assert_eq!(summary.storage_isolation_mode, "ephemeral_session");
+        assert!(!summary.secure_deletion_claimed);
+        assert_eq!(summary.cleanup_method, CLEANUP_METHOD_BEST_EFFORT);
+        assert!(!summary.profile_root_path_label.is_empty());
     }
 
     #[test]

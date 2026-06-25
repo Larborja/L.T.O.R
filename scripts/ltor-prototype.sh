@@ -19,6 +19,7 @@ Usage: $0 <command>
 Commands:
   status, --status       Print prototype capability summary (default)
   check, --check         Run CI-safe demo dry-runs (no UI dev server)
+  storage, --storage     Print storage isolation runtime report (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -43,6 +44,9 @@ normalize_command() {
       ;;
     check | --check)
       printf '%s\n' check
+      ;;
+    storage | --storage)
+      printf '%s\n' storage
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -104,6 +108,7 @@ run_check() {
   run_step "Local demo prerequisites" "$ROOT/scripts/run-local-demo.sh" --check-only
   run_step "Local CEF runtime dry-run" "$ROOT/scripts/run-local-cef-demo.sh" --check-only
   run_step "Local Tor runtime dry-run" "$ROOT/scripts/run-local-tor-demo.sh" --check-only
+  run_step "Storage isolation dry-run" "$ROOT/scripts/run-local-storage-demo.sh" --check-only
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -123,6 +128,9 @@ case "$COMMAND" in
     ;;
   check)
     run_check
+    ;;
+  storage)
+    exec "$ROOT/scripts/run-local-storage-demo.sh" --summary
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

@@ -11,6 +11,7 @@ mod navigation;
 mod new_identity;
 mod runtime_integration;
 mod start_page;
+mod storage_isolation;
 mod tor_readiness;
 mod tor_runtime;
 mod tor_status;
@@ -82,6 +83,14 @@ pub use runtime_integration::{
 pub use start_page::{
     NativeStartPageBridge, NativeStartPageSummary, StartPageNavigationSample, StartPageState,
     DEFAULT_START_PAGE_SUMMARY_RELATIVE_PATH,
+};
+pub use storage_isolation::{
+    default_session_id, is_approved_runtime_cleanup_root, plan_ephemeral_session_paths,
+    plan_new_identity_cleanup, refuse_unapproved_cleanup_path, PlannedStoragePaths,
+    StorageIsolationAdapter, StorageIsolationError, StorageIsolationMode, StorageIsolationSummary,
+    CLEANUP_METHOD_BEST_EFFORT, DEFAULT_STORAGE_ISOLATION_SUMMARY_RELATIVE_PATH,
+    RUNTIME_CEF_STORAGE_RELATIVE_ROOT, RUNTIME_STORAGE_RELATIVE_ROOT,
+    RUNTIME_STORAGE_SESSION_PREFIX,
 };
 pub use tor_readiness::{
     default_local_readiness_demo_status_path, prepare_ready_status_file, wire_local_tor_readiness,

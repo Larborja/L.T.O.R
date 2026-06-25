@@ -11,7 +11,8 @@ Current status:
 - CI does not require CEF; placeholder builds work without it
 - no fully functional Chromium browser yet — opt-in first window attempt is local-only
 - no proxy command-line flags are applied yet (scaffold reports intended settings; see `docs/tor-proxy-settings.md`)
-- no browser storage policy is enforced at runtime
+- ephemeral session storage paths are planned but not enforced at runtime (see `docs/storage-isolation.md`)
+- no browser storage policy is enforced at runtime yet
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
 
 **Local setup:** see `docs/cef-local-build.md`
@@ -43,8 +44,11 @@ crates/ltor-native-bridge/src/cef_download_gate.rs
 crates/ltor-native-bridge/src/cef_permission_gate.rs
 crates/ltor-native-bridge/src/cef_protocol_gate.rs
 crates/ltor-native-bridge/src/cef_tor_proxy.rs
+crates/ltor-native-bridge/src/storage_isolation.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
+apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 apps/desktop/native/include/ltor_desktop/download_gate.hpp
