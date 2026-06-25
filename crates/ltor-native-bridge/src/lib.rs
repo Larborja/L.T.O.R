@@ -1,3 +1,4 @@
+mod new_identity;
 mod tor_status;
 
 use std::fmt::{Display, Formatter};
@@ -10,6 +11,10 @@ use ltor_core::{
 };
 use serde::{Deserialize, Serialize};
 
+pub use new_identity::{
+    NativeNewIdentityBridge, NativeNewIdentityFfiPlaceholder, NativeNewIdentitySummary,
+    DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH,
+};
 pub use tor_status::{
     NativeTorStatusBridge, NativeTorStatusFfiPlaceholder, NativeTorStatusSummary,
     DEFAULT_TOR_STATUS_RELATIVE_PATH,
@@ -200,6 +205,7 @@ pub enum NativeBridgeError {
     ReadFailed { label: String, reason: String },
     WriteFailed { label: String, reason: String },
     UnsafeSummaryValue { field: &'static str, reason: String },
+    Session { reason: String },
 }
 
 impl NativeBridgeError {
@@ -233,6 +239,12 @@ impl NativeBridgeError {
             reason: reason.into(),
         }
     }
+
+    fn session(reason: impl Into<String>) -> Self {
+        Self::Session {
+            reason: reason.into(),
+        }
+    }
 }
 
 impl Display for NativeBridgeError {
@@ -252,6 +264,7 @@ impl Display for NativeBridgeError {
             Self::UnsafeSummaryValue { field, reason } => {
                 write!(formatter, "unsafe native policy summary value for {field}: {reason}")
             }
+            Self::Session { reason } => write!(formatter, "session bridge error: {reason}"),
         }
     }
 }

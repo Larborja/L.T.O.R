@@ -1,10 +1,12 @@
 pub mod bootstrap;
+pub mod circuit;
 pub mod error;
 pub mod process;
 pub mod proxy;
 pub mod status;
 
 pub use bootstrap::TorBootstrapStatus;
+pub use circuit::{NewCircuitRequest, NewCircuitResult};
 pub use error::{TorError, TorResult};
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::SocksProxyConfig;
@@ -52,6 +54,16 @@ mod tests {
         let manager = TorProcessManager::new(TorProcessConfig::system_default());
 
         assert_eq!(manager.socks_proxy_addr(), "127.0.0.1:9050");
+    }
+
+    #[test]
+    fn new_circuit_placeholder_does_not_claim_success() {
+        let manager = TorProcessManager::new(TorProcessConfig::system_default());
+        let result = manager.request_new_circuit_placeholder(NewCircuitRequest::new_identity());
+
+        assert!(result.placeholder_only);
+        assert!(!result.succeeded);
+        assert!(result.does_not_claim_guaranteed_anonymity());
     }
 
     #[test]

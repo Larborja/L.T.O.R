@@ -1,3 +1,11 @@
+import { useState } from "react";
+import {
+  formatNewIdentityStep,
+  newIdentitySnapshot,
+  newIdentityStateLabel,
+  runNewIdentityPlaceholder,
+  type NewIdentityState,
+} from "./newIdentity";
 import {
   torStatusDisplayLabel,
   torStatusSnapshot,
@@ -47,6 +55,34 @@ const securityLevelOptions: SecurityLevelOption[] = [
 ];
 
 export function App() {
+  const [newIdentityState, setNewIdentityState] =
+    useState<NewIdentityState>("idle");
+  const [newIdentityStatus, setNewIdentityStatus] = useState(
+    "New Identity is ready to plan a session wipe placeholder.",
+  );
+  const [showNewIdentityPanel, setShowNewIdentityPanel] = useState(false);
+  const [newIdentityBusy, setNewIdentityBusy] = useState(false);
+
+  async function handleNewIdentityClick() {
+    if (!newIdentitySnapshot.request_allowed || newIdentityBusy) {
+      return;
+    }
+
+    setShowNewIdentityPanel(true);
+    setNewIdentityBusy(true);
+    setNewIdentityState("planning");
+    setNewIdentityStatus("Planning New Identity wipe steps...");
+
+    await new Promise((resolve) => window.setTimeout(resolve, 150));
+    setNewIdentityState("wiping");
+    setNewIdentityStatus("Browsing locked while New Identity wipe is in progress.");
+
+    const result = await runNewIdentityPlaceholder();
+    setNewIdentityState(result.finalState);
+    setNewIdentityStatus(result.statusMessage);
+    setNewIdentityBusy(false);
+  }
+
   return (
     <main className="app-shell" aria-label="L.T.O.R browser shell placeholder">
       <header className="top-bar">
@@ -136,19 +172,73 @@ export function App() {
             className="address-bar"
             type="text"
             inputMode="url"
-            placeholder="Navigation disabled until CEF and Tor readiness are wired"
+            placeholder={
+              newIdentityState === "wiping"
+                ? "Navigation blocked while New Identity wipe is in progress"
+                : "Navigation disabled until CEF and Tor readiness are wired"
+            }
             readOnly
           />
           <button
-            aria-disabled="true"
             className="identity-button"
-            title="Placeholder only: session clearing is not implemented yet"
+            disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
+            onClick={handleNewIdentityClick}
+            title="Placeholder only: plans session wipe steps without real deletion"
             type="button"
           >
             New Identity
           </button>
         </div>
       </section>
+
+      <section
+        className="new-identity-panel"
+        aria-label="New Identity placeholder controls"
+      >
+        <div className="new-identity-copy">
+          <h2>New Identity</h2>
+          <p>{newIdentitySnapshot.user_safe_warning}</p>
+          <p className="new-identity-status" role="status">
+            Status: {newIdentityStateLabel(newIdentityState)} — {newIdentityStatus}
+          </p>
+        </div>
+        <button
+          className="identity-button"
+          disabled={newIdentityBusy || !newIdentitySnapshot.request_allowed}
+          onClick={handleNewIdentityClick}
+          type="button"
+        >
+          Plan New Identity
+        </button>
+      </section>
+
+      {showNewIdentityPanel ? (
+        <section
+          className="new-identity-modal-placeholder"
+          aria-label="New Identity planned actions"
+        >
+          <h3>Planned New Identity actions (placeholder)</h3>
+          <ul>
+            {newIdentitySnapshot.planned_steps.map((step) => (
+              <li key={step}>{formatNewIdentityStep(step)}</li>
+            ))}
+          </ul>
+          <p>
+            Storage wipe: {newIdentitySnapshot.requires_storage_wipe ? "yes" : "no"}
+            {" · "}
+            Site context wipe:{" "}
+            {newIdentitySnapshot.requires_site_context_wipe ? "yes" : "no"}
+            {" · "}
+            Tor circuit reset placeholder:{" "}
+            {newIdentitySnapshot.requires_tor_circuit_reset ? "yes" : "no"}
+          </p>
+          {newIdentitySnapshot.placeholder_only ? (
+            <p className="new-identity-placeholder-note">
+              Placeholder only: no real wiping occurred.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section
         className="security-level-panel"
@@ -197,6 +287,9 @@ export function App() {
           </p>
           {!torStatusSnapshot.can_browse ? (
             <p>Browsing locked until Tor is ready.</p>
+          ) : null}
+          {newIdentityState === "wiping" ? (
+            <p>Browsing locked while New Identity wipe is in progress.</p>
           ) : null}
         </div>
       </section>

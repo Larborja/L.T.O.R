@@ -136,6 +136,17 @@ impl StoragePolicy {
         WipePlan::new(scope, self.categories_to_wipe(), self.wipe_on_close)
     }
 
+    /// Builds a wipe plan for the New Identity action using the same ephemeral
+    /// categories as session close, with path-safety checks enforced by `StorageScope`.
+    pub fn plan_new_identity_wipe(
+        &self,
+        scope: StorageScope,
+    ) -> Result<WipePlan, StoragePolicyError> {
+        let plan = self.plan_wipe_for_scope(scope)?;
+        plan.validate_for_new_identity()?;
+        Ok(plan)
+    }
+
     pub fn paused_download_resume_scope(&self) -> DownloadResumeScope {
         if self.resumable_downloads_across_sessions {
             DownloadResumeScope::AcrossSessionsOptIn
@@ -251,6 +262,27 @@ impl WipePlan {
             errors: Vec::new(),
         }
     }
+
+    pub fn validate_for_new_identity(&self) -> Result<(), StoragePolicyError> {
+        let required = [
+            StorageCategory::Cookies,
+            StorageCategory::HttpCache,
+            StorageCategory::LocalStorage,
+            StorageCategory::IndexedDb,
+            StorageCategory::ServiceWorkers,
+            StorageCategory::SitePermissions,
+            StorageCategory::DownloadsMetadata,
+            StorageCategory::PartialDownloadTracking,
+        ];
+
+        for category in required {
+            if !self.categories.contains(&category) {
+                return Err(StoragePolicyError::MissingNewIdentityCategory(category));
+            }
+        }
+
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -280,6 +312,7 @@ pub enum StoragePolicyError {
         app_storage_root: PathBuf,
     },
     NoCategoriesSelected,
+    MissingNewIdentityCategory(StorageCategory),
     DownloadPersistenceDisabledByDefault,
 }
 
@@ -309,6 +342,10 @@ impl Display for StoragePolicyError {
                 app_storage_root.display()
             ),
             Self::NoCategoriesSelected => write!(formatter, "wipe plan must include categories"),
+            Self::MissingNewIdentityCategory(category) => write!(
+                formatter,
+                "new identity wipe plan must include {category:?}"
+            ),
             Self::DownloadPersistenceDisabledByDefault => write!(
                 formatter,
                 "persistent download metadata and cross-session resume are disabled by default"
@@ -485,6 +522,21 @@ mod tests {
             policy.validate_download_privacy_defaults(),
             Err(StoragePolicyError::DownloadPersistenceDisabledByDefault)
         ));
+    }
+
+    #[test]
+    fn new_identity_wipe_plan_includes_download_metadata() {
+        let scope = safe_test_scope();
+        let plan = StoragePolicy::default()
+            .plan_new_identity_wipe(scope)
+            .expect("new identity wipe plan should be valid");
+
+        assert!(plan.categories.contains(&StorageCategory::DownloadsMetadata));
+        assert!(plan
+            .categories
+            .contains(&StorageCategory::PartialDownloadTracking));
+        assert!(plan.categories.contains(&StorageCategory::Cookies));
+        assert!(plan.categories.contains(&StorageCategory::HttpCache));
     }
 
     #[test]

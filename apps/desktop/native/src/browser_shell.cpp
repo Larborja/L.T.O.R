@@ -1,12 +1,16 @@
 #include "ltor_desktop/browser_shell.hpp"
 
+#include <cstdlib>
 #include <iostream>
 #include <utility>
 
 namespace ltor_desktop {
 
 BrowserShell::BrowserShell(AppConfig config)
-    : config_(std::move(config)), initialized_(false), window_created_(false) {}
+    : config_(std::move(config)),
+      initialized_(false),
+      window_created_(false),
+      new_identity_wipe_in_progress_(false) {}
 
 int BrowserShell::run() {
   print_policy_summary();
@@ -24,6 +28,12 @@ int BrowserShell::run() {
   if (!create_window()) {
     shutdown();
     return 4;
+  }
+
+  if (const char* trigger = std::getenv("LTOR_TRIGGER_NEW_IDENTITY")) {
+    if (trigger[0] == '1') {
+      request_new_identity_placeholder();
+    }
   }
 
   if (!navigate(config_.default_url)) {
@@ -78,6 +88,11 @@ bool BrowserShell::navigate(const std::string& url) {
     return false;
   }
 
+  if (new_identity_wipe_in_progress_) {
+    std::cerr << "Navigation blocked while New Identity wipe is in progress.\n";
+    return false;
+  }
+
   const auto& tor = config_.tor_status_summary;
   if (!tor.can_browse) {
     std::cerr << "Navigation blocked until Tor is ready.\n";
@@ -92,12 +107,40 @@ bool BrowserShell::navigate(const std::string& url) {
   return true;
 }
 
+bool BrowserShell::request_new_identity_placeholder() {
+  const auto& summary = config_.new_identity_summary;
+
+  if (!summary.request_allowed) {
+    std::cerr << "New Identity is not allowed in the current session state.\n";
+    return false;
+  }
+
+  if (new_identity_wipe_in_progress_) {
+    std::cerr << "New Identity is already in progress.\n";
+    return false;
+  }
+
+  print_new_identity_plan();
+
+  new_identity_wipe_in_progress_ = true;
+  std::cout << "New Identity wipe placeholder started. Navigation is blocked.\n";
+
+  if (summary.placeholder_only) {
+    std::cout << "No real storage deletion or Tor circuit rotation occurred in this build.\n";
+  }
+
+  new_identity_wipe_in_progress_ = false;
+  std::cout << "New Identity wipe placeholder completed. Session returned to ready state.\n";
+  return true;
+}
+
 void BrowserShell::shutdown() {
   // Placeholder: future shutdown must close CEF, clear session state, wipe the
   // ephemeral profile, and stop app-managed Tor if this app started it.
   std::cout << "Shutdown lifecycle placeholder.\n";
   window_created_ = false;
   initialized_ = false;
+  new_identity_wipe_in_progress_ = false;
 }
 
 void BrowserShell::print_policy_summary() const {
@@ -149,6 +192,30 @@ void BrowserShell::print_tor_status_summary() const {
   std::cout << "Tor message: " << tor.user_safe_message << '\n';
   if (!tor.can_browse) {
     std::cout << "Browsing locked until Tor is ready.\n";
+  }
+}
+
+void BrowserShell::print_new_identity_plan() const {
+  const auto& summary = config_.new_identity_summary;
+
+  std::cout << "New Identity bridge source: "
+            << (summary.loaded_from_bridge ? "new_identity_summary.json"
+                                           : "cpp_fallback_defaults")
+            << '\n';
+  std::cout << "New Identity session state: " << summary.current_session_state << '\n';
+  std::cout << "New Identity status: " << summary.new_identity_state << '\n';
+  std::cout << "Requires storage wipe: " << bool_label(summary.requires_storage_wipe) << '\n';
+  std::cout << "Requires site context wipe: "
+            << bool_label(summary.requires_site_context_wipe) << '\n';
+  std::cout << "Requires Tor circuit reset: "
+            << bool_label(summary.requires_tor_circuit_reset) << '\n';
+  std::cout << "New Identity warning: " << summary.user_safe_warning << '\n';
+  std::cout << "Planned New Identity steps:\n";
+  for (const auto& step : summary.planned_steps) {
+    std::cout << "  - " << step << '\n';
+  }
+  if (summary.placeholder_only) {
+    std::cout << "New Identity execution: placeholder only (no real wipe performed).\n";
   }
 }
 

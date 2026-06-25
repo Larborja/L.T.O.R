@@ -383,6 +383,43 @@ Planned checks:
 - Disclaimer: confirm Tor status messages do not claim guaranteed anonymity.
 - Future integration: confirm live process manager updates can replace the static JSON bridge without changing summary fields.
 
+## New Identity Session Wipe
+
+Goal: verify the New Identity action coordinates session wipe planning across storage, site isolation, and Tor circuit placeholders before real CEF clearing exists.
+
+Implemented now:
+
+- `ltor-session` types: `NewIdentityRequest`, `NewIdentityPlan`, `NewIdentityResult`, `NewIdentityStep`, `NewIdentityError`, and `NewIdentityState`.
+- Coordinated plan including storage wipe, site context wipe, download metadata clearing, and Tor circuit reset placeholder.
+- `StoragePolicy::plan_new_identity_wipe()` with path-safety protections and ephemeral category coverage.
+- `IsolationPolicy::plan_new_identity_context_wipe()` for first-party contexts, site identities, and partition placeholders.
+- `ltor-tor` `NewCircuitRequest` / `NewCircuitResult` placeholder without control port integration.
+- `ltor-new-identity-summary` output at `apps/desktop/native/generated/new_identity_summary.json`.
+- C++ `request_new_identity_placeholder()` plan logging and navigation block during wipe placeholder.
+- React UI confirmation text, planned action list, and Idle/Planning/Wiping/Complete/Failed status states.
+- Unit tests for plan contents, session transitions, path safety, and non-misleading disclaimer text.
+
+Still placeholder:
+
+- real CEF/Chromium cookie, cache, localStorage, IndexedDB, and service worker clearing
+- real filesystem deletion
+- Tor control port circuit reset
+- automated browser verification that storage was actually removed
+
+Planned checks:
+
+- Cookies: confirm New Identity plan includes session cookie clearing placeholder.
+- Cache: confirm HTTP cache clearing is planned.
+- Storage: confirm localStorage and IndexedDB clearing are planned.
+- Service workers: confirm service worker clearing is planned.
+- Permissions: confirm site permissions and in-memory permissions reset are planned.
+- Downloads metadata: confirm download metadata and partial-download tracking clearing are planned.
+- Site contexts: confirm isolation plan clears first-party contexts and site identities.
+- Tor circuit reset: confirm plan includes future circuit reset placeholder and does not claim success.
+- Navigation lock: confirm navigation is blocked during wipe placeholder in native shell and UI.
+- Disclaimer: confirm user-facing text does not claim guaranteed anonymity.
+- Path safety: confirm dangerous wipe roots remain rejected during New Identity planning.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

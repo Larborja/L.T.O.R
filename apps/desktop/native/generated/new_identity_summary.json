@@ -1,0 +1,27 @@
+{
+  "request_allowed": true,
+  "current_session_state": "ready",
+  "new_identity_state": "idle",
+  "planned_steps": [
+    "stop_or_pause_navigation",
+    "close_active_tabs_placeholder",
+    "clear_session_cookies_placeholder",
+    "clear_http_cache_placeholder",
+    "clear_local_storage_placeholder",
+    "clear_indexed_db_placeholder",
+    "clear_service_workers_placeholder",
+    "clear_site_permissions_placeholder",
+    "clear_download_metadata_placeholder",
+    "clear_partial_download_tracking_placeholder",
+    "clear_site_isolation_contexts_placeholder",
+    "reset_in_memory_permissions_placeholder",
+    "request_new_tor_circuit_placeholder",
+    "reopen_clean_start_page_placeholder"
+  ],
+  "requires_tor_circuit_reset": true,
+  "requires_storage_wipe": true,
+  "requires_site_context_wipe": true,
+  "user_safe_warning": "New Identity will clear local session state and prepare a fresh browsing context. It does not guarantee anonymity.",
+  "placeholder_only": true,
+  "bridge_mode": "json_file_placeholder"
+}

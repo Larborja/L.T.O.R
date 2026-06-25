@@ -281,7 +281,37 @@ Current Rust session states are:
 Created -> WaitingForTor -> Ready -> Wiping -> Closed
 ```
 
-`NewIdentity` currently enters the `Wiping` placeholder state. `begin_wipe()` creates a safe `WipePlan` only after receiving a validated `StorageScope`, and `complete_wipe()` moves the session to `Closed` only after a successful placeholder result. Future work must clear CEF state and request a new Tor circuit through the Tor control port.
+New Identity uses a parallel `NewIdentityState` lifecycle:
+
+```text
+Idle -> Planning -> Wiping -> Complete
+                  \-> Failed
+```
+
+`NewIdentityPlanner` builds a coordinated plan that includes:
+
+- `WipePlan` from `ltor-storage-policy` with path-safety checks and ephemeral categories including download metadata
+- `NewIdentityIsolationPlan` from `ltor-isolation-policy` for first-party contexts, site identities, storage partitions, and network isolation placeholders
+- `NewCircuitRequest` / `NewCircuitResult` placeholder from `ltor-tor`
+
+`BrowserSession::plan_new_identity()` and `execute_new_identity_placeholder()` transition through wiping and return to `Ready` without closing the session. `begin_wipe()` for close still moves the session to `Closed` after a successful placeholder result. Future work must clear CEF storage, execute validated filesystem deletion, and request a new Tor circuit through the control port.
+
+## New Identity Bridge
+
+```text
+Build or dev workflow
+  -> ltor-new-identity-summary generates apps/desktop/native/generated/new_identity_summary.json
+  -> native shell loads summary through new_identity_bridge.cpp
+  -> request_new_identity_placeholder() prints planned steps and blocks navigation during wipe placeholder
+  -> React UI plans and displays the same step model without claiming real deletion
+```
+
+Still placeholder:
+
+- real CEF/Chromium storage clearing
+- real filesystem deletion under validated app storage roots
+- Tor control port `SIGNAL NEWNYM` or equivalent circuit rotation
+- live UI/native bridge updates during wipe execution
 
 ## Storage Lifecycle
 

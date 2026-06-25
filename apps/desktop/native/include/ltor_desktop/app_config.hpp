@@ -3,6 +3,7 @@
 #include <string>
 
 #include "ltor_desktop/policy_bridge.hpp"
+#include "ltor_desktop/new_identity_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 
 namespace ltor_desktop {
@@ -27,6 +28,7 @@ struct AppConfig {
   bool cef_sdk_configured;
   PolicySummary policy_summary;
   TorStatusSummary tor_status_summary;
+  NewIdentitySummary new_identity_summary;
 };
 
 AppConfig load_default_app_config();

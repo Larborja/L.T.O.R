@@ -181,6 +181,18 @@ pub struct NetworkIsolationPolicy {
     pub per_tab_temporary_identity: bool,
 }
 
+/// Planned isolation context wipe for the New Identity action.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewIdentityIsolationPlan {
+    pub clear_first_party_contexts: bool,
+    pub clear_site_identities: bool,
+    pub scopes_to_clear: Vec<IsolationScope>,
+    pub reset_storage_partitions_placeholder: bool,
+    pub reset_network_isolation_placeholder: bool,
+    pub reset_tor_circuit_isolation_placeholder: bool,
+    pub placeholder_only: bool,
+}
+
 /// CEF/Chromium integration surface for site isolation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IsolationIntegrationSurface {
@@ -393,6 +405,7 @@ impl IsolationPolicy {
         }
 
         vec![
+            IsolationScope::FirstPartySite,
             IsolationScope::NewIdentityReset,
             IsolationScope::PerSiteCookieJar,
             IsolationScope::PerSiteLocalStorage,
@@ -401,7 +414,25 @@ impl IsolationPolicy {
             IsolationScope::PerSitePermissions,
             IsolationScope::PerTabTemporaryIdentity,
             IsolationScope::SessionOnly,
+            IsolationScope::TorCircuitIsolation,
         ]
+    }
+
+    /// Planned site-context wipe for the New Identity action.
+    pub fn plan_new_identity_context_wipe(
+        &self,
+    ) -> Result<NewIdentityIsolationPlan, IsolationPolicyError> {
+        self.validate()?;
+
+        Ok(NewIdentityIsolationPlan {
+            clear_first_party_contexts: true,
+            clear_site_identities: true,
+            scopes_to_clear: self.new_identity_reset_scopes(),
+            reset_storage_partitions_placeholder: true,
+            reset_network_isolation_placeholder: true,
+            reset_tor_circuit_isolation_placeholder: true,
+            placeholder_only: true,
+        })
     }
 
     pub fn validate(&self) -> Result<(), IsolationPolicyError> {
@@ -763,6 +794,24 @@ mod tests {
         assert!(policy
             .new_identity_reset_scopes()
             .contains(&IsolationScope::PerSiteCookieJar));
+    }
+
+    #[test]
+    fn new_identity_isolation_plan_clears_site_contexts() {
+        let policy = IsolationPolicy::default();
+        let plan = policy
+            .plan_new_identity_context_wipe()
+            .expect("new identity isolation plan should be valid");
+
+        assert!(plan.clear_first_party_contexts);
+        assert!(plan.clear_site_identities);
+        assert!(plan.reset_storage_partitions_placeholder);
+        assert!(plan.reset_network_isolation_placeholder);
+        assert!(plan.reset_tor_circuit_isolation_placeholder);
+        assert!(plan.placeholder_only);
+        assert!(plan
+            .scopes_to_clear
+            .contains(&IsolationScope::FirstPartySite));
     }
 
     #[test]
