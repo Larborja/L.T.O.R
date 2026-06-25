@@ -404,7 +404,7 @@ Definition of done:
 - localStorage, IndexedDB, service workers, permissions, downloads metadata, partial-download tracking, download resume tokens, crash reports, and telemetry data are covered by the wipe policy.
 - WebRTC is disabled.
 - New Identity clears active session state.
-- Basic leak-test documentation exists.
+- Privacy leak test fixtures model planned runtime leak validation (policy/static tests in CI).
 
 ## Validation
 
@@ -421,7 +421,7 @@ CI installs the pinned stable toolchain from `rust-toolchain.toml` (includes `ru
 
 | Native placeholder build | `scripts/check-native-placeholder.sh` |
 
-CI does **not** yet validate CEF SDK integration, Tor runtime behavior, leak tests, or live browser enforcement.
+CI does **not** yet validate CEF SDK integration, Tor runtime behavior, live browser leak validation, or live browser enforcement. Policy/static leak-test fixtures run in CI via `ltor-policy-tests`.
 
 ### Local validation
 
@@ -444,7 +444,7 @@ Or run commands directly:
 ```sh
 npm run build --prefix apps/desktop/ui
 cargo test --workspace          # includes ltor-policy-tests harness
-cargo test -p ltor-policy-tests # policy enforcement + storage wipe verification
+cargo test -p ltor-policy-tests # policy enforcement + storage wipe + leak-test fixtures
 # Optional Tor SOCKS reachability (requires local Tor; not run in CI):
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary

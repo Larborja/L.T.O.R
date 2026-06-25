@@ -9,7 +9,11 @@
 //!
 //! Storage wipe verification fixtures in [`storage_wipe_verification`] exercise
 //! session wipe planning and best-effort cleanup of scoped temporary test profiles.
+//!
+//! Privacy leak test fixtures in [`leak_tests`] model planned runtime leak validation
+//! without CEF, Tor runtime, or live network access in normal CI.
 
 pub mod fixtures;
+pub mod leak_tests;
 pub mod storage_wipe_verification;
 pub mod tor_connectivity;

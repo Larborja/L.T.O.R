@@ -42,7 +42,7 @@ Still not covered by this harness:
 
 - real CEF/Chromium handler enforcement
 - Tor process bootstrap and SOCKS routing (optional TCP probe available; see below)
-- DNS/WebRTC/proxy leak tests
+- live DNS/WebRTC/proxy leak validation (leak-test fixtures model expectations; see below)
 - live filter-list loading
 
 ## Storage Wipe Verification Harness
@@ -76,6 +76,52 @@ Verified expectations:
 | Unsafe roots | dangerous paths rejected; non-test-owned roots refused by harness |
 
 Integration tests: `crates/ltor-policy-tests/tests/storage_wipe.rs`
+
+## Privacy Leak Test Fixtures
+
+Crate: `crates/ltor-policy-tests` (`ltor_policy_tests::leak_tests`)
+
+Runs with `cargo test --workspace`. Does **not** require CEF SDK, Tor binary, live network, external websites, OS packet capture, or elevated privileges.
+
+These are **leak-test fixtures** that model planned runtime leak validation. They validate default policy expectations and static checks only. They do **not** claim L.T.O.R currently prevents all leaks or provides full anonymity. Runtime leak testing still requires future CEF/Tor integration.
+
+### Validation modes
+
+| Mode | Meaning |
+|------|---------|
+| `policy/static test` | Safe for normal CI — simulated fixtures against Rust policy crates |
+| `runtime validation` | Requires CEF/Tor/manual validation — not run as live network tests in CI |
+
+### Modeled leak categories
+
+| Category | Default expectation | CI mode |
+|----------|---------------------|---------|
+| Direct clearnet network | defer until runtime enforcement | policy/static |
+| DNS outside Tor | defer until runtime enforcement | runtime (CEF) |
+| WebRTC local IP exposure | disabled by policy | policy/static |
+| External protocol launch | block | policy/static |
+| Persistent storage after wipe | best-effort scoped wipe verification | policy/static |
+| Cross-site cookie/storage reuse | restricted by policy | policy/static |
+| Unique fingerprint surface | restricted by policy | policy/static |
+| Telemetry/crash-report emission | disabled by policy | policy/static |
+| Download metadata persistence | best-effort scoped wipe verification | policy/static |
+| Unsafe file URL access | block | policy/static |
+
+Key types: `LeakCategory`, `LeakExpectation`, `LeakTestScenario`, `LeakTestDecision`, `LeakTestPlan`, `LeakTestRuntimeRequirement`.
+
+Integration with existing harness:
+
+- navigation/action gate decisions (`file://`, `mailto:`, `magnet:`, Tor-not-ready)
+- storage wipe verification (`NEW_IDENTITY_REQUIRED_CATEGORIES`, best-effort scoped cleanup note)
+- fingerprint policy (WebRTC disabled, media devices blocked)
+- security policy (telemetry disabled)
+- download policy (`new_identity_wipe_categories`)
+- network policy (no clearnet fallback, Tor-only routing placeholder)
+- optional Tor connectivity fixtures (separate opt-in; TCP probe only)
+
+Integration tests: `crates/ltor-policy-tests/tests/leak_tests.rs`
+
+See also: `docs/leak-testing.md`
 
 ## Optional Tor Connectivity Fixtures
 
@@ -185,7 +231,9 @@ Planned and current checks:
 
 Goal: verify that page loads do not trigger direct DNS resolution outside Tor.
 
-Planned checks:
+**Leak-test fixtures** (`ltor_policy_tests::leak_tests`) mark DNS leak prevention as `runtime validation` requiring CEF integration. Normal CI exercises policy/static checks only.
+
+Planned runtime checks:
 
 - Run only after real CEF navigation and Tor proxy enforcement exist.
 - Browse to controlled hostnames while packet capture or a DNS test harness observes the host.
@@ -197,7 +245,9 @@ Planned checks:
 
 Goal: verify that WebRTC does not expose local, public, or non-Tor IP addresses.
 
-Planned checks:
+**Leak-test fixtures** verify WebRTC is disabled by default policy in CI (`policy/static test`). Live page-load validation remains planned runtime work.
+
+Planned runtime checks:
 
 - Run only after real CEF navigation exists.
 - Load a WebRTC leak-test page with default policy.
