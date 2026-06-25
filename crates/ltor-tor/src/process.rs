@@ -1,4 +1,6 @@
-use crate::{SocksProxyConfig, TorBootstrapStatus, TorError, TorResult};
+use crate::{
+    SocksProxyConfig, TorBootstrapStatus, TorError, TorResult, TorStatus, TorStatusKind,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TorLaunchMode {
@@ -135,6 +137,40 @@ impl TorProcessManager {
     pub fn mark_ready_for_tests(&mut self) {
         self.runtime_state = TorRuntimeState::Ready;
         self.bootstrap_status = TorBootstrapStatus::Ready;
+    }
+
+    pub fn tor_status(
+        &self,
+        tor_required: bool,
+        clearnet_fallback_allowed: bool,
+    ) -> TorStatus {
+        TorStatus::from_process_manager(
+            &self.runtime_state,
+            &self.bootstrap_status,
+            &self.config,
+            tor_required,
+            clearnet_fallback_allowed,
+        )
+    }
+
+    pub fn is_configured(&self) -> bool {
+        match self.config.launch_mode {
+            TorLaunchMode::SystemDaemon => true,
+            TorLaunchMode::AppManaged => self
+                .config
+                .tor_binary_path
+                .as_ref()
+                .map(|path| !path.trim().is_empty())
+                .unwrap_or(false),
+        }
+    }
+
+    pub fn status_kind(&self) -> TorStatusKind {
+        if !self.is_configured() && matches!(self.runtime_state, TorRuntimeState::NotStarted) {
+            return TorStatusKind::NotConfigured;
+        }
+
+        self.tor_status(true, false).kind
     }
 
     fn mark_failed(&mut self, reason: String) {

@@ -1,3 +1,9 @@
+import {
+  torStatusDisplayLabel,
+  torStatusSnapshot,
+  torStatusTone,
+} from "./torStatus";
+
 type StatusTone = "waiting" | "ready" | "blocked";
 
 type StatusItem = {
@@ -18,8 +24,14 @@ type SecurityLevelOption = {
   disabled: boolean;
 };
 
+const torTone = torStatusTone(torStatusSnapshot);
+
 const statusItems: StatusItem[] = [
-  { label: "Tor", value: "Waiting for bootstrap", tone: "waiting" },
+  {
+    label: "Tor",
+    value: torStatusDisplayLabel(torStatusSnapshot.tor_status),
+    tone: torTone,
+  },
   { label: "Security Level", value: "Standard", tone: "ready" },
 ];
 
@@ -56,6 +68,41 @@ export function App() {
           ))}
         </div>
       </header>
+
+      <section className="tor-status-panel" aria-label="Tor runtime status">
+        <div className="tor-status-copy">
+          <h2>Tor: {torStatusDisplayLabel(torStatusSnapshot.tor_status)}</h2>
+          <p>{torStatusSnapshot.user_safe_message}</p>
+        </div>
+        <dl className="tor-status-details">
+          <div>
+            <dt>Bootstrap</dt>
+            <dd>
+              {torStatusSnapshot.bootstrap_percent}% ({torStatusSnapshot.bootstrap_phase})
+            </dd>
+          </div>
+          <div>
+            <dt>SOCKS proxy</dt>
+            <dd>
+              {torStatusSnapshot.socks_host}:{torStatusSnapshot.socks_port}
+            </dd>
+          </div>
+          <div>
+            <dt>Can browse</dt>
+            <dd>{torStatusSnapshot.can_browse ? "yes" : "no"}</dd>
+          </div>
+        </dl>
+        {!torStatusSnapshot.can_browse ? (
+          <p className="tor-browse-lock" role="status">
+            Browsing locked until Tor is ready.
+          </p>
+        ) : null}
+        {torStatusSnapshot.error_message ? (
+          <p className="tor-error-message" role="alert">
+            {torStatusSnapshot.error_message}
+          </p>
+        ) : null}
+      </section>
 
       <section className="browser-shell" aria-label="Browser chrome">
         <nav className="tab-strip" aria-label="Open tabs">
@@ -144,7 +191,13 @@ export function App() {
       <section className="viewport-placeholder" aria-label="Browser viewport">
         <div>
           <h2>CEF browser viewport placeholder</h2>
-          <p>Real browsing is blocked until CEF, Tor readiness, and policy enforcement are implemented.</p>
+          <p>
+            Real browsing is blocked until CEF, Tor readiness, and policy
+            enforcement are implemented.
+          </p>
+          {!torStatusSnapshot.can_browse ? (
+            <p>Browsing locked until Tor is ready.</p>
+          ) : null}
         </div>
       </section>
     </main>

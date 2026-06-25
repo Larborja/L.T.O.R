@@ -174,6 +174,55 @@ ltor_native_policy_summary_json()
   -> native host configures Tor gating and future CEF policy hooks
 ```
 
+## Native Tor Status Bridge
+
+```text
+Build or dev workflow
+  -> ltor-tor-status generates apps/desktop/native/generated/tor_status.json
+  -> native shell reads JSON through tor_status_bridge.cpp
+  -> AppConfig merges Tor status summary into startup output
+  -> browser shell prints Tor status and blocks navigation when can_browse is false
+  -> React UI reads a static snapshot aligned with the generated JSON shape
+```
+
+Tor status lifecycle modeled in `ltor-tor`:
+
+```text
+NotConfigured -> Stopped -> Starting -> Bootstrapping -> Ready
+                     \-> Failed
+                     \-> Stopping -> Stopped
+```
+
+Current bridge behavior:
+
+- `ltor-tor` defines `TorStatus`, `TorStatusKind`, `TorBootstrapProgress`, `TorStatusMessage`, and `TorStatusError`.
+- `TorStatus::can_browse()` is false unless Tor is required and status is `Ready`, or future policy explicitly allows non-Tor mode.
+- `ltor-native-bridge` writes `NativeTorStatusSummary` JSON from the default process manager placeholder state.
+- `ltor-tor-status` generates `apps/desktop/native/generated/tor_status.json`.
+- C++ `load_tor_status_summary()` parses the JSON with a minimal field extractor and falls back to safe defaults if the file is missing.
+- `BrowserShell::print_tor_status_summary()` prints Tor state, bootstrap progress, SOCKS proxy, and browsing lock messaging.
+- `BrowserShell::navigate()` refuses navigation when `can_browse` is false.
+- User-facing messages are sanitized to avoid absolute paths and secrets.
+
+Still placeholder:
+
+- real Tor process spawning and bootstrap event parsing
+- Tor control port integration
+- live status updates during startup
+- direct Rust/C++ FFI for Tor status
+- CEF/Chromium SOCKS proxy enforcement tied to Tor readiness
+
+Future Tor process manager integration:
+
+```text
+TorProcessManager::start()
+  -> spawn or connect to Tor
+  -> parse bootstrap progress from control port
+  -> update TorStatus in memory
+  -> regenerate or stream NativeTorStatusSummary to native shell and UI
+  -> unlock browsing only when TorStatusKind::Ready and CEF proxy is configured
+```
+
 ## Role of Tor Daemon
 
 The initial Tor integration should support either:
@@ -181,7 +230,7 @@ The initial Tor integration should support either:
 - connecting to a system Tor daemon; or
 - launching an app-managed Tor process using a controlled torrc and an ephemeral data directory.
 
-The browser must treat Tor readiness as a prerequisite for browsing. A future native bridge should observe bootstrap status and prevent navigation until Tor is ready.
+The browser must treat Tor readiness as a prerequisite for browsing. The native Tor status bridge observes bootstrap status and prevents navigation until Tor is ready.
 
 Current Rust behavior:
 
@@ -200,6 +249,8 @@ TorProcessManager::start()
 ```
 
 `TorRuntimeState` is separate from `TorBootstrapStatus` so the app can later distinguish process lifecycle from Tor bootstrap progress.
+
+`TorStatus` unifies runtime state, bootstrap progress, SOCKS proxy settings, and browsing lock policy for native and UI consumers.
 
 ## Browser Session Lifecycle
 

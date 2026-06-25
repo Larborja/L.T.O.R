@@ -19,6 +19,7 @@ Implemented now:
 - Unified security-level policy model with Standard, Safer, and Safest levels coordinating the sub-policy layers.
 - JSON policy config loader in `ltor-core` that parses and validates `configs/browser/default-policy.json`.
 - Native policy bridge placeholder between Rust policy loading and the C++ desktop shell.
+- Native Tor status bridge placeholder between Rust Tor runtime state and the C++ desktop shell and React UI.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -27,6 +28,7 @@ Still placeholder:
 - Real CEF initialization and Chromium browser window creation.
 - Real navigation and page rendering.
 - Real Tor process startup, bootstrap monitoring, and Tor control port integration.
+- Live Tor status updates from the process manager to the native shell and UI.
 - Chromium proxy enforcement and no-clear-net-fallback enforcement.
 - CEF/Chromium request interception for tracker blocking.
 - CEF/Chromium storage partitions and site isolation enforcement.
@@ -89,10 +91,13 @@ The placeholder executable prints the configured privacy defaults and walks thro
 `crates/ltor-tor` now models the Tor process lifecycle without starting Tor:
 
 - `TorProcessConfig` stores system-daemon or app-managed launch mode, optional Tor binary path, optional torrc path, and SOCKS proxy config.
-- `TorProcessManager` exposes `new(config)`, `start()`, `stop()`, `status()`, and `socks_proxy_addr()`.
+- `TorProcessManager` exposes `new(config)`, `start()`, `stop()`, `status()`, `socks_proxy_addr()`, and `tor_status()`.
+- `TorStatus`, `TorStatusKind`, `TorBootstrapProgress`, `TorStatusMessage`, and `TorStatusError` model native-safe Tor runtime state.
+- Tor lifecycle states: `NotConfigured`, `Stopped`, `Starting`, `Bootstrapping`, `Ready`, `Failed`, and `Stopping`.
 - Default SOCKS proxy is `127.0.0.1:9050`.
 - App-managed startup without a Tor binary path returns a clear error.
 - Startup does not pretend Tor is running; real process spawning is still placeholder work.
+- `can_browse()` is false until Tor reaches `Ready` under the default Tor-required policy.
 
 The default network policy keeps `tor_required = true` and `clearnet_fallback_allowed = false`.
 
@@ -241,6 +246,18 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 - C++ `policy_bridge.cpp` loads that JSON at startup and prints the summary before placeholder CEF initialization
 
 Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
+
+## Native Tor Status Bridge Placeholder
+
+`crates/ltor-native-bridge` exposes a stable Tor status summary for the C++ desktop shell and React UI:
+
+- `NativeTorStatusSummary` with `tor_required`, `tor_status`, bootstrap percent/phase, SOCKS host/port, error message, user-safe message, and `can_browse`
+- `ltor-tor-status` binary writes `apps/desktop/native/generated/tor_status.json`
+- C++ `tor_status_bridge.cpp` loads that JSON at startup and prints Tor state before placeholder CEF initialization
+- React UI shows a Tor status panel with structured badge text and a browsing lock message when `can_browse` is false
+- `can_browse` is false until Tor is `Ready` under the default Tor-required policy
+
+Live Tor process supervision, control-port bootstrap parsing, CEF proxy enforcement, and runtime status streaming remain placeholder work.
 
 ## Future CEF SDK Integration
 

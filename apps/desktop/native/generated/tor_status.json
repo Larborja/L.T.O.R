@@ -1,0 +1,12 @@
+{
+  "tor_required": true,
+  "tor_status": "stopped",
+  "bootstrap_percent": 0,
+  "bootstrap_phase": "idle",
+  "socks_host": "127.0.0.1",
+  "socks_port": 9050,
+  "error_message": "",
+  "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+  "can_browse": false,
+  "bridge_mode": "json_file_placeholder"
+}
