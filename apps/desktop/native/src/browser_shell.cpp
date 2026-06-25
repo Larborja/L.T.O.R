@@ -1,6 +1,7 @@
 #include "ltor_desktop/browser_shell.hpp"
 
 #include "ltor_desktop/cef_policy_enforcement.hpp"
+#include "ltor_desktop/download_bridge.hpp"
 
 #include <cstdlib>
 #include <iostream>

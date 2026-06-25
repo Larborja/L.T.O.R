@@ -5,6 +5,9 @@ node_modules/
 .DS_Store
 *.log
 
+# C/C++ object files from manual validation compiles
+*.o
+
 # Future app-managed Tor runs should use ephemeral per-session state.
 tor-data/
 profiles/
