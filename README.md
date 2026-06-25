@@ -1,5 +1,7 @@
 # L.T.O.R
 
+![CI](https://github.com/Larborja/L.T.O.R/actions/workflows/ci.yml/badge.svg)
+
 L.T.O.R is an experimental Tor-first privacy browser project for cybersecurity research. The v0.1 direction is a Linux desktop browser shell that uses CEF / Chromium Embedded Framework for rendering, C++ for native integration, Rust for policy modules, and TypeScript + React for browser chrome.
 
 L.T.O.R is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
@@ -26,6 +28,7 @@ Implemented now:
 - CEF policy enforcement plan mapping Rust policies to future CEF/Chromium hooks, with native C++ scaffolding.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, planned security tests, and development environment setup.
+- GitHub Actions CI workflow validating UI build, Rust formatting/tests, and native placeholder build on pull requests and pushes to `main`.
 
 Still placeholder:
 
@@ -101,6 +104,8 @@ Individual checks:
 ```
 
 Scripts do not install system packages, do not require CEF, and do not require Tor. A healthy full checkout should pass all three checks when Rust, Node.js, and CMake (or a C++ compiler) are installed.
+
+The same checks run in GitHub Actions (`.github/workflows/ci.yml`) on pull requests and pushes to `main`. See `docs/dev-environment.md` for how local scripts map to CI jobs and what CI does not cover yet.
 
 ## Build The UI
 
@@ -390,6 +395,20 @@ Definition of done:
 - Basic leak-test documentation exists.
 
 ## Validation
+
+### Continuous integration
+
+GitHub Actions workflow `ci.yml` runs three parallel jobs on Ubuntu:
+
+| CI job | Local script |
+|--------|--------------|
+| UI build | `scripts/check-ui.sh` |
+| Rust fmt and tests | `scripts/check-rust.sh` |
+| Native placeholder build | `scripts/check-native-placeholder.sh` |
+
+CI does **not** yet validate CEF SDK integration, Tor runtime behavior, leak tests, or live browser enforcement.
+
+### Local validation
 
 Preferred: run the validation scripts (see `docs/dev-environment.md`):
 

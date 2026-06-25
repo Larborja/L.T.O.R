@@ -177,6 +177,51 @@ Make scripts executable if needed:
 chmod +x scripts/*.sh
 ```
 
+## Continuous Integration (GitHub Actions)
+
+Workflow file: `.github/workflows/ci.yml`
+
+Triggers:
+
+- `pull_request` to any branch
+- `push` to `main`
+
+Jobs (Ubuntu latest, run in parallel):
+
+| CI job | Local equivalent | What it checks |
+|--------|------------------|----------------|
+| `ui` | `scripts/check-ui.sh` | Node.js 20, `npm ci`/`npm install`, `npm run build` |
+| `rust` | `scripts/check-rust.sh` | stable Rust + rustfmt, `cargo fmt --all --check`, `cargo test --workspace` |
+| `native-placeholder` | `scripts/check-native-placeholder.sh` | CMake + build-essential, placeholder build and smoke run |
+
+CI constraints:
+
+- no secrets, deploy keys, or repository pushes from the workflow
+- no CEF SDK download or vendoring
+- no Tor binary or Tor network access
+- no sensitive artifact uploads
+
+What CI checks today:
+
+- UI TypeScript/Vite production build
+- Rust formatting and workspace unit tests
+- native placeholder compile and honest placeholder smoke output
+
+What CI does **not** check yet:
+
+- real CEF/Chromium initialization or enforcement
+- Tor process startup, bootstrap, or SOCKS proxy routing
+- DNS/WebRTC/proxy leak tests
+- storage persistence or New Identity filesystem wipes
+- security-level runtime switching
+- filter-list loading or live tracker interception
+
+Run the same checks locally before opening a pull request when possible:
+
+```sh
+./scripts/check-all.sh
+```
+
 ## Healthy Checkout Expectations
 
 A healthy checkout should satisfy:
