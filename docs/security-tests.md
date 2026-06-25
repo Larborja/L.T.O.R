@@ -578,6 +578,44 @@ Still placeholder:
 - CEF hooks calling the adapter at runtime
 - direct FFI instead of JSON file bridge
 
+## CEF Hook Interface Stubs
+
+Goal: define where future CEF callbacks will call the native action gate without requiring CEF headers in CI.
+
+Implemented now in native placeholder:
+
+- `apps/desktop/native/include/ltor_desktop/cef_hook_interfaces.hpp`
+- `apps/desktop/native/src/cef_hook_interfaces.cpp`
+- Plain C++ enums/structs for hook kinds, decisions, requests, and results (no CEF includes).
+- `CefActionGateHookAdapter` maps hook requests to `action_gate_summary.json` decisions.
+- `CefPlaceholderHookHandler` compile-safe dispatch stubs for each hook boundary.
+- Startup printing of planned hook boundaries and sample decisions in `ltor-desktop`.
+
+Hook boundaries:
+
+| Hook | Future CEF callback (planned) |
+|------|-------------------------------|
+| before_navigation | `CefRequestHandler::OnBeforeBrowse` |
+| before_resource_request | `CefRequestHandler::OnBeforeResourceLoad` |
+| before_download | `CefDownloadHandler::OnBeforeDownload` |
+| before_popup | `CefLifeSpanHandler::OnBeforePopup` |
+| before_permission_request | `CefPermissionHandler` permission callbacks |
+| before_external_protocol | `CefRequestHandler::OnProtocolExecution` |
+| on_browser_shutdown | browser process shutdown hooks |
+| on_new_identity_request | native shell New Identity action |
+
+Verified expectations:
+
+- native placeholder build compiles stubs without CEF SDK
+- decisions use allow/block/defer/require_user_confirmation with stable reason codes
+- user-facing messages avoid guaranteed-anonymity claims
+- no Tor runtime or Rust FFI required for placeholder adapter
+
+Still placeholder:
+
+- real CEF handler registration
+- live callback wiring into Chromium
+
 ## Native Tor Status Bridge
 
 Goal: verify the native desktop shell and UI can represent Tor runtime state consistently before real Tor process supervision and CEF proxy enforcement exist.

@@ -296,6 +296,7 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 - `NativeTorStatusSummary` / `ltor-tor-status` → `tor_status.json`
 - `NativeEnforcementStateSummary` / `ltor-enforcement-state` → `enforcement_state.json`
 - `NativeActionGateAdapter` / `ltor-action-gate-summary` → `action_gate_summary.json`
+- C++ `cef_hook_interfaces` stubs map planned CEF callbacks to action gate decisions (no CEF SDK required)
 - `NativeEnforcementStateMachine` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (placeholder; CEF not active)
 - C++ `policy_bridge.cpp` loads that JSON at startup and prints the summary before placeholder CEF initialization
 
