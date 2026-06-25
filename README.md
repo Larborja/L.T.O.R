@@ -14,11 +14,13 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
+- [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package workflow
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
-Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`
+Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
+Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`
 
 ## Current Status
 
@@ -115,6 +117,7 @@ rustfmt.toml
 docs/
   alpha-hardening-checklist.md
   local-alpha-runtime-validation.md
+  local-macos-alpha-package.md
   templates/local-alpha-runtime-validation-results.md
   cef-enforcement-plan.md
   cef-local-build.md
@@ -186,6 +189,9 @@ Individual checks:
 ./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
 ./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)
+./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
+./scripts/build-local-macos-alpha-package.sh --plan # optional: local unsigned macOS package build plan
+./scripts/build-local-macos-alpha-package.sh --build-app  # optional: build local unsigned .app (opt-in)
 ./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 

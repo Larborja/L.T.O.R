@@ -180,6 +180,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/open-source-governance.md` — open-source governance and safe wording policy
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
 
 ## Checker
 

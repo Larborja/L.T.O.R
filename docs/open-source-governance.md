@@ -163,6 +163,7 @@ Planned on separate milestones:
 | [docs/macos-packaging-scaffold.md](macos-packaging-scaffold.md) | macOS packaging scaffold |
 | [docs/alpha-hardening-checklist.md](alpha-hardening-checklist.md) | Final serious-alpha docs/scaffold checklist |
 | [docs/local-alpha-runtime-validation.md](local-alpha-runtime-validation.md) | Local alpha runtime validation workflow |
+| [docs/local-macos-alpha-package.md](local-macos-alpha-package.md) | Local unsigned macOS alpha package |
 
 ## Checker
 

@@ -191,6 +191,7 @@ Planned work after this documentation milestone:
 - `docs/open-source-governance.md` — contribution, conduct, and security disclosure governance
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold consolidation checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
 
 ## Checker
 
