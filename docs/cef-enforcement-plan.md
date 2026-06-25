@@ -147,6 +147,18 @@ Completed files may remain at a user-chosen destination. The browser should not 
 - Malware/phishing scan integration
 - Tor control port circuit rotation inside CEF session
 
+## Verification Before CEF Integration
+
+Run the Rust policy enforcement harness before wiring real CEF handlers:
+
+```sh
+cargo test -p ltor-policy-tests
+```
+
+The harness (`crates/ltor-policy-tests`) verifies coordinated privacy defaults across navigation, downloads, tracker blocking, fingerprinting, storage, site isolation, Tor readiness gating, and New Identity planning. It does not require CEF binaries, Tor runtime, or live network access.
+
+See `docs/security-tests.md` for the expectation matrix.
+
 ## Related Documents
 
 - `docs/architecture.md` — system architecture and policy crate overview

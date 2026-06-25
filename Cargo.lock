@@ -201,6 +201,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "ltor-policy-tests"
+version = "0.1.0"
+dependencies = [
+ "ltor-core",
+ "ltor-download-policy",
+ "ltor-fingerprint-policy",
+ "ltor-isolation-policy",
+ "ltor-navigation-policy",
+ "ltor-network-policy",
+ "ltor-security-policy",
+ "ltor-session",
+ "ltor-storage-policy",
+ "ltor-tor",
+ "ltor-tracker-policy",
+]
+
+[[package]]
 name = "ltor-security-policy"
 version = "0.1.0"
 dependencies = [

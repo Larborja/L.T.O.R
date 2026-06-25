@@ -1,0 +1,22 @@
+[package]
+name = "ltor-policy-tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Policy enforcement harness for L.T.O.R privacy defaults (no CEF/Tor runtime required)"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+ltor-core = { path = "../ltor-core" }
+ltor-download-policy = { path = "../ltor-download-policy" }
+ltor-fingerprint-policy = { path = "../ltor-fingerprint-policy" }
+ltor-isolation-policy = { path = "../ltor-isolation-policy" }
+ltor-navigation-policy = { path = "../ltor-navigation-policy" }
+ltor-network-policy = { path = "../ltor-network-policy" }
+ltor-security-policy = { path = "../ltor-security-policy" }
+ltor-session = { path = "../ltor-session" }
+ltor-storage-policy = { path = "../ltor-storage-policy" }
+ltor-tracker-policy = { path = "../ltor-tracker-policy" }
+ltor-tor = { path = "../ltor-tor" }

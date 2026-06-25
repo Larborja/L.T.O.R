@@ -12,6 +12,7 @@ members = [
   "crates/ltor-security-policy",
   "crates/ltor-native-bridge",
   "crates/ltor-session",
+  "crates/ltor-policy-tests",
 ]
 resolver = "2"
 
