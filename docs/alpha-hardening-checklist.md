@@ -1,0 +1,213 @@
+# L.T.O.R Alpha Hardening Checklist
+
+L.T.O.R is a **Tor-first experimental privacy browser prototype**. This checklist is the **final listed milestone** in the current serious-alpha **docs/scaffold roadmap**. Completing this checklist means the **docs/scaffold roadmap is complete** — it consolidates runtime scaffolds, documentation, governance, CI-safe validation, claim boundaries, known limitations, and next-phase guidance.
+
+**This checklist does not mean the browser is production ready.** Completing this checklist **does not prove anonymity**. It **does not prove leak-free behavior**. It **does not prove fingerprint-proofing**. It **does not provide secure deletion**. The next practical phase is **local runtime validation** with real local CEF and Tor installations.
+
+**Claim boundaries:** L.T.O.R does not guarantee anonymity. It does not claim leak-free behavior. It does not claim fingerprint-proofing. It does not provide secure deletion. It does not claim to be untraceable. It is not production ready. It is not intended for high-risk browsing. It is not audited. It is not formally verified. It does not include signed or notarized release artifacts.
+
+## Purpose
+
+This document:
+
+- Consolidates what the serious-alpha docs/scaffold roadmap has delivered so far.
+- Lists CI-safe validation commands maintainers and contributors should run before merging docs/scaffold changes.
+- Lists **manual/local next-phase tasks** that require real CEF SDK and Tor — explicitly **not** normal CI tasks.
+- Defines packaging readiness boundaries (scaffold only; no signed/notarized/DMG release).
+- Records known limitations honestly and identifies the recommended next branch sequence.
+
+Validated by `./scripts/check-alpha-hardening-checklist.sh` (CI-safe; no CEF, Tor, network, or signing required).
+
+## Roadmap Completion Status
+
+The following roadmap branches are **complete** for the current docs/scaffold phase:
+
+| Branch | Deliverable |
+|--------|-------------|
+| `feature/runtime-leak-validation-manual` | Runtime leak validation plan and CI-safe adapter |
+| `feature/security-threat-model-alpha` | Alpha security threat model and checker |
+| `feature/prototype-release-prep` | Prototype release prep checklist and checker |
+| `feature/macos-packaging-scaffold` | macOS packaging scaffold doc, checker, local placeholder generator |
+| `feature/open-source-governance-docs` | CONTRIBUTING, conduct, security policy, governance overview |
+| `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
+
+When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
+
+## Existing Runtime Scaffolds
+
+The following runtime scaffolds exist today (policy/planning/placeholder unless proven locally):
+
+| Area | Reference |
+|------|-----------|
+| Runtime integration report/scaffold | `docs/runtime-integration.md`, `./scripts/run-local-runtime-integration.sh` |
+| CEF start-page/window path | `scripts/run-local-cef-demo.sh`, local CEF first-window attempt |
+| Tor readiness/proxy settings scaffold | `scripts/run-local-tor-demo.sh`, CEF Tor proxy adapter (`--proxy-check`) |
+| CEF navigation gate | `CefNavigationGateAdapter`, `--navigation-check` |
+| CEF download gate | `CefDownloadGateAdapter`, `--download-check` |
+| CEF permission gate | `CefPermissionGateAdapter`, `--permission-check` |
+| CEF protocol gate | `CefProtocolGateAdapter`, `--protocol-check` |
+| Storage isolation scaffold | `StorageIsolationAdapter`, `scripts/run-local-storage-demo.sh` |
+| Fingerprint runtime preferences scaffold | `FingerprintRuntimePreferencesAdapter`, `scripts/run-local-fingerprint-demo.sh` |
+| New Identity cleanup behavior | Session wipe foundation; **best-effort cleanup** planning only |
+| Runtime leak validation adapter/plan | `docs/runtime-leak-validation.md`, `scripts/run-runtime-leak-validation.sh` |
+
+CEF enforcement remains scaffolded/incomplete unless validated on a developer machine with a local CEF SDK.
+
+## Documentation and Governance Coverage
+
+| Document | Role |
+|----------|------|
+| [README.md](../README.md) | Project overview and validation entry points |
+| [docs/runtime-integration.md](runtime-integration.md) | Cross-component runtime integration report |
+| [docs/runtime-leak-validation.md](runtime-leak-validation.md) | Manual runtime leak validation plan |
+| [docs/security-threat-model-alpha.md](security-threat-model-alpha.md) | Alpha threat model and claim boundaries |
+| [docs/prototype-release-prep.md](prototype-release-prep.md) | Prototype release prep and safe release wording |
+| [docs/macos-packaging-scaffold.md](macos-packaging-scaffold.md) | Unsigned macOS packaging scaffold only |
+| [docs/open-source-governance.md](open-source-governance.md) | Governance overview and safe wording policy |
+| [CONTRIBUTING.md](../CONTRIBUTING.md) | Contribution workflow and repository boundaries |
+| [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) | Collaboration conduct expectations |
+| [SECURITY.md](../SECURITY.md) | Responsible disclosure guidance |
+
+## CI-Safe Validation Checklist
+
+Run these in normal CI and before merging docs/scaffold changes:
+
+- [ ] `cargo fmt --all --check`
+- [ ] `cargo test --workspace`
+- [ ] `./scripts/ltor-prototype.sh check`
+- [ ] `./scripts/check-security-threat-model.sh`
+- [ ] `./scripts/check-prototype-release-prep.sh`
+- [ ] `./scripts/check-macos-packaging-scaffold.sh`
+- [ ] `./scripts/check-open-source-governance.sh`
+- [ ] `./scripts/run-runtime-leak-validation.sh --check-only`
+- [ ] `./scripts/check-alpha-hardening-checklist.sh`
+
+These checks are **CI-safe** — they do not require CEF SDK, Tor runtime, macOS packaging tools, signing identities, notarization credentials, or live external network calls.
+
+## Manual Runtime Validation Checklist
+
+The following are **manual/local next-phase tasks**. They are **not** normal CI tasks and require explicit local CEF SDK and Tor setup:
+
+- [ ] Install/configure local CEF SDK (see `docs/cef-local-build.md`, `apps/desktop/cef/README.md`)
+- [ ] Install/configure local Tor (system or local binary path)
+- [ ] Verify local CEF window/start page path (`run-local-cef-demo.sh` with SDK)
+- [ ] Verify Tor readiness/proxy path (`run-local-tor-demo.sh`, CEF `--proxy-check`)
+- [ ] Run manual leak validation per `docs/runtime-leak-validation.md`
+- [ ] Check DNS/host resolver behavior (manual observation; record results)
+- [ ] Check clearnet fallback behavior (manual observation; record results)
+- [ ] Check WebRTC exposure behavior (manual observation; record results)
+- [ ] Check navigation/download/permission/protocol gates at runtime
+- [ ] Check storage/cookie cleanup behavior (**best-effort cleanup** only)
+- [ ] Check New Identity cleanup behavior (**best-effort cleanup** only)
+- [ ] Record limitations and failures honestly (issues, notes, or validation log)
+
+**Manual validation required** — passing CI-safe checks does not prove anonymity or leak-free behavior.
+
+## Packaging Readiness Checklist
+
+Packaging for this roadmap phase is **scaffold only**:
+
+- [x] macOS packaging scaffold exists (`docs/macos-packaging-scaffold.md`)
+- [x] Generated scaffold output is gitignored (`build/macos-scaffold/`)
+- [x] No generated build artifacts are committed
+- [ ] No signed app (not in scope for this phase)
+- [ ] No notarized app (not in scope for this phase)
+- [ ] No DMG release (not in scope for this phase)
+- [ ] No Windows installer (not in scope for this phase)
+- [ ] No Linux package (not in scope for this phase)
+- [ ] No App Store-ready claim (not App Store ready)
+- [ ] Local packaging comes **after** runtime validation
+
+Local unsigned macOS scaffold generation: `./scripts/package-macos-scaffold.sh` (developer machine only; not CI default).
+
+## Security and Privacy Claim Boundaries
+
+L.T.O.R documentation and UI must preserve these boundaries:
+
+- does not guarantee anonymity
+- does not claim leak-free behavior
+- does not claim fingerprint-proofing
+- does not provide secure deletion
+- does not claim to be untraceable
+- is not production ready
+- is not intended for high-risk browsing
+- is not audited
+- is not formally verified
+- does not include signed or notarized release artifacts
+
+**Approved safe wording** includes: experimental prototype, Tor-first privacy browser prototype, reduces traceability, reduces accidental clearnet exposure, reduces fingerprinting surface, best-effort cleanup, manual validation required, CI-safe checks, responsible disclosure.
+
+**Rejected standalone claims** (do not use these phrases as positive product claims):
+
+- untraceable
+- guaranteed anonymous
+- leak-free
+- fingerprint-proof
+- secure deletion
+- production ready
+- battle-tested
+- military-grade
+- audited
+- formally verified
+- signed release
+- notarized release
+- App Store ready
+
+## Known Limitations
+
+- CEF enforcement remains scaffolded/incomplete unless proven locally with a real CEF SDK.
+- Tor runtime is not bundled; developers install Tor separately.
+- CEF SDK is not bundled; developers install the SDK locally.
+- Normal CI does not perform live network leak tests.
+- **Manual runtime validation is required** for privacy/leak behavior.
+- Storage cleanup is **best-effort cleanup** — not secure deletion.
+- Fingerprinting protections **reduce fingerprinting surface** but do not prove fingerprint-proofing.
+- Local OS compromise, malware, and global passive adversaries are out of scope.
+- High-risk browsing is out of scope — not intended for high-risk browsing.
+- Packaging is scaffolded, not a release package — no signed/notarized/DMG artifacts.
+
+## Exit Criteria for This Roadmap Phase
+
+This docs/scaffold roadmap phase is **done** when:
+
+- [x] All listed governance, threat-model, leak-validation, release-prep, packaging, and governance docs exist
+- [x] All listed CI-safe checkers exist
+- [x] All checkers are wired into `./scripts/ltor-prototype.sh check`
+- [x] Safe wording boundaries are present in docs and validated by checkers
+- [x] Known limitations are documented
+- [x] No vendored CEF SDK, no vendored Tor binaries, no secrets, no release artifacts in the repository
+- [x] Validation commands pass or failures are clearly documented
+- [x] Next phase is identified as **local alpha runtime validation** (`feature/local-alpha-runtime-validation`)
+
+## Recommended Next Phase
+
+**Recommended next branch:** `feature/local-alpha-runtime-validation`
+
+This branch should come **before** `feature/local-macos-alpha-package`. Runtime behavior must be exercised locally before packaging an unsigned macOS build.
+
+**Safe local validation sequence:**
+
+1. Install/configure local CEF SDK
+2. Install/configure local Tor
+3. Run local CEF window/start page path
+4. Run Tor readiness/proxy path
+5. Run manual leak validation per `docs/runtime-leak-validation.md`
+6. Fix real runtime issues found during manual validation
+7. Then package local unsigned macOS build (`feature/local-macos-alpha-package`)
+8. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
+
+## Future Hardening Work
+
+The following may follow in later branches — **none are complete today**:
+
+- Deeper CEF enforcement implementation (live callbacks, not dry-run only)
+- Proxy verification automation (local/opt-in; not normal CI network tests)
+- Real local runtime leak testing with recorded results
+- macOS unsigned local package (after runtime validation)
+- Later signing/notarization research (not signed; not notarized today)
+- Linux package research (no Linux package today)
+- Windows portable package research (no Windows installer today)
+- Issue tracker cleanup and contributor onboarding polish
+- Private alpha release preparation with explicit non-production warnings
+
+See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`.

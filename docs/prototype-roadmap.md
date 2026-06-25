@@ -44,6 +44,7 @@ What you can run and inspect today:
 | Prototype release prep (CI-safe) | `./scripts/check-prototype-release-prep.sh` | Alpha release-readiness checklist in `docs/prototype-release-prep.md` |
 | macOS packaging scaffold (CI-safe) | `./scripts/check-macos-packaging-scaffold.sh` | Unsigned local packaging placeholder in `docs/macos-packaging-scaffold.md` |
 | Open-source governance (CI-safe) | `./scripts/check-open-source-governance.sh` | Contribution, conduct, security, and safe wording policy |
+| Alpha hardening checklist (CI-safe) | `./scripts/check-alpha-hardening-checklist.sh` | Final serious-alpha docs/scaffold consolidation |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
@@ -76,6 +77,7 @@ See `docs/local-demo.md` for run instructions.
 - [x] Prototype release prep checklist with safe release wording (`docs/prototype-release-prep.md`)
 - [x] macOS packaging scaffold with CI-safe checker and local placeholder generator (`docs/macos-packaging-scaffold.md`)
 - [x] Open-source governance docs with CI-safe checker (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `docs/open-source-governance.md`)
+- [x] Alpha hardening checklist — final serious-alpha docs/scaffold milestone (`docs/alpha-hardening-checklist.md`)
 - [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
@@ -130,7 +132,9 @@ Avoid:
 ## Future roadmap branches
 
 - [x] `feature/open-source-governance-docs` — contributing guide, conduct, security disclosure, governance checker
-- `feature/alpha-hardening-checklist` — packaging, signing research, and manual validation checklist
+- [x] `feature/alpha-hardening-checklist` — final serious-alpha docs/scaffold checklist and CI-safe checker
+- `feature/local-alpha-runtime-validation` — local CEF/Tor runtime validation (next phase; manual validation required)
+- `feature/local-macos-alpha-package` — unsigned local macOS package after runtime validation
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)
 
 ## Related docs
@@ -140,5 +144,6 @@ Avoid:
 - `docs/releases.md` — future GitHub Releases plan
 - `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder
 - `docs/open-source-governance.md` — open-source governance overview
+- `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/cef-enforcement-plan.md` — CEF hook mapping
 - `docs/tor-runtime.md` — Tor runtime scaffold
