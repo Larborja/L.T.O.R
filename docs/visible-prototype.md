@@ -52,6 +52,7 @@ Run locally:
 - Storage isolation (`storage_mode`: `ephemeral_session`; `storage_secure_deletion_claimed: false`)
 - Fingerprint preferences (`fingerprint_mode`: `standard`; `fingerprint_complete_protection_claimed: false`)
 - Runtime leak validation (`leak_validation_anonymity_guaranteed: false`; manual plan documented)
+- Prototype release prep (`not production ready`; safe release wording documented)
 - New Identity planning
 - Readiness checklist
 - Prototype roadmap milestones

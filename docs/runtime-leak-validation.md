@@ -107,3 +107,4 @@ Prohibited phrases include: `untraceable`, `guaranteed anonymous`, `leak-free`, 
 - `docs/fingerprint-runtime-preferences.md` — fingerprint preference scaffold
 - `docs/storage-isolation.md` — ephemeral storage and cleanup planning
 - `docs/security-threat-model-alpha.md` — alpha threat model and claim boundaries
+- `docs/prototype-release-prep.md` — alpha release-readiness checklist

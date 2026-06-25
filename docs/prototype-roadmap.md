@@ -41,6 +41,7 @@ What you can run and inspect today:
 | Fingerprint preferences (CI-safe) | `./scripts/run-local-fingerprint-demo.sh --check-only` | Planned CEF fingerprint settings via `FingerprintRuntimePreferencesAdapter` |
 | Runtime leak validation (CI-safe) | `./scripts/run-runtime-leak-validation.sh --check-only` | Manual/runtime leak checklist via `RuntimeLeakValidationAdapter` |
 | Alpha security threat model (CI-safe) | `./scripts/check-security-threat-model.sh` | Claim boundaries and mitigation map in `docs/security-threat-model-alpha.md` |
+| Prototype release prep (CI-safe) | `./scripts/check-prototype-release-prep.sh` | Alpha release-readiness checklist in `docs/prototype-release-prep.md` |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
 | Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
@@ -70,6 +71,7 @@ See `docs/local-demo.md` for run instructions.
 - [x] Fingerprint runtime preferences scaffold with planned CEF/Chromium privacy settings (CI-safe dry-run)
 - [x] Runtime leak validation plan with CI-safe static checklist and manual CEF/Tor steps (no live leak tests in CI)
 - [x] Alpha security threat model with claim boundaries and CI-safe checker (`docs/security-threat-model-alpha.md`)
+- [x] Prototype release prep checklist with safe release wording (`docs/prototype-release-prep.md`)
 - [ ] Connect live CEF callbacks at runtime to `NativeActionGateAdapter` decisions
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
@@ -89,6 +91,7 @@ See `docs/local-demo.md` for run instructions.
 
 ## Needed before alpha release
 
+- [x] Prototype release prep checklist and safe release wording (`docs/prototype-release-prep.md`)
 - [ ] Enforced navigation through CEF hooks (not JSON samples only)
 - [ ] Storage wipe and New Identity with real CEF storage clearing
 - [ ] Tor bootstrap monitoring and browsing unlock when ready
