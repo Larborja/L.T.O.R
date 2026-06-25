@@ -12,10 +12,11 @@ Implemented now:
 - Native C++ desktop shell placeholder with an application entry point, config object, and browser shell lifecycle abstraction.
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
-- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, tracker policy, isolation policy, and session lifecycle placeholders.
+- Rust policy crates for core config, Tor process state, network policy, ephemeral storage policy, fingerprint policy, tracker policy, isolation policy, security policy, and session lifecycle placeholders.
 - Fingerprint policy model with Standard, Safer, and Safest protection levels and per-surface planned controls.
 - Tracker-blocking policy model with Standard, Aggressive, and Strict protection levels and built-in content-blocking rules.
 - Site-isolation policy model with Standard, Strict, and Maximum isolation levels and session-only storage partition placeholders.
+- Unified security-level policy model with Standard, Safer, and Safest levels coordinating the sub-policy layers.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -29,6 +30,7 @@ Still placeholder:
 - CEF/Chromium storage partitions and site isolation enforcement.
 - Real CEF storage integration and filesystem deletion.
 - CEF/Chromium enforcement of fingerprint controls.
+- Runtime security-level switching and coordinated CEF enforcement.
 - Automated leak tests.
 
 ## Repository Structure
@@ -47,6 +49,7 @@ crates/
   ltor-fingerprint-policy/
   ltor-tracker-policy/
   ltor-isolation-policy/
+  ltor-security-policy/
   ltor-session/
 configs/
   browser/default-policy.json
@@ -182,6 +185,28 @@ Default Standard policy is privacy-preserving:
 Strict and Maximum apply stricter third-party storage blocking and per-tab temporary identity behavior. The policy aims to use common cohort isolation defaults instead of per-user custom partitions. Site isolation reduces cross-site tracking but does not guarantee anonymity.
 
 `default_standard()`, `isolation_for_level(level)`, `context_for_url_placeholder(url)`, `planned_storage_partitions()`, `planned_network_isolation()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. Real storage partitioning remains placeholder work.
+
+## Security Level Policy Placeholder
+
+`crates/ltor-security-policy` coordinates L.T.O.R privacy policies behind a unified security slider:
+
+- security levels: `Standard`, `Safer`, and `Safest`
+- coordinated sub-policies: fingerprint, tracker-blocking, site isolation, storage, and network
+- features: Tor required, no clear-net fallback, ephemeral storage, wipe-on-close, New Identity wipe, WebRTC disabled, tracker blocking, third-party cookie blocking, site isolation, media-device defaults, JavaScript restrictions, downloads metadata controls, extensions disabled, and telemetry disabled
+
+Default Standard level is privacy-preserving but not maximally restrictive:
+
+- Tor required with no clear-net fallback
+- ephemeral storage and wipe-on-close
+- WebRTC disabled
+- tracker blocking and third-party cookie blocking enabled
+- site isolation enabled
+- media devices blocked by default
+- extensions, telemetry, and cross-session resumable downloads disabled
+
+Safer and Safest coordinate stricter sub-policy levels and may break more sites. Security levels reduce risk but do not guarantee anonymity.
+
+`default_standard()`, `profile_for_level(level)`, `controls_for_level(level)`, `planned_policy_bundle()`, and `surfaces_requiring_cef_integration()` provide the future CEF integration summary. The React UI shows Standard as active and Safer/Safest as disabled placeholder controls until runtime switching exists.
 
 ## Future CEF SDK Integration
 

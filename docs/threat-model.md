@@ -31,7 +31,8 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - A fingerprint policy model with Standard, Safer, and Safest protection levels that aims to keep users in a common low-entropy cohort.
 - A tracker-blocking policy model with Standard, Aggressive, and Strict protection levels that uses common built-in blocking behavior instead of per-user custom defaults.
 - A site-isolation policy model with Standard, Strict, and Maximum isolation levels that keeps storage partitions and site identity session-only by default.
-- Leak-test documentation for DNS, WebRTC, proxy bypass, storage persistence, fingerprinting, tracker blocking, and site isolation.
+- A unified security-level policy model with Standard, Safer, and Safest levels that coordinates Tor, storage, fingerprint, tracker-blocking, and site-isolation defaults.
+- Leak-test documentation for DNS, WebRTC, proxy bypass, storage persistence, fingerprinting, tracker blocking, site isolation, and security levels.
 
 ## Protections Out Of Scope
 
@@ -59,5 +60,6 @@ L.T.O.R is an experimental Tor-first privacy browser for Linux desktop research.
 - Fingerprint policy defaults reduce some identifying browser APIs, but they do not guarantee anonymity against all adversaries.
 - Tracker blocking reduces common cross-site tracking, but it does not guarantee anonymity against all adversaries.
 - Site isolation reduces cross-site storage linkage, but it does not guarantee anonymity against all adversaries.
+- Security levels coordinate multiple privacy policies, but they do not guarantee anonymity against all adversaries.
 - Installing extensions, changing proxy settings, enabling WebRTC, or persisting profiles can weaken the privacy model.
 - For high-risk real-world anonymity needs, use Tor Browser and follow Tor Project guidance.
