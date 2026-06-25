@@ -121,6 +121,29 @@ This is the **first browser-window path** scaffold. It is **not** a fully functi
 
 See `docs/cef-local-build.md` for SDK setup.
 
+## Local Tor runtime demo (optional, no spawn)
+
+Separate from the general prototype demo. **Does not spawn Tor** and does not download binaries:
+
+```sh
+./scripts/run-local-tor-demo.sh --check-only   # CI-safe
+./scripts/run-local-tor-demo.sh --plan         # regenerate tor_runtime_summary.json
+LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
+```
+
+For launch planning validation with opt-in:
+
+```sh
+export LTOR_RUN_TOR_RUNTIME_TESTS=1
+export LTOR_TOR_BINARY=/path/to/tor
+./scripts/run-local-tor-demo.sh --plan
+./scripts/check-tor-runtime.sh
+```
+
+This is a **developer check** for binary configuration and SOCKS planning. It does not guarantee anonymity. Browsing lock still comes from `tor_status.json` until future readiness wiring reaches the action gate.
+
+See `docs/tor-runtime.md`.
+
 ## What the prototype shows (real today)
 
 - Privacy policy defaults loaded from `configs/browser/default-policy.json`
@@ -158,6 +181,7 @@ Track milestones in `docs/prototype-roadmap.md`.
 
 - `docs/visible-prototype.md` — dashboard panel reference
 - `docs/cef-local-build.md` — local CEF SDK and runtime demo path
+- `docs/tor-runtime.md` — local Tor runtime demo and opt-in launch planning
 - `docs/dev-environment.md` — tool setup and validation scripts
 - `docs/prototype-roadmap.md` — honest milestone checklist
 - `docs/releases.md` — future GitHub Releases plan

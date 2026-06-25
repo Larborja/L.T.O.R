@@ -209,6 +209,20 @@ pub fn tor_binary_exists_at_configured_path() -> bool {
         .unwrap_or(false)
 }
 
+/// Safe label for Tor binary configuration without leaking raw filesystem paths.
+pub fn safe_tor_binary_path_label(config: &TorRuntimeEnvConfig) -> &'static str {
+    match config.binary_path.as_deref() {
+        None => "not_configured",
+        Some(path) if Path::new(path).is_file() => "detected",
+        Some(_) => "configured_missing",
+    }
+}
+
+/// Tor process spawn is not enabled in the scaffold (planning only).
+pub fn tor_spawn_enabled() -> bool {
+    false
+}
+
 /// Validates that a Tor data directory is under an approved temp/local dev path.
 pub fn validate_data_directory(path: &str) -> TorRuntimeResult<()> {
     let trimmed = path.trim();
@@ -471,6 +485,26 @@ mod tests {
         let error = TorRuntimeError::OptInRequired;
         assert!(error.does_not_leak_absolute_paths());
         assert!(error.user_safe_message().contains(ENABLE_ENV_VAR));
+    }
+
+    #[test]
+    fn safe_binary_path_label_never_leaks_raw_path() {
+        let config = TorRuntimeEnvConfig {
+            launch_opt_in: false,
+            binary_path: Some("/tmp/ltor-tor-runtime-missing-binary-placeholder".to_string()),
+            socks_host: DEFAULT_TOR_SOCKS_HOST.to_string(),
+            socks_port: DEFAULT_TOR_SOCKS_PORT,
+            data_dir: None,
+        };
+
+        let label = safe_tor_binary_path_label(&config);
+        assert_eq!(label, "configured_missing");
+        assert!(!label.contains('/'));
+    }
+
+    #[test]
+    fn tor_spawn_is_disabled_in_scaffold() {
+        assert!(!tor_spawn_enabled());
     }
 
     #[test]

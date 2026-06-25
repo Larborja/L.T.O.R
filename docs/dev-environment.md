@@ -174,6 +174,8 @@ All scripts are POSIX `sh` compatible and live in `scripts/`.
 | `scripts/check-all.sh` | runs all three checks above | union of the above |
 | `scripts/run-local-demo.sh` | local prototype runner (`--all`, `--native`, `--ui`, `--check-only`) | see `docs/local-demo.md` |
 | `scripts/run-local-cef-demo.sh` | local CEF runtime demo (`--check-only`, `--build`, `--run`) | see `docs/cef-local-build.md` |
+| `scripts/run-local-tor-demo.sh` | local Tor runtime demo (`--check-only`, `--plan`, `--with-binary`) | see `docs/tor-runtime.md` |
+| `scripts/check-tor-runtime.sh` | optional Tor launch planning tests (opt-in only) | cargo; Tor binary when enabled |
 | `scripts/check-cef-runtime-scaffold.sh` | CEF runtime scaffold dry-run (default) or `--build` with SDK | cmake for configure checks |
 | `scripts/run-visible-shell-demo.sh` | native dashboard excerpt only | CMake **or** C++ compiler |
 
@@ -383,8 +385,11 @@ Tor process launch is **not** required for `check-all.sh`, CI, or normal `cargo 
 For manual validation of Tor binary detection and launch planning (no spawn):
 
 ```sh
+./scripts/run-local-tor-demo.sh --check-only   # CI-safe developer demo
+./scripts/run-local-tor-demo.sh --plan
+LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
 ./scripts/check-tor-runtime.sh
-# Enabled:
+# Enabled integration tests:
 LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
 ```
 

@@ -16,6 +16,7 @@ Honest checklist for L.T.O.R v0.1 scaffolding. This is planning documentation â€
 - **Prototype status dashboards** in native shell and React UI
 - Local demo runner (`scripts/run-local-demo.sh`) and documentation
 - Local-only CEF runtime demo path (`scripts/run-local-cef-demo.sh`, `ltor-cef-runtime` scaffold)
+- Local-only Tor runtime demo path (`scripts/run-local-tor-demo.sh`, launch planning scaffold)
 
 ## Current visible prototype
 
@@ -26,6 +27,7 @@ What you can run and inspect today:
 | Native dashboard | `./scripts/run-local-demo.sh --native` | Tor lifecycle, runtime planning, browsing lock, CEF inactive, action gate samples |
 | React dashboard | `./scripts/run-local-demo.sh --ui` | Same categories as static UI panels |
 | CEF runtime demo (SDK) | `./scripts/run-local-cef-demo.sh --run` | CEF config summary, action gate before start page, placeholder lifecycle |
+| Tor runtime demo | `./scripts/run-local-tor-demo.sh --check-only` | SOCKS defaults, binary labels, launch planning, no spawn |
 | Validation | `./scripts/check-all.sh` | UI build, Rust tests, native placeholder smoke |
 
 Limitations:
@@ -45,6 +47,8 @@ See `docs/local-demo.md` for run instructions.
 - [x] Local CEF runtime demo scaffold with config summary (`ltor-cef-runtime`)
 - [ ] Live Tor status updates from process manager to native shell and UI
 - [ ] Tor process spawn/supervision behind explicit opt-in (not CI default)
+- [x] Local Tor runtime demo with safe binary/SOCKS reporting (`run-local-tor-demo.sh`)
+- [ ] Wire live Tor readiness from supervision into `tor_status.json` and the action gate
 - [ ] Replace static UI snapshots with runtime bridge (incremental)
 
 ## Needed before friend-shareable build

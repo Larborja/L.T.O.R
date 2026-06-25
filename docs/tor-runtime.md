@@ -69,9 +69,32 @@ Not part of `check-all.sh` or GitHub Actions.
 # Default: explains opt-in requirement and exits 0
 ./scripts/check-tor-runtime.sh
 
-# Enabled: requires local Tor binary
+# Local developer demo (CI-safe — no Tor binary required)
+./scripts/run-local-tor-demo.sh --check-only
+
+# Regenerate planning JSON + print demo report
+./scripts/run-local-tor-demo.sh --plan
+
+# Binary-aware report (does not spawn Tor)
+LTOR_TOR_BINARY=/path/to/tor ./scripts/run-local-tor-demo.sh --with-binary
+
+# Enabled integration tests: requires local Tor binary
 LTOR_TOR_BINARY=/path/to/tor LTOR_RUN_TOR_RUNTIME_TESTS=1 ./scripts/check-tor-runtime.sh
 ```
+
+### Local Tor runtime demo report
+
+`cargo run -p ltor-native-bridge --bin ltor-tor-runtime-demo` prints a developer-facing report:
+
+- whether `LTOR_RUN_TOR_RUNTIME_TESTS` opt-in is enabled
+- whether a Tor binary path is configured (`tor_binary_path_label`: `not_configured`, `configured_missing`, or `detected`)
+- SOCKS endpoint (`127.0.0.1:9050` by default)
+- runtime planning phase and `internal_reason_code`
+- `tor_spawn_enabled: false` (scaffold never spawns Tor)
+- browsing readiness notes (`tor_status.json` still governs `can_browse`)
+- safe next steps without anonymity claims
+
+JSON summary fields are written by `ltor-tor-runtime-summary` to `apps/desktop/native/generated/tor_runtime_summary.json`.
 
 ## Relationship to Other Tor Fixtures
 
@@ -99,6 +122,11 @@ The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status d
 Default CI/checkout values:
 
 - `runtime_enabled_by_env: false`
+- `tor_binary_configured: false`
+- `tor_binary_detected: false`
+- `tor_binary_path_label: not_configured`
+- `socks_endpoint: 127.0.0.1:9050`
+- `tor_spawn_enabled: false`
 - `launch_phase: disabled`
 - `internal_reason_code: runtime_disabled`
 - `process_id_present: false`
