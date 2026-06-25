@@ -85,6 +85,7 @@ They do not claim untraceability or guaranteed anonymous protection.
 - `docs/security-threat-model-alpha.md` — alpha security goals, claim boundaries, and mitigation map
 - `docs/prototype-release-prep.md` — alpha release-readiness checklist and safe release wording
 - `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package (local CEF launcher path)
 - `docs/cef-local-build.md` — local CEF runtime demo
 - `docs/visible-prototype.md` — UI/native dashboard panels
 - `docs/prototype-roadmap.md` — milestone checklist

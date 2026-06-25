@@ -6,8 +6,23 @@ L.T.O.R is a **Tor-first experimental privacy browser prototype**. This document
 
 **Manual validation required.** Run local alpha runtime validation (`docs/local-alpha-runtime-validation.md`) before relying on this package for meaningful testing. macOS may warn when opening unsigned local apps — use right-click → Open if needed.
 
-Validated by `./scripts/check-local-macos-alpha-package.sh` (CI-safe).  
+Validated by `./scripts/check-local-macos-alpha-package.sh` and `./scripts/check-local-cef-app-launcher-package.sh` (CI-safe).  
 Built locally via `./scripts/build-local-macos-alpha-package.sh` (default: `--check-only`).
+
+## Local CEF launcher path
+
+**Previous behavior:** early package shells could open `start.html` in Safari or the default browser via `open start.html`.
+
+**Current behavior (`feature/local-cef-app-launcher-package`):** `Contents/MacOS/ltor` execs `Contents/Resources/ltor-local-cef-launcher.sh`, which:
+
+1. Locates the repository checkout (or uses `LTOR_REPO_ROOT` / bundled hint)
+2. Detects local CEF SDK prerequisites (external — **CEF SDK is still external** and must be configured separately)
+3. Attempts **`scripts/run-local-cef-demo.sh --start-page`** (existing local CEF demo/start-page path)
+4. Falls back to **`--run`** only if `--start-page` fails
+5. **Does not open Safari/default browser** as the primary launch path
+6. **Fails with clear instructions** if CEF is missing — no fake successful launch
+
+Tor is still external and must be installed/configured separately. **Manual validation required.**
 
 ## Purpose
 
@@ -26,7 +41,7 @@ This workflow builds on `docs/macos-packaging-scaffold.md` and `docs/local-alpha
 |----|--------|
 | Local unsigned `.app` for developer testing | Signed or notarized release |
 | Private/local test output only | Public GitHub Release or App Store artifact |
-| Shell launcher + bundled safety/readme resources | Production-ready browser binary |
+| Shell launcher targeting **local CEF runtime path** | Production-ready browser binary |
 | Optional local `.zip` archive | DMG installer for wide distribution |
 | Documents CEF/Tor as external dependencies | Bundled CEF SDK or Tor binaries |
 
@@ -50,7 +65,9 @@ Passing the package build **does not guarantee anonymity** or leak-free behavior
 Normal CI and doc validation:
 
 - `./scripts/check-local-macos-alpha-package.sh`
+- `./scripts/check-local-cef-app-launcher-package.sh`
 - `./scripts/ltor-prototype.sh local-macos-package-check`
+- `./scripts/ltor-prototype.sh local-cef-app-launcher-check`
 - `./scripts/ltor-prototype.sh check`
 
 Default builder mode: `./scripts/build-local-macos-alpha-package.sh --check-only`
@@ -81,9 +98,11 @@ build/local-macos-alpha-package/
     Contents/
       Info.plist
       MacOS/
-        ltor                    # local unsigned shell launcher
+        ltor                    # exec Resources/ltor-local-cef-launcher.sh
       Resources/
-        README-LOCAL-ALPHA.txt  # safety and boundary notice
+        ltor-local-cef-launcher.sh  # local CEF runtime path launcher
+        LTOR_REPO_ROOT_hint.txt     # build-time repo path hint
+        README-LOCAL-ALPHA.txt
         start.html              # local alpha start page (generated or bundled)
         cef/DEPENDENCY-NOTES.txt
         tor/DEPENDENCY-NOTES.txt
@@ -136,13 +155,30 @@ open build/local-macos-alpha-package/L.T.O.R.app
 
 - macOS may show an unidentified-developer or security warning
 - Use **right-click → Open** the first time if Gatekeeper blocks launch
-- Launcher prints safety notice and prototype status — not a full CEF browser yet unless separately built and linked
+- Launcher attempts the **local CEF runtime path** via `run-local-cef-demo.sh --start-page`
+- **Safari/default browser opening is not the target behavior** — treat as a bug if it occurs
+- If CEF SDK is missing, expect a **clear failure message** with setup instructions (not a browser window)
 - **Local testing only.** **Not production ready.** **Does not guarantee anonymity.**
+
+## Troubleshooting
+
+| Issue | What to check |
+|-------|----------------|
+| **App opens but CEF missing** | Install CEF SDK; set `LTOR_CEF_ROOT`; run `./scripts/run-local-alpha-runtime-validation.sh --detect` |
+| **App fails to find repo root** | Open `.app` from `build/local-macos-alpha-package/` inside clone; or set `LTOR_REPO_ROOT` |
+| **App launcher is not executable** | Re-run `./scripts/build-local-macos-alpha-package.sh --build-app`; `chmod +x` on MacOS/ltor and Resources/ltor-local-cef-launcher.sh |
+| **macOS blocks unsigned app** | Right-click → Open; System Settings → Privacy & Security |
+| **Tor not detected** | Install Tor on PATH; optional for launcher start — required for full runtime validation |
+| **Package opens Safari/default browser** | **Bug** — rebuild with current builder; launcher must use CEF path only |
+| **CEF start-page fails** | Try `LTOR_CEF_LINK_LIBCEF=ON ./scripts/run-local-cef-demo.sh --attempt-window` from repo root |
+
+See also: `apps/desktop/cef/README.md`, `docs/cef-local-build.md`, `docs/runtime-integration.md`
 
 ## Known Limitations
 
-- Launcher is a shell script placeholder unless a future branch links a real binary
-- CEF SDK and Tor are not included in the `.app`
+- Launcher is a shell script that delegates to repo CEF demo scripts — not a standalone linked CEF binary inside the `.app`
+- **CEF SDK is still external** — must be installed and configured separately; not bundled
+- Tor is still external — must be installed separately
 - No code signing or notarization — macOS warnings are expected
 - No DMG in this workflow (unsigned local `.zip` only if requested)
 - **Manual validation required** for privacy/leak behavior
@@ -204,6 +240,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 | Command | Role |
 |---------|------|
 | `./scripts/check-local-macos-alpha-package.sh` | CI-safe doc/build-script validator |
+| `./scripts/check-local-cef-app-launcher-package.sh` | CI-safe CEF launcher behavior validator |
 | `./scripts/build-local-macos-alpha-package.sh --check-only` | Default CI-safe check |
 | `./scripts/build-local-macos-alpha-package.sh --plan` | Print local build plan |
 | `./scripts/build-local-macos-alpha-package.sh --build-app` | Build unsigned `.app` |

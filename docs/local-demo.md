@@ -149,7 +149,10 @@ Separate from the general prototype demo above. Requires a **local CEF SDK** unp
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan
 ./scripts/run-local-alpha-runtime-validation.sh --detect       # detect local CEF/Tor (informational)
 ./scripts/check-local-macos-alpha-package.sh      # CI-safe local macOS alpha package check
+./scripts/check-local-cef-app-launcher-package.sh # CI-safe local CEF app launcher check
+./scripts/ltor-prototype.sh local-cef-app-launcher-check
 ./scripts/build-local-macos-alpha-package.sh --plan   # local unsigned macOS package build plan
+./scripts/build-local-macos-alpha-package.sh --build-app  # build .app targeting local CEF path (opt-in)
 ./scripts/check-private-alpha-release-prep.sh      # CI-safe private alpha release prep check
 ./scripts/ltor-prototype.sh private-alpha-release-notes  # release notes template path
 ./scripts/package-macos-scaffold.sh                   # local unsigned scaffold generator (optional)
@@ -232,6 +235,7 @@ Track milestones in `docs/prototype-roadmap.md`.
 - `docs/cef-local-build.md` — local CEF SDK and runtime demo path
 - `docs/tor-runtime.md` — local Tor runtime demo and opt-in launch planning
 - `docs/dev-environment.md` — tool setup and validation scripts
+- `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package (local CEF launcher path)
 - `docs/prototype-roadmap.md` — honest milestone checklist
 - `docs/releases.md` — future GitHub Releases plan
 - `docs/security-tests.md` — what CI validates vs future runtime tests
