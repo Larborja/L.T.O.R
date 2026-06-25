@@ -18,6 +18,7 @@ Implemented now:
 - Site-isolation policy model with Standard, Strict, and Maximum isolation levels and session-only storage partition placeholders.
 - Unified security-level policy model with Standard, Safer, and Safest levels coordinating the sub-policy layers.
 - JSON policy config loader in `ltor-core` that parses and validates `configs/browser/default-policy.json`.
+- Native policy bridge placeholder between Rust policy loading and the C++ desktop shell.
 - Safe placeholder wipe plans for explicit app storage roots, with dangerous path rejection.
 - Documentation for architecture, privacy claims, threat model, and planned security tests.
 
@@ -52,6 +53,7 @@ crates/
   ltor-tracker-policy/
   ltor-isolation-policy/
   ltor-security-policy/
+  ltor-native-bridge/
   ltor-session/
 configs/
   browser/default-policy.json
@@ -230,6 +232,16 @@ The loader enforces L.T.O.R's default privacy baseline:
 
 Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. Future startup should load and validate policy before browsing begins.
 
+## Native Policy Bridge Placeholder
+
+`crates/ltor-native-bridge` exposes a stable policy summary for the C++ desktop shell:
+
+- `NativePolicySummary` with app name, security level, Tor settings, wipe behavior, tracker blocking, site isolation, fingerprint level, SOCKS host/port, and privacy disclaimer
+- `ltor-policy-summary` binary writes `apps/desktop/native/generated/policy_summary.json`
+- C++ `policy_bridge.cpp` loads that JSON at startup and prints the summary before placeholder CEF initialization
+
+Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
+
 ## Future CEF SDK Integration
 
 CEF binaries are not vendored in this repository. Download the Linux CEF binary distribution manually and keep it outside Git, for example:
@@ -271,8 +283,10 @@ Run what is available locally:
 ```sh
 npm run build --prefix apps/desktop/ui
 cargo test --workspace
+cargo run -p ltor-native-bridge --bin ltor-policy-summary
 cmake -S . -B build
 cmake --build build
+./build/apps/desktop/native/ltor-desktop
 ```
 
 If a tool is not installed locally, treat that validation as not run.

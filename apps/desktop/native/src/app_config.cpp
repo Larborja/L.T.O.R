@@ -8,6 +8,10 @@
 #define LTOR_CEF_ROOT_PATH ""
 #endif
 
+#ifndef LTOR_POLICY_SUMMARY_PATH
+#define LTOR_POLICY_SUMMARY_PATH "apps/desktop/native/generated/policy_summary.json"
+#endif
+
 namespace ltor_desktop {
 
 namespace {
@@ -20,10 +24,20 @@ bool cef_sdk_configured() {
 #endif
 }
 
+void apply_policy_summary(AppConfig& config, const PolicySummary& summary) {
+  config.tor_required = summary.tor_required;
+  config.clearnet_fallback_allowed = summary.clearnet_fallback_allowed;
+  config.webrtc_enabled = summary.webrtc_enabled;
+  config.telemetry_enabled = summary.telemetry_enabled;
+  config.extensions_enabled = summary.extensions_enabled;
+  config.wipe_on_close = summary.wipe_on_close;
+  config.policy_summary = summary;
+}
+
 }  // namespace
 
 AppConfig load_default_app_config() {
-  return AppConfig{
+  AppConfig config{
       "L.T.O.R",
       LTOR_VERSION,
       "about:blank",
@@ -41,16 +55,20 @@ AppConfig load_default_app_config() {
       false,  // extensions_enabled
       true,   // wipe_on_close
       cef_sdk_configured(),
+      default_policy_summary(),
   };
+
+  const auto bridge = load_policy_summary(LTOR_POLICY_SUMMARY_PATH);
+  apply_policy_summary(config, bridge.summary);
+  return config;
 }
 
 bool is_safe_default_policy(const AppConfig& config) {
-  return config.tor_required && !config.clearnet_fallback_allowed &&
-         !config.persist_history && !config.persist_cookies &&
-         !config.persist_cache && !config.save_passwords &&
-         !config.autofill_enabled && !config.webrtc_enabled &&
-         !config.telemetry_enabled && !config.extensions_enabled &&
-         config.wipe_on_close;
+  return is_safe_policy_summary(config.policy_summary) && config.tor_required &&
+         !config.clearnet_fallback_allowed && !config.persist_history &&
+         !config.persist_cookies && !config.persist_cache && !config.save_passwords &&
+         !config.autofill_enabled && !config.webrtc_enabled && !config.telemetry_enabled &&
+         !config.extensions_enabled && config.wipe_on_close;
 }
 
 std::string bool_label(bool value) {

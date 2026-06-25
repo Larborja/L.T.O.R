@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "ltor_desktop/policy_bridge.hpp"
+
 namespace ltor_desktop {
 
 struct AppConfig {
@@ -22,6 +24,7 @@ struct AppConfig {
   bool extensions_enabled;
   bool wipe_on_close;
   bool cef_sdk_configured;
+  PolicySummary policy_summary;
 };
 
 AppConfig load_default_app_config();

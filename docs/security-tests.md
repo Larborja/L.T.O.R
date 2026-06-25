@@ -319,6 +319,34 @@ Planned checks:
 - Error hygiene: confirm loader errors do not expose absolute user paths or secrets.
 - Runtime path: confirm future native startup loads policy before CEF initialization and refuses to browse when validation fails.
 
+## Native Policy Bridge
+
+Goal: verify the native desktop shell can consume a stable Rust-generated policy summary before CEF enforcement exists.
+
+Implemented now:
+
+- `ltor-native-bridge` summary generation from validated `ltor-core` policy loading.
+- `ltor-policy-summary` output at `apps/desktop/native/generated/policy_summary.json`.
+- C++ `policy_bridge.cpp` JSON loader with safe fallback defaults.
+- Startup printing of security level, Tor routing, tracker blocking, site isolation, fingerprint level, SOCKS proxy, and privacy disclaimer.
+- Unit tests for privacy-preserving summary defaults, unsafe value rejection, and non-misleading disclaimer text.
+
+Still placeholder:
+
+- direct Rust/C++ FFI
+- runtime regeneration of policy summary during app startup
+- applying bridge values to CEF/Chromium
+
+Planned checks:
+
+- Generate summary: confirm `ltor-policy-summary` writes valid JSON from the default policy file.
+- Native load: confirm `ltor-desktop` prints the bridge summary at startup.
+- Fallback: confirm missing JSON falls back to safe C++ defaults without crashing.
+- Unsafe rejection: confirm Rust bridge validation rejects unsafe summary values.
+- Disclaimer: confirm generated and printed summaries do not claim guaranteed anonymity.
+- No CEF required: confirm native placeholder runs without `LTOR_CEF_ROOT`.
+- Future FFI: confirm a copied JSON string can replace the file-based bridge without changing `PolicySummary` fields.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

@@ -88,6 +88,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-tracker-policy`: planned controls for third-party trackers, cookies, ads, analytics, fingerprinting scripts, social widgets, cryptominers, tracking pixels, redirect trackers, and future malware, bounce-tracking, and CNAME-cloaking placeholders.
 - `ltor-isolation-policy`: planned controls for first-party site isolation, third-party storage isolation, per-site storage partitions, session-only permissions, New Identity reset behavior, and future Tor circuit isolation placeholders.
 - `ltor-security-policy`: unified `Standard`, `Safer`, and `Safest` security levels that coordinate Tor, storage, fingerprint, tracker-blocking, and site-isolation policy layers.
+- `ltor-native-bridge`: stable native policy summary generation for the C++ desktop shell.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
 ## Policy Configuration Loading
@@ -135,6 +136,42 @@ PolicyDocument
   -> FingerprintPolicy / TrackerPolicy / IsolationPolicy / StoragePolicy / NetworkPolicy
   -> native policy bridge
   -> CEF/Chromium flags, request interception, storage partitions, and proxy settings
+```
+
+## Native Policy Bridge
+
+```text
+Build or dev workflow
+  -> ltor-policy-summary generates apps/desktop/native/generated/policy_summary.json
+  -> native shell reads JSON through policy_bridge.cpp
+  -> AppConfig merges bridge summary into startup output
+  -> browser shell prints policy summary before placeholder CEF lifecycle
+```
+
+Native bridging is implemented as a file-based placeholder in this branch.
+
+Current bridge behavior:
+
+- `ltor-native-bridge` loads validated policy from `ltor-core` and writes `NativePolicySummary` JSON.
+- `ltor-policy-summary` generates `apps/desktop/native/generated/policy_summary.json`.
+- C++ `load_policy_summary()` parses the JSON with a minimal field extractor and falls back to safe defaults if the file is missing.
+- `BrowserShell::print_policy_summary()` prints security level, Tor routing, tracker blocking, site isolation, fingerprint level, SOCKS proxy, and the no-guaranteed-anonymity disclaimer.
+- `NativePolicyFfiPlaceholder` documents the future C ABI without implementing it yet.
+
+Still placeholder:
+
+- direct Rust/C++ linking at runtime
+- passing Rust-owned structs across FFI
+- applying bridge values to CEF/Chromium settings
+
+Future Rust/C++ FFI integration:
+
+```text
+ltor_native_policy_summary_json()
+  -> C++ copies JSON into owned std::string
+  -> ltor_native_policy_summary_free()
+  -> parse into PolicySummary
+  -> native host configures Tor gating and future CEF policy hooks
 ```
 
 ## Role of Tor Daemon
