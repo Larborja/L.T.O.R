@@ -136,6 +136,7 @@ Separate from the general prototype demo above. Requires a **local CEF SDK** unp
 ./scripts/run-local-cef-demo.sh --download-check    # CI-safe CEF download gate dry-run
 ./scripts/run-local-cef-demo.sh --permission-check  # CI-safe CEF permission gate dry-run
 ./scripts/run-local-cef-demo.sh --protocol-check    # CI-safe CEF protocol gate dry-run
+./scripts/run-local-cef-demo.sh --proxy-check       # CI-safe CEF Tor proxy settings dry-run
 ./scripts/run-local-cef-demo.sh --build        # build ltor-cef-runtime (SDK required)
 ./scripts/run-local-cef-demo.sh --run          # run local-only CEF runtime demo output
 ```

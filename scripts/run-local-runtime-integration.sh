@@ -85,6 +85,9 @@ validate_report() {
     "cef_permission_sample: block (sensitive_permission_blocked)" \
     "cef_protocol_gate_available: true" \
     "cef_protocol_sample: block (external_protocol_blocked)" \
+    "cef_proxy_settings_available: true" \
+    "cef_proxy_mode: tor_socks_planned (proxy_not_configured)" \
+    "cef_proxy_clearnet_fallback_allowed: false" \
     "browsing_locked: true" \
     "tor_readiness_state: not_configured" \
     "native_policy_bridge: available" \

@@ -31,6 +31,8 @@ The scaffold does **not**:
 | `LTOR_TOR_SOCKS_PORT` | no | `9050` | Expected SOCKS port for runtime planning |
 | `LTOR_TOR_DATA_DIR` | no | unset | Optional data directory under an approved temp/local dev path |
 
+The same SOCKS defaults feed the CEF Tor proxy settings scaffold (`CefTorProxyAdapter`). See `docs/tor-proxy-settings.md`.
+
 ### Approved data directories
 
 `LTOR_TOR_DATA_DIR` is accepted only when:

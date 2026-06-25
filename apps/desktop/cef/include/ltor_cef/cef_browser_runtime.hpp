@@ -49,6 +49,9 @@ struct CefBrowserRuntimeConfig {
   bool tor_can_browse;
   bool tor_required;
   bool session_wipe_in_progress;
+  std::string socks_host;
+  int socks_port;
+  std::string tor_readiness_state;
 };
 
 /// Snapshot for startup reporting (local demo / developer diagnostics).
@@ -67,6 +70,10 @@ struct CefRuntimeConfigSummary {
   const char* start_page_load_mode;
   const char* start_page_gate_decision;
   const char* runtime_privacy_enforcement;
+  std::string proxy_mode;
+  std::string proxy_reason_code;
+  std::string proxy_socks_endpoint;
+  bool proxy_clearnet_fallback_allowed;
   NavigationGatePlaceholderResult start_page_gate;
 };
 

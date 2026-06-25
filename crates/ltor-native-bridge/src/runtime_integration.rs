@@ -2,9 +2,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     wire_local_tor_readiness, CefDownloadGateAdapter, CefNavigationGateAdapter,
-    CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, NativeActionGateSummary,
-    NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary, NativeStartPageSummary,
-    NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary, APP_NAME,
+    CefPermissionGateAdapter, CefProtocolGateAdapter, CefStartPagePlan, CefTorProxyAdapter,
+    NativeActionGateSummary, NativeBridgeError, NativeNewIdentitySummary, NativePolicySummary,
+    NativeStartPageSummary, NativeTorRuntimeSummary, NativeTorStatusSummary, TorReadinessSummary,
+    APP_NAME,
 };
 use ltor_core::text_avoids_guaranteed_anonymity_claims;
 use ltor_tor::runtime::tor_spawn_enabled;
@@ -73,6 +74,16 @@ pub struct RuntimeIntegrationSummary {
     pub cef_protocol_sample_decision: String,
     #[serde(default)]
     pub cef_protocol_sample_reason: String,
+    #[serde(default)]
+    pub cef_proxy_settings_available: bool,
+    #[serde(default)]
+    pub cef_proxy_mode: String,
+    #[serde(default)]
+    pub cef_proxy_reason_code: String,
+    #[serde(default)]
+    pub cef_proxy_socks_endpoint: String,
+    #[serde(default)]
+    pub cef_proxy_clearnet_fallback_allowed: bool,
     pub cef_sdk_layout_valid: bool,
     pub cef_start_page_source: String,
     pub cef_start_page_load_mode: String,
@@ -177,6 +188,37 @@ impl RuntimeIntegrationSummary {
                 }
             });
 
+        let cef_tor_proxy =
+            CefTorProxyAdapter::default_placeholder_summary().unwrap_or_else(|_| {
+                crate::CefTorProxySummary {
+                    proxy_mode: "tor_socks_planned".to_string(),
+                    socks_host: ltor_core::DEFAULT_TOR_SOCKS_HOST.to_string(),
+                    socks_port: ltor_core::DEFAULT_TOR_SOCKS_PORT,
+                    socks_endpoint: format!(
+                        "{}:{}",
+                        ltor_core::DEFAULT_TOR_SOCKS_HOST,
+                        ltor_core::DEFAULT_TOR_SOCKS_PORT
+                    ),
+                    dns_over_socks: true,
+                    clearnet_fallback_allowed: false,
+                    proxy_bypass_list: Vec::new(),
+                    source: "default".to_string(),
+                    tor_readiness_state: readiness.readiness_state.clone(),
+                    tor_can_browse: false,
+                    browsing_locked: true,
+                    external_browsing_allowed: false,
+                    placeholder_only: true,
+                    reason_code: "proxy_not_configured".to_string(),
+                    intended_proxy_server_flag: format!(
+                        "--proxy-server=socks5://{}:{}",
+                        ltor_core::DEFAULT_TOR_SOCKS_HOST,
+                        ltor_core::DEFAULT_TOR_SOCKS_PORT
+                    ),
+                    intended_host_resolver_rules: "MAP * ~NOTFOUND , EXCLUDE localhost".to_string(),
+                    intended_proxy_enforcement: "placeholder_only".to_string(),
+                }
+            });
+
         Ok(Self::from_components(
             &policy,
             &readiness,
@@ -190,6 +232,7 @@ impl RuntimeIntegrationSummary {
             &cef_download,
             &cef_permission,
             &cef_protocol,
+            &cef_tor_proxy,
         ))
     }
 
@@ -206,6 +249,7 @@ impl RuntimeIntegrationSummary {
         cef_download: &crate::CefDownloadGateSummary,
         cef_permission: &crate::CefPermissionGateSummary,
         cef_protocol: &crate::CefProtocolGateSummary,
+        cef_tor_proxy: &crate::CefTorProxySummary,
     ) -> Self {
         Self {
             project_name: APP_NAME.to_string(),
@@ -252,6 +296,11 @@ impl RuntimeIntegrationSummary {
             cef_protocol_gate_available: true,
             cef_protocol_sample_decision: cef_protocol.sample_mailto_decision.clone(),
             cef_protocol_sample_reason: cef_protocol.sample_mailto_reason.clone(),
+            cef_proxy_settings_available: true,
+            cef_proxy_mode: cef_tor_proxy.proxy_mode.clone(),
+            cef_proxy_reason_code: cef_tor_proxy.reason_code.clone(),
+            cef_proxy_socks_endpoint: cef_tor_proxy.socks_endpoint.clone(),
+            cef_proxy_clearnet_fallback_allowed: cef_tor_proxy.clearnet_fallback_allowed,
             cef_sdk_layout_valid: false,
             cef_start_page_source: cef_start_page.source.as_str().to_string(),
             cef_start_page_load_mode: cef_start_page.load_mode.as_str().to_string(),
@@ -398,6 +447,22 @@ impl RuntimeIntegrationSummary {
             self.cef_protocol_sample_decision, self.cef_protocol_sample_reason
         ));
         output.push_str(&format!(
+            "  cef_proxy_settings_available: {}\n",
+            self.cef_proxy_settings_available
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_mode: {} ({})\n",
+            self.cef_proxy_mode, self.cef_proxy_reason_code
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_socks_endpoint: {}\n",
+            self.cef_proxy_socks_endpoint
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_clearnet_fallback_allowed: {}\n",
+            self.cef_proxy_clearnet_fallback_allowed
+        ));
+        output.push_str(&format!(
             "  cef_sdk_layout_valid: {}\n",
             self.cef_sdk_layout_valid
         ));
@@ -483,6 +548,9 @@ mod tests {
         assert_eq!(summary.cef_start_page_configured, "about:blank");
         assert!(!summary.backend_required);
         assert!(!summary.database_required);
+        assert_eq!(summary.cef_proxy_mode, "tor_socks_planned");
+        assert!(!summary.cef_proxy_clearnet_fallback_allowed);
+        assert_eq!(summary.cef_proxy_reason_code, "proxy_not_configured");
     }
 
     #[test]
@@ -580,9 +648,15 @@ mod tests {
         )
         .build_summary();
         let cef_protocol = CefProtocolGateAdapter::from_action_gate(
-            adapter,
+            adapter.clone(),
             readiness.readiness_state.clone(),
             false,
+        )
+        .build_summary();
+        let cef_tor_proxy = CefTorProxyAdapter::from_components(
+            readiness.readiness_state.clone(),
+            readiness.can_browse,
+            &tor_runtime,
         )
         .build_summary();
         let summary = RuntimeIntegrationSummary::from_components(
@@ -598,6 +672,7 @@ mod tests {
             &cef_download,
             &cef_permission,
             &cef_protocol,
+            &cef_tor_proxy,
         );
 
         let _ = fs::remove_file(path);
@@ -622,6 +697,8 @@ mod tests {
             summary.cef_protocol_sample_reason,
             "external_protocol_blocked"
         );
+        assert_eq!(summary.cef_proxy_mode, "tor_socks_ready");
+        assert!(!summary.cef_proxy_clearnet_fallback_allowed);
     }
 
     #[test]
