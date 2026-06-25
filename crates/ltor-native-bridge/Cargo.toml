@@ -27,6 +27,10 @@ path = "src/bin/generate_navigation_summary.rs"
 name = "ltor-download-summary"
 path = "src/bin/generate_download_summary.rs"
 
+[[bin]]
+name = "ltor-enforcement-state"
+path = "src/bin/generate_enforcement_state.rs"
+
 [dependencies]
 ltor-core = { path = "../ltor-core" }
 ltor-download-policy = { path = "../ltor-download-policy" }

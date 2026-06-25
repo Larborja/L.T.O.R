@@ -32,6 +32,7 @@ Implemented now:
 - Pinned Rust toolchain (`rust-toolchain.toml`) and workspace `rustfmt.toml` for reproducible formatting.
 - Rust policy enforcement harness (`ltor-policy-tests`) validating privacy defaults across policy crates.
 - Storage wipe verification harness for session wipe planning and scoped temporary test cleanup.
+- Native enforcement state machine coordinating policy/Tor/wipe gating before CEF hooks are active.
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
 
 Still placeholder:
@@ -289,10 +290,12 @@ Runtime policy overrides and CEF/Chromium enforcement remain placeholder work. F
 
 ## Native Policy Bridge Placeholder
 
-`crates/ltor-native-bridge` exposes a stable policy summary for the C++ desktop shell:
+`crates/ltor-native-bridge` exposes stable JSON summaries for the C++ desktop shell:
 
-- `NativePolicySummary` with app name, security level, Tor settings, wipe behavior, tracker blocking, site isolation, fingerprint level, SOCKS host/port, and privacy disclaimer
-- `ltor-policy-summary` binary writes `apps/desktop/native/generated/policy_summary.json`
+- `NativePolicySummary` / `ltor-policy-summary` → `policy_summary.json`
+- `NativeTorStatusSummary` / `ltor-tor-status` → `tor_status.json`
+- `NativeEnforcementStateSummary` / `ltor-enforcement-state` → `enforcement_state.json`
+- `NativeEnforcementStateMachine` coordinates startup, policy load, Tor readiness, session wipe, and action eligibility (placeholder; CEF not active)
 - C++ `policy_bridge.cpp` loads that JSON at startup and prints the summary before placeholder CEF initialization
 
 Direct Rust/C++ FFI and CEF runtime enforcement remain placeholder work.
@@ -443,6 +446,7 @@ cargo test -p ltor-policy-tests # policy enforcement + storage wipe verification
 # Optional Tor SOCKS reachability (requires local Tor; not run in CI):
 # LTOR_RUN_TOR_CONNECTIVITY_TESTS=1 ./scripts/check-tor-connectivity.sh
 cargo run -p ltor-native-bridge --bin ltor-policy-summary
+cargo run -p ltor-native-bridge --bin ltor-enforcement-state
 cmake -S . -B build
 cmake --build build
 ./build/apps/desktop/native/ltor-desktop

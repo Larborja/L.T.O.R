@@ -1,0 +1,17 @@
+{
+  "enforcement_state": "waiting_for_tor",
+  "policy_loaded": true,
+  "tor_required": true,
+  "tor_status": "stopped",
+  "can_browse": false,
+  "can_navigate": false,
+  "can_download": false,
+  "new_identity_allowed": true,
+  "shutdown_allowed": true,
+  "policy_reload_allowed": false,
+  "new_identity_state": "idle",
+  "failure_message": "",
+  "user_safe_message": "Tor is stopped. Browsing remains locked until Tor is ready.",
+  "placeholder_only": true,
+  "bridge_mode": "json_file_placeholder"
+}

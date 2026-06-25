@@ -6,6 +6,7 @@
 #include "ltor_desktop/new_identity_bridge.hpp"
 #include "ltor_desktop/navigation_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
+#include "ltor_desktop/enforcement_state_bridge.hpp"
 
 namespace ltor_desktop {
 
@@ -30,6 +31,7 @@ struct AppConfig {
   PolicySummary policy_summary;
   TorStatusSummary tor_status_summary;
   NewIdentitySummary new_identity_summary;
+  EnforcementStateSummary enforcement_state_summary;
 };
 
 AppConfig load_default_app_config();

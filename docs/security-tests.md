@@ -515,6 +515,39 @@ Planned checks:
 - No CEF required: confirm native placeholder runs without `LTOR_CEF_ROOT`.
 - Future FFI: confirm a copied JSON string can replace the file-based bridge without changing `PolicySummary` fields.
 
+## Native Enforcement State Machine
+
+Goal: coordinate browser readiness, Tor readiness, policy loading, wipe state, and navigation/download eligibility before CEF hooks are wired in.
+
+Implemented now in `ltor-native-bridge`:
+
+- `NativeEnforcementStateMachine` with states: `Starting`, `LoadingPolicy`, `WaitingForTor`, `Ready`, `WipingSession`, `ShuttingDown`, `Failed`.
+- Action decisions for navigation, downloads, New Identity, shutdown, and policy reload placeholder.
+- Decision kinds: `Allow`, `Block`, `Defer`, `RequireUserConfirmation` with internal reason enums and user-safe messages.
+- Integration with policy loader, Tor status, navigation policy, download policy, and New Identity state.
+- `ltor-enforcement-state` output at `apps/desktop/native/generated/enforcement_state.json`.
+- C++ `enforcement_state_bridge.cpp` JSON loader and startup printing in `ltor-desktop`.
+- Unit tests for non-browsable startup, Tor gating, wipe blocking, failed policy, duplicate New Identity, shutdown suppression, and safe messaging.
+
+Verified expectations:
+
+| Area | Expectation |
+|------|-------------|
+| Startup | begins non-browsable (`Starting` / `LoadingPolicy`) |
+| Policy without Tor | navigation/downloads deferred until Tor ready |
+| Ready + Tor | eligible actions evaluated via policy crates |
+| Wipe | navigation/downloads blocked during `WipingSession` |
+| Failed policy | browsing and downloads blocked |
+| New Identity | cannot start while wipe already in progress |
+| Shutdown | suppresses new navigation/downloads; shutdown itself allowed |
+| Messaging | no guaranteed-anonymity or untraceable claims |
+
+Still placeholder:
+
+- live CEF handler enforcement tied to state machine transitions
+- runtime policy reload
+- direct Rust/C++ FFI for enforcement state streaming
+
 ## Native Tor Status Bridge
 
 Goal: verify the native desktop shell and UI can represent Tor runtime state consistently before real Tor process supervision and CEF proxy enforcement exist.

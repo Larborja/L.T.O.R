@@ -1,4 +1,5 @@
 mod download;
+mod enforcement_state;
 mod navigation;
 mod new_identity;
 mod tor_status;
@@ -16,6 +17,12 @@ use serde::{Deserialize, Serialize};
 pub use download::{
     NativeDownloadBridge, NativeDownloadDecisionSummary, NativeDownloadFfiPlaceholder,
     DEFAULT_DOWNLOAD_POLICY_RELATIVE_PATH,
+};
+pub use enforcement_state::{
+    EnforcementActionDecision, EnforcementActionKind, EnforcementDecisionKind,
+    EnforcementInternalReason, EnforcementState, EnforcementTransitionError,
+    NativeEnforcementStateBridge, NativeEnforcementStateMachine, NativeEnforcementStateSummary,
+    DEFAULT_ENFORCEMENT_STATE_RELATIVE_PATH,
 };
 pub use navigation::{
     NativeNavigationBridge, NativeNavigationDecisionSummary, NativeNavigationFfiPlaceholder,
@@ -223,6 +230,7 @@ pub enum NativeBridgeError {
     Session { reason: String },
     Navigation { reason: String },
     Download { reason: String },
+    Enforcement { reason: String },
 }
 
 impl NativeBridgeError {
@@ -274,6 +282,12 @@ impl NativeBridgeError {
             reason: reason.into(),
         }
     }
+
+    fn enforcement(reason: impl Into<String>) -> Self {
+        Self::Enforcement {
+            reason: reason.into(),
+        }
+    }
 }
 
 impl Display for NativeBridgeError {
@@ -301,6 +315,9 @@ impl Display for NativeBridgeError {
             Self::Session { reason } => write!(formatter, "session bridge error: {reason}"),
             Self::Navigation { reason } => write!(formatter, "navigation bridge error: {reason}"),
             Self::Download { reason } => write!(formatter, "download bridge error: {reason}"),
+            Self::Enforcement { reason } => {
+                write!(formatter, "enforcement state machine error: {reason}")
+            }
         }
     }
 }
