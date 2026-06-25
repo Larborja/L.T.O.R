@@ -14,6 +14,25 @@ Planned checks:
 - Configure with a fake `LTOR_CEF_ROOT` and confirm CMake warns but still builds the placeholder.
 - Configure with a real CEF SDK path and confirm future CEF wiring is selected only when implemented.
 
+## CEF Policy Enforcement Plan Smoke Tests
+
+Goal: verify the native CEF enforcement scaffolding stays honest and documents planned hooks without claiming active protection.
+
+Planned and current checks:
+
+- Build without `LTOR_CEF_ROOT` and confirm `ltor-desktop` prints `CEF policy enforcement: placeholder only (not active)`.
+- Confirm output reports `Enforcement active: false`.
+- Confirm output lists planned hook counts per policy area (tor/network, storage, fingerprint, tracker blocking, site isolation, navigation, downloads).
+- Confirm sample hooks reference CEF integration points and Rust policy sources.
+- Confirm privacy disclaimer does not claim guaranteed anonymity.
+- Configure with `LTOR_CEF_ROOT` and confirm hooks report `sdk_present_not_wired` while enforcement remains inactive.
+- Cross-check hook inventory against `docs/cef-enforcement-plan.md`.
+
+Still placeholder:
+
+- Real handler registration and runtime enforcement verification.
+- Leak tests that depend on live CEF proxy, storage, or request interception.
+
 ## Tor Process Manager Unit Tests
 
 Goal: verify the Tor runtime model does not claim startup success before real Tor supervision exists.

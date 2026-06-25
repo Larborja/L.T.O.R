@@ -53,6 +53,33 @@ CEF integration is currently a placeholder. The native build accepts `-DLTOR_CEF
 
 If `LTOR_CEF_ROOT` is unset or invalid, the native target still builds a placeholder executable. Future work must configure Chromium so browsing traffic uses the Tor SOCKS proxy, direct clear-net fallback is disabled, WebRTC is disabled, and persistent profile paths are either ephemeral or wiped.
 
+## CEF Policy Enforcement Scaffolding
+
+`docs/cef-enforcement-plan.md` is the authoritative mapping from Rust policy modules to future CEF/Chromium hooks. Native scaffolding lives in:
+
+- `apps/desktop/native/include/ltor_desktop/cef_policy_enforcement.hpp`
+- `apps/desktop/native/src/cef_policy_enforcement.cpp`
+
+Key types:
+
+- `CefPolicyArea` — tor/network, storage, fingerprint, tracker blocking, site isolation, navigation, downloads
+- `CefEnforcementStatus` — `planned`, `not_implemented`, or `sdk_present_not_wired`
+- `PlannedCefHook` / `CefEnforcementPoint` — one future hook with CEF integration point and Rust policy source
+- `CefPolicyEnforcementPlan` — compile-safe plan built at startup from `AppConfig`
+
+The plan never sets `enforcement_active` to true in placeholder builds. `BrowserShell` prints a summary before placeholder CEF initialization. When `LTOR_CEF_ROOT` is configured, hooks report `sdk_present_not_wired` instead of `not_implemented`, but no handlers are registered yet.
+
+Planned handler wiring order:
+
+1. Load and validate Rust policy bundle.
+2. Start or connect to Tor; wait for `Ready`.
+3. Build `CefPolicyEnforcementPlan`.
+4. Apply `CefSettings`, command-line switches, and request context defaults.
+5. Register `CefRequestHandler`, `CefDownloadHandler`, and permission handlers.
+6. Create ephemeral profile and browser contexts.
+7. Unlock navigation when Tor is Ready and handlers are registered.
+8. On New Identity / close, run storage and download wipe hooks.
+
 ## Native Browser Shell
 
 The native shell is split into:
@@ -69,6 +96,8 @@ main
   -> load default app config
   -> run DesktopApplication
   -> BrowserShell prints policy summary
+  -> BrowserShell prints Tor status summary
+  -> BrowserShell prints CEF policy enforcement plan summary (planned hooks only)
   -> BrowserShell validates safe placeholder defaults
   -> BrowserShell initializes placeholder CEF lifecycle
   -> BrowserShell creates placeholder browser window
@@ -628,4 +657,4 @@ Configure with:
 cmake -S . -B build -DLTOR_CEF_ROOT=/path/to/cef_binary
 ```
 
-Future CMake work should include CEF's CMake files, build or link `libcef_dll_wrapper`, link `libcef`, and copy platform runtime files into the executable output directory. Until that work exists, L.T.O.R builds the placeholder shell.
+Future CMake work should include CEF's CMake files, build or link `libcef_dll_wrapper`, link `libcef`, and copy platform runtime files into the executable output directory. Until that work exists, L.T.O.R builds the placeholder shell. See `docs/cef-enforcement-plan.md` for the hook-by-hook enforcement roadmap.

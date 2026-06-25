@@ -1,0 +1,155 @@
+# CEF Policy Enforcement Plan
+
+L.T.O.R policy modules currently produce typed models, JSON bridge summaries, and native placeholder handlers. **No CEF/Chromium runtime enforcement is active in this repository branch.** This document maps each policy area to future CEF integration points so implementation work can proceed without guessing where hooks belong.
+
+## Status Legend
+
+| Status | Meaning |
+|--------|---------|
+| `planned` | Hook is documented and scaffolded; Rust policy source identified |
+| `not_implemented` | No CEF SDK path configured; hook is not wired |
+| `sdk_present_not_wired` | `LTOR_CEF_ROOT` is set but handlers are not implemented |
+| `active` | **Not used in v0.1 placeholders** — would mean real enforcement |
+
+Native scaffolding lives in:
+
+- `apps/desktop/native/include/ltor_desktop/cef_policy_enforcement.hpp`
+- `apps/desktop/native/src/cef_policy_enforcement.cpp`
+
+The desktop shell prints a summary at startup. The summary reports planned hooks only and explicitly states enforcement is **not active**.
+
+## Architecture Overview
+
+```text
+Rust policy crates
+  -> ltor-native-bridge JSON summaries (dev/placeholder)
+  -> future Rust/C++ FFI policy bundle
+  -> CefPolicyEnforcementPlan (C++ scaffolding)
+  -> CefInitialize / CefBrowserProcessHandler / handlers
+       -> CefRequestHandler (navigation, requests, downloads)
+       -> CefCookieManager / storage partitions
+       -> CefSettings + command-line switches
+       -> browser context + request context configuration
+```
+
+CEF binaries must **not** be vendored into this repository. Developers provide `LTOR_CEF_ROOT` locally when the SDK is available.
+
+## Tor / Network
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `tor_socks_proxy` | `CefSettings` + `CefRequestContext` proxy configuration | `ltor-network-policy` | All browsing traffic through Tor SOCKS |
+| `socks_host_port` | Request context proxy preferences | `ltor-tor`, native bridge | Default loopback `127.0.0.1:9050` |
+| `no_clearnet_fallback` | Network service guards + proxy-only routing | `ltor-network-policy` | Fail closed when Tor required |
+| `dns_leak_prevention` | Chromium DNS prefetch/disable flags | `ltor-network-policy` | Prevent direct DNS outside Tor |
+| `webrtc_ip_leak_prevention` | `--disable-webrtc`, feature policy | `ltor-fingerprint-policy`, `ltor-network-policy` | WebRTC disabled by default |
+| `background_service_blocking` | Request filters for background fetches | `ltor-tracker-policy` | Block non-policy background requests |
+
+**Startup order:** Tor must reach `Ready` before CEF navigation is unlocked. Proxy settings must be applied before the first `CefBrowserHost::CreateBrowser` call.
+
+## Storage
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `ephemeral_profile_directory` | `CefSettings.user_data_path` | `ltor-storage-policy` | Session profile under validated app root |
+| `session_only_cache` | Cache path + persistence flags | `ltor-storage-policy` | No persistent HTTP/media cache by default |
+| `cookie_clearing` | `CefCookieManager::DeleteCookies` | `ltor-storage-policy`, `ltor-session` | New Identity + close |
+| `local_storage_clearing` | Storage partition wipe | `ltor-storage-policy` | Session-only by default |
+| `indexeddb_clearing` | IndexedDB deletion | `ltor-storage-policy` | Session-only by default |
+| `service_worker_clearing` | SW unregister + cache storage | `ltor-storage-policy` | Session-only by default |
+| `permissions_clearing` | Content settings / permission store | `ltor-storage-policy` | Session-only by default |
+| `downloads_metadata_clearing` | Download metadata store wipe | `ltor-download-policy` | No persistent download history |
+
+**Wipe triggers:** New Identity, browser close, and validated `WipePlan` execution under `app_storage_root`.
+
+## Fingerprinting
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `webrtc_disabled` | Chromium feature disable | `ltor-fingerprint-policy` | Standard default |
+| `webgl_restricted` | GPU / WebGL policy | `ltor-fingerprint-policy` | Restrict or disable |
+| `canvas_permission_gate` | Permission handler + canvas policy | `ltor-fingerprint-policy` | Gate readback surfaces |
+| `audio_restrictions` | AudioContext policy | `ltor-fingerprint-policy` | Restrict audio fingerprinting |
+| `timezone_language_normalization` | `Accept-Language`, timezone overrides | `ltor-fingerprint-policy` | Cohort normalization |
+| `user_agent_normalization` | `CefSettings.user_agent` | `ltor-fingerprint-policy` | Stable cohort UA |
+| `font_exposure_restrictions` | Font enumeration limits | `ltor-fingerprint-policy` | Reduce font probing |
+| `window_size_letterboxing` | Views metrics bucketing | `ltor-fingerprint-policy` | Letterbox / bucket sizes |
+| `media_devices_blocking` | `navigator.mediaDevices` policy | `ltor-fingerprint-policy` | Block enumeration |
+
+Fingerprint policy reduces common fingerprinting risk but does not guarantee anonymity.
+
+## Tracker Blocking
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `request_interception` | `CefRequestHandler::OnBeforeResourceLoad` | `ltor-tracker-policy` | Subresource + navigation filtering |
+| `third_party_classification` | Origin / site classification | `ltor-tracker-policy` | First-party vs third-party |
+| `cookie_policy` | Third-party cookie blocking | `ltor-tracker-policy` | Block third-party cookies |
+| `filter_list_placeholder` | Built-in rules + future lists | `ltor-tracker-policy` | External lists disabled by default |
+| `redirect_tracker_placeholder` | Redirect chain inspection | `ltor-tracker-policy` | Block redirect trackers |
+| `social_widget_blocking` | Subresource blocking | `ltor-tracker-policy` | Social widget categories |
+
+Future work may add filter-list loading. Default policy uses built-in cohort rules only.
+
+## Site Isolation
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `storage_partition_strategy` | Chromium storage partitions | `ltor-isolation-policy` | Per-site session partitions |
+| `first_party_context_model` | `SiteInstance` / site key mapping | `ltor-isolation-policy` | First-party identity |
+| `per_site_cookie_jar` | Cookie store partitioning | `ltor-isolation-policy` | Isolate third-party cookies |
+| `new_identity_context_clearing` | Partition reset on New Identity | `ltor-isolation-policy`, `ltor-session` | Clear site contexts |
+| `tor_circuit_isolation_placeholder` | Future Tor circuit mapping | `ltor-isolation-policy`, `ltor-tor` | Disabled by default |
+
+## Navigation
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `before_browse_handler` | `CefRequestHandler::OnBeforeBrowse` | `ltor-navigation-policy` | Primary navigation gate |
+| `scheme_validation` | `OnBeforeBrowse` scheme checks | `ltor-navigation-policy` | Block `file://`, extensions, external |
+| `tor_readiness_lock` | Navigation gate + Tor status bridge | `ltor-navigation-policy`, `ltor-tor` | Block until Tor Ready |
+| `new_identity_wipe_lock` | Navigation gate during wipe | `ltor-navigation-policy`, `ltor-session` | Block during New Identity |
+| `external_scheme_blocking` | External protocol handlers | `ltor-navigation-policy` | `mailto`, `tel`, `magnet`, etc. |
+
+Navigation policy defers permitted HTTPS/onion loads until CEF enforcement exists. The shell must not claim pages are protected until handlers are wired.
+
+## Downloads
+
+| Hook | CEF / Chromium integration point | Rust policy source | Notes |
+|------|----------------------------------|--------------------|-------|
+| `cef_download_handler` | `CefDownloadHandler` | `ltor-download-policy` | Download lifecycle |
+| `metadata_persistence_rules` | Download metadata store | `ltor-download-policy` | No persistent metadata by default |
+| `same_session_resume_only` | Resume token lifetime | `ltor-download-policy` | `SameSessionOnly` default |
+| `dangerous_file_warning` | Confirmation UI placeholder | `ltor-download-policy` | Executables / risky types |
+| `partial_download_wipe` | Partial file + tracking cleanup | `ltor-download-policy`, `ltor-session` | New Identity + close |
+
+Completed files may remain at a user-chosen destination. The browser should not keep long-term download history by default.
+
+## Planned Handler Wiring Order
+
+1. Load and validate Rust policy bundle (Tor required, no persistence, security level).
+2. Start or connect to Tor; wait for `Ready`.
+3. Build `CefPolicyEnforcementPlan` from policy bundle.
+4. Apply `CefSettings`, command-line switches, and request context defaults.
+5. Register `CefRequestHandler`, `CefDownloadHandler`, permission handlers.
+6. Create ephemeral profile and browser contexts.
+7. Unlock navigation only when Tor Ready and handlers are registered.
+8. On New Identity / close, run storage + download wipe hooks before new session.
+
+## What Remains Placeholder
+
+- Real `CefInitialize` / `CefShutdown`
+- Linking `libcef` and `libcef_dll_wrapper`
+- Runtime handler registration
+- Storage partition creation and deletion
+- Request interception with live tracker rules
+- Download manager file writes
+- Malware/phishing scan integration
+- Tor control port circuit rotation inside CEF session
+
+## Related Documents
+
+- `docs/architecture.md` — system architecture and policy crate overview
+- `docs/security-tests.md` — planned enforcement verification tests
+- `apps/desktop/cef/README.md` — CEF SDK setup and scaffolding notes
+- `apps/desktop/native/README.md` — native host and enforcement summary output
