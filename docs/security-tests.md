@@ -219,6 +219,43 @@ Planned checks:
 - Protection levels: confirm Aggressive and Strict never relax blocking below Standard for modeled categories.
 - Documentation: confirm the policy and docs state clearly that blocking reduces tracking but does not guarantee anonymity.
 
+## Site Isolation
+
+Goal: verify site isolation and session identity separation after CEF storage partition integration exists.
+
+Implemented now in `ltor-isolation-policy`:
+
+- Policy model for `Standard`, `Strict`, and `Maximum` isolation levels.
+- First-party site isolation, third-party storage isolation, per-site cookie jar, localStorage, IndexedDB, cache, and permissions partition placeholders.
+- Session-only permissions and storage partitions by default.
+- New Identity reset scope modeling.
+- Future Tor circuit isolation placeholder represented but disabled by default.
+- `context_for_url_placeholder()`, `planned_storage_partitions()`, and `planned_network_isolation()` summaries for future CEF wiring.
+- Unit tests for default-enabled isolation, session-only defaults, New Identity clearing, level ordering, and the no-guaranteed-anonymity disclaimer.
+
+Still placeholder:
+
+- Real CEF/Chromium storage partitions and profile scoping.
+- Real per-site cookie jar enforcement.
+- Real Tor circuit isolation.
+- Public suffix list based site-key extraction.
+- Automated browser tests against live partitioned storage.
+
+Planned checks:
+
+- First-party isolation: confirm each first-party origin receives an isolated site context under default policy.
+- Third-party storage: confirm third-party storage is isolated at Standard and blocked at Strict/Maximum where policy requires it.
+- Cookies: confirm cross-site cookies are blocked by default and per-site cookie jars do not leak across sites.
+- localStorage: confirm per-site localStorage partitions are session-only by default and are cleared on New Identity.
+- IndexedDB: confirm per-site IndexedDB partitions are session-only by default and are cleared on New Identity.
+- Cache: confirm per-site HTTP cache partitions are session-only by default and are cleared on New Identity.
+- Permissions: confirm site permissions are session-only by default and reset on New Identity.
+- New Identity: confirm New Identity clears all modeled site contexts, partitions, and temporary tab identities.
+- Cross-site tracking prevention: confirm cross-site state cannot be reused across unrelated first-party sites within a session.
+- Tor circuit isolation: confirm the placeholder remains disabled by default and is not treated as implemented protection.
+- Protection levels: confirm Strict and Maximum never relax isolation below Standard for modeled scopes.
+- Documentation: confirm the policy and docs state clearly that isolation reduces cross-site tracking but does not guarantee anonymity.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.
