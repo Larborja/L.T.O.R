@@ -10,7 +10,7 @@ This file defines how L.T.O.R may describe itself. The project must avoid mislea
 - L.T.O.R is designed to use ephemeral sessions by default.
 - L.T.O.R is designed to disable WebRTC by default.
 - L.T.O.R is intended to reduce common browser fingerprinting surfaces.
-- L.T.O.R includes planned tests for DNS leaks, WebRTC leaks, proxy bypass, storage persistence, and fingerprinting.
+- L.T.O.R includes planned tests for DNS leaks, WebRTC leaks, proxy bypass, storage persistence, fingerprinting, tracker blocking, site isolation, and security levels.
 
 ## Forbidden Claims
 
@@ -36,6 +36,10 @@ Use this text when a longer warning is needed:
 Use this text near policy controls:
 
 > These controls describe intended browser policy. They must be verified with leak and persistence tests before being treated as effective.
+
+Use this text near security-level controls:
+
+> Security levels reduce common privacy and tracking risks, but they do not guarantee anonymity against all adversaries. Safer and Safest modes may break more sites.
 
 ## Clear Warning
 

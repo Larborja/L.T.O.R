@@ -256,6 +256,40 @@ Planned checks:
 - Protection levels: confirm Strict and Maximum never relax isolation below Standard for modeled scopes.
 - Documentation: confirm the policy and docs state clearly that isolation reduces cross-site tracking but does not guarantee anonymity.
 
+## Security Levels
+
+Goal: verify unified security-level coordination after CEF policy enforcement exists.
+
+Implemented now in `ltor-security-policy`:
+
+- Policy model for `Standard`, `Safer`, and `Safest` security levels.
+- Coordinated profiles for fingerprint, tracker-blocking, and site-isolation sub-policies.
+- `SecurityFeature` and `SecurityControl` modeling for Tor routing, storage, fingerprint surfaces, tracker blocking, site isolation, media devices, JavaScript restrictions, downloads metadata, extensions, and telemetry.
+- `planned_policy_bundle()` summaries referencing existing policy crates.
+- Unit tests for default Standard level, Tor/no-persistence basics, level ordering, disabled extensions/telemetry/resumable downloads, and the no-guaranteed-anonymity disclaimer.
+
+Still placeholder:
+
+- Real CEF/Chromium runtime security-level switching.
+- JavaScript restriction enforcement.
+- UI runtime switching beyond placeholder controls.
+- Automated browser tests verifying coordinated enforcement.
+
+Planned checks:
+
+- Standard: confirm Tor required, no clear-net fallback, ephemeral storage, wipe-on-close, WebRTC disabled, tracker blocking enabled, third-party cookie blocking, site isolation enabled, extensions disabled, and telemetry disabled.
+- Safer: confirm stricter WebGL, canvas, audio, tracker-blocking, and site-isolation settings than Standard.
+- Safest: confirm the strictest coordinated profile and that it may break more sites.
+- Fingerprint coordination: confirm each security level maps to the intended fingerprint sub-policy level.
+- Tracker coordination: confirm each security level maps to the intended tracker sub-policy level.
+- Isolation coordination: confirm each security level maps to the intended isolation sub-policy level.
+- Media devices: confirm default policy blocks or permission-gates media devices according to the active level.
+- Downloads metadata: confirm downloads metadata persistence remains disabled across all levels by default.
+- Resumable downloads: confirm cross-session resumable downloads remain disabled by default.
+- New Identity: confirm all levels keep New Identity wipe behavior enabled in the coordinated bundle.
+- UI placeholder: confirm the shell shows Standard as active and Safer/Safest as disabled placeholder options until runtime switching exists.
+- Documentation: confirm the policy and docs state clearly that security levels reduce risk but do not guarantee anonymity.
+
 ## Local Cache And History Cleanup
 
 Goal: verify local history and cache are not saved by default.

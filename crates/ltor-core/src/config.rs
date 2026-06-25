@@ -39,6 +39,9 @@ pub const DEFAULT_SITE_PERMISSIONS_PERSIST: bool = false;
 pub const DEFAULT_STORAGE_PARTITIONS_PERSIST: bool = false;
 pub const DEFAULT_TOR_CIRCUIT_ISOLATION_ENABLED: bool = false;
 pub const DEFAULT_NEW_IDENTITY_CLEARS_SITE_CONTEXTS: bool = true;
+pub const DEFAULT_SECURITY_LEVEL: &str = "standard";
+pub const DEFAULT_JAVASCRIPT_RESTRICTION_LEVEL: &str = "standard";
+pub const DEFAULT_MEDIA_DEVICES_DEFAULT: &str = "blocked";
 pub const DEFAULT_TELEMETRY_ENABLED: bool = false;
 pub const DEFAULT_EXTENSIONS_ENABLED: bool = false;
 pub const DEFAULT_WIPE_ON_CLOSE: bool = true;
@@ -80,6 +83,9 @@ pub struct AppConfig {
     pub storage_partitions_persist: bool,
     pub tor_circuit_isolation_enabled: bool,
     pub new_identity_clears_site_contexts: bool,
+    pub security_level: String,
+    pub javascript_restriction_level: String,
+    pub media_devices_default: String,
     pub telemetry_enabled: bool,
     pub extensions_enabled: bool,
     pub wipe_on_close: bool,
@@ -123,6 +129,9 @@ impl AppConfig {
             storage_partitions_persist: DEFAULT_STORAGE_PARTITIONS_PERSIST,
             tor_circuit_isolation_enabled: DEFAULT_TOR_CIRCUIT_ISOLATION_ENABLED,
             new_identity_clears_site_contexts: DEFAULT_NEW_IDENTITY_CLEARS_SITE_CONTEXTS,
+            security_level: DEFAULT_SECURITY_LEVEL.to_string(),
+            javascript_restriction_level: DEFAULT_JAVASCRIPT_RESTRICTION_LEVEL.to_string(),
+            media_devices_default: DEFAULT_MEDIA_DEVICES_DEFAULT.to_string(),
             telemetry_enabled: DEFAULT_TELEMETRY_ENABLED,
             extensions_enabled: DEFAULT_EXTENSIONS_ENABLED,
             wipe_on_close: DEFAULT_WIPE_ON_CLOSE,

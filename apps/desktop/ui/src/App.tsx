@@ -11,14 +11,27 @@ type TabItem = {
   active: boolean;
 };
 
+type SecurityLevelOption = {
+  id: "standard" | "safer" | "safest";
+  label: string;
+  active: boolean;
+  disabled: boolean;
+};
+
 const statusItems: StatusItem[] = [
   { label: "Tor", value: "Waiting for bootstrap", tone: "waiting" },
-  { label: "Security Level", value: "Standard placeholder", tone: "ready" },
+  { label: "Security Level", value: "Standard", tone: "ready" },
 ];
 
 const tabs: TabItem[] = [
   { title: "New private tab", active: true },
   { title: "Placeholder tab", active: false },
+];
+
+const securityLevelOptions: SecurityLevelOption[] = [
+  { id: "standard", label: "Standard", active: true, disabled: false },
+  { id: "safer", label: "Safer", active: false, disabled: true },
+  { id: "safest", label: "Safest", active: false, disabled: true },
 ];
 
 export function App() {
@@ -87,6 +100,44 @@ export function App() {
           >
             New Identity
           </button>
+        </div>
+      </section>
+
+      <section
+        className="security-level-panel"
+        aria-label="Security level placeholder controls"
+      >
+        <div className="security-level-copy">
+          <h2>Security Level</h2>
+          <p>
+            The default policy uses Standard. Safer and Safest are shown as
+            placeholder controls only. Runtime switching is not implemented yet.
+          </p>
+        </div>
+        <div
+          className="security-level-options"
+          role="group"
+          aria-label="Security level options"
+        >
+          {securityLevelOptions.map((option) => (
+            <button
+              key={option.id}
+              className={
+                option.active
+                  ? "security-level-button security-level-button-active"
+                  : "security-level-button"
+              }
+              disabled={option.disabled}
+              title={
+                option.disabled
+                  ? "Placeholder only: runtime security-level switching is not implemented yet"
+                  : "Current default security level"
+              }
+              type="button"
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </section>
 

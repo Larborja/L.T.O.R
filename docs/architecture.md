@@ -39,6 +39,7 @@ ltor-storage-policy -> ephemeral profile and wipe model
 ltor-fingerprint-policy -> planned fingerprint controls
 ltor-tracker-policy -> planned tracker and content blocking controls
 ltor-isolation-policy -> planned site and session isolation controls
+ltor-security-policy -> unified security level coordination
 ltor-session -> browser session lifecycle and New Identity model
 ```
 
@@ -86,6 +87,7 @@ Rust modules hold policy and lifecycle logic that should remain testable outside
 - `ltor-fingerprint-policy`: planned controls for WebRTC, WebGL, canvas, audio, fonts, timezone, language, user agent, screen/window size, hardware concurrency, device memory, media devices, permissions API, battery status, and navigator properties.
 - `ltor-tracker-policy`: planned controls for third-party trackers, cookies, ads, analytics, fingerprinting scripts, social widgets, cryptominers, tracking pixels, redirect trackers, and future malware, bounce-tracking, and CNAME-cloaking placeholders.
 - `ltor-isolation-policy`: planned controls for first-party site isolation, third-party storage isolation, per-site storage partitions, session-only permissions, New Identity reset behavior, and future Tor circuit isolation placeholders.
+- `ltor-security-policy`: unified `Standard`, `Safer`, and `Safest` security levels that coordinate Tor, storage, fingerprint, tracker-blocking, and site-isolation policy layers.
 - `ltor-session`: session lifecycle, New Identity action placeholder, and wipe-on-close behavior placeholder.
 
 ## Role of Tor Daemon
@@ -335,6 +337,50 @@ Future CEF integration points:
 - map `IsolationIntegrationSurface::HttpCachePartition` to per-site cache partitions
 - map `IsolationIntegrationSurface::NetworkContext` to network isolation and cross-site tracking prevention
 - map `IsolationIntegrationSurface::TorCircuitMapping` to future per-context Tor circuit isolation
+
+## Security Level Lifecycle
+
+```text
+Load policy: security_level = standard
+  -> derive unified profile from ltor-security-policy
+  -> coordinate fingerprint, tracker-blocking, and site-isolation sub-policy levels
+  -> enforce Tor required and no clear-net fallback
+  -> enforce ephemeral storage, wipe-on-close, and New Identity wipe
+  -> disable WebRTC, extensions, telemetry, and cross-session resumable downloads
+  -> apply Standard browser API restrictions for WebGL, canvas, audio, and media devices
+  -> apply Safer or Safest restrictions when selected in future runtime switching
+  -> run coordinated policy tests after CEF integration exists
+```
+
+Security levels are policy-only today. The Rust model can produce `default_standard()`, `profile_for_level(level)`, `controls_for_level(level)`, `planned_policy_bundle()`, and `surfaces_requiring_cef_integration()`, but CEF/Chromium does not enforce the coordinated bundle yet.
+
+Current security policy model includes:
+
+- `SecurityLevel`: `Standard`, `Safer`, and `Safest`.
+- `SecurityFeature` and `SecurityControl` for Tor routing, storage, fingerprint surfaces, tracker blocking, site isolation, media devices, JavaScript restrictions, downloads metadata, extensions, and telemetry.
+- `SecurityPolicyProfile` mapping each security level to fingerprint, tracker, and isolation sub-policy levels.
+- `PlannedPolicyBundle` referencing the existing policy crates without overcoupling runtime enforcement.
+- Validation that rejects clear-net fallback, extensions, telemetry, and cross-session resumable downloads in the default policy.
+- An explicit disclaimer that security levels reduce risk but do not guarantee anonymity.
+
+Security level coordination:
+
+- `Standard` -> fingerprint `Standard`, tracker `Standard`, isolation `Standard`
+- `Safer` -> fingerprint `Safer`, tracker `Aggressive`, isolation `Strict`
+- `Safest` -> fingerprint `Safest`, tracker `Strict`, isolation `Maximum`
+
+Future CEF integration points:
+
+- map `SecurityIntegrationSurface::TorProxyRouting` to Tor-only network enforcement
+- map `SecurityIntegrationSurface::EphemeralProfile` to ephemeral profile and wipe behavior
+- map `SecurityIntegrationSurface::FingerprintControls` to fingerprint policy enforcement
+- map `SecurityIntegrationSurface::RequestBlocking` to tracker-blocking enforcement
+- map `SecurityIntegrationSurface::StoragePartitions` to site-isolation enforcement
+- map `SecurityIntegrationSurface::PermissionStore` to session-only permission behavior
+- map `SecurityIntegrationSurface::MediaDeviceAccess` to media-device blocking or permission gating
+- map `SecurityIntegrationSurface::JavaScriptPolicy` to future JavaScript restriction modes
+- map `SecurityIntegrationSurface::ExtensionHost` to extension disablement
+- map `SecurityIntegrationSurface::TelemetryPipeline` to telemetry disablement
 
 ## CEF SDK Layout
 

@@ -89,6 +89,31 @@
     "cross_site_tracking_prevention": "enabled",
     "tor_circuit_isolation": "planned"
   },
+  "security_level": "standard",
+  "javascript_restriction_level": "standard",
+  "media_devices_default": "blocked",
+  "downloads_resume_across_sessions": false,
+  "security": {
+    "levels": {
+      "standard": {
+        "fingerprint": "standard",
+        "tracker_blocking": "standard",
+        "site_isolation": "standard"
+      },
+      "safer": {
+        "fingerprint": "safer",
+        "tracker_blocking": "aggressive",
+        "site_isolation": "strict"
+      },
+      "safest": {
+        "fingerprint": "safest",
+        "tracker_blocking": "strict",
+        "site_isolation": "maximum"
+      }
+    },
+    "javascript_restrictions": "planned",
+    "runtime_switching": "planned"
+  },
   "telemetry_enabled": false,
   "extensions_enabled": false,
   "wipe_on_close": true
