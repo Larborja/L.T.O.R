@@ -9,7 +9,7 @@ Current status:
 - `LTOR_CEF_ROOT` can point CMake at a developer-provided CEF SDK (local only)
 - `LTOR_ENABLE_LOCAL_CEF=ON` builds the **local-only** `ltor-cef-runtime` demo scaffold (not used in CI)
 - CI does not require CEF; placeholder builds work without it
-- no fully functional Chromium browser window yet (`browser_window_launch: placeholder_only`)
+- no fully functional Chromium browser yet — opt-in first window attempt is local-only
 - no proxy settings are applied
 - no browser storage policy is enforced at runtime
 - CEF policy enforcement plan scaffolding exists in the native host but **runtime enforcement is not complete**
@@ -20,7 +20,7 @@ Current status:
 
 - `./scripts/check-cef-local.sh` — SDK path layout (does not download; not part of CI)
 - `./scripts/check-cef-runtime-scaffold.sh` — CI-safe dry-run by default; `--build` requires local SDK
-- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--build`, `--run`)
+- `./scripts/run-local-cef-demo.sh` — local CEF runtime demo (`--check-only`, `--build`, `--run`, `--attempt-window`)
 
 ## Local-only CEF runtime demo
 
@@ -28,21 +28,26 @@ Source:
 
 ```text
 apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp
+apps/desktop/cef/include/ltor_cef/cef_sdk_validation.hpp
+apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp
 apps/desktop/cef/src/cef_browser_runtime.cpp
 apps/desktop/cef/src/cef_browser_runtime_local.cpp
+apps/desktop/cef/src/cef_browser_runtime_window.cpp
+apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp
+apps/desktop/cef/cmake/LtorCefSdk.cmake
 ```
 
 `ltor-cef-runtime` is the **first browser-window path** scaffold. It is an experimental local-only demo — not a fully functional browser.
 
 Lifecycle placeholders:
 
-- CEF init placeholder (no `CefInitialize` yet)
-- browser window create placeholder
+- CEF init placeholder (or opt-in `CefInitialize` when libcef is linked)
+- browser window create placeholder (or opt-in minimal popup)
 - Tor-gated loading placeholder
 - action gate check before start page load (`about:blank` by default)
 - CEF hook interface connection placeholder
-- start page load placeholder (no real navigation)
+- start page load placeholder (no real navigation unless opt-in window attempt)
 - shutdown cleanup placeholder
 
 At startup the demo prints a **CEF runtime config summary**:
@@ -54,8 +59,10 @@ At startup the demo prints a **CEF runtime config summary**:
 | `subprocess_path_placeholder` | Future helper binary under `{cef_root}/Release/` |
 | `app_name` / `app_version` | `L.T.O.R` / project version |
 | `start_page_url` | Default `about:blank` |
-| `action_gate_before_start_page` | Navigation gate decision before load |
-| `browser_window_launch` | Always `placeholder_only` today |
+| `sdk_layout_valid` | `include/`, `Resources/`, `Release/` present |
+| `first_window_attempt_available` | SDK link prerequisites met or libcef linked |
+| `action_gate_before_start_page` | Always `true` |
+| `browser_window_launch` | `placeholder_only`, `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
 | `runtime_privacy_enforcement` | `not_complete` |
 
 Real CEF callbacks are **not wired**. Policy/action gates exist as placeholders only. Tor is not launched.
@@ -66,6 +73,7 @@ Build and run (local machine with SDK):
 ./scripts/run-local-cef-demo.sh --check-only
 ./scripts/run-local-cef-demo.sh --build
 ./scripts/run-local-cef-demo.sh --run
+./scripts/run-local-cef-demo.sh --attempt-window   # libcef link + opt-in window
 ```
 
 Manual CMake:
@@ -74,14 +82,24 @@ Manual CMake:
 cmake -S . -B build-local-cef \
   -DLTOR_ENABLE_LOCAL_CEF=ON \
   -DLTOR_CEF_ROOT=/path/to/cef_binary
+# Optional:
+#   -DLTOR_CEF_LINK_LIBCEF=ON
 cmake --build build-local-cef --target ltor-cef-runtime
+LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 ./build-local-cef/apps/desktop/cef/ltor-cef-runtime
 ```
 
 Compile-time guardrails:
 
 - `LTOR_ENABLE_LOCAL_CEF=OFF` (default) — `ltor-cef-runtime` target is not built
+- `LTOR_CEF_LINK_LIBCEF=OFF` (default) — `libcef` is not linked
 - CEF headers included only when local CEF build is explicitly enabled
-- `libcef` is not linked yet
+
+### Pending work (even with libcef linked)
+
+- dedicated subprocess binary and resource copy helpers per platform
+- wire `CefActionGateHookAdapter` into real CEF callbacks
+- Tor SOCKS proxy and storage policy enforcement
+- load React UI from `apps/desktop/ui/dist` instead of `about:blank` only
 
 CEF policy enforcement scaffolding (native host):
 
@@ -99,13 +117,5 @@ third_party_local/cef/cef_binary_VERSION_linux64/
   Release/
   cmake/
 ```
-
-Future work:
-
-- link `libcef` and `libcef_dll_wrapper`
-- copy runtime resources next to executables
-- real `CefInitialize` and browser view
-- wire `CefActionGateHookAdapter` into CEF callbacks
-- Tor SOCKS proxy and storage policy enforcement
 
 See `docs/cef-enforcement-plan.md` for the policy-to-hook mapping.

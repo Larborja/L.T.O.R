@@ -13,19 +13,24 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 DOC="docs/cef-local-build.md"
 BUILD_DIR="$ROOT/build/local-cef-demo"
 MODE="--check-only"
+ATTEMPT_WINDOW=0
+LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--build|--run|--help]
+Usage: $0 [--check-only|--build|--run|--attempt-window|--help]
 
 Modes:
-  --check-only  Validate scaffold + explain requirements (default, CI-safe)
-  --build       Configure and build ltor-cef-runtime (requires local CEF SDK)
-  --run         Build (if needed) and run the local CEF runtime demo scaffold
-  --help        Show this help
+  --check-only      Validate scaffold + explain requirements (default, CI-safe)
+  --build           Configure and build ltor-cef-runtime (requires local CEF SDK)
+  --run             Build (if needed) and run the local CEF runtime demo scaffold
+  --attempt-window  Build with libcef linking (if SDK complete) and opt-in window attempt
+  --help            Show this help
 
 Environment:
-  LTOR_CEF_ROOT   Path to unpacked CEF SDK (optional if under third_party_local/cef/)
+  LTOR_CEF_ROOT                 Path to unpacked CEF SDK
+  LTOR_CEF_LINK_LIBCEF          ON to link libcef during --build/--attempt-window
+  LTOR_CEF_ATTEMPT_FIRST_WINDOW Set to 1 during --run/--attempt-window to try a window
 
 No Tor, backend, or database required. This is not a fully functional browser.
 See docs/local-demo.md and $DOC
@@ -36,7 +41,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --build | --run)
+    --check-only | --build | --run | --attempt-window)
       MODE="$1"
       ;;
     --help | -h)
@@ -49,6 +54,11 @@ else
       exit 1
       ;;
   esac
+fi
+
+if [ "$MODE" = "--attempt-window" ]; then
+  ATTEMPT_WINDOW=1
+  LINK_LIBCEF=ON
 fi
 
 run_check_only() {
@@ -67,9 +77,14 @@ run_check_only() {
     echo "Local CEF SDK detected:"
     echo "  $CEF_ROOT"
     echo
+    if ltor_validate_cef_sdk_layout "$CEF_ROOT"; then
+      echo "Launch status hint: $(ltor_cef_launch_status_hint)"
+    fi
+    echo
     echo "Next steps (developer machine only):"
     echo "  ./scripts/run-local-cef-demo.sh --build"
     echo "  ./scripts/run-local-cef-demo.sh --run"
+    echo "  ./scripts/run-local-cef-demo.sh --attempt-window   # requires complete SDK + libcef link"
   else
     echo "Local CEF SDK: not detected"
     ltor_print_cef_sdk_missing "$DOC"
@@ -99,13 +114,18 @@ build_runtime() {
   echo
   echo "==> Configuring local CEF runtime demo"
   echo "LTOR_CEF_ROOT=$LTOR_CEF_ROOT"
+  echo "LTOR_CEF_LINK_LIBCEF=$LINK_LIBCEF"
   echo "Build directory: $BUILD_DIR"
+  echo
+
+  ltor_validate_cef_sdk_layout "$LTOR_CEF_ROOT" || true
   echo
 
   rm -rf "$BUILD_DIR"
   cmake -S "$ROOT" -B "$BUILD_DIR" \
     -DLTOR_ENABLE_LOCAL_CEF=ON \
-    -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT"
+    -DLTOR_CEF_ROOT="$LTOR_CEF_ROOT" \
+    -DLTOR_CEF_LINK_LIBCEF="$LINK_LIBCEF"
   cmake --build "$BUILD_DIR" --target ltor-cef-runtime
 
   BINARY="$(ltor_cef_runtime_binary_path "$BUILD_DIR")"
@@ -127,7 +147,12 @@ run_runtime() {
 
   echo
   echo "==> Running local CEF runtime demo scaffold"
-  echo "No real browser window is created. CefInitialize is not called."
+  if [ "$ATTEMPT_WINDOW" -eq 1 ]; then
+    echo "Opt-in first window attempt enabled (LTOR_CEF_ATTEMPT_FIRST_WINDOW=1)."
+    export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+  else
+    echo "No real browser window by default. Set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try."
+  fi
   echo "Tor is not launched. Runtime privacy enforcement is not complete."
   echo
 
@@ -147,19 +172,28 @@ run_runtime() {
       ;;
   esac
 
-  if ! grep -q "local-only CEF runtime demo" "$BUILD_DIR/run-local-cef-demo.log"; then
-    echo "error: demo output missing expected banner." >&2
-    exit 1
-  fi
+  for pattern in \
+    "local-only CEF runtime demo" \
+    "CEF runtime config summary" \
+    "runtime_privacy_enforcement: not_complete" \
+    "does not guarantee anonymity" \
+    "action_gate_before_start_page: true"
+  do
+    if ! grep -q "$pattern" "$BUILD_DIR/run-local-cef-demo.log"; then
+      echo "error: demo output missing expected line: $pattern" >&2
+      exit 1
+    fi
+  done
 
-  if ! grep -q "CEF runtime config summary" "$BUILD_DIR/run-local-cef-demo.log"; then
-    echo "error: demo output missing CEF runtime config summary." >&2
+  if ! grep -Eq "browser_window_launch: (placeholder_only|local_build_ready|local_launch_attempted|local_launch_unavailable)" \
+    "$BUILD_DIR/run-local-cef-demo.log"; then
+    echo "error: demo output missing browser_window_launch status." >&2
     exit 1
   fi
 
   echo
   echo "OK: local CEF runtime demo scaffold completed."
-  echo "Note: browser_window_launch remains placeholder_only; this is not a fully functional browser."
+  echo "Note: this is not a fully functional browser; runtime privacy enforcement is not complete."
 }
 
 case "$MODE" in
@@ -169,7 +203,10 @@ case "$MODE" in
   --build)
     build_runtime
     ;;
-  --run)
+  --run | --attempt-window)
+    if [ "$MODE" = "--attempt-window" ]; then
+      ATTEMPT_WINDOW=1
+    fi
     run_runtime
     ;;
 esac

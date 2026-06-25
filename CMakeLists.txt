@@ -6,5 +6,7 @@ set(LTOR_CEF_ROOT "" CACHE PATH "Path to an unpacked CEF binary distribution. Su
 
 option(LTOR_ENABLE_LOCAL_CEF "Build local-only ltor-cef-runtime browser window scaffold (requires LTOR_CEF_ROOT; not used in CI)" OFF)
 
+option(LTOR_CEF_LINK_LIBCEF "Link libcef and enable opt-in first window attempt (requires complete local CEF SDK; not used in CI)" OFF)
+
 add_subdirectory(apps/desktop/cef)
 add_subdirectory(apps/desktop/native)

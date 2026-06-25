@@ -24,6 +24,73 @@ ltor_cef_runtime_binary_path() {
   printf '%s/apps/desktop/cef/ltor-cef-runtime\n' "$build_dir"
 }
 
+ltor_validate_cef_sdk_layout() {
+  cef_root="$1"
+  LTOR_CEF_SDK_LAYOUT_VALID=0
+  LTOR_CEF_SDK_LINK_READY=0
+  LTOR_CEF_SDK_LIBCEF_BINARY=0
+
+  if [ -z "$cef_root" ] || [ ! -d "$cef_root" ]; then
+    return 1
+  fi
+
+  missing=""
+  for subdir in include Resources Release; do
+    if [ ! -d "$cef_root/$subdir" ]; then
+      missing="$missing $subdir/"
+    fi
+  done
+
+  if [ -n "$missing" ]; then
+    echo "CEF SDK layout incomplete at $cef_root"
+    echo "  missing:$missing"
+    return 1
+  fi
+
+  LTOR_CEF_SDK_LAYOUT_VALID=1
+
+  if [ -f "$cef_root/Release/libcef.so" ] \
+    || [ -f "$cef_root/Release/libcef.dll" ] \
+    || [ -f "$cef_root/Release/libcef.lib" ] \
+    || [ -d "$cef_root/Release/Chromium Embedded Framework.framework" ]; then
+    LTOR_CEF_SDK_LIBCEF_BINARY=1
+  else
+    echo "CEF SDK Release/ present but libcef binary not detected at $cef_root/Release/"
+  fi
+
+  if [ -d "$cef_root/libcef_dll" ] && [ -d "$cef_root/cmake" ] \
+    && [ "$LTOR_CEF_SDK_LIBCEF_BINARY" -eq 1 ]; then
+    LTOR_CEF_SDK_LINK_READY=1
+  else
+  echo "CEF libcef linking prerequisites:"
+    if [ ! -d "$cef_root/libcef_dll" ]; then
+      echo "  missing libcef_dll/"
+    fi
+    if [ ! -d "$cef_root/cmake" ]; then
+      echo "  missing cmake/"
+    fi
+    if [ "$LTOR_CEF_SDK_LIBCEF_BINARY" -eq 0 ]; then
+      echo "  missing libcef binary under Release/"
+    fi
+  fi
+
+  echo "OK: CEF SDK layout valid (include/, Resources/, Release/)"
+  echo "  path: $cef_root"
+  return 0
+}
+
+ltor_cef_launch_status_hint() {
+  if [ "${LTOR_CEF_SDK_LAYOUT_VALID:-0}" -eq 1 ]; then
+    if [ "${LTOR_CEF_SDK_LINK_READY:-0}" -eq 1 ]; then
+      echo "local_build_ready (set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 after -DLTOR_CEF_LINK_LIBCEF=ON)"
+    else
+      echo "local_build_ready (libcef linking pending; see docs/cef-local-build.md)"
+    fi
+  else
+    echo "local_launch_unavailable (incomplete SDK layout)"
+  fi
+}
+
 ltor_print_cef_sdk_missing() {
   doc="${1:-docs/cef-local-build.md}"
   cat <<EOF
@@ -37,6 +104,9 @@ L.T.O.R does not vendor CEF binaries. To use the local-only CEF runtime demo:
 4. Export LTOR_CEF_ROOT or pass it to CMake:
      export LTOR_CEF_ROOT="\$PWD/third_party_local/cef/cef_binary_VERSION_platform"
 5. Re-run this script with --build or --run
+
+Expected directories under LTOR_CEF_ROOT:
+  include/  Resources/  Release/  libcef_dll/  cmake/
 
 Placeholder builds work without CEF:
   ./scripts/check-native-placeholder.sh
@@ -52,7 +122,7 @@ L.T.O.R local-only CEF runtime demo
 ------------------------------------
 Experimental prototype — does not guarantee anonymity.
 
-This path prepares the first local browser-window scaffold. It is not a fully
+This path prepares the first local browser-window attempt. It is not a fully
 functional browser. Runtime privacy enforcement is not complete yet.
 
 CEF is not required for normal CI or ./scripts/check-all.sh.

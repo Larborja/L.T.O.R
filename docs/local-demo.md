@@ -138,7 +138,9 @@ Separate from the general prototype demo above. Requires a **local CEF SDK** unp
 
 This is the **first browser-window path** scaffold. It is **not** a fully functional browser:
 
-- `browser_window_launch: placeholder_only` — `CefInitialize` is not called
+- `browser_window_launch` — `placeholder_only` in CI; `local_build_ready` when local SDK layout validates; `local_launch_attempted` after opt-in attempt
+- `action_gate_before_start_page: true` — gate runs before start page load
+- `CefInitialize` is not called unless `-DLTOR_CEF_LINK_LIBCEF=ON` and `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1`
 - `libcef_linked: false` — no Chromium view yet
 - `runtime_privacy_enforcement: not_complete`
 - Tor is not launched

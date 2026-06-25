@@ -22,10 +22,15 @@ echo ""
 
 required_files="
 apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp
+apps/desktop/cef/include/ltor_cef/cef_sdk_validation.hpp
+apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp
 apps/desktop/cef/src/cef_browser_runtime.cpp
 apps/desktop/cef/src/cef_browser_runtime_local.cpp
+apps/desktop/cef/src/cef_browser_runtime_window.cpp
+apps/desktop/cef/src/cef_sdk_validation.cpp
 apps/desktop/cef/src/main.cpp
 apps/desktop/cef/CMakeLists.txt
+apps/desktop/cef/cmake/LtorCefSdk.cmake
 apps/desktop/native/include/ltor_desktop/navigation_gate.hpp
 apps/desktop/native/src/navigation_gate.cpp
 scripts/run-local-cef-demo.sh
@@ -61,8 +66,23 @@ if ! grep -q "LTOR_CEF_NAVIGATION_GATE_WIRED" "$ROOT/apps/desktop/cef/CMakeLists
   exit 1
 fi
 
+if ! grep -q "LTOR_CEF_LINK_LIBCEF" "$ROOT/CMakeLists.txt"; then
+  echo "error: root CMakeLists.txt missing LTOR_CEF_LINK_LIBCEF option." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_sdk_validation" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: CEF runtime scaffold missing SDK validation sources." >&2
+  exit 1
+fi
+
 if ! grep -q "CefRuntimeConfigSummary" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
   echo "error: CEF runtime header missing CefRuntimeConfigSummary." >&2
+  exit 1
+fi
+
+if ! grep -q "first_window_attempt_available" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing first_window_attempt_available field." >&2
   exit 1
 fi
 
@@ -102,6 +122,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  ./scripts/run-local-cef-demo.sh --check-only"
   echo "  ./scripts/run-local-cef-demo.sh --build   # requires local SDK"
   echo "  ./scripts/run-local-cef-demo.sh --run     # requires local SDK"
+  echo "  ./scripts/run-local-cef-demo.sh --attempt-window  # opt-in window attempt"
   echo ""
   echo "Lower-level build check: $0 --build"
   echo "See $DOC for SDK setup."
@@ -156,10 +177,9 @@ smoke_log="$ROOT/build/check-cef-runtime-scaffold-smoke.log"
 for pattern in \
   "local-only CEF runtime demo" \
   "CEF runtime config summary" \
-  "browser_window_launch: placeholder_only" \
   "runtime_privacy_enforcement: not_complete" \
   "does not guarantee anonymity" \
-  "action_gate_before_start_page: allow"
+  "action_gate_before_start_page: true"
 do
   if ! grep -q "$pattern" "$smoke_log"; then
     echo "error: smoke output missing expected line: $pattern" >&2
@@ -167,6 +187,12 @@ do
     exit 1
   fi
 done
+
+if ! grep -Eq "browser_window_launch: (local_build_ready|local_launch_unavailable|local_launch_attempted|placeholder_only)" "$smoke_log"; then
+  echo "error: smoke output missing browser_window_launch status." >&2
+  cat "$smoke_log" >&2
+  exit 1
+fi
 
 echo "OK: local CEF browser runtime scaffold built and smoke-run succeeded."
 echo "Note: this is not a fully functional browser; CefInitialize is not called yet."

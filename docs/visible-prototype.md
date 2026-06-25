@@ -76,7 +76,7 @@ Developers with a local CEF SDK can run the **local-only CEF runtime demo** sepa
 ./scripts/run-local-cef-demo.sh --run    # requires SDK
 ```
 
-The `ltor-cef-runtime` scaffold prints a **CEF runtime config summary** (SDK path, resources/subprocess placeholders, action gate before start page, `browser_window_launch: placeholder_only`). This is the first browser-window path — not a fully functional browser. See `docs/cef-local-build.md`.
+The `ltor-cef-runtime` scaffold prints a **CEF runtime config summary** (SDK path, layout validation, resources/subprocess placeholders, action gate before start page, `browser_window_launch` status). This is the first browser-window path — not a fully functional browser. See `docs/cef-local-build.md`.
 
 ## Safe wording
 

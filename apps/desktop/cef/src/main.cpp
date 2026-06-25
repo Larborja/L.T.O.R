@@ -1,4 +1,5 @@
 #include "ltor_cef/cef_browser_runtime.hpp"
+#include "ltor_cef/cef_browser_runtime_window.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -32,13 +33,18 @@ ltor_cef::CefBrowserRuntimeConfig config_from_environment() {
 
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
   if (!ltor_cef::local_cef_runtime_scaffold_compiled()) {
     std::cerr << "ltor-cef-runtime was built without LTOR_ENABLE_LOCAL_CEF.\n";
     std::cerr << "Rebuild with -DLTOR_ENABLE_LOCAL_CEF=ON and a valid LTOR_CEF_ROOT.\n";
     return 1;
   }
 
+  const int subprocess_exit = ltor_cef::handle_cef_subprocess_if_needed(argc, argv);
+  if (subprocess_exit >= 0) {
+    return subprocess_exit;
+  }
+
   ltor_cef::CefBrowserRuntime runtime(config_from_environment());
-  return runtime.run();
+  return runtime.run(argc, argv);
 }

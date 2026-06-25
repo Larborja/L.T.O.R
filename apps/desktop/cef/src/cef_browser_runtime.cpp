@@ -1,5 +1,8 @@
 #include "ltor_cef/cef_browser_runtime.hpp"
 
+#include "ltor_cef/cef_browser_runtime_window.hpp"
+#include "ltor_cef/cef_sdk_validation.hpp"
+
 #include <iostream>
 
 #ifndef LTOR_CEF_ROOT_PATH
@@ -113,9 +116,10 @@ CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
       cef_initialized_placeholder_(false),
       window_created_placeholder_(false),
       hook_interface_connected_placeholder_(false),
-      shutdown_complete_(false) {}
+      shutdown_complete_(false),
+      browser_window_launch_status_("placeholder_only") {}
 
-int CefBrowserRuntime::run() {
+int CefBrowserRuntime::run(int argc, char** argv) {
   print_scaffold_report(std::cout);
 
   if (!initialize_cef_placeholder()) {
@@ -179,9 +183,42 @@ int CefBrowserRuntime::run() {
     return 7;
   }
 
+  const CefSdkLayoutSummary sdk_layout = inspect_cef_sdk_layout(config_.cef_root);
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  const bool libcef_linked = true;
+#else
+  const bool libcef_linked = false;
+#endif
+  const bool attempt_requested = first_window_attempt_requested_from_environment();
+
+  browser_window_launch_status_ = default_browser_window_launch_status(
+      sdk_layout, libcef_linked, attempt_requested);
+
+  if (attempt_requested) {
+    std::cout << "First window attempt requested (LTOR_CEF_ATTEMPT_FIRST_WINDOW=1).\n";
+    const auto attempt = maybe_attempt_first_browser_window(config_, argc, argv);
+    if (attempt.requested) {
+      if (attempt.launch_status != nullptr) {
+        browser_window_launch_status_ = attempt.launch_status;
+      }
+      if (!attempt.detail.empty()) {
+        std::cout << "First window attempt: " << attempt.detail << '\n';
+      }
+      if (!attempt.succeeded) {
+        std::cout << "First window attempt did not complete; runtime privacy enforcement "
+                     "remains incomplete.\n";
+      }
+    }
+  } else if (cef_first_window_attempt_available(sdk_layout, libcef_linked)) {
+    std::cout << "First window attempt available: set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 to try "
+                 "(about:blank only; action gate already evaluated).\n";
+  }
+
   phase_ = CefBrowserRuntimePhase::ReadyForFutureNavigation;
   std::cout << "CEF browser runtime scaffold reached ready-for-future-navigation.\n";
-  std::cout << "First browser-window path is prepared; CefInitialize is not called yet.\n";
+  if (!libcef_linked) {
+    std::cout << "libcef is not linked; CefInitialize runs only with -DLTOR_CEF_LINK_LIBCEF=ON.\n";
+  }
   std::cout << "Real CEF callbacks and runtime privacy enforcement are not wired yet.\n";
 
   print_config_summary(std::cout);
@@ -319,12 +356,27 @@ const CefBrowserRuntimeConfig& CefBrowserRuntime::config() const {
 }
 
 CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
+  const CefSdkLayoutSummary sdk_layout = inspect_cef_sdk_layout(config_.cef_root);
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  const bool libcef_linked = true;
+#else
+  const bool libcef_linked = false;
+#endif
+  const bool attempt_requested = first_window_attempt_requested_from_environment();
+
   CefRuntimeConfigSummary summary{};
   summary.local_cef_root_detected = !config_.cef_root.empty();
   summary.runtime_target_enabled = local_cef_scaffold_enabled();
   summary.cef_headers_compiled = cef_headers_compiled();
-  summary.libcef_linked = false;
-  summary.browser_window_launch = "placeholder_only";
+  summary.sdk_layout_valid = sdk_layout.layout_valid;
+  summary.first_window_attempt_available =
+      cef_first_window_attempt_available(sdk_layout, libcef_linked);
+  summary.action_gate_before_start_page = true;
+  summary.libcef_linked = libcef_linked;
+  summary.browser_window_launch = browser_window_launch_status_.empty()
+                                      ? default_browser_window_launch_status(
+                                            sdk_layout, libcef_linked, attempt_requested)
+                                      : browser_window_launch_status_.c_str();
   summary.runtime_privacy_enforcement = "not_complete";
   summary.start_page_gate = evaluate_action_gate_before_navigation(config_.start_page_url);
 #ifdef LTOR_CEF_NAVIGATION_GATE_WIRED
@@ -357,19 +409,23 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.runtime_target_enabled ? "true" : "false") << '\n';
   output << "  cef_headers_compiled: "
          << (summary.cef_headers_compiled ? "true" : "false") << '\n';
+  output << "  sdk_layout_valid: " << (summary.sdk_layout_valid ? "true" : "false") << '\n';
+  output << "  first_window_attempt_available: "
+         << (summary.first_window_attempt_available ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
   output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
   output << "  start_page_url: " << config_.start_page_url << '\n';
   output << "  ui_entry_point: " << config_.ui_entry_point << '\n';
-  output << "  action_gate_before_start_page: ";
+  output << "  action_gate_before_start_page: "
+         << (summary.action_gate_before_start_page ? "true" : "false");
   if (summary.start_page_gate.blocked) {
-    output << "block (" << summary.start_page_gate.reason_code << ")\n";
+    output << " — block (" << summary.start_page_gate.reason_code << ")\n";
   } else if (summary.start_page_gate.deferred) {
-    output << "defer (" << summary.start_page_gate.reason_code << ")\n";
+    output << " — defer (" << summary.start_page_gate.reason_code << ")\n";
   } else if (summary.start_page_gate.allowed) {
-    output << "allow (" << summary.start_page_gate.reason_code << ")\n";
+    output << " — allow (" << summary.start_page_gate.reason_code << ")\n";
   } else {
-    output << "pending\n";
+    output << " — pending\n";
   }
   output << "  runtime_privacy_enforcement: " << summary.runtime_privacy_enforcement
          << '\n';
