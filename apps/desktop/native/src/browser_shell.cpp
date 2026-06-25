@@ -86,16 +86,35 @@ void BrowserShell::shutdown() {
 }
 
 void BrowserShell::print_policy_summary() const {
+  const auto& summary = config_.policy_summary;
+
   std::cout << config_.app_name << " desktop shell " << config_.version << '\n';
   std::cout << "Target: Linux desktop first; macOS development compatible where practical.\n";
-  std::cout << "Tor required: " << bool_label(config_.tor_required) << '\n';
+  std::cout << "Policy bridge source: "
+            << (summary.loaded_from_bridge ? "policy_summary.json" : "cpp_fallback_defaults")
+            << '\n';
+  std::cout << "Bridge mode: " << summary.bridge_mode << '\n';
+  std::cout << "Security level: " << summary.security_level << '\n';
+  std::cout << "Tor required: " << bool_label(summary.tor_required) << '\n';
   std::cout << "Clear-net fallback allowed: "
-            << bool_label(config_.clearnet_fallback_allowed) << '\n';
+            << bool_label(summary.clearnet_fallback_allowed) << '\n';
   std::cout << "Persist history: " << bool_label(config_.persist_history) << '\n';
   std::cout << "Persist cookies: " << bool_label(config_.persist_cookies) << '\n';
   std::cout << "Persist cache: " << bool_label(config_.persist_cache) << '\n';
-  std::cout << "WebRTC enabled: " << bool_label(config_.webrtc_enabled) << '\n';
-  std::cout << "Wipe on close: " << bool_label(config_.wipe_on_close) << '\n';
+  std::cout << "WebRTC enabled: " << bool_label(summary.webrtc_enabled) << '\n';
+  std::cout << "Tracker blocking enabled: "
+            << bool_label(summary.tracker_blocking_enabled) << '\n';
+  std::cout << "Site isolation enabled: "
+            << bool_label(summary.site_isolation_enabled) << '\n';
+  std::cout << "Fingerprint protection level: "
+            << summary.fingerprint_protection_level << '\n';
+  std::cout << "Tor SOCKS proxy: " << summary.tor_socks_host << ':'
+            << summary.tor_socks_port << '\n';
+  std::cout << "Telemetry enabled: " << bool_label(summary.telemetry_enabled) << '\n';
+  std::cout << "Extensions enabled: " << bool_label(summary.extensions_enabled) << '\n';
+  std::cout << "Wipe on close: " << bool_label(summary.wipe_on_close) << '\n';
+  std::cout << "Privacy note: " << summary.privacy_disclaimer << '\n';
+  std::cout << "CEF runtime enforcement: placeholder only\n";
 }
 
 }  // namespace ltor_desktop

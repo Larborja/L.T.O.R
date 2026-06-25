@@ -1,0 +1,17 @@
+{
+  "app_name": "L.T.O.R",
+  "security_level": "standard",
+  "tor_required": true,
+  "clearnet_fallback_allowed": false,
+  "wipe_on_close": true,
+  "telemetry_enabled": false,
+  "extensions_enabled": false,
+  "webrtc_enabled": false,
+  "tracker_blocking_enabled": true,
+  "site_isolation_enabled": true,
+  "fingerprint_protection_level": "standard",
+  "tor_socks_host": "127.0.0.1",
+  "tor_socks_port": 9050,
+  "privacy_disclaimer": "L.T.O.R reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
+  "bridge_mode": "json_file_placeholder"
+}

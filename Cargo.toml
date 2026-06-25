@@ -8,6 +8,7 @@ members = [
   "crates/ltor-tracker-policy",
   "crates/ltor-isolation-policy",
   "crates/ltor-security-policy",
+  "crates/ltor-native-bridge",
   "crates/ltor-session",
 ]
 resolver = "2"

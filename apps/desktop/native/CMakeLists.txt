@@ -3,6 +3,7 @@ add_executable(ltor-desktop
   src/application.cpp
   src/browser_shell.cpp
   src/main.cpp
+  src/policy_bridge.cpp
 )
 
 target_compile_features(ltor-desktop PRIVATE cxx_std_17)
@@ -12,9 +13,12 @@ target_include_directories(ltor-desktop
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/generated/policy_summary.json" LTOR_POLICY_SUMMARY_JSON)
+
 target_compile_definitions(ltor-desktop
   PRIVATE
     LTOR_VERSION="${PROJECT_VERSION}"
+    LTOR_POLICY_SUMMARY_PATH="${LTOR_POLICY_SUMMARY_JSON}"
 )
 
 target_link_libraries(ltor-desktop
