@@ -11,6 +11,26 @@ For repeatable local validation of the current scaffolding, use the scripts in `
 
 These scripts verify formatting, unit tests, and placeholder honesty. They do not replace future leak tests, CEF enforcement verification, or Tor runtime checks.
 
+## Continuous Integration Smoke Checks
+
+GitHub Actions workflow `.github/workflows/ci.yml` runs on pull requests and pushes to `main`.
+
+| CI job | Local script | Current coverage |
+|--------|--------------|------------------|
+| `ui` | `scripts/check-ui.sh` | UI production build succeeds |
+| `rust` | `scripts/check-rust.sh` | `cargo fmt --all --check` and `cargo test --workspace` |
+| `native-placeholder` | `scripts/check-native-placeholder.sh` | CMake placeholder build and smoke run without CEF or Tor |
+
+CI does **not** yet run:
+
+- leak tests (DNS, WebRTC, proxy bypass)
+- CEF SDK builds or handler enforcement verification
+- Tor daemon or app-managed Tor startup tests
+- storage persistence or wipe filesystem checks
+- browser integration or end-to-end UI tests
+
+Future CI work should add gated jobs only when real CEF/Tor integration exists locally in CI (without vendoring CEF binaries into the repository).
+
 ## Native Shell Smoke Tests
 
 Goal: verify the placeholder shell stays honest and fails closed when unsafe defaults are introduced.
