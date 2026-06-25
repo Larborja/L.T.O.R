@@ -50,6 +50,7 @@ Experimental prototype — does not guarantee anonymity.
   prototype_release_prep: docs/prototype-release-prep.md (CI-safe checker)
   macos_packaging_scaffold: docs/macos-packaging-scaffold.md (CI-safe checker; local placeholder generator)
   open_source_governance: docs/open-source-governance.md (CI-safe checker)
+  alpha_hardening_checklist: docs/alpha-hardening-checklist.md (CI-safe checker)
   cef_proxy_mode: tor_socks_planned (clearnet fallback disabled)
   browsing: locked until explicit local Tor readiness (can_browse false by default)
   backend_required: false
@@ -76,6 +77,7 @@ Experimental prototype — does not guarantee anonymity.
   macos_packaging_scaffold: ./scripts/check-macos-packaging-scaffold.sh
   package_macos_scaffold: ./scripts/package-macos-scaffold.sh (local placeholder only)
   open_source_governance: ./scripts/check-open-source-governance.sh
+  alpha_hardening_checklist: ./scripts/check-alpha-hardening-checklist.sh
   tor_readiness_demo: ./scripts/run-local-tor-demo.sh --readiness
   runtime_integration: ./scripts/run-local-runtime-integration.sh --check-only
   full_validation: ./scripts/check-all.sh (UI + Rust + native placeholder)
@@ -86,6 +88,6 @@ Experimental prototype — does not guarantee anonymity.
   Live automated leak tests (manual plan only)
   Packaged installer / GitHub Release binaries (macOS scaffold doc only; no DMG)
 
-Docs: docs/local-demo.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
+Docs: docs/local-demo.md · docs/alpha-hardening-checklist.md · docs/open-source-governance.md · docs/prototype-roadmap.md · docs/security-threat-model-alpha.md · docs/prototype-release-prep.md · docs/macos-packaging-scaffold.md
 EOF
 }

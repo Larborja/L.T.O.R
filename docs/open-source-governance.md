@@ -161,6 +161,7 @@ Planned on separate milestones:
 | [docs/runtime-leak-validation.md](runtime-leak-validation.md) | Leak validation plan |
 | [docs/prototype-release-prep.md](prototype-release-prep.md) | Release prep checklist |
 | [docs/macos-packaging-scaffold.md](macos-packaging-scaffold.md) | macOS packaging scaffold |
+| [docs/alpha-hardening-checklist.md](alpha-hardening-checklist.md) | Final serious-alpha docs/scaffold checklist |
 
 ## Checker
 

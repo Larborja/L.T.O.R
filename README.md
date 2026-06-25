@@ -12,8 +12,10 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community conduct expectations
 - [SECURITY.md](SECURITY.md) — responsible disclosure policy
 - [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
+- [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 
-Validate governance docs: `./scripts/check-open-source-governance.sh`
+Validate governance docs: `./scripts/check-open-source-governance.sh`  
+Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`
 
 ## Current Status
 
@@ -108,6 +110,7 @@ configs/
 rust-toolchain.toml
 rustfmt.toml
 docs/
+  alpha-hardening-checklist.md
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md
@@ -175,6 +178,7 @@ Individual checks:
 ./scripts/check-prototype-release-prep.sh             # optional: prototype release prep validator (CI-safe)
 ./scripts/check-macos-packaging-scaffold.sh           # optional: macOS packaging scaffold validator (CI-safe)
 ./scripts/check-open-source-governance.sh           # optional: open-source governance validator (CI-safe)
+./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
 ./scripts/package-macos-scaffold.sh                   # optional: local unsigned scaffold generator (not CI)
 ```
 

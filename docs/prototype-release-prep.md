@@ -177,7 +177,7 @@ Planned work after this documentation milestone:
 - **Open-source governance docs** — contributing guide, code of conduct, issue templates.
 - **Security disclosure process** — coordinated vulnerability reporting.
 - **Automated runtime leak validation where safe** — explicit opt-in only; never in normal CI.
-- **Alpha hardening checklist** — ties packaging, signing, and manual validation together.
+- **Alpha hardening checklist** — final serious-alpha docs/scaffold consolidation (`docs/alpha-hardening-checklist.md`).
 
 ## Related Documents
 
@@ -189,6 +189,7 @@ Planned work after this documentation milestone:
 - `docs/dev-environment.md` — developer setup and script index
 - `docs/macos-packaging-scaffold.md` — unsigned macOS packaging placeholder (future `.app` / DMG work)
 - `docs/open-source-governance.md` — contribution, conduct, and security disclosure governance
+- `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold consolidation checklist
 
 ## Checker
 
