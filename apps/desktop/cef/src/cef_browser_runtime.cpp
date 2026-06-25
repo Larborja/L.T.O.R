@@ -130,7 +130,9 @@ CefBrowserRuntimeConfig default_runtime_config() {
 
 void resolve_runtime_paths(CefBrowserRuntimeConfig& config) {
   if (config.resources_path.empty() && !config.cef_root.empty()) {
-    config.resources_path = config.cef_root + "/Resources";
+    const std::string resolved = resolve_cef_resources_path(config.cef_root);
+    config.resources_path =
+        resolved.empty() ? config.cef_root + "/Resources" : resolved;
   }
   if (config.subprocess_path.empty() && !config.cef_root.empty()) {
     config.subprocess_path = config.cef_root + "/Release/ltor-cef-subprocess";
@@ -464,6 +466,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.runtime_target_enabled = local_cef_scaffold_enabled();
   summary.cef_headers_compiled = cef_headers_compiled();
   summary.sdk_layout_valid = sdk_layout.layout_valid;
+  summary.sdk_layout_kind = sdk_layout.layout_kind != nullptr ? sdk_layout.layout_kind
+                                                              : "unknown";
   summary.first_window_attempt_available =
       cef_first_window_attempt_available(sdk_layout, libcef_linked);
   summary.action_gate_before_start_page = true;
@@ -576,6 +580,7 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  cef_headers_compiled: "
          << (summary.cef_headers_compiled ? "true" : "false") << '\n';
   output << "  sdk_layout_valid: " << (summary.sdk_layout_valid ? "true" : "false") << '\n';
+  output << "  sdk_layout_kind: " << summary.sdk_layout_kind << '\n';
   output << "  first_window_attempt_available: "
          << (summary.first_window_attempt_available ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';

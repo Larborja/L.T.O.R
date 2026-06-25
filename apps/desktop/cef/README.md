@@ -84,7 +84,7 @@ At startup the demo prints a **CEF runtime config summary**:
 | Field | Purpose |
 |-------|---------|
 | `cef_root` | Local SDK path from `LTOR_CEF_ROOT` |
-| `resources_path` | `{cef_root}/Resources` |
+| `resources_path` | `{cef_root}/Resources` or macOS framework resources path |
 | `subprocess_path_placeholder` | Future helper binary under `{cef_root}/Release/` |
 | `app_name` / `app_version` | `L.T.O.R` / project version |
 | `start_page_url` | Resolved local target (`about:blank` or `file://.../ltor-start-page.html`) |
@@ -93,7 +93,8 @@ At startup the demo prints a **CEF runtime config summary**:
 | `start_page_source` | `about_blank`, `generated_static`, `local_file`, `local_ui_dev_server` |
 | `start_page_load_mode` | `placeholder_only`, `local_static_ready`, `local_load_attempted`, `local_load_unavailable` |
 | `start_page_gate_decision` | Action gate result before load |
-| `sdk_layout_valid` | `include/`, `Resources/`, `Release/` present |
+| `sdk_layout_valid` | generic or macOS framework CEF SDK layout present |
+| `sdk_layout_kind` | `generic`, `macos_framework`, or `unknown` |
 | `first_window_attempt_available` | SDK link prerequisites met or libcef linked |
 | `action_gate_before_start_page` | Always `true` |
 | `browser_window_launch` | `placeholder_only`, `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
@@ -143,7 +144,7 @@ CEF policy enforcement scaffolding (native host):
 - hooks are documented in `docs/cef-enforcement-plan.md`
 - when `LTOR_CEF_ROOT` is set, hooks report `sdk_present_not_wired`; otherwise `not_implemented`
 
-Expected local SDK placement:
+Expected local SDK placement (generic Linux/Windows layout):
 
 ```text
 third_party_local/cef/cef_binary_VERSION_linux64/
@@ -153,5 +154,11 @@ third_party_local/cef/cef_binary_VERSION_linux64/
   Release/
   cmake/
 ```
+
+macOS standard distributions may use a **framework layout** without top-level
+`Resources/`. Framework resources live under
+`Release/Chromium Embedded Framework.framework/Resources` (or
+`Versions/A/Resources` inside the bundle). Layout detection reports
+`sdk_layout_kind: macos_framework` when that path is valid.
 
 See `docs/cef-enforcement-plan.md` for the policy-to-hook mapping.

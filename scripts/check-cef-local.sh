@@ -5,6 +5,8 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/cef-common.sh
+. "$ROOT/scripts/lib/cef-common.sh"
 LOCAL_CEF_BASE="$ROOT/third_party_local/cef"
 DOC="docs/cef-local-build.md"
 
@@ -49,31 +51,17 @@ validate_cef_root() {
     return 1
   fi
 
-  missing=""
-  for subdir in include Resources Release; do
-    if [ ! -d "$cef_root/$subdir" ]; then
-      missing="$missing $subdir/"
-    fi
-  done
-
-  if [ -n "$missing" ]; then
-    echo "warning: $label path exists but is missing expected subdirs:$missing"
-    echo "  path: $cef_root"
-    return 1
+  if ltor_validate_cef_sdk_layout "$cef_root"; then
+    echo "  layout_kind: ${LTOR_CEF_SDK_LAYOUT_KIND:-unknown}"
+    echo ""
+    echo "Note: LTOR_CEF_ROOT enables SDK detection for placeholder and optional"
+    echo "      ltor-cef-runtime scaffold builds (LTOR_ENABLE_LOCAL_CEF=ON)."
+    return 0
   fi
 
-  echo "OK: CEF SDK layout detected ($label)"
+  echo "warning: $label path exists but CEF SDK layout is incomplete"
   echo "  path: $cef_root"
-  if [ -d "$cef_root/cmake" ]; then
-    echo "  cmake/: present (future libcef wiring)"
-  fi
-  if [ -d "$cef_root/libcef_dll" ]; then
-    echo "  libcef_dll/: present (future wrapper build)"
-  fi
-  echo ""
-  echo "Note: LTOR_CEF_ROOT enables SDK detection for placeholder and optional"
-  echo "      ltor-cef-runtime scaffold builds (LTOR_ENABLE_LOCAL_CEF=ON)."
-  return 0
+  return 1
 }
 
 # 1) Explicit environment override

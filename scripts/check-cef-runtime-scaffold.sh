@@ -249,6 +249,26 @@ if grep -q 'print_fingerprint_preferences_report' "$CEF_FINGERPRINT_CPP"; then
   fi
 fi
 
+if ! grep -q "Chromium Embedded Framework.framework" "$ROOT/apps/desktop/cef/src/cef_sdk_validation.cpp"; then
+  echo "error: cef_sdk_validation.cpp must handle macOS Chromium Embedded Framework.framework layout." >&2
+  exit 1
+fi
+
+if ! grep -q "layout_kind" "$ROOT/apps/desktop/cef/src/cef_sdk_validation.cpp"; then
+  echo "error: cef_sdk_validation.cpp must report sdk layout_kind." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor_cef_find_macos_framework_resources_path" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must detect macOS framework resources path." >&2
+  exit 1
+fi
+
+if ! grep -q "sdk_layout_kind" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing sdk_layout_kind reporting." >&2
+  exit 1
+fi
+
 if [ -f "$ROOT/.github/workflows/ci.yml" ]; then
   if grep -q "LTOR_ENABLE_LOCAL_CEF" "$ROOT/.github/workflows/ci.yml"; then
     echo "error: CI workflow must not enable LTOR_ENABLE_LOCAL_CEF." >&2
