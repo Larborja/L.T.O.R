@@ -1,3 +1,4 @@
+mod navigation;
 mod new_identity;
 mod tor_status;
 
@@ -11,6 +12,10 @@ use ltor_core::{
 };
 use serde::{Deserialize, Serialize};
 
+pub use navigation::{
+    NativeNavigationBridge, NativeNavigationDecisionSummary, NativeNavigationFfiPlaceholder,
+    DEFAULT_NAVIGATION_POLICY_RELATIVE_PATH,
+};
 pub use new_identity::{
     NativeNewIdentityBridge, NativeNewIdentityFfiPlaceholder, NativeNewIdentitySummary,
     DEFAULT_NEW_IDENTITY_SUMMARY_RELATIVE_PATH,
@@ -206,6 +211,7 @@ pub enum NativeBridgeError {
     WriteFailed { label: String, reason: String },
     UnsafeSummaryValue { field: &'static str, reason: String },
     Session { reason: String },
+    Navigation { reason: String },
 }
 
 impl NativeBridgeError {
@@ -245,6 +251,12 @@ impl NativeBridgeError {
             reason: reason.into(),
         }
     }
+
+    fn navigation(reason: impl Into<String>) -> Self {
+        Self::Navigation {
+            reason: reason.into(),
+        }
+    }
 }
 
 impl Display for NativeBridgeError {
@@ -265,6 +277,7 @@ impl Display for NativeBridgeError {
                 write!(formatter, "unsafe native policy summary value for {field}: {reason}")
             }
             Self::Session { reason } => write!(formatter, "session bridge error: {reason}"),
+            Self::Navigation { reason } => write!(formatter, "navigation bridge error: {reason}"),
         }
     }
 }

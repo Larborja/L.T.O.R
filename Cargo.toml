@@ -3,6 +3,7 @@ members = [
   "crates/ltor-core",
   "crates/ltor-tor",
   "crates/ltor-network-policy",
+  "crates/ltor-navigation-policy",
   "crates/ltor-storage-policy",
   "crates/ltor-fingerprint-policy",
   "crates/ltor-tracker-policy",

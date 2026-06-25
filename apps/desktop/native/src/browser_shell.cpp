@@ -88,20 +88,29 @@ bool BrowserShell::navigate(const std::string& url) {
     return false;
   }
 
-  if (new_identity_wipe_in_progress_) {
-    std::cerr << "Navigation blocked while New Identity wipe is in progress.\n";
+  const NavigationEvaluationInput input{
+      config_.tor_status_summary.can_browse,
+      new_identity_wipe_in_progress_,
+  };
+  const auto decision = evaluate_navigation_policy(url, input);
+
+  std::cout << "Navigation policy decision: " << decision.decision << '\n';
+  if (!decision.block_reason.empty()) {
+    std::cout << "Navigation block reason: " << decision.block_reason << '\n';
+  }
+  std::cout << "Navigation message: " << decision.user_safe_message << '\n';
+
+  if (!navigation_is_permitted(decision) && decision.decision != "defer") {
+    std::cerr << decision.user_safe_message << '\n';
     return false;
   }
 
-  const auto& tor = config_.tor_status_summary;
-  if (!tor.can_browse) {
-    std::cerr << "Navigation blocked until Tor is ready.\n";
-    std::cerr << tor.user_safe_message << '\n';
+  if (decision.decision == "defer") {
+    std::cout << "Navigation deferred by policy placeholder.\n";
     return false;
   }
 
-  // Placeholder: navigation must remain blocked until Tor readiness and CEF
-  // proxy enforcement are implemented and tested.
+  // Placeholder: navigation must remain blocked until CEF proxy enforcement is implemented.
   std::cout << "Navigation placeholder requested for: " << url << '\n';
   std::cout << "Real page loading is disabled in this build.\n";
   return true;

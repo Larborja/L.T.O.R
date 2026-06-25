@@ -1,0 +1,10 @@
+{
+  "requested_url": "https://example.com",
+  "normalized_scheme": "",
+  "decision": "block",
+  "block_reason": "tor_not_ready",
+  "user_safe_message": "Browsing is locked until Tor is ready.",
+  "can_retry_after_tor_ready": true,
+  "requires_user_confirmation": false,
+  "bridge_mode": "json_file_placeholder"
+}

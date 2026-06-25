@@ -35,6 +35,7 @@ Rust crates:
 ltor-core -> shared config, policy, and errors
 ltor-tor -> Tor lifecycle and SOCKS proxy model
 ltor-network-policy -> Tor-only routing policy
+ltor-navigation-policy -> navigation allow/block/defer decisions
 ltor-storage-policy -> ephemeral profile and wipe model
 ltor-fingerprint-policy -> planned fingerprint controls
 ltor-tracker-policy -> planned tracker and content blocking controls
@@ -312,6 +313,40 @@ Still placeholder:
 - real filesystem deletion under validated app storage roots
 - Tor control port `SIGNAL NEWNYM` or equivalent circuit rotation
 - live UI/native bridge updates during wipe execution
+
+## Navigation Policy
+
+```text
+NavigationRequest + NavigationContext
+  -> NavigationPolicy::evaluate()
+  -> NavigationDecision (Allow | Block | Defer | WarnThenAllow)
+  -> native shell / UI placeholder handler
+  -> future CEF navigation and request interception
+```
+
+Navigation is blocked when:
+
+- Tor is required and Tor is not Ready
+- New Identity wipe is in progress
+- clear-net fallback would be required
+- the URL is empty, malformed, `file://`, an extension URL, an external app scheme, or a telemetry-like endpoint
+
+Navigation may be allowed for `https://`, `.onion`, and internal browser pages when Tor is ready. `http://` uses a `WarnThenAllow` placeholder. Downloads defer to future download policy. Permitted web navigation defers until CEF enforcement is implemented.
+
+Current bridge behavior:
+
+- `ltor-navigation-policy` evaluates requests using `url` crate parsing without network access or DNS resolution.
+- `ltor-navigation-summary` generates `apps/desktop/native/generated/navigation_policy_summary.json`.
+- C++ `evaluate_navigation_policy()` mirrors the core placeholder rules for native `navigate()`.
+- React UI evaluates the same policy shape locally for address bar previews.
+
+Still placeholder:
+
+- real CEF navigation and request interception
+- tracker-policy request controls at navigation time
+- site-isolation context binding during navigation
+- download manager handoff
+- external scheme user-confirmation UI
 
 ## Storage Lifecycle
 

@@ -4,6 +4,7 @@
 
 #include "ltor_desktop/policy_bridge.hpp"
 #include "ltor_desktop/new_identity_bridge.hpp"
+#include "ltor_desktop/navigation_bridge.hpp"
 #include "ltor_desktop/tor_status_bridge.hpp"
 
 namespace ltor_desktop {
