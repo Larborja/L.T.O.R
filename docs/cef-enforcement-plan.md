@@ -675,6 +675,34 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-validation-plan
 
 **This branch is docs/diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Readiness Status (`feature/tor-runtime-readiness-status-command`)
+
+Document: [tor-runtime-readiness-status.md](tor-runtime-readiness-status.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_readiness_status()` (`crates/ltor-tor/src/readiness_status.rs`).
+
+Session API: `BrowserSession::tor_runtime_readiness_status_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-readiness-status-check` (diagnostics only; does not spawn Tor, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_readiness_status_command_enabled` | `true` | Status command scaffold present |
+| `tor_readiness_status_command_diagnostics_only` | `true` | Labels only; no live readiness claim |
+| `tor_readiness_status_current_state` | `manual_validation_required` / `blocked_until_ready` | Planned status label |
+| `tor_readiness_gate_enabled` | `true` | Readiness gate active as diagnostics |
+| `cef_proxy_apply_blocked_until_tor_ready` | `true` | CEF proxy apply blocked |
+| `external_browsing_blocked_until_tor_ready` | `true` | External browsing blocked |
+| `tor_opt_in_launch_disabled_by_default` | `true` | Opt-in local launch disabled |
+| `tor_opt_in_launch_command_disabled_by_default` | `true` | Launch command disabled |
+| `tor_spawn_attempted` | `false` | No Tor spawn in CI/default runtime |
+| `tor_connect_attempted` | `false` | No connection in normal validation |
+| `tor_control_port_used` | `false` | Control port not used |
+| `network_validation_performed` | `false` | No network validation in CI |
+| `dns_leak_test_performed` | `false` | No DNS/leak tests |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
