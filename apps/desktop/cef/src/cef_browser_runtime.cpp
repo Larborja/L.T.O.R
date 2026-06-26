@@ -39,6 +39,7 @@
 #include "ltor_cef/cef_printing_policy.hpp"
 #include "ltor_cef/cef_ssl_certificate_policy.hpp"
 #include "ltor_cef/cef_request_resource_policy.hpp"
+#include "ltor_cef/cef_cookie_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -382,6 +383,32 @@ void apply_request_resource_policy_to_runtime_summary(
   summary.cef_request_resource_fetch_performed = policy.cef_request_resource_fetch_performed;
   summary.cef_request_resource_permission_allows_external_resources =
       policy.cef_request_resource_permission_allows_external_resources;
+}
+
+void apply_cookie_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                            const CefCookiePolicySummary& policy) {
+  summary.cef_cookie_policy_present = policy.cef_cookie_policy_present;
+  summary.cef_cookie_permission_default = policy.cef_cookie_permission_default;
+  summary.cef_cookie_permission_enforcement_mode = policy.cef_cookie_permission_enforcement_mode;
+  summary.cef_cookie_handler_hook_wired = policy.cef_cookie_handler_hook_wired;
+  summary.cef_cookie_read_allowed = policy.cef_cookie_read_allowed;
+  summary.cef_cookie_write_allowed = policy.cef_cookie_write_allowed;
+  summary.cef_cookie_session_allowed = policy.cef_cookie_session_allowed;
+  summary.cef_cookie_persistent_allowed = policy.cef_cookie_persistent_allowed;
+  summary.cef_cookie_third_party_allowed = policy.cef_cookie_third_party_allowed;
+  summary.cef_cookie_cross_site_allowed = policy.cef_cookie_cross_site_allowed;
+  summary.cef_cookie_same_site_bypass_allowed = policy.cef_cookie_same_site_bypass_allowed;
+  summary.cef_cookie_secure_downgrade_allowed = policy.cef_cookie_secure_downgrade_allowed;
+  summary.cef_cookie_delete_allowed = policy.cef_cookie_delete_allowed;
+  summary.cef_cookie_clear_allowed = policy.cef_cookie_clear_allowed;
+  summary.cef_cookie_persistence_allowed = policy.cef_cookie_persistence_allowed;
+  summary.cef_cookie_manager_access_allowed = policy.cef_cookie_manager_access_allowed;
+  summary.cef_cookie_enumeration_allowed = policy.cef_cookie_enumeration_allowed;
+  summary.cef_cookie_import_allowed = policy.cef_cookie_import_allowed;
+  summary.cef_cookie_export_allowed = policy.cef_cookie_export_allowed;
+  summary.cef_cookie_local_file_read_allowed = policy.cef_cookie_local_file_read_allowed;
+  summary.cef_cookie_local_file_write_allowed = policy.cef_cookie_local_file_write_allowed;
+  summary.cef_cookie_permission_allows_cookies = policy.cef_cookie_permission_allows_cookies;
 }
 
 }  // namespace
@@ -798,6 +825,38 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_request_resource_permission_decision_label(sample_websocket.decision) << " ("
             << sample_websocket.reason_code << ") — " << sample_websocket.user_safe_message
             << '\n';
+  const auto cookie_policy_summary = build_cef_cookie_policy_summary();
+  print_cef_cookie_policy_report(std::cout, cookie_policy_summary);
+  const auto sample_cookie_read =
+      CefCookiePolicyScaffold::evaluate_cookie_read_placeholder("packaged_start_page");
+  const auto sample_cookie_write =
+      CefCookiePolicyScaffold::evaluate_cookie_write_placeholder("packaged_start_page");
+  const auto sample_third_party_cookie =
+      CefCookiePolicyScaffold::evaluate_third_party_cookie_placeholder("external_probe");
+  const auto sample_cookie_persistence =
+      CefCookiePolicyScaffold::evaluate_cookie_persistence_placeholder("packaged_start_page");
+  const auto sample_cookie_manager_access =
+      CefCookiePolicyScaffold::evaluate_cookie_manager_access_placeholder("packaged_start_page");
+  std::cout << "Cookie read placeholder: "
+            << cef_cookie_permission_decision_label(sample_cookie_read.decision) << " ("
+            << sample_cookie_read.reason_code << ") — " << sample_cookie_read.user_safe_message
+            << '\n';
+  std::cout << "Cookie write placeholder: "
+            << cef_cookie_permission_decision_label(sample_cookie_write.decision) << " ("
+            << sample_cookie_write.reason_code << ") — " << sample_cookie_write.user_safe_message
+            << '\n';
+  std::cout << "Third-party cookie placeholder: "
+            << cef_cookie_permission_decision_label(sample_third_party_cookie.decision) << " ("
+            << sample_third_party_cookie.reason_code << ") — "
+            << sample_third_party_cookie.user_safe_message << '\n';
+  std::cout << "Cookie persistence placeholder: "
+            << cef_cookie_permission_decision_label(sample_cookie_persistence.decision) << " ("
+            << sample_cookie_persistence.reason_code << ") — "
+            << sample_cookie_persistence.user_safe_message << '\n';
+  std::cout << "Cookie manager access placeholder: "
+            << cef_cookie_permission_decision_label(sample_cookie_manager_access.decision) << " ("
+            << sample_cookie_manager_access.reason_code << ") — "
+            << sample_cookie_manager_access.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1043,6 +1102,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future certificate error / mixed content / HSTS / client cert gates)\n";
   std::cout << "  - request_resource_policy -> CefRequestResourcePolicyScaffold "
                "(future main-frame / subresource / XHR / WebSocket request gates)\n";
+  std::cout << "  - cookie_policy -> CefCookiePolicyScaffold "
+               "(future CefCookieManager / cookie read-write / persistence gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1070,6 +1131,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_ssl_certificate_policy_report(std::cout, ssl_certificate_policy_summary);
   const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
   print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
+  const auto cookie_policy_summary = build_cef_cookie_policy_summary();
+  print_cef_cookie_policy_report(std::cout, cookie_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1277,6 +1340,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_ssl_certificate_policy_to_runtime_summary(summary, ssl_certificate_policy_summary);
   const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
   apply_request_resource_policy_to_runtime_summary(summary, request_resource_policy_summary);
+  const auto cookie_policy_summary = build_cef_cookie_policy_summary();
+  apply_cookie_policy_to_runtime_summary(summary, cookie_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1811,6 +1876,49 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  cef_request_resource_permission_allows_external_resources: "
          << (summary.cef_request_resource_permission_allows_external_resources ? "true" : "false")
          << '\n';
+  output << "  cef_cookie_policy_present: "
+         << (summary.cef_cookie_policy_present ? "true" : "false") << '\n';
+  output << "  cef_cookie_permission_default: " << summary.cef_cookie_permission_default << '\n';
+  output << "  cef_cookie_permission_enforcement_mode: "
+         << summary.cef_cookie_permission_enforcement_mode << '\n';
+  output << "  cef_cookie_handler_hook_wired: "
+         << (summary.cef_cookie_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_cookie_read_allowed: "
+         << (summary.cef_cookie_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_write_allowed: "
+         << (summary.cef_cookie_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_session_allowed: "
+         << (summary.cef_cookie_session_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_persistent_allowed: "
+         << (summary.cef_cookie_persistent_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_third_party_allowed: "
+         << (summary.cef_cookie_third_party_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_cross_site_allowed: "
+         << (summary.cef_cookie_cross_site_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_same_site_bypass_allowed: "
+         << (summary.cef_cookie_same_site_bypass_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_secure_downgrade_allowed: "
+         << (summary.cef_cookie_secure_downgrade_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_delete_allowed: "
+         << (summary.cef_cookie_delete_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_clear_allowed: "
+         << (summary.cef_cookie_clear_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_persistence_allowed: "
+         << (summary.cef_cookie_persistence_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_manager_access_allowed: "
+         << (summary.cef_cookie_manager_access_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_enumeration_allowed: "
+         << (summary.cef_cookie_enumeration_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_import_allowed: "
+         << (summary.cef_cookie_import_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_export_allowed: "
+         << (summary.cef_cookie_export_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_local_file_read_allowed: "
+         << (summary.cef_cookie_local_file_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_local_file_write_allowed: "
+         << (summary.cef_cookie_local_file_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_cookie_permission_allows_cookies: "
+         << (summary.cef_cookie_permission_allows_cookies ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
