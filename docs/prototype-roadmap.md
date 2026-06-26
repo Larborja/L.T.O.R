@@ -150,6 +150,7 @@ Avoid:
 - [x] `feature/manual-private-alpha-test-pass` — documented manual bundled CEF private-alpha validation report and checks
 - [x] `feature/v0.1.1-private-alpha-release-prep` — v0.1.1 private alpha release docs/templates/checks (manual GitHub pre-release upload only)
 - [ ] `feature/tor-runtime-supervision-plan` — Tor runtime supervision states, browsing gates, scaffold diagnostics (Tor not launched in CI)
+- [ ] `feature/tor-binary-detection-scaffold` — passive Tor binary/config detection (no spawn, no network, no browsing unlock)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

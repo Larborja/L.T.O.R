@@ -106,6 +106,8 @@ Users with high-risk threat models should not rely on this alpha prototype.
 
 Key components:
 
+- Tor runtime supervision planning — `docs/tor-runtime-supervision-plan.md`
+- Passive Tor binary detection — `ltor_tor::detection` (no spawn/network)
 - Tor readiness wiring — `crates/ltor-native-bridge/src/tor_readiness.rs`
 - CEF Tor proxy settings scaffold — `docs/tor-proxy-settings.md`
 - Navigation action gate — `CefNavigationGateAdapter`

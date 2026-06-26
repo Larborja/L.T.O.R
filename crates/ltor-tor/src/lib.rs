@@ -1,5 +1,6 @@
 pub mod bootstrap;
 pub mod circuit;
+pub mod detection;
 pub mod error;
 pub mod process;
 pub mod proxy;
@@ -9,17 +10,21 @@ pub mod supervision;
 
 pub use bootstrap::TorBootstrapStatus;
 pub use circuit::{NewCircuitRequest, NewCircuitResult};
+pub use detection::{
+    detect_passive_tor_configuration, tor_binary_file_detected_passively, TorConfigSource,
+    TorDetectionDiagnostics, DETECTION_MODE_PASSIVE_ONLY,
+};
 pub use error::{TorError, TorResult};
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::SocksProxyConfig;
 pub use runtime::{
     attempt_runtime_launch_scaffold, build_launch_plan, detect_tor_binary_from_env,
     safe_tor_binary_path_label, skip_reason_for_disabled_tor_runtime_tests,
-    tor_binary_exists_at_configured_path, tor_runtime_tests_enabled, tor_socks_host_from_env,
-    tor_socks_port_from_env, tor_spawn_enabled, validate_data_directory, TorRuntimeEnvConfig,
-    TorRuntimeError, TorRuntimeLaunchPhase, TorRuntimeLaunchPlan, TorRuntimeResult,
-    APPROVED_DATA_DIR_PREFIX, BINARY_ENV_VAR, DATA_DIR_ENV_VAR, ENABLE_ENV_VAR,
-    RUNTIME_LAUNCH_MODE, SOCKS_HOST_ENV_VAR, SOCKS_PORT_ENV_VAR,
+    tor_binary_exists_at_configured_path, tor_control_port_from_env, tor_runtime_tests_enabled,
+    tor_socks_host_from_env, tor_socks_port_from_env, tor_spawn_enabled, validate_data_directory,
+    TorRuntimeEnvConfig, TorRuntimeError, TorRuntimeLaunchPhase, TorRuntimeLaunchPlan,
+    TorRuntimeResult, APPROVED_DATA_DIR_PREFIX, BINARY_ENV_VAR, CONTROL_PORT_ENV_VAR,
+    DATA_DIR_ENV_VAR, ENABLE_ENV_VAR, RUNTIME_LAUNCH_MODE, SOCKS_HOST_ENV_VAR, SOCKS_PORT_ENV_VAR,
 };
 pub use status::{
     sanitize_user_message, TorBootstrapProgress, TorStatus, TorStatusError, TorStatusKind,

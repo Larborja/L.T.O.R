@@ -89,6 +89,16 @@ struct CefRuntimeConfigSummary {
   bool tor_bootstrap_verified;
   bool browsing_locked_until_tor_ready;
   bool external_browsing_allowed;
+  bool tor_binary_configured;
+  std::string tor_binary_path_label;
+  bool tor_binary_detected;
+  std::string tor_config_source;
+  bool tor_socks_endpoint_configured;
+  bool tor_control_port_configured;
+  std::string tor_detection_mode;
+  bool tor_detection_launches_process;
+  bool tor_detection_makes_network_calls;
+  bool tor_browsing_enabled;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

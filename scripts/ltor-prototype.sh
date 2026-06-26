@@ -47,6 +47,7 @@ Commands:
   private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
   private-alpha-validation-report, --private-alpha-validation-report  Print manual bundled CEF validation report template
   tor-supervision-plan-check, --tor-supervision-plan-check  Validate Tor runtime supervision plan (CI-safe)
+  tor-binary-detection-check, --tor-binary-detection-check  Validate passive Tor detection scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -155,6 +156,9 @@ normalize_command() {
       ;;
     tor-supervision-plan-check | --tor-supervision-plan-check)
       printf '%s\n' tor-supervision-plan-check
+      ;;
+    tor-binary-detection-check | --tor-binary-detection-check)
+      printf '%s\n' tor-binary-detection-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -363,6 +367,9 @@ case "$COMMAND" in
     echo "Does not guarantee anonymity. Not production ready. Deny Chromium Safe Storage if prompted."
     ;;
   tor-supervision-plan-check)
+    exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
+    ;;
+  tor-binary-detection-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
     ;;
   integration)

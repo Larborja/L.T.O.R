@@ -29,6 +29,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/templates/private-alpha-artifact-checklist.md](docs/templates/private-alpha-artifact-checklist.md) — private alpha artifact checklist template
 - [docs/templates/private-alpha-validation-report.md](docs/templates/private-alpha-validation-report.md) — manual bundled CEF private-alpha validation report template
 - [docs/tor-runtime-supervision-plan.md](docs/tor-runtime-supervision-plan.md) — Tor supervision lifecycle, browsing gates, scaffold diagnostics (Tor not launched in normal CI)
+- Passive Tor detection: `ltor_tor::detect_passive_tor_configuration()` — env/filesystem only; see `docs/tor-runtime-supervision-plan.md`
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  

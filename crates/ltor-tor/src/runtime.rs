@@ -23,6 +23,9 @@ pub const SOCKS_HOST_ENV_VAR: &str = "LTOR_TOR_SOCKS_HOST";
 /// SOCKS port override for optional runtime validation.
 pub const SOCKS_PORT_ENV_VAR: &str = "LTOR_TOR_SOCKS_PORT";
 
+/// Optional Tor control port for passive configuration detection (no control-port connection).
+pub const CONTROL_PORT_ENV_VAR: &str = "LTOR_TOR_CONTROL_PORT";
+
 /// Optional Tor data directory (must be under an approved temp/local dev path).
 pub const DATA_DIR_ENV_VAR: &str = "LTOR_TOR_DATA_DIR";
 
@@ -53,14 +56,23 @@ pub fn tor_socks_port_from_env() -> u16 {
         .unwrap_or(DEFAULT_TOR_SOCKS_PORT)
 }
 
+/// Tor control port from `LTOR_TOR_CONTROL_PORT` when set (passive config detection only).
+pub fn tor_control_port_from_env() -> Option<u16> {
+    std::env::var(CONTROL_PORT_ENV_VAR)
+        .ok()
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
+        .and_then(|value| value.parse().ok())
+}
+
 /// Human-readable reason optional Tor runtime tests were skipped.
 pub fn skip_reason_for_disabled_tor_runtime_tests() -> String {
     format!(
         "Tor runtime launch tests are disabled. Set {ENABLE_ENV_VAR}=1 to enable local Tor \
          runtime validation against a developer-installed Tor binary. Optional overrides: \
          {BINARY_ENV_VAR}, {SOCKS_HOST_ENV_VAR} (default {DEFAULT_TOR_SOCKS_HOST}), \
-         {SOCKS_PORT_ENV_VAR} (default {DEFAULT_TOR_SOCKS_PORT}), {DATA_DIR_ENV_VAR} \
-         (approved temp/local dev path only)."
+         {SOCKS_PORT_ENV_VAR} (default {DEFAULT_TOR_SOCKS_PORT}), {CONTROL_PORT_ENV_VAR}, \
+         {DATA_DIR_ENV_VAR} (approved temp/local dev path only)."
     )
 }
 
