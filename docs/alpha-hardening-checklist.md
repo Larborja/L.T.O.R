@@ -213,6 +213,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 24. Add CEF permission request policy scaffold (`feature/cef-permission-request-policy` — default deny; no native permission prompts)
 25. Add CEF media device policy scaffold (`feature/cef-media-device-policy` — default deny; no camera/mic/screen prompts; no macOS privacy permissions)
 26. Add CEF printing policy scaffold (`feature/cef-printing-policy` — default deny; no print dialog/preview/print-to-PDF; no system printer access)
+27. Add CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; no certificate bypass; no Keychain/trust-store automation)
 17. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work
@@ -242,5 +243,6 @@ The following may follow in later branches — **none are complete today**:
 - CEF permission request policy scaffold (`feature/cef-permission-request-policy` — default deny; see `docs/cef-enforcement-plan.md`)
 - CEF media device policy scaffold (`feature/cef-media-device-policy` — default deny; see `docs/cef-enforcement-plan.md`)
 - CEF printing policy scaffold (`feature/cef-printing-policy` — default deny; see `docs/cef-enforcement-plan.md`)
+- CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; see `docs/cef-enforcement-plan.md`)
 
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.

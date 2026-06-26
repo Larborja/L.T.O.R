@@ -338,6 +338,24 @@ Session API: `BrowserSession::cef_printing_policy_diagnostics()`.
 
 **Print dialog, preview, silent print, print-to-PDF, and system printer access are denied/suppressed by default** in the private alpha scaffold. No print file/PDF output paths are created. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_ssl_certificate_policy_summary()` (`apps/desktop/cef/src/cef_ssl_certificate_policy.cpp`).
+
+Session API: `BrowserSession::cef_ssl_certificate_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_ssl_certificate_policy_present` | `true` | Scaffold present |
+| `cef_ssl_certificate_permission_default` | `fail_closed` | Default fail-closed for private alpha |
+| `cef_ssl_certificate_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_ssl_certificate_permission_allows_bypass` | `false` | All certificate/TLS bypass denied by default |
+| `cef_ssl_keychain_access_allowed` | `false` | No Keychain access |
+| `cef_ssl_trust_store_automation_allowed` | `false` | No trust-store automation |
+| `cef_ssl_certificate_fetch_allowed` | `false` | No certificate fetching |
+
+**Certificate error bypass, exceptions, insecure TLS fallback, mixed-content bypass, and HSTS bypass are fail-closed by default** in the private alpha scaffold. No client certificate prompts or certificate viewer/export UI. No Keychain or trust-store automation. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

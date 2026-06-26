@@ -89,6 +89,17 @@ use ltor_core::{
     DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
     DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
     DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+    DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
+    DEFAULT_CEF_SSL_CERTIFICATE_EXCEPTION_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_EXPORT_ALLOWED,
+    DEFAULT_CEF_SSL_CERTIFICATE_FETCH_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ALLOWS_BYPASS,
+    DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_DEFAULT,
+    DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_SSL_CERTIFICATE_POLICY_PRESENT, DEFAULT_CEF_SSL_CERTIFICATE_VIEWER_ALLOWED,
+    DEFAULT_CEF_SSL_CLIENT_CERTIFICATE_PROMPT_ALLOWED, DEFAULT_CEF_SSL_HSTS_BYPASS_ALLOWED,
+    DEFAULT_CEF_SSL_INSECURE_TLS_FALLBACK_ALLOWED, DEFAULT_CEF_SSL_KEYCHAIN_ACCESS_ALLOWED,
+    DEFAULT_CEF_SSL_MIXED_CONTENT_BYPASS_ALLOWED, DEFAULT_CEF_SSL_NATIVE_PROMPT_ALLOWED,
+    DEFAULT_CEF_SSL_TRUST_STORE_AUTOMATION_ALLOWED,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -727,6 +738,75 @@ impl CefPrintingPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefSslCertificatePolicyDiagnostics {
+    pub cef_ssl_certificate_policy_present: bool,
+    pub cef_ssl_certificate_permission_default: &'static str,
+    pub cef_ssl_certificate_permission_enforcement_mode: &'static str,
+    pub cef_ssl_certificate_handler_hook_wired: bool,
+    pub cef_ssl_certificate_error_bypass_allowed: bool,
+    pub cef_ssl_certificate_exception_allowed: bool,
+    pub cef_ssl_insecure_tls_fallback_allowed: bool,
+    pub cef_ssl_mixed_content_bypass_allowed: bool,
+    pub cef_ssl_hsts_bypass_allowed: bool,
+    pub cef_ssl_client_certificate_prompt_allowed: bool,
+    pub cef_ssl_certificate_viewer_allowed: bool,
+    pub cef_ssl_certificate_export_allowed: bool,
+    pub cef_ssl_keychain_access_allowed: bool,
+    pub cef_ssl_trust_store_automation_allowed: bool,
+    pub cef_ssl_certificate_fetch_allowed: bool,
+    pub cef_ssl_native_prompt_allowed: bool,
+    pub cef_ssl_certificate_permission_allows_bypass: bool,
+}
+
+impl CefSslCertificatePolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_ssl_certificate_policy_present: DEFAULT_CEF_SSL_CERTIFICATE_POLICY_PRESENT,
+            cef_ssl_certificate_permission_default: DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_DEFAULT,
+            cef_ssl_certificate_permission_enforcement_mode:
+                DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ENFORCEMENT_MODE,
+            cef_ssl_certificate_handler_hook_wired: DEFAULT_CEF_SSL_CERTIFICATE_HANDLER_HOOK_WIRED,
+            cef_ssl_certificate_error_bypass_allowed:
+                DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
+            cef_ssl_certificate_exception_allowed: DEFAULT_CEF_SSL_CERTIFICATE_EXCEPTION_ALLOWED,
+            cef_ssl_insecure_tls_fallback_allowed: DEFAULT_CEF_SSL_INSECURE_TLS_FALLBACK_ALLOWED,
+            cef_ssl_mixed_content_bypass_allowed: DEFAULT_CEF_SSL_MIXED_CONTENT_BYPASS_ALLOWED,
+            cef_ssl_hsts_bypass_allowed: DEFAULT_CEF_SSL_HSTS_BYPASS_ALLOWED,
+            cef_ssl_client_certificate_prompt_allowed:
+                DEFAULT_CEF_SSL_CLIENT_CERTIFICATE_PROMPT_ALLOWED,
+            cef_ssl_certificate_viewer_allowed: DEFAULT_CEF_SSL_CERTIFICATE_VIEWER_ALLOWED,
+            cef_ssl_certificate_export_allowed: DEFAULT_CEF_SSL_CERTIFICATE_EXPORT_ALLOWED,
+            cef_ssl_keychain_access_allowed: DEFAULT_CEF_SSL_KEYCHAIN_ACCESS_ALLOWED,
+            cef_ssl_trust_store_automation_allowed: DEFAULT_CEF_SSL_TRUST_STORE_AUTOMATION_ALLOWED,
+            cef_ssl_certificate_fetch_allowed: DEFAULT_CEF_SSL_CERTIFICATE_FETCH_ALLOWED,
+            cef_ssl_native_prompt_allowed: DEFAULT_CEF_SSL_NATIVE_PROMPT_ALLOWED,
+            cef_ssl_certificate_permission_allows_bypass:
+                DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ALLOWS_BYPASS,
+        }
+    }
+
+    pub fn fails_closed_on_ssl_by_default(&self) -> bool {
+        self.cef_ssl_certificate_policy_present
+            && self.cef_ssl_certificate_permission_default == "fail_closed"
+            && self.cef_ssl_certificate_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_ssl_certificate_handler_hook_wired
+            && !self.cef_ssl_certificate_error_bypass_allowed
+            && !self.cef_ssl_certificate_exception_allowed
+            && !self.cef_ssl_insecure_tls_fallback_allowed
+            && !self.cef_ssl_mixed_content_bypass_allowed
+            && !self.cef_ssl_hsts_bypass_allowed
+            && !self.cef_ssl_client_certificate_prompt_allowed
+            && !self.cef_ssl_certificate_viewer_allowed
+            && !self.cef_ssl_certificate_export_allowed
+            && !self.cef_ssl_keychain_access_allowed
+            && !self.cef_ssl_trust_store_automation_allowed
+            && !self.cef_ssl_certificate_fetch_allowed
+            && !self.cef_ssl_native_prompt_allowed
+            && !self.cef_ssl_certificate_permission_allows_bypass
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -841,6 +921,10 @@ impl BrowserSession {
 
     pub fn cef_printing_policy_diagnostics(&self) -> CefPrintingPolicyDiagnostics {
         CefPrintingPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_ssl_certificate_policy_diagnostics(&self) -> CefSslCertificatePolicyDiagnostics {
+        CefSslCertificatePolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1213,6 +1297,9 @@ mod tests {
         assert!(session
             .cef_printing_policy_diagnostics()
             .denies_printing_by_default());
+        assert!(session
+            .cef_ssl_certificate_policy_diagnostics()
+            .fails_closed_on_ssl_by_default());
     }
 
     #[test]
