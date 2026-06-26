@@ -56,7 +56,7 @@ Passing the package build **does not guarantee anonymity** or leak-free behavior
 | **Local repo checkout** | This repository cloned locally |
 | **Optional local CEF SDK** | Outside repo or via `LTOR_CEF_ROOT` — see `apps/desktop/cef/README.md` |
 | **Optional local Tor** | On `PATH` or via `LTOR_TOR_BINARY` — see `docs/tor-runtime.md` |
-| **No vendored CEF SDK** | CEF is never committed or bundled by this workflow |
+| **No vendored CEF SDK** | CEF SDK files are never committed; standalone mode copies runtime files into `build/` only |
 | **No vendored Tor binaries** | Tor is never committed or bundled by this workflow |
 | **No secrets/tokens/signing credentials** | Do not add signing or notarization credentials to the repo |
 
@@ -177,7 +177,8 @@ When `--zip` is explicitly passed:
 
 | Dependency | Policy |
 |------------|--------|
-| CEF SDK | Not bundled in `--build-app`; copied into `build/` for `--build-standalone-cef` only (not committed) |
+| CEF SDK | Still external; SDK tree is not committed or uploaded |
+| CEF runtime framework/helpers | Not bundled in `--build-app`; copied into `build/` for `--build-standalone-cef` only |
 | Tor | Not bundled; install locally for runtime validation |
 | Signing keys | Never used in this workflow |
 | Notarization | Not performed |
@@ -236,8 +237,9 @@ See also: `apps/desktop/cef/README.md`, `docs/cef-local-build.md`, `docs/runtime
 
 ## Known Limitations
 
-- Launcher is a shell script that delegates to repo CEF demo scripts — not a standalone linked CEF binary inside the `.app`
-- **CEF SDK is still external** — must be installed and configured separately; not bundled
+- Default `--build-app` launcher delegates to repo CEF demo scripts; standalone mode uses bundled `Contents/MacOS/ltor-cef-runtime`
+- **CEF SDK is still external** — must be installed and configured separately; the SDK tree is not bundled or committed
+- Standalone CEF mode copies runtime framework/helper files into generated `build/` output only
 - Tor is still external — must be installed separately
 - No code signing or notarization — macOS warnings are expected
 - No DMG in this workflow (unsigned local `.zip` only if requested)
@@ -275,7 +277,7 @@ If build or local run fails:
 
 ## Recommended Next Phase
 
-**Next:** `feature/private-alpha-release-artifact` (see `docs/private-alpha-artifact-build.md`) — stage `LTOR-macOS-private-alpha-unsigned.zip` with checksum and release notes under `build/private-alpha-release/`.
+**Next:** `feature/private-alpha-release-artifact` / `feature/private-alpha-standalone-artifact` (see `docs/private-alpha-artifact-build.md`) — stage `LTOR-macOS-private-alpha-unsigned.zip` with checksum, release notes, and optional standalone bundled CEF app contents under `build/private-alpha-release/`.
 
 Then use `docs/private-alpha-release-prep.md` for manual private GitHub Release upload — no repo automation.
 

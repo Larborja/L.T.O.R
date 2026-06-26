@@ -303,6 +303,58 @@ ltor_cef_macos_helper_app_names() {
     "$main_exe Helper (Renderer)"
 }
 
+ltor_cef_macos_app_runtime_path() {
+  app_dir="$1"
+  printf '%s/Contents/MacOS/%s\n' "$app_dir" "$(ltor_cef_macos_main_executable_name)"
+}
+
+ltor_cef_macos_app_framework_path() {
+  app_dir="$1"
+  printf '%s/Contents/Frameworks/Chromium Embedded Framework.framework\n' "$app_dir"
+}
+
+ltor_cef_macos_app_start_page_path() {
+  app_dir="$1"
+  printf '%s/Contents/Resources/ltor-start-page.html\n' "$app_dir"
+}
+
+ltor_cef_macos_count_helper_apps() {
+  app_dir="$1"
+  main_exe="$(ltor_cef_macos_main_executable_name)"
+  count=0
+  for helper_app in "$app_dir/Contents/Frameworks/${main_exe} Helper"*.app; do
+    if [ -d "$helper_app" ]; then
+      count=$((count + 1))
+    fi
+  done
+  printf '%s\n' "$count"
+}
+
+ltor_cef_macos_runtime_detected() {
+  runtime_path="$(ltor_cef_macos_app_runtime_path "$1")"
+  [ -x "$runtime_path" ]
+}
+
+ltor_cef_macos_framework_detected() {
+  framework_path="$(ltor_cef_macos_app_framework_path "$1")"
+  [ -f "$framework_path/Chromium Embedded Framework" ] \
+    || [ -L "$framework_path/Chromium Embedded Framework" ]
+}
+
+ltor_cef_macos_start_page_detected() {
+  start_page_path="$(ltor_cef_macos_app_start_page_path "$1")"
+  [ -f "$start_page_path" ]
+}
+
+ltor_cef_macos_standalone_bundle_complete() {
+  app_dir="$1"
+  helper_count="$(ltor_cef_macos_count_helper_apps "$app_dir")"
+  ltor_cef_macos_runtime_detected "$app_dir" \
+    && ltor_cef_macos_framework_detected "$app_dir" \
+    && ltor_cef_macos_start_page_detected "$app_dir" \
+    && [ "$helper_count" -ge 5 ]
+}
+
 ltor_cef_macos_write_helper_info_plist() {
   plist_path="$1"
   helper_name="$2"

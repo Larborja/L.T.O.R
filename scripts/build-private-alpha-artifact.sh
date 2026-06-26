@@ -6,6 +6,8 @@
 set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/cef-common.sh
+. "$ROOT/scripts/lib/cef-common.sh"
 DOC="$ROOT/docs/private-alpha-artifact-build.md"
 OUTPUT_ROOT="$ROOT/build/private-alpha-release"
 ARTIFACT_ZIP="$OUTPUT_ROOT/LTOR-macOS-private-alpha-unsigned.zip"
@@ -16,7 +18,9 @@ BUILD_MANIFEST="$OUTPUT_ROOT/BUILD-MANIFEST.txt"
 NOTES_TEMPLATE="$ROOT/docs/templates/private-alpha-release-notes.md"
 CHECKLIST_TEMPLATE="$ROOT/docs/templates/private-alpha-artifact-checklist.md"
 PACKAGE_BUILDER="$ROOT/scripts/build-local-macos-alpha-package.sh"
-PACKAGE_ZIP="$ROOT/build/local-macos-alpha-package/LTOR-local-macos-alpha.zip"
+PACKAGE_ROOT="$ROOT/build/local-macos-alpha-package"
+PACKAGE_APP="$PACKAGE_ROOT/L.T.O.R.app"
+PACKAGE_ZIP="$PACKAGE_ROOT/LTOR-local-macos-alpha.zip"
 
 usage() {
   cat <<EOF
@@ -65,7 +69,8 @@ Prerequisites (CI-safe checks):
 
 Build steps (--build):
   1. Create/clean build/private-alpha-release/
-  2. Run ./scripts/build-local-macos-alpha-package.sh --zip
+  2. Run ./scripts/build-local-macos-alpha-package.sh --build-app and --zip
+     Or, with LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1, build standalone CEF app first
   3. Copy/rename zip to:
      build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip
   4. Write CHECKSUMS.txt (shasum -a 256, local only)
@@ -89,7 +94,8 @@ Manual upload boundary:
 Warnings:
   - Unsigned local macOS test artifact
   - Not notarized. Not App Store ready.
-  - CEF SDK and Tor are NOT bundled (unless LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 at build time)
+  - CEF runtime is bundled only when LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 at build time
+  - Tor is NOT bundled
   - Private repository assumption — trusted testers only
 
 See: $DOC
@@ -116,9 +122,69 @@ ltor_check_prerequisites() {
   exec "$ROOT/scripts/check-private-alpha-artifact.sh"
 }
 
+ltor_bundled_cef_requested() {
+  [ "${LTOR_INCLUDE_LOCAL_CEF_BUNDLE:-0}" = "1" ]
+}
+
+ltor_bool_text() {
+  if "$@"; then
+    printf '%s\n' "true"
+  else
+    printf '%s\n' "false"
+  fi
+}
+
+ltor_bundle_requested_text() {
+  if ltor_bundled_cef_requested; then
+    printf '%s\n' "true"
+  else
+    printf '%s\n' "false"
+  fi
+}
+
+ltor_print_artifact_diagnostics() {
+  label="$1"
+  runtime_path="$(ltor_cef_macos_app_runtime_path "$PACKAGE_APP")"
+  framework_path="$(ltor_cef_macos_app_framework_path "$PACKAGE_APP")"
+  generated_start_page_path="$(ltor_cef_macos_app_start_page_path "$PACKAGE_APP")"
+  helper_count="$(ltor_cef_macos_count_helper_apps "$PACKAGE_APP")"
+
+  echo
+  echo "Private alpha artifact diagnostics ($label):"
+  echo "  bundled_cef_requested: $(ltor_bundle_requested_text)"
+  echo "  bundled_cef_included: $(ltor_bool_text ltor_cef_macos_standalone_bundle_complete "$PACKAGE_APP")"
+  echo "  bundled_cef_runtime_detected: $(ltor_bool_text ltor_cef_macos_runtime_detected "$PACKAGE_APP")"
+  echo "  cef_framework_detected: $(ltor_bool_text ltor_cef_macos_framework_detected "$PACKAGE_APP")"
+  echo "  helper_app_count: $helper_count"
+  echo "  generated_start_page_detected: $(ltor_bool_text ltor_cef_macos_start_page_detected "$PACKAGE_APP")"
+  echo "  generated_start_page_path: $generated_start_page_path"
+  echo "  app_bundle_path: $PACKAGE_APP"
+  echo "  local_package_zip_path: $PACKAGE_ZIP"
+  echo "  artifact_zip_path: $ARTIFACT_ZIP"
+  echo "  build_manifest_path: $BUILD_MANIFEST"
+  echo "  checksums_path: $CHECKSUMS"
+  echo "  runtime_path: $runtime_path"
+  echo "  framework_path: $framework_path"
+}
+
+ltor_validate_cef_request_boundary() {
+  if ltor_bundled_cef_requested; then
+    if ! ltor_cef_macos_standalone_bundle_complete "$PACKAGE_APP"; then
+      ltor_print_artifact_diagnostics "standalone-cef-incomplete"
+      echo "error: LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 was requested but the staged L.T.O.R.app is incomplete." >&2
+      exit 1
+    fi
+  elif ltor_cef_macos_framework_detected "$PACKAGE_APP"; then
+    ltor_print_artifact_diagnostics "unexpected-cef-default"
+    echo "error: CEF framework detected in default artifact path; rebuild with LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 or clean generated output." >&2
+    exit 1
+  fi
+}
+
 ltor_build_artifact() {
   echo "Building private alpha release artifact staging directory..."
   echo "Private alpha — unsigned — manual upload only. No GitHub Release created."
+  echo "bundled_cef_requested: $(ltor_bundle_requested_text)"
 
   rm -rf "$OUTPUT_ROOT"
   mkdir -p "$OUTPUT_ROOT"
@@ -133,20 +199,32 @@ ltor_build_artifact() {
       echo "error: expected standalone app bundle missing after build" >&2
       exit 1
     fi
-    if ! "$PACKAGE_BUILDER" --zip; then
+    ltor_validate_cef_request_boundary
+    if ! LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 "$PACKAGE_BUILDER" --zip; then
       echo "error: zip creation failed after standalone build" >&2
       exit 1
     fi
-  elif ! "$PACKAGE_BUILDER" --zip; then
-    echo "error: local macOS package build failed" >&2
-    echo "See docs/local-macos-alpha-package.md and docs/private-alpha-artifact-build.md" >&2
-    exit 1
+  else
+    echo "LTOR_INCLUDE_LOCAL_CEF_BUNDLE is not set — building default repo-local CEF launcher package."
+    if ! LTOR_INCLUDE_LOCAL_CEF_BUNDLE=0 "$PACKAGE_BUILDER" --build-app; then
+      echo "error: default local macOS app build failed" >&2
+      exit 1
+    fi
+    ltor_validate_cef_request_boundary
+    if ! LTOR_INCLUDE_LOCAL_CEF_BUNDLE=0 "$PACKAGE_BUILDER" --zip; then
+      echo "error: local macOS package zip build failed" >&2
+      echo "See docs/local-macos-alpha-package.md and docs/private-alpha-artifact-build.md" >&2
+      exit 1
+    fi
   fi
 
   if [ ! -f "$PACKAGE_ZIP" ]; then
     echo "error: expected package zip not found: $PACKAGE_ZIP" >&2
     exit 1
   fi
+
+  ltor_validate_cef_request_boundary
+  ltor_print_artifact_diagnostics "local-package-ready"
 
   cp "$PACKAGE_ZIP" "$ARTIFACT_ZIP"
   echo "Artifact: $ARTIFACT_ZIP"
@@ -185,6 +263,15 @@ ltor_build_artifact() {
   echo "Artifact checklist: $ARTIFACT_CHECKLIST"
 
   artifact_size="$(wc -c <"$ARTIFACT_ZIP" | tr -d ' ')"
+  bundled_cef_requested="$(ltor_bundle_requested_text)"
+  bundled_cef_included="$(ltor_bool_text ltor_cef_macos_standalone_bundle_complete "$PACKAGE_APP")"
+  bundled_cef_runtime_detected="$(ltor_bool_text ltor_cef_macos_runtime_detected "$PACKAGE_APP")"
+  cef_framework_detected="$(ltor_bool_text ltor_cef_macos_framework_detected "$PACKAGE_APP")"
+  generated_start_page_detected="$(ltor_bool_text ltor_cef_macos_start_page_detected "$PACKAGE_APP")"
+  helper_count="$(ltor_cef_macos_count_helper_apps "$PACKAGE_APP")"
+  generated_start_page_path="$(ltor_cef_macos_app_start_page_path "$PACKAGE_APP")"
+  runtime_path="$(ltor_cef_macos_app_runtime_path "$PACKAGE_APP")"
+  framework_path="$(ltor_cef_macos_app_framework_path "$PACKAGE_APP")"
   cat >"$BUILD_MANIFEST" <<EOF
 L.T.O.R private alpha artifact build manifest
 =============================================
@@ -204,6 +291,20 @@ Artifact size (bytes): $artifact_size
 Package source: $PACKAGE_ZIP
 Builder: scripts/build-private-alpha-artifact.sh --build
 
+Bundled CEF requested: $bundled_cef_requested
+Bundled CEF included: $bundled_cef_included
+Bundled CEF runtime detected: $bundled_cef_runtime_detected
+CEF framework detected: $cef_framework_detected
+CEF helper app count: $helper_count
+Generated start page detected: $generated_start_page_detected
+Generated start page path: $generated_start_page_path
+App bundle path: $PACKAGE_APP
+Runtime path: $runtime_path
+Framework path: $framework_path
+Artifact zip path: $ARTIFACT_ZIP
+Checksum path: $CHECKSUMS
+Manifest path: $BUILD_MANIFEST
+
 Companion files:
   CHECKSUMS.txt
   RELEASE-NOTES.md
@@ -214,12 +315,14 @@ Boundaries:
   - No GitHub Release created by this script
   - No upload performed
   - No signing or notarization
-  - CEF SDK and Tor not bundled (unless LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1)
+  - CEF runtime bundled only when LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1
+  - Tor not bundled
   - Upload manually via private GitHub Release UI
 
 See: $DOC
 EOF
   echo "Build manifest: $BUILD_MANIFEST"
+  ltor_print_artifact_diagnostics "staging-complete"
 
   echo
   echo "Private alpha artifact staging complete."
