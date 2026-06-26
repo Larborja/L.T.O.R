@@ -101,6 +101,7 @@ Run before preparing a private GitHub Release (CEF/Tor live checks may be **not-
 - `./scripts/ltor-prototype.sh private-alpha-artifact-check`
 - `./scripts/check-local-alpha-runtime-validation.sh`
 - `./scripts/run-local-alpha-runtime-validation.sh --manual-plan`
+- `docs/templates/private-alpha-validation-report.md` — manual bundled CEF private-alpha validation report (copy and fill; do not commit)
 - `./scripts/build-local-macos-alpha-package.sh --zip` (local macOS maintainer machine)
 - `cargo fmt --all --check`
 - `cargo test --workspace`
@@ -169,7 +170,7 @@ Share with trusted testers only:
 3. Unzip and open `L.T.O.R.app` using **right-click → Open** if macOS warns
 4. Read `Contents/Resources/README-LOCAL-ALPHA.txt` inside the app
 5. Install **Tor** separately for runtime testing. Install **CEF SDK** only for developer rebuilds or default repo-local CEF testing; standalone private-alpha artifacts may already include CEF runtime files.
-6. Run manual validation per `docs/local-alpha-runtime-validation.md` and report pass/fail/not-run
+6. Run manual validation per `docs/local-alpha-runtime-validation.md` and `docs/templates/private-alpha-validation-report.md`; report pass/fail/not-run
 7. Do **not** use for high-risk browsing — **not intended for high-risk browsing**
 8. Report issues privately — do not publicly disclose sensitive findings before maintainer review
 

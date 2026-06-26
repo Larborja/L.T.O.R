@@ -191,6 +191,9 @@ done
 
 require_pattern_in "$doc_content" "best-effort cleanup" "best-effort cleanup" "local-macos-alpha-package.md"
 require_pattern_in "$doc_content" "manual validation required" "manual validation" "local-macos-alpha-package.md"
+require_pattern_in "$doc_content" "Manual private-alpha validation pass" "manual private alpha pass" "local-macos-alpha-package.md"
+require_pattern_in "$doc_content" "private-alpha-validation-report.md" "validation report template" "local-macos-alpha-package.md"
+require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-macos-alpha-package.md"
 
 is_negated_context() {
   line="$1"

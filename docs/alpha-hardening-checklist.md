@@ -196,7 +196,8 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 7. Then package local unsigned macOS build with local CEF launcher path (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md`)
 8. Add brand icon assets for README/docs/package (`feature/brand-icon-assets` — see `assets/brand/README.md`)
 9. Stage private alpha release artifacts (`feature/private-alpha-release-artifact` — see `docs/private-alpha-artifact-build.md`)
-10. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
+10. Record manual bundled CEF private-alpha validation using `docs/templates/private-alpha-validation-report.md`
+11. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
 
 ## Future Hardening Work
 

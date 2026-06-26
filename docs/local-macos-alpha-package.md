@@ -153,6 +153,18 @@ The launcher prefers bundled CEF when complete; otherwise falls back to repo-loc
 
 **Clean shutdown (local validation):** When the bundled CEF window opens, close it manually or use Cmd+Q. Expect `cef_shutdown_called: true` and `shutdown_clean: true` in stdout. No AppleScript, System Events, Accessibility, or Keychain automation is used. If macOS prompts for **Chromium Safe Storage** or Keychain access, **deny it** for private-alpha testing. Ephemeral CEF profile/cache paths are under ignored `build/local-macos-alpha-package/ephemeral/` when launched from a repo checkout, or under `$TMPDIR/ltor-cef-ephemeral/` for copied standalone apps. This reduces reliance on persistent Chromium storage but does not guarantee Keychain prompts will never appear. L.T.O.R does not ask for, store, log, or handle passwords. Do not run bare `ltor-cef-runtime` on macOS outside the bundled `.app`.
 
+### Manual private-alpha validation pass
+
+Record results using `docs/templates/private-alpha-validation-report.md`. Sequence:
+
+1. `./scripts/build-local-macos-alpha-package.sh --build-standalone-cef`
+2. `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build`
+3. `./scripts/check-private-alpha-artifact.sh`
+4. `build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor` (manual terminal launch)
+5. Deny Chromium Safe Storage if prompted; close window manually; capture shutdown and ephemeral-storage diagnostics from stdout
+
+Manual GUI launch is **not** required in CI. See `docs/local-alpha-runtime-validation.md`.
+
 ## Brand icon resources
 
 When `assets/brand/` contains generated icons, `--build-app` copies:

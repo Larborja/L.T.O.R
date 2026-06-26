@@ -45,6 +45,7 @@ Commands:
   build-private-alpha-artifact, --build-private-alpha-artifact  Stage private alpha release artifacts (opt-in)
   private-alpha-release-notes, --private-alpha-release-notes  Print private alpha release notes template
   private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
+  private-alpha-validation-report, --private-alpha-validation-report  Print manual bundled CEF validation report template
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -147,6 +148,9 @@ normalize_command() {
       ;;
     private-alpha-artifact-checklist | --private-alpha-artifact-checklist)
       printf '%s\n' private-alpha-artifact-checklist
+      ;;
+    private-alpha-validation-report | --private-alpha-validation-report)
+      printf '%s\n' private-alpha-validation-report
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -341,6 +345,17 @@ case "$COMMAND" in
     echo ""
     echo "Private alpha artifact checklist — complete before manual upload to private GitHub Release."
     echo "No automated upload. No tags created by repo scripts."
+    ;;
+  private-alpha-validation-report)
+    template="$ROOT/docs/templates/private-alpha-validation-report.md"
+    if [ ! -f "$template" ]; then
+      echo "error: missing private alpha validation report template: $template" >&2
+      exit 1
+    fi
+    echo "$template"
+    echo ""
+    echo "Manual bundled CEF private-alpha validation report — copy and fill after manual terminal launch."
+    echo "Does not guarantee anonymity. Not production ready. Deny Chromium Safe Storage if prompted."
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

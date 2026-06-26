@@ -38,6 +38,7 @@
 | `./scripts/build-local-macos-alpha-package.sh --zip` | pass / fail / not-run |
 | `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` | pass / fail / not-run |
 | `./scripts/check-private-alpha-artifact.sh` after artifact build | pass / fail / not-run |
+| **Manual bundled CEF validation report** | `docs/templates/private-alpha-validation-report.md` completed / not-run |
 | `cargo fmt --all --check` | pass / fail |
 | `cargo test --workspace` | pass / fail |
 
@@ -63,6 +64,7 @@
 | **No public-release wording** | confirmed / issue found |
 | **macOS unsigned warning in tester instructions** | yes / no |
 | **Chromium Safe Storage prompt guidance** | deny prompt documented / missing |
+| **Manual validation report template** | `docs/templates/private-alpha-validation-report.md` reviewed / not-run |
 
 ## Known limitations (summary)
 
