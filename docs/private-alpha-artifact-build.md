@@ -46,7 +46,7 @@ Before `--build` on a maintainer machine:
 LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
 ```
 
-When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip may contain `L.T.O.R.app` with bundled CEF framework/helpers. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**.
+When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip may contain `L.T.O.R.app` with bundled CEF framework/helpers. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**. Bundled CEF launch supports **manual** window close for local `CefShutdown` validation (`shutdown_clean: true`); timeout-kill is not clean shutdown. If macOS prompts for Chromium Safe Storage or Keychain access, private-alpha testers should **deny** it.
 
 Missing CEF/Tor is **not** a CI failure.
 

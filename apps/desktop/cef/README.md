@@ -100,6 +100,10 @@ At startup the demo prints a **CEF runtime config summary**:
 | `first_window_attempt_requested` | `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` at run time |
 | `cef_initialize_called` | true when opt-in attempt reached `CefInitialize` |
 | `browser_window_created` | true when `CefBrowserHost::CreateBrowser` succeeded |
+| `cef_message_loop_entered` | true when `CefRunMessageLoop` was entered |
+| `close_requested` | true when window close, Cmd+Q, or graceful signal requested exit |
+| `cef_shutdown_called` | true when `CefShutdown` ran (local validation only) |
+| `shutdown_clean` | true only for user-initiated window close/Cmd+Q — not script timeout |
 | `browser_window_launch` | `placeholder_only`, `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
 | `runtime_privacy_enforcement` | `not_complete` |
 
@@ -115,6 +119,7 @@ Build and run (local machine with SDK):
 ./scripts/run-local-cef-demo.sh --link-check   # local libcef link validation
 ./scripts/run-local-cef-demo.sh --run
 ./scripts/run-local-cef-demo.sh --attempt-window   # libcef link + opt-in window
+./scripts/run-local-cef-demo.sh --attempt-window --timeout 25   # short timeout; close window manually for clean shutdown
 ```
 
 Manual CMake:
@@ -140,6 +145,10 @@ Compile-time guardrails:
 ### First window attempt (local only)
 
 `--attempt-window` builds linked `ltor-cef-runtime` and `ltor-cef-helper` in `build/local-cef-attempt-window/`, prepares the generated Tor-gated HTML start page, and on macOS stages an unsigned local dev `.app` (`L.T.O.R CEF Dev.app`) with CEF Helper app bundles under `Contents/Frameworks/`. It sets `LTOR_CEF_ATTEMPT_FIRST_WINDOW=1` and `LTOR_CEF_MACOS_APP_BUNDLE=1`, then attempts `CefInitialize` plus a minimal local window loading only the staged start page. External browsing is not enabled. Runtime privacy enforcement remains incomplete.
+
+Close the window or use Cmd+Q to validate clean shutdown (`cef_shutdown_called: true`, `shutdown_clean: true`). Script timeout sends SIGTERM first but is not clean shutdown.
+
+**Manual validation only:** no AppleScript, System Events, Accessibility, or Keychain automation. On macOS, run only from a staged `.app` or standalone `L.T.O.R.app` — never bare `ltor-cef-runtime`. If macOS prompts for Chromium Safe Storage or Keychain access, deny it for private-alpha testing.
 
 ### Standalone macOS bundle (local unsigned)
 

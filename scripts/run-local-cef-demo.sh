@@ -18,10 +18,11 @@ MODE="--check-only"
 ATTEMPT_WINDOW=0
 START_PAGE_MODE=0
 LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
+ATTEMPT_WINDOW_TIMEOUT="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-${LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS:-45}}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window|--help]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window] [--timeout SECONDS]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -36,17 +37,23 @@ Modes:
   --link-check          Build with libcef linked and verify libcef_linked: true (local only)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Linked build + opt-in first CEF window (generated local start page only)
+  --timeout SECONDS     With --attempt-window: wait before SIGTERM (default 45; env LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT)
   --help                Show this help
 
 Environment:
   LTOR_CEF_ROOT                      Path to unpacked CEF SDK
   LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--link-check/--attempt-window
   LTOR_CEF_ATTEMPT_FIRST_WINDOW      Set to 1 during --run/--attempt-window to try a window
+  LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT    Seconds before script sends SIGTERM (also LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS)
   LTOR_CEF_START_PAGE_MODE           about_blank (default), generated_static, local_file, local_ui_dev_server
   LTOR_CEF_GENERATED_START_PAGE_PATH Output path for generated static start page HTML
   LTOR_CEF_UI_DEV_SERVER_URL         Explicit localhost UI dev-server URL (developer mode only)
 
 No Tor, backend, or database required. This is not a fully functional browser.
+Manual validation only: close the CEF window yourself (or Cmd+Q). No AppleScript, System Events,
+Accessibility, or Keychain automation is used or required.
+On macOS, --attempt-window runs only from a staged .app bundle (never bare ltor-cef-runtime).
+Script timeout sends SIGTERM first; timeout-kill is not labeled as clean shutdown.
 See docs/local-demo.md and $DOC
 EOF
 }
@@ -54,20 +61,31 @@ EOF
 if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
-  case "$1" in
-    --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window)
-      MODE="$1"
-      ;;
-    --help | -h)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "error: unknown option: $1" >&2
-      usage >&2
-      exit 1
-      ;;
-  esac
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window)
+        MODE="$1"
+        ;;
+      --timeout)
+        if [ "$#" -lt 2 ]; then
+          echo "error: --timeout requires a value in seconds" >&2
+          exit 1
+        fi
+        ATTEMPT_WINDOW_TIMEOUT="$2"
+        shift
+        ;;
+      --help | -h)
+        usage
+        exit 0
+        ;;
+      *)
+        echo "error: unknown option: $1" >&2
+        usage >&2
+        exit 1
+        ;;
+    esac
+    shift
+  done
 fi
 
 if [ "$MODE" = "--attempt-window" ]; then
@@ -533,8 +551,9 @@ run_attempt_window() {
     export LTOR_CEF_START_PAGE_MODE=generated_static
     export LTOR_CEF_GENERATED_START_PAGE_PATH="$STAGED_START_PAGE"
 
-    attempt_timeout="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-45}"
-    echo "Attempt timeout: ${attempt_timeout}s (close the CEF window to finish earlier)."
+    attempt_timeout="$ATTEMPT_WINDOW_TIMEOUT"
+    echo "Attempt timeout: ${attempt_timeout}s (close the CEF window manually to finish earlier with clean shutdown)."
+    echo "On timeout the script sends SIGTERM first; timeout-kill is not clean shutdown."
     echo
 
     set +e
@@ -545,9 +564,20 @@ run_attempt_window() {
     fi
     attempt_pid=$!
     attempt_elapsed=0
+    exit_code=""
     while kill -0 "$attempt_pid" 2>/dev/null; do
       if [ "$attempt_elapsed" -ge "$attempt_timeout" ]; then
-        kill "$attempt_pid" 2>/dev/null
+        echo "Attempt timeout (${attempt_timeout}s): sending SIGTERM for graceful CEF shutdown..." >&2
+        kill -TERM "$attempt_pid" 2>/dev/null
+        grace_elapsed=0
+        while kill -0 "$attempt_pid" 2>/dev/null && [ "$grace_elapsed" -lt 30 ]; do
+          sleep 1
+          grace_elapsed=$((grace_elapsed + 1))
+        done
+        if kill -0 "$attempt_pid" 2>/dev/null; then
+          echo "Graceful shutdown did not complete; sending SIGKILL (abnormal — CefShutdown may not run)." >&2
+          kill -KILL "$attempt_pid" 2>/dev/null
+        fi
         wait "$attempt_pid" 2>/dev/null
         exit_code=142
         break
@@ -555,12 +585,17 @@ run_attempt_window() {
       sleep 1
       attempt_elapsed=$((attempt_elapsed + 1))
     done
-    if [ "${exit_code:-}" != "142" ]; then
+    if [ -z "$exit_code" ]; then
       wait "$attempt_pid"
       exit_code=$?
     fi
     set -e
   else
+    if [ "$(uname -s)" = "Darwin" ]; then
+      echo "error: macOS first-window attempt requires a staged .app bundle." >&2
+      echo "Do not run bare ltor-cef-runtime on macOS. Use the staged app path above." >&2
+      exit 1
+    fi
     BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
     ltor_stage_macos_cef_runtime_for_binary "$BINARY" "$LTOR_CEF_ROOT"
 
@@ -592,8 +627,9 @@ run_attempt_window() {
     142)
       attempt_window_timeout=1
       echo ""
-      echo "note: attempt-window reached ${attempt_timeout:-45}s timeout." >&2
-      echo "If a CEF window opened, close it manually on the next run or increase LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT." >&2
+      echo "note: attempt-window reached ${attempt_timeout}s timeout." >&2
+      echo "Timeout sends SIGTERM first; shutdown_clean: false is expected unless you closed the window manually." >&2
+      echo "Close the CEF window manually on the next run or increase --timeout / LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT." >&2
       ;;
     139)
       attempt_window_crash=1
@@ -654,6 +690,28 @@ run_attempt_window() {
     echo "  browser_window_created: true"
   else
     echo "  browser_window_created: false"
+  fi
+  if grep -q "cef_message_loop_entered: true" "$LOG"; then
+    echo "  cef_message_loop_entered: true"
+  else
+    echo "  cef_message_loop_entered: false"
+  fi
+  if grep -q "cef_shutdown_called: true" "$LOG"; then
+    echo "  cef_shutdown_called: true"
+  else
+    echo "  cef_shutdown_called: false"
+  fi
+  if grep -q "shutdown_clean: true" "$LOG"; then
+    echo "  shutdown_clean: true"
+    echo "  shutdown_outcome: user_closed_window"
+  elif [ "$attempt_window_timeout" -eq 1 ]; then
+    echo "  shutdown_clean: false"
+    echo "  shutdown_outcome: script_timeout"
+  elif grep -q "close_requested: true (signal)" "$LOG"; then
+    echo "  shutdown_clean: false"
+    echo "  shutdown_outcome: script_signal"
+  else
+    grep "shutdown_clean:" "$LOG" | head -n 1 || echo "  shutdown_clean: false"
   fi
   if grep -q "browser_window_launch: local_launch_attempted" "$LOG"; then
     echo "  browser_window_launch: local_launch_attempted"

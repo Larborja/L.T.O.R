@@ -41,6 +41,16 @@ if ! grep -q "build-standalone-cef" "$ROOT/docs/local-macos-alpha-package.md"; t
   exit 1
 fi
 
+if ! grep -q "shutdown_clean" "$ROOT/$DOC"; then
+  echo "error: $DOC must document clean CEF shutdown validation." >&2
+  exit 1
+fi
+
+if ! grep -qi "Keychain\|Safe Storage" "$ROOT/$DOC"; then
+  echo "error: $DOC must document denying Chromium Safe Storage / Keychain for private-alpha testing." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

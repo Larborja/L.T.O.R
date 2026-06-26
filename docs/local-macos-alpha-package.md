@@ -151,6 +151,8 @@ The launcher prefers bundled CEF when complete; otherwise falls back to repo-loc
 
 **Standalone mode:** CEF framework and helpers are **copied into `build/` only** — not committed to git. Tor is still **not** bundled.
 
+**Clean shutdown (local validation):** When the bundled CEF window opens, close it manually or use Cmd+Q. Expect `cef_shutdown_called: true` and `shutdown_clean: true` in stdout. No AppleScript, System Events, Accessibility, or Keychain automation is used. If macOS prompts for **Chromium Safe Storage** or Keychain access, **deny it** for private-alpha testing. This is a local developer check only — not production hardening. The app remains unsigned and not notarized. Script timeout or force-kill is abnormal and may skip `CefShutdown`. Do not run bare `ltor-cef-runtime` on macOS outside the bundled `.app`.
+
 ## Brand icon resources
 
 When `assets/brand/` contains generated icons, `--build-app` copies:

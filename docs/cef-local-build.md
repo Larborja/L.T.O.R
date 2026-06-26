@@ -226,6 +226,7 @@ Environment variables used during `--attempt-window` on macOS:
 | `LTOR_CEF_FRAMEWORK_DIR_PATH` | Absolute path to staged CEF framework |
 | `LTOR_CEF_RESOURCES_PATH` | Framework Resources directory (absolute) |
 | `LTOR_CEF_ATTEMPT_FIRST_WINDOW` | Opt-in first window attempt |
+| `LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT` | Seconds before script sends SIGTERM (also `LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS`; `--timeout N`) |
 | `LTOR_CEF_GENERATED_START_PAGE_PATH` | Staged local start page inside `.app` Resources |
 
 Expected diagnostic lines (success or partial success):
@@ -236,10 +237,24 @@ first_window_attempt_requested: true
 libcef_linked: true
 cef_initialize_called: true|false
 browser_window_created: true|false
+cef_message_loop_entered: true|false
+close_requested: true|false
+cef_shutdown_called: true|false
+shutdown_clean: true|false
 start_page_source: generated_static
 browser_window_launch: local_launch_attempted|local_launch_unavailable
 runtime_privacy_enforcement: not_complete
 ```
+
+**Clean shutdown (local validation only):**
+
+- **Manual only:** close the CEF window yourself or use Cmd+Q. No AppleScript, System Events, Accessibility, or Keychain automation is used or required.
+- Successful manual close should report `cef_shutdown_called: true` and `shutdown_clean: true`.
+- If macOS prompts for **Chromium Safe Storage** or Keychain access, **deny it** for private-alpha testing. L.T.O.R does not ask for, store, log, or handle passwords in this prototype path.
+- `./scripts/run-local-cef-demo.sh --attempt-window --timeout 25` waits up to 25 seconds, then sends **SIGTERM** via the shell (grace period) before SIGKILL if needed — this is not clean shutdown unless you closed the window first.
+- Script timeout is **not** clean shutdown: expect `shutdown_clean: false` and `shutdown_outcome: script_timeout` unless you closed the window manually.
+- On macOS, run only from a **staged `.app` bundle** or standalone `L.T.O.R.app` — never bare `ltor-cef-runtime` outside an app bundle.
+- `CefShutdown` cleanly called is a **local developer validation result**, not production hardening. The app remains unsigned, not notarized; Tor is not bundled; runtime privacy enforcement remains incomplete.
 
 **Safe boundaries:** this is not a fully functional browser, not standalone release packaging, and does not guarantee anonymity. Runtime privacy enforcement remains incomplete. The staged `.app` is for local unsigned developer validation only — not signed, not notarized.
 

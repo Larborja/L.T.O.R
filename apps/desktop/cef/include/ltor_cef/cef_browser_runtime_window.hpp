@@ -12,6 +12,10 @@ struct FirstWindowAttemptResult {
   bool succeeded;
   bool cef_initialize_called;
   bool browser_window_created;
+  bool cef_message_loop_entered;
+  bool close_requested;
+  bool cef_shutdown_called;
+  bool shutdown_clean;
   const char* launch_status;
   std::string detail;
 };
@@ -35,6 +39,9 @@ const char* default_browser_window_launch_status(
 
 /// True when LTOR_CEF_MACOS_APP_BUNDLE=1 (staged local .app layout).
 bool macos_app_bundle_mode_from_environment();
+
+/// Request graceful browser close (window button, Cmd+Q, SIGTERM). Safe during message loop.
+void request_first_browser_window_close();
 
 #if defined(__APPLE__)
 bool prepare_macos_application_for_cef_window();
