@@ -109,6 +109,29 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Popup and new-window creation remain blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## JavaScript Dialog Policy (`feature/cef-javascript-dialog-policy`)
+
+C++ API: `ltor_cef::build_cef_javascript_dialog_policy_summary()` (`apps/desktop/cef/src/cef_javascript_dialog_policy.cpp`).
+
+Session API: `BrowserSession::cef_javascript_dialog_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_javascript_dialog_policy_present` | `true` | Scaffold present |
+| `cef_javascript_dialog_permission_default` | `auto_dismiss` | Default auto-dismiss for private alpha |
+| `cef_javascript_dialog_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_javascript_dialog_handler_hook_wired` | `false` | CefJSDialogHandler not registered |
+| `cef_javascript_dialog_alert_allowed` | `false` | No alert dialogs |
+| `cef_javascript_dialog_confirm_allowed` | `false` | No confirm dialogs |
+| `cef_javascript_dialog_prompt_allowed` | `false` | No prompt dialogs |
+| `cef_javascript_dialog_beforeunload_allowed` | `false` | No beforeunload dialogs |
+| `cef_javascript_dialog_native_ui_allowed` | `false` | No native modal UI |
+| `cef_javascript_dialog_permission_allows_dialogs` | `false` | Dialogs denied/auto-dismissed by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No dialog allowlist, native modal UI, or network validation in normal CI.
+
+**JavaScript dialogs remain auto-dismissed by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

@@ -53,6 +53,7 @@ Commands:
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
+  cef-javascript-dialog-policy-check, --cef-javascript-dialog-policy-check  Validate CEF JavaScript dialog policy scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -179,6 +180,9 @@ normalize_command() {
       ;;
     cef-popup-window-policy-check | --cef-popup-window-policy-check)
       printf '%s\n' cef-popup-window-policy-check
+      ;;
+    cef-javascript-dialog-policy-check | --cef-javascript-dialog-policy-check)
+      printf '%s\n' cef-javascript-dialog-policy-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -405,6 +409,9 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   cef-popup-window-policy-check)
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
+    ;;
+  cef-javascript-dialog-policy-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   integration)

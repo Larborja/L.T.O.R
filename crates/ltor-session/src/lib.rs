@@ -8,6 +8,15 @@ use ltor_core::{
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
     DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_ALERT_ALLOWED,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_BEFOREUNLOAD_ALLOWED,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_CONFIRM_ALLOWED,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_NATIVE_UI_ALLOWED,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ALLOWS_DIALOGS,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_DEFAULT,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_JAVASCRIPT_DIALOG_POLICY_PRESENT, DEFAULT_CEF_JAVASCRIPT_DIALOG_PROMPT_ALLOWED,
     DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
     DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
     DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING, DEFAULT_CEF_POLICY_ENFORCEMENT_MODE,
@@ -173,6 +182,57 @@ impl CefPopupWindowPolicyDiagnostics {
     }
 }
 
+/// Locked CEF JavaScript dialog permission policy diagnostics (scaffold only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefJavascriptDialogPolicyDiagnostics {
+    pub cef_javascript_dialog_policy_present: bool,
+    pub cef_javascript_dialog_permission_default: &'static str,
+    pub cef_javascript_dialog_permission_enforcement_mode: &'static str,
+    pub cef_javascript_dialog_handler_hook_wired: bool,
+    pub cef_javascript_dialog_alert_allowed: bool,
+    pub cef_javascript_dialog_confirm_allowed: bool,
+    pub cef_javascript_dialog_prompt_allowed: bool,
+    pub cef_javascript_dialog_beforeunload_allowed: bool,
+    pub cef_javascript_dialog_native_ui_allowed: bool,
+    pub cef_javascript_dialog_permission_allows_dialogs: bool,
+}
+
+impl CefJavascriptDialogPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_javascript_dialog_policy_present: DEFAULT_CEF_JAVASCRIPT_DIALOG_POLICY_PRESENT,
+            cef_javascript_dialog_permission_default:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_DEFAULT,
+            cef_javascript_dialog_permission_enforcement_mode:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ENFORCEMENT_MODE,
+            cef_javascript_dialog_handler_hook_wired:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_HANDLER_HOOK_WIRED,
+            cef_javascript_dialog_alert_allowed: DEFAULT_CEF_JAVASCRIPT_DIALOG_ALERT_ALLOWED,
+            cef_javascript_dialog_confirm_allowed: DEFAULT_CEF_JAVASCRIPT_DIALOG_CONFIRM_ALLOWED,
+            cef_javascript_dialog_prompt_allowed: DEFAULT_CEF_JAVASCRIPT_DIALOG_PROMPT_ALLOWED,
+            cef_javascript_dialog_beforeunload_allowed:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_BEFOREUNLOAD_ALLOWED,
+            cef_javascript_dialog_native_ui_allowed:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_NATIVE_UI_ALLOWED,
+            cef_javascript_dialog_permission_allows_dialogs:
+                DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ALLOWS_DIALOGS,
+        }
+    }
+
+    pub fn denies_javascript_dialogs_by_default(&self) -> bool {
+        self.cef_javascript_dialog_policy_present
+            && self.cef_javascript_dialog_permission_default == "auto_dismiss"
+            && self.cef_javascript_dialog_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_javascript_dialog_handler_hook_wired
+            && !self.cef_javascript_dialog_alert_allowed
+            && !self.cef_javascript_dialog_confirm_allowed
+            && !self.cef_javascript_dialog_prompt_allowed
+            && !self.cef_javascript_dialog_beforeunload_allowed
+            && !self.cef_javascript_dialog_native_ui_allowed
+            && !self.cef_javascript_dialog_permission_allows_dialogs
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
@@ -254,6 +314,10 @@ impl BrowserSession {
 
     pub fn cef_popup_window_policy_diagnostics(&self) -> CefPopupWindowPolicyDiagnostics {
         CefPopupWindowPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_javascript_dialog_policy_diagnostics(&self) -> CefJavascriptDialogPolicyDiagnostics {
+        CefJavascriptDialogPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -602,6 +666,9 @@ mod tests {
         assert!(session
             .cef_popup_window_policy_diagnostics()
             .denies_popups_by_default());
+        assert!(session
+            .cef_javascript_dialog_policy_diagnostics()
+            .denies_javascript_dialogs_by_default());
     }
 
     #[test]

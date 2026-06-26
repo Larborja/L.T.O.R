@@ -49,6 +49,8 @@ apps/desktop/cef/include/ltor_cef/cef_download_permission_policy.hpp
 apps/desktop/cef/src/cef_download_permission_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_popup_window_policy.hpp
 apps/desktop/cef/src/cef_popup_window_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_javascript_dialog_policy.hpp
+apps/desktop/cef/src/cef_javascript_dialog_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -462,6 +464,36 @@ fi
 
 if ! grep -q "feature/cef-popup-window-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-popup-window-policy branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_javascript_dialog_policy_present" "$ROOT/apps/desktop/cef/src/cef_javascript_dialog_policy.cpp"; then
+  echo "error: CEF JavaScript dialog policy missing cef_javascript_dialog_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefJavascriptDialogPolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_javascript_dialog_policy.hpp"; then
+  echo "error: CEF JavaScript dialog policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_javascript_dialog_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing JavaScript dialog policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_javascript_dialog_permission_default = "auto_dismiss"' "$ROOT/apps/desktop/cef/src/cef_javascript_dialog_policy.cpp"; then
+  echo "error: CEF JavaScript dialog policy must auto-dismiss dialogs by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_javascript_dialog_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF JavaScript dialog policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-javascript-dialog-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-javascript-dialog-policy branch." >&2
   exit 1
 fi
 

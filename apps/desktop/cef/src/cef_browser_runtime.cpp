@@ -29,6 +29,7 @@
 #include "ltor_cef/cef_navigation_policy_hooks.hpp"
 #include "ltor_cef/cef_download_permission_policy.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
+#include "ltor_cef/cef_javascript_dialog_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -119,6 +120,25 @@ void apply_popup_window_policy_to_runtime_summary(
   summary.cef_popup_system_browser_allowed = policy.cef_popup_system_browser_allowed;
   summary.cef_popup_allows_external_urls = policy.cef_popup_allows_external_urls;
   summary.cef_popup_permission_allows_popups = policy.cef_popup_permission_allows_popups;
+}
+
+void apply_javascript_dialog_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefJavascriptDialogPolicySummary& policy) {
+  summary.cef_javascript_dialog_policy_present = policy.cef_javascript_dialog_policy_present;
+  summary.cef_javascript_dialog_permission_default =
+      policy.cef_javascript_dialog_permission_default;
+  summary.cef_javascript_dialog_permission_enforcement_mode =
+      policy.cef_javascript_dialog_permission_enforcement_mode;
+  summary.cef_javascript_dialog_handler_hook_wired = policy.cef_javascript_dialog_handler_hook_wired;
+  summary.cef_javascript_dialog_alert_allowed = policy.cef_javascript_dialog_alert_allowed;
+  summary.cef_javascript_dialog_confirm_allowed = policy.cef_javascript_dialog_confirm_allowed;
+  summary.cef_javascript_dialog_prompt_allowed = policy.cef_javascript_dialog_prompt_allowed;
+  summary.cef_javascript_dialog_beforeunload_allowed =
+      policy.cef_javascript_dialog_beforeunload_allowed;
+  summary.cef_javascript_dialog_native_ui_allowed = policy.cef_javascript_dialog_native_ui_allowed;
+  summary.cef_javascript_dialog_permission_allows_dialogs =
+      policy.cef_javascript_dialog_permission_allows_dialogs;
 }
 
 }  // namespace
@@ -295,6 +315,25 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_popup_window_permission_decision_label(sample_popup_permission.decision)
             << " (" << sample_popup_permission.reason_code << ") — "
             << sample_popup_permission.user_safe_message << '\n';
+  const auto javascript_dialog_policy_summary = build_cef_javascript_dialog_policy_summary();
+  print_cef_javascript_dialog_policy_report(std::cout, javascript_dialog_policy_summary);
+  const auto sample_alert_dialog =
+      CefJavascriptDialogPolicyScaffold::evaluate_on_js_dialog_placeholder(
+          CefJavascriptDialogKind::Alert,
+          "Example alert from page script");
+  const auto sample_beforeunload_dialog =
+      CefJavascriptDialogPolicyScaffold::evaluate_on_before_unload_dialog_placeholder(
+          "Leave this page?",
+          false);
+  std::cout << "JavaScript dialog placeholder (OnJSDialog scaffold): "
+            << cef_javascript_dialog_permission_decision_label(sample_alert_dialog.decision)
+            << " (" << sample_alert_dialog.reason_code << ") — "
+            << sample_alert_dialog.user_safe_message << '\n';
+  std::cout << "Beforeunload dialog placeholder (OnBeforeUnloadDialog scaffold): "
+            << cef_javascript_dialog_permission_decision_label(
+                   sample_beforeunload_dialog.decision)
+            << " (" << sample_beforeunload_dialog.reason_code << ") — "
+            << sample_beforeunload_dialog.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -520,6 +559,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefDownloadHandler::OnBeforeDownload permission gate)\n";
   std::cout << "  - popup_window_policy -> CefPopupWindowPolicyScaffold "
                "(future CefLifeSpanHandler::OnBeforePopup permission gate)\n";
+  std::cout << "  - javascript_dialog_policy -> CefJavascriptDialogPolicyScaffold "
+               "(future CefJSDialogHandler::OnJSDialog / OnBeforeUnloadDialog)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -527,6 +568,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_download_permission_policy_report(std::cout, download_permission_summary);
   const auto popup_window_policy_summary = build_cef_popup_window_policy_summary();
   print_cef_popup_window_policy_report(std::cout, popup_window_policy_summary);
+  const auto javascript_dialog_policy_summary = build_cef_javascript_dialog_policy_summary();
+  print_cef_javascript_dialog_policy_report(std::cout, javascript_dialog_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -714,6 +757,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_download_permission_policy_to_runtime_summary(summary, download_permission_summary);
   const auto popup_window_policy_summary = build_cef_popup_window_policy_summary();
   apply_popup_window_policy_to_runtime_summary(summary, popup_window_policy_summary);
+  const auto javascript_dialog_policy_summary = build_cef_javascript_dialog_policy_summary();
+  apply_javascript_dialog_policy_to_runtime_summary(summary, javascript_dialog_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -944,6 +989,27 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_popup_allows_external_urls ? "true" : "false") << '\n';
   output << "  cef_popup_permission_allows_popups: "
          << (summary.cef_popup_permission_allows_popups ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_policy_present: "
+         << (summary.cef_javascript_dialog_policy_present ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_permission_default: "
+         << summary.cef_javascript_dialog_permission_default << '\n';
+  output << "  cef_javascript_dialog_permission_enforcement_mode: "
+         << summary.cef_javascript_dialog_permission_enforcement_mode << '\n';
+  output << "  cef_javascript_dialog_handler_hook_wired: "
+         << (summary.cef_javascript_dialog_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_alert_allowed: "
+         << (summary.cef_javascript_dialog_alert_allowed ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_confirm_allowed: "
+         << (summary.cef_javascript_dialog_confirm_allowed ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_prompt_allowed: "
+         << (summary.cef_javascript_dialog_prompt_allowed ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_beforeunload_allowed: "
+         << (summary.cef_javascript_dialog_beforeunload_allowed ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_native_ui_allowed: "
+         << (summary.cef_javascript_dialog_native_ui_allowed ? "true" : "false") << '\n';
+  output << "  cef_javascript_dialog_permission_allows_dialogs: "
+         << (summary.cef_javascript_dialog_permission_allows_dialogs ? "true" : "false")
+         << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
