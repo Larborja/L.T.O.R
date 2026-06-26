@@ -225,6 +225,21 @@ Session API: `BrowserSession::cef_javascript_dialog_policy_diagnostics()`.
 
 **Alert, confirm, prompt, and beforeunload JavaScript dialogs are auto-dismissed by default** in the private alpha scaffold. No native modal UI. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF context menu policy scaffold (`feature/cef-context-menu-policy`)
+
+C++ API: `ltor_cef::build_cef_context_menu_policy_summary()` (`apps/desktop/cef/src/cef_context_menu_policy.cpp`).
+
+Session API: `BrowserSession::cef_context_menu_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_context_menu_policy_present` | `true` | Scaffold present |
+| `cef_context_menu_permission_default` | `suppress` | Default suppress for private alpha |
+| `cef_context_menu_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_context_menu_permission_allows_menus` | `false` | Menus suppressed by default |
+
+**Right-click context menus and menu commands are suppressed by default** in the private alpha scaffold. No open/save/download/copy-link/inspect/print/view-source actions. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

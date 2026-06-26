@@ -2,8 +2,17 @@ use std::fmt::{Display, Formatter};
 
 use ltor_core::{
     load_default_policy, AppConfig, LtorError, LtorResult,
-    DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED,
-    DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED, DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_COPY_LINK_COMMANDS_ALLOWED, DEFAULT_CEF_CONTEXT_MENU_DISPLAY_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_HANDLER_HOOK_WIRED, DEFAULT_CEF_CONTEXT_MENU_INSPECT_DEVTOOLS_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_NAVIGATION_COMMANDS_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_OPEN_NEW_TAB_WINDOW_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ALLOWS_MENUS, DEFAULT_CEF_CONTEXT_MENU_PERMISSION_DEFAULT,
+    DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_CONTEXT_MENU_POLICY_PRESENT,
+    DEFAULT_CEF_CONTEXT_MENU_PRINT_VIEW_SOURCE_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_SAVE_DOWNLOAD_COMMANDS_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS,
+    DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED, DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
@@ -233,6 +242,69 @@ impl CefJavascriptDialogPolicyDiagnostics {
     }
 }
 
+/// Locked CEF context menu permission policy diagnostics (scaffold only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefContextMenuPolicyDiagnostics {
+    pub cef_context_menu_policy_present: bool,
+    pub cef_context_menu_permission_default: &'static str,
+    pub cef_context_menu_permission_enforcement_mode: &'static str,
+    pub cef_context_menu_handler_hook_wired: bool,
+    pub cef_context_menu_display_allowed: bool,
+    pub cef_context_menu_navigation_commands_allowed: bool,
+    pub cef_context_menu_save_download_commands_allowed: bool,
+    pub cef_context_menu_copy_link_commands_allowed: bool,
+    pub cef_context_menu_inspect_devtools_allowed: bool,
+    pub cef_context_menu_print_view_source_allowed: bool,
+    pub cef_context_menu_open_new_tab_window_allowed: bool,
+    pub cef_context_menu_system_browser_allowed: bool,
+    pub cef_context_menu_permission_allows_menus: bool,
+}
+
+impl CefContextMenuPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_context_menu_policy_present: DEFAULT_CEF_CONTEXT_MENU_POLICY_PRESENT,
+            cef_context_menu_permission_default: DEFAULT_CEF_CONTEXT_MENU_PERMISSION_DEFAULT,
+            cef_context_menu_permission_enforcement_mode:
+                DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ENFORCEMENT_MODE,
+            cef_context_menu_handler_hook_wired: DEFAULT_CEF_CONTEXT_MENU_HANDLER_HOOK_WIRED,
+            cef_context_menu_display_allowed: DEFAULT_CEF_CONTEXT_MENU_DISPLAY_ALLOWED,
+            cef_context_menu_navigation_commands_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_NAVIGATION_COMMANDS_ALLOWED,
+            cef_context_menu_save_download_commands_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_SAVE_DOWNLOAD_COMMANDS_ALLOWED,
+            cef_context_menu_copy_link_commands_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_COPY_LINK_COMMANDS_ALLOWED,
+            cef_context_menu_inspect_devtools_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_INSPECT_DEVTOOLS_ALLOWED,
+            cef_context_menu_print_view_source_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_PRINT_VIEW_SOURCE_ALLOWED,
+            cef_context_menu_open_new_tab_window_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_OPEN_NEW_TAB_WINDOW_ALLOWED,
+            cef_context_menu_system_browser_allowed:
+                DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED,
+            cef_context_menu_permission_allows_menus:
+                DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ALLOWS_MENUS,
+        }
+    }
+
+    pub fn suppresses_context_menus_by_default(&self) -> bool {
+        self.cef_context_menu_policy_present
+            && self.cef_context_menu_permission_default == "suppress"
+            && self.cef_context_menu_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_context_menu_handler_hook_wired
+            && !self.cef_context_menu_display_allowed
+            && !self.cef_context_menu_navigation_commands_allowed
+            && !self.cef_context_menu_save_download_commands_allowed
+            && !self.cef_context_menu_copy_link_commands_allowed
+            && !self.cef_context_menu_inspect_devtools_allowed
+            && !self.cef_context_menu_print_view_source_allowed
+            && !self.cef_context_menu_open_new_tab_window_allowed
+            && !self.cef_context_menu_system_browser_allowed
+            && !self.cef_context_menu_permission_allows_menus
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
@@ -318,6 +390,10 @@ impl BrowserSession {
 
     pub fn cef_javascript_dialog_policy_diagnostics(&self) -> CefJavascriptDialogPolicyDiagnostics {
         CefJavascriptDialogPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_context_menu_policy_diagnostics(&self) -> CefContextMenuPolicyDiagnostics {
+        CefContextMenuPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -669,6 +745,9 @@ mod tests {
         assert!(session
             .cef_javascript_dialog_policy_diagnostics()
             .denies_javascript_dialogs_by_default());
+        assert!(session
+            .cef_context_menu_policy_diagnostics()
+            .suppresses_context_menus_by_default());
     }
 
     #[test]

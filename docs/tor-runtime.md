@@ -183,6 +183,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; downloads blocked by policy)
 - CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new windows blocked by policy)
 - CEF JavaScript dialog policy scaffold (`feature/cef-javascript-dialog-policy` — default auto-dismiss; dialogs blocked by policy)
+- CEF context menu policy scaffold (`feature/cef-context-menu-policy` — default suppress; context menus blocked by policy)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

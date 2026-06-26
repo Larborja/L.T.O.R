@@ -14,6 +14,7 @@ Current status:
 - downloads are denied by default in the private alpha (`cef_download_permission_default: deny`; no save dialog or active download flow)
 - popups and new windows are denied by default in the private alpha (`cef_popup_window_permission_default: deny`; no new tabs or target=_blank windows)
 - JavaScript dialogs are auto-dismissed by default in the private alpha (`cef_javascript_dialog_permission_default: auto_dismiss`; no alert/confirm/prompt/beforeunload UI)
+- context menus are suppressed by default in the private alpha (`cef_context_menu_permission_default: suppress`; no right-click menu actions)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -65,6 +66,8 @@ apps/desktop/cef/include/ltor_cef/cef_popup_window_policy.hpp
 apps/desktop/cef/src/cef_popup_window_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_javascript_dialog_policy.hpp
 apps/desktop/cef/src/cef_javascript_dialog_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_context_menu_policy.hpp
+apps/desktop/cef/src/cef_context_menu_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

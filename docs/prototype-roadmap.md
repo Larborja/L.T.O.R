@@ -157,6 +157,7 @@ Avoid:
 - [ ] `feature/cef-download-permission-policy` — CEF download permission policy scaffolding (default-deny; no active download flow)
 - [ ] `feature/cef-popup-window-policy` — CEF popup/new-window policy scaffolding (default-deny; no secondary windows)
 - [ ] `feature/cef-javascript-dialog-policy` — CEF JavaScript dialog policy scaffolding (default auto-dismiss; no native modal UI)
+- [ ] `feature/cef-context-menu-policy` — CEF context menu policy scaffolding (default suppress; no native context menus)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)
