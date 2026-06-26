@@ -3,6 +3,7 @@ pub mod bootstrap_readiness;
 pub mod circuit;
 pub mod detection;
 pub mod error;
+pub mod manual_validation_plan;
 pub mod opt_in_launch;
 pub mod opt_in_launch_command;
 pub mod process;
@@ -27,6 +28,10 @@ pub use detection::{
     TorDetectionDiagnostics, DETECTION_MODE_PASSIVE_ONLY,
 };
 pub use error::{TorError, TorResult};
+pub use manual_validation_plan::{
+    plan_tor_runtime_manual_validation, TorRuntimeManualValidationPhase,
+    TorRuntimeManualValidationPlanDiagnostics,
+};
 pub use opt_in_launch::{
     plan_tor_opt_in_local_launch, TorOptInLocalLaunchDecision, TorOptInLocalLaunchDiagnostics,
     TorOptInLocalLaunchPlaceholderResult, TorOptInLocalLaunchScaffold, TorOptInLocalLaunchState,

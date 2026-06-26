@@ -358,6 +358,13 @@ pub const DEFAULT_TOR_OPT_IN_LAUNCH_MANUAL_VALIDATION_ONLY: bool = true;
 pub const DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_PRESENT: bool = true;
 pub const DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_ENFORCEMENT_MODE: &str = "locked_scaffold";
 pub const DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_HANDLER_HOOK_WIRED: bool = false;
+pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_ENABLED: bool = true;
+pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_PHASE: &str = "documented_only";
+pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_DOC: &str =
+    "docs/tor-runtime-manual-validation-plan.md";
+pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_CHECK_COMMAND: &str =
+    "tor-runtime-manual-validation-plan-check";
+pub const DEFAULT_TOR_MANUAL_VALIDATION_REQUIRED: bool = true;
 pub const DEFAULT_TOR_DETECTION_MODE: &str = "passive_only";
 pub const DEFAULT_TOR_DETECTION_LAUNCHES_PROCESS: bool = false;
 pub const DEFAULT_TOR_DETECTION_MAKES_NETWORK_CALLS: bool = false;

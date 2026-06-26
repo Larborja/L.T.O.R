@@ -53,6 +53,7 @@ Commands:
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
   tor-runtime-opt-in-local-launch-check, --tor-runtime-opt-in-local-launch-check  Validate opt-in local Tor launch scaffold (CI-safe)
   tor-runtime-opt-in-launch-command-check, --tor-runtime-opt-in-launch-command-check  Validate opt-in Tor launch command scaffold (CI-safe)
+  tor-runtime-manual-validation-plan-check, --tor-runtime-manual-validation-plan-check  Validate Tor runtime manual validation plan (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -196,6 +197,9 @@ normalize_command() {
       ;;
     tor-runtime-opt-in-launch-command-check | --tor-runtime-opt-in-launch-command-check)
       printf '%s\n' tor-runtime-opt-in-launch-command-check
+      ;;
+    tor-runtime-manual-validation-plan-check | --tor-runtime-manual-validation-plan-check)
+      printf '%s\n' tor-runtime-manual-validation-plan-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -474,6 +478,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-opt-in-launch-command-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
+    ;;
+  tor-runtime-manual-validation-plan-check)
+    exec "$ROOT/scripts/check-tor-runtime-manual-validation-plan.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
