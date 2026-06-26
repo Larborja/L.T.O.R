@@ -194,6 +194,22 @@ Session API: `BrowserSession::cef_download_permission_diagnostics()`.
 
 **Downloads are blocked by default** in the private alpha scaffold. No save dialog, file chooser, or active download flow. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy`)
+
+C++ API: `ltor_cef::build_cef_popup_window_policy_summary()` (`apps/desktop/cef/src/cef_popup_window_policy.cpp`).
+
+Session API: `BrowserSession::cef_popup_window_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_popup_window_policy_present` | `true` | Scaffold present |
+| `cef_popup_window_permission_default` | `deny` | Default-deny for private alpha |
+| `cef_popup_window_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_popup_handler_hook_wired` | `false` | CefLifeSpanHandler not registered |
+| `cef_popup_permission_allows_popups` | `false` | Popups/new windows denied by default |
+
+**Popups, target=_blank windows, new tabs, and secondary browser windows are blocked by default** in the private alpha scaffold. No system browser fallback. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

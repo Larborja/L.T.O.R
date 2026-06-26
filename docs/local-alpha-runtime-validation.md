@@ -283,6 +283,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 7. CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line; browsing remains locked).
 8. CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled; packaged start page only).
 9. CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; no save dialog; downloads blocked by policy).
+10. CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new tabs/target=_blank blocked by policy).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

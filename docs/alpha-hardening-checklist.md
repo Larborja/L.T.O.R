@@ -204,6 +204,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 15. Add CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line)
 16. Add CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled)
 17. Add CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; no save dialog)
+18. Add CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; no secondary windows)
 17. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work
@@ -224,5 +225,6 @@ The following may follow in later branches — **none are complete today**:
 - CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — see `docs/tor-proxy-settings.md`)
 - CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — see `docs/cef-enforcement-plan.md`)
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; see `docs/cef-enforcement-plan.md`)
+- CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; see `docs/cef-enforcement-plan.md`)
 
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.

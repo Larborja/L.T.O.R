@@ -86,6 +86,29 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Downloads remain blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Popup / New-Window Policy (`feature/cef-popup-window-policy`)
+
+C++ API: `ltor_cef::build_cef_popup_window_policy_summary()` (`apps/desktop/cef/src/cef_popup_window_policy.cpp`).
+
+Session API: `BrowserSession::cef_popup_window_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_popup_window_policy_present` | `true` | Scaffold present |
+| `cef_popup_window_permission_default` | `deny` | Default-deny for private alpha |
+| `cef_popup_window_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_popup_handler_hook_wired` | `false` | CefLifeSpanHandler not registered |
+| `cef_popup_new_tab_allowed` | `false` | No new tabs |
+| `cef_popup_target_blank_allowed` | `false` | No target=_blank windows |
+| `cef_popup_secondary_window_allowed` | `false` | No secondary browser windows |
+| `cef_popup_system_browser_allowed` | `false` | No system browser fallback |
+| `cef_popup_allows_external_urls` | `false` | External URLs blocked at permission layer |
+| `cef_popup_permission_allows_popups` | `false` | Popups denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No popup allowlist, new window creation, or network validation in normal CI.
+
+**Popup and new-window creation remain blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
