@@ -439,6 +439,28 @@ Session API: `BrowserSession::cef_service_worker_policy_diagnostics()`.
 
 **Service-worker registration, fetch interception, script loading, offline cache, background sync, push notifications, and third-party service workers are denied/blocked by default** in the private alpha scaffold. No service-worker allowlists or persistence paths. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF extension policy scaffold (`feature/cef-extension-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_extension_policy_summary()` (`apps/desktop/cef/src/cef_extension_policy.cpp`).
+
+Session API: `BrowserSession::cef_extension_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_extension_policy_present` | `true` | Scaffold present |
+| `cef_extension_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_extension_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_extension_permission_allows_extensions` | `false` | All extension access blocked by default |
+| `cef_extension_load_allowed` | `false` | No extension loading |
+| `cef_unpacked_extension_load_allowed` | `false` | No unpacked extensions |
+| `cef_packed_extension_load_allowed` | `false` | No packed extensions |
+| `cef_extension_install_allowed` | `false` | No extension install |
+| `cef_extension_content_script_allowed` | `false` | No content scripts |
+| `cef_extension_native_messaging_allowed` | `false` | No native messaging |
+| `cef_extension_storage_allowed` | `false` | No extension storage |
+
+**Extension loading, install/update, permission requests, content scripts, background pages/workers, native messaging, and extension storage are denied/blocked by default** in the private alpha scaffold. No extension allowlists or persistence paths. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

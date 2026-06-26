@@ -218,6 +218,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 29. Add CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold` — default deny; no cookie reads/writes/persistence; no cookie manager access/enumeration/import/export)
 30. Add CEF cache/storage policy scaffold (`feature/cef-cache-storage-policy-scaffold` — default deny; no persistent disk cache/localStorage/IndexedDB; no storage allowlists or persistence paths)
 31. Add CEF service-worker policy scaffold (`feature/cef-service-worker-policy-scaffold` — default deny; no service-worker registration/fetch interception/background sync/push notifications)
+32. Add CEF extension policy scaffold (`feature/cef-extension-policy-scaffold` — default deny; no extension loading/install/permissions/content scripts/native messaging)
 17. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work

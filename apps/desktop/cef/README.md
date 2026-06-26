@@ -26,6 +26,7 @@ Current status:
 - cookie access is denied/blocked by default in the private alpha (`cef_cookie_permission_default: deny`; no cookie reads/writes/persistence/third-party/cross-site cookies; no cookie manager access/enumeration/import/export; no cookie allowlists)
 - cache/storage access is denied/blocked by default in the private alpha (`cef_cache_storage_permission_default: deny`; no persistent disk cache/localStorage/IndexedDB/Cache Storage API/filesystem API; no third-party storage or storage enumeration; no storage allowlists)
 - service-worker access is denied/blocked by default in the private alpha (`cef_service_worker_permission_default: deny`; no service-worker registration/fetch interception/background sync/push notifications; no service-worker allowlists)
+- extension access is denied/blocked by default in the private alpha (`cef_extension_permission_default: deny`; no extension loading/install/permissions/content scripts/native messaging; no extension allowlists)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -101,6 +102,8 @@ apps/desktop/cef/include/ltor_cef/cef_cache_storage_policy.hpp
 apps/desktop/cef/src/cef_cache_storage_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_service_worker_policy.hpp
 apps/desktop/cef/src/cef_service_worker_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_extension_policy.hpp
+apps/desktop/cef/src/cef_extension_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

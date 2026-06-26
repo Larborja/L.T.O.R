@@ -48,6 +48,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF cookie policy: `BrowserSession::cef_cookie_policy_diagnostics()` — default deny; cookie reads/writes/persistence/third-party/manager access blocked in normal CI
 - CEF cache/storage policy: `BrowserSession::cef_cache_storage_policy_diagnostics()` — default deny; persistent disk cache/localStorage/IndexedDB/Cache Storage API/third-party storage blocked in normal CI
 - CEF service-worker policy: `BrowserSession::cef_service_worker_policy_diagnostics()` — default deny; service-worker registration/fetch interception/background sync/push notifications blocked in normal CI
+- CEF extension policy: `BrowserSession::cef_extension_policy_diagnostics()` — default deny; extension loading/install/permissions/content scripts/native messaging blocked in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -116,6 +117,7 @@ Implemented now:
 - CEF cookie policy scaffold (`CefCookiePolicyScaffold`, `cef_cookie_policy.cpp`) for future cookie read/write/persistence/manager gating (CI-safe; `cef_cookie_permission_default: deny`; no cookie allowlists; no cookie persistence paths).
 - CEF cache/storage policy scaffold (`CefCacheStoragePolicyScaffold`, `cef_cache_storage_policy.cpp`) for future cache/localStorage/IndexedDB/Cache Storage API gating (CI-safe; `cef_cache_storage_permission_default: deny`; no storage allowlists; no storage persistence paths).
 - CEF service-worker policy scaffold (`CefServiceWorkerPolicyScaffold`, `cef_service_worker_policy.cpp`) for future service-worker registration/fetch/background-sync gating (CI-safe; `cef_service_worker_permission_default: deny`; no service-worker allowlists; no service-worker persistence paths).
+- CEF extension policy scaffold (`CefExtensionPolicyScaffold`, `cef_extension_policy.cpp`) for future extension load/install/content-script/native-messaging gating (CI-safe; `cef_extension_permission_default: deny`; no extension allowlists; no extension persistence paths).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).

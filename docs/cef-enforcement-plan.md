@@ -487,6 +487,45 @@ Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha
 
 **Service-worker registration, fetch interception, script loading, offline cache, background sync, push notifications, and third-party service workers remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Extension Policy (`feature/cef-extension-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_extension_policy_summary()` (`apps/desktop/cef/src/cef_extension_policy.cpp`).
+
+Session API: `BrowserSession::cef_extension_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_extension_policy_present` | `true` | Scaffold present |
+| `cef_extension_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_extension_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_extension_handler_hook_wired` | `false` | Extension callbacks not registered |
+| `cef_extension_load_allowed` | `false` | No extension loading |
+| `cef_unpacked_extension_load_allowed` | `false` | No unpacked extension loading |
+| `cef_packed_extension_load_allowed` | `false` | No packed extension loading |
+| `cef_extension_install_allowed` | `false` | No extension install |
+| `cef_extension_update_allowed` | `false` | No extension update |
+| `cef_extension_permission_request_allowed` | `false` | No extension permission requests |
+| `cef_extension_background_page_allowed` | `false` | No extension background pages |
+| `cef_extension_background_worker_allowed` | `false` | No extension background workers |
+| `cef_extension_content_script_allowed` | `false` | No extension content scripts |
+| `cef_extension_storage_allowed` | `false` | No extension storage |
+| `cef_extension_network_request_allowed` | `false` | No extension network requests |
+| `cef_extension_native_messaging_allowed` | `false` | No native messaging |
+| `cef_extension_file_access_allowed` | `false` | No extension file access |
+| `cef_extension_devtools_panel_allowed` | `false` | No extension DevTools panels |
+| `cef_extension_management_ui_allowed` | `false` | No extension management UI |
+| `cef_extension_enumeration_allowed` | `false` | No extension enumeration |
+| `cef_extension_import_allowed` | `false` | No extension import |
+| `cef_extension_export_allowed` | `false` | No extension export |
+| `cef_extension_persistence_allowed` | `false` | No extension persistence |
+| `cef_extension_local_file_read_allowed` | `false` | No local file reads from extension paths |
+| `cef_extension_local_file_write_allowed` | `false` | No local file writes from extension paths |
+| `cef_extension_permission_allows_extensions` | `false` | All extension access blocked by default |
+
+Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha_manual_override` exist. Complements service-worker and permission policies; no extension allowlists, no extension persistence paths, and no network validation in normal CI.
+
+**Extension loading, install/update, permission requests, content scripts, background pages/workers, native messaging, storage, and network/file access remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

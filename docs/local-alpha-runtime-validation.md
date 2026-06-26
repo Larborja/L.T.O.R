@@ -297,6 +297,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 21. CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold` — default deny; cookie reads/writes/persistence/third-party/manager access blocked by policy; no cookie allowlists).
 22. CEF cache/storage policy scaffold (`feature/cef-cache-storage-policy-scaffold` — default deny; persistent disk cache/localStorage/IndexedDB/Cache Storage API/third-party storage blocked by policy; no storage allowlists).
 23. CEF service-worker policy scaffold (`feature/cef-service-worker-policy-scaffold` — default deny; service-worker registration/fetch interception/background sync/push notifications blocked by policy; no service-worker allowlists).
+24. CEF extension policy scaffold (`feature/cef-extension-policy-scaffold` — default deny; extension loading/install/permissions/content scripts/native messaging blocked by policy; no extension allowlists).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

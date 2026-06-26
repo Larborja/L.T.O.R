@@ -42,6 +42,7 @@
 #include "ltor_cef/cef_cookie_policy.hpp"
 #include "ltor_cef/cef_cache_storage_policy.hpp"
 #include "ltor_cef/cef_service_worker_policy.hpp"
+#include "ltor_cef/cef_extension_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -475,6 +476,38 @@ void apply_service_worker_policy_to_runtime_summary(
       policy.cef_service_worker_local_file_write_allowed;
   summary.cef_service_worker_permission_allows_service_workers =
       policy.cef_service_worker_permission_allows_service_workers;
+}
+
+void apply_extension_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                             const CefExtensionPolicySummary& policy) {
+  summary.cef_extension_policy_present = policy.cef_extension_policy_present;
+  summary.cef_extension_permission_default = policy.cef_extension_permission_default;
+  summary.cef_extension_permission_enforcement_mode =
+      policy.cef_extension_permission_enforcement_mode;
+  summary.cef_extension_handler_hook_wired = policy.cef_extension_handler_hook_wired;
+  summary.cef_extension_load_allowed = policy.cef_extension_load_allowed;
+  summary.cef_unpacked_extension_load_allowed = policy.cef_unpacked_extension_load_allowed;
+  summary.cef_packed_extension_load_allowed = policy.cef_packed_extension_load_allowed;
+  summary.cef_extension_install_allowed = policy.cef_extension_install_allowed;
+  summary.cef_extension_update_allowed = policy.cef_extension_update_allowed;
+  summary.cef_extension_permission_request_allowed = policy.cef_extension_permission_request_allowed;
+  summary.cef_extension_background_page_allowed = policy.cef_extension_background_page_allowed;
+  summary.cef_extension_background_worker_allowed = policy.cef_extension_background_worker_allowed;
+  summary.cef_extension_content_script_allowed = policy.cef_extension_content_script_allowed;
+  summary.cef_extension_storage_allowed = policy.cef_extension_storage_allowed;
+  summary.cef_extension_network_request_allowed = policy.cef_extension_network_request_allowed;
+  summary.cef_extension_native_messaging_allowed = policy.cef_extension_native_messaging_allowed;
+  summary.cef_extension_file_access_allowed = policy.cef_extension_file_access_allowed;
+  summary.cef_extension_devtools_panel_allowed = policy.cef_extension_devtools_panel_allowed;
+  summary.cef_extension_management_ui_allowed = policy.cef_extension_management_ui_allowed;
+  summary.cef_extension_enumeration_allowed = policy.cef_extension_enumeration_allowed;
+  summary.cef_extension_import_allowed = policy.cef_extension_import_allowed;
+  summary.cef_extension_export_allowed = policy.cef_extension_export_allowed;
+  summary.cef_extension_persistence_allowed = policy.cef_extension_persistence_allowed;
+  summary.cef_extension_local_file_read_allowed = policy.cef_extension_local_file_read_allowed;
+  summary.cef_extension_local_file_write_allowed = policy.cef_extension_local_file_write_allowed;
+  summary.cef_extension_permission_allows_extensions =
+      policy.cef_extension_permission_allows_extensions;
 }
 
 }  // namespace
@@ -1003,6 +1036,46 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_service_worker_permission_decision_label(sample_sw_storage.decision) << " ("
             << sample_sw_storage.reason_code << ") — " << sample_sw_storage.user_safe_message
             << '\n';
+  const auto extension_policy_summary = build_cef_extension_policy_summary();
+  print_cef_extension_policy_report(std::cout, extension_policy_summary);
+  const auto sample_extension_load =
+      CefExtensionPolicyScaffold::evaluate_extension_load_placeholder("packaged_start_page");
+  const auto sample_extension_install =
+      CefExtensionPolicyScaffold::evaluate_extension_install_placeholder("external_probe");
+  const auto sample_extension_permission =
+      CefExtensionPolicyScaffold::evaluate_extension_permission_placeholder("packaged_start_page");
+  const auto sample_extension_content_script =
+      CefExtensionPolicyScaffold::evaluate_extension_content_script_placeholder(
+          "packaged_start_page");
+  const auto sample_extension_native_messaging =
+      CefExtensionPolicyScaffold::evaluate_extension_native_messaging_placeholder(
+          "packaged_start_page");
+  const auto sample_extension_storage =
+      CefExtensionPolicyScaffold::evaluate_extension_storage_placeholder("packaged_start_page");
+  std::cout << "Extension load placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_load.decision) << " ("
+            << sample_extension_load.reason_code << ") — " << sample_extension_load.user_safe_message
+            << '\n';
+  std::cout << "Extension install placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_install.decision) << " ("
+            << sample_extension_install.reason_code << ") — "
+            << sample_extension_install.user_safe_message << '\n';
+  std::cout << "Extension permission placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_permission.decision) << " ("
+            << sample_extension_permission.reason_code << ") — "
+            << sample_extension_permission.user_safe_message << '\n';
+  std::cout << "Extension content script placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_content_script.decision)
+            << " (" << sample_extension_content_script.reason_code << ") — "
+            << sample_extension_content_script.user_safe_message << '\n';
+  std::cout << "Extension native messaging placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_native_messaging.decision)
+            << " (" << sample_extension_native_messaging.reason_code << ") — "
+            << sample_extension_native_messaging.user_safe_message << '\n';
+  std::cout << "Extension storage placeholder: "
+            << cef_extension_permission_decision_label(sample_extension_storage.decision) << " ("
+            << sample_extension_storage.reason_code << ") — "
+            << sample_extension_storage.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1254,6 +1327,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future cache / localStorage / IndexedDB / Cache Storage API gates)\n";
   std::cout << "  - service_worker_policy -> CefServiceWorkerPolicyScaffold "
                "(future service-worker registration / fetch / background sync gates)\n";
+  std::cout << "  - extension_policy -> CefExtensionPolicyScaffold "
+               "(future extension load / install / content-script / native-messaging gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1287,6 +1362,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_cache_storage_policy_report(std::cout, cache_storage_policy_summary);
   const auto service_worker_policy_summary = build_cef_service_worker_policy_summary();
   print_cef_service_worker_policy_report(std::cout, service_worker_policy_summary);
+  const auto extension_policy_summary = build_cef_extension_policy_summary();
+  print_cef_extension_policy_report(std::cout, extension_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1500,6 +1577,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_cache_storage_policy_to_runtime_summary(summary, cache_storage_policy_summary);
   const auto service_worker_policy_summary = build_cef_service_worker_policy_summary();
   apply_service_worker_policy_to_runtime_summary(summary, service_worker_policy_summary);
+  const auto extension_policy_summary = build_cef_extension_policy_summary();
+  apply_extension_policy_to_runtime_summary(summary, extension_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -2172,6 +2251,58 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  cef_service_worker_permission_allows_service_workers: "
          << (summary.cef_service_worker_permission_allows_service_workers ? "true" : "false")
          << '\n';
+  output << "  cef_extension_policy_present: "
+         << (summary.cef_extension_policy_present ? "true" : "false") << '\n';
+  output << "  cef_extension_permission_default: " << summary.cef_extension_permission_default
+         << '\n';
+  output << "  cef_extension_permission_enforcement_mode: "
+         << summary.cef_extension_permission_enforcement_mode << '\n';
+  output << "  cef_extension_handler_hook_wired: "
+         << (summary.cef_extension_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_extension_load_allowed: "
+         << (summary.cef_extension_load_allowed ? "true" : "false") << '\n';
+  output << "  cef_unpacked_extension_load_allowed: "
+         << (summary.cef_unpacked_extension_load_allowed ? "true" : "false") << '\n';
+  output << "  cef_packed_extension_load_allowed: "
+         << (summary.cef_packed_extension_load_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_install_allowed: "
+         << (summary.cef_extension_install_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_update_allowed: "
+         << (summary.cef_extension_update_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_permission_request_allowed: "
+         << (summary.cef_extension_permission_request_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_background_page_allowed: "
+         << (summary.cef_extension_background_page_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_background_worker_allowed: "
+         << (summary.cef_extension_background_worker_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_content_script_allowed: "
+         << (summary.cef_extension_content_script_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_storage_allowed: "
+         << (summary.cef_extension_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_network_request_allowed: "
+         << (summary.cef_extension_network_request_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_native_messaging_allowed: "
+         << (summary.cef_extension_native_messaging_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_file_access_allowed: "
+         << (summary.cef_extension_file_access_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_devtools_panel_allowed: "
+         << (summary.cef_extension_devtools_panel_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_management_ui_allowed: "
+         << (summary.cef_extension_management_ui_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_enumeration_allowed: "
+         << (summary.cef_extension_enumeration_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_import_allowed: "
+         << (summary.cef_extension_import_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_export_allowed: "
+         << (summary.cef_extension_export_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_persistence_allowed: "
+         << (summary.cef_extension_persistence_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_local_file_read_allowed: "
+         << (summary.cef_extension_local_file_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_local_file_write_allowed: "
+         << (summary.cef_extension_local_file_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_extension_permission_allows_extensions: "
+         << (summary.cef_extension_permission_allows_extensions ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

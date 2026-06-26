@@ -45,7 +45,20 @@ use ltor_core::{
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
-    DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+    DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTENSION_BACKGROUND_PAGE_ALLOWED,
+    DEFAULT_CEF_EXTENSION_BACKGROUND_WORKER_ALLOWED, DEFAULT_CEF_EXTENSION_CONTENT_SCRIPT_ALLOWED,
+    DEFAULT_CEF_EXTENSION_DEVTOOLS_PANEL_ALLOWED, DEFAULT_CEF_EXTENSION_ENUMERATION_ALLOWED,
+    DEFAULT_CEF_EXTENSION_EXPORT_ALLOWED, DEFAULT_CEF_EXTENSION_FILE_ACCESS_ALLOWED,
+    DEFAULT_CEF_EXTENSION_HANDLER_HOOK_WIRED, DEFAULT_CEF_EXTENSION_IMPORT_ALLOWED,
+    DEFAULT_CEF_EXTENSION_INSTALL_ALLOWED, DEFAULT_CEF_EXTENSION_LOAD_ALLOWED,
+    DEFAULT_CEF_EXTENSION_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_EXTENSION_LOCAL_FILE_WRITE_ALLOWED,
+    DEFAULT_CEF_EXTENSION_MANAGEMENT_UI_ALLOWED, DEFAULT_CEF_EXTENSION_NATIVE_MESSAGING_ALLOWED,
+    DEFAULT_CEF_EXTENSION_NETWORK_REQUEST_ALLOWED,
+    DEFAULT_CEF_EXTENSION_PERMISSION_ALLOWS_EXTENSIONS, DEFAULT_CEF_EXTENSION_PERMISSION_DEFAULT,
+    DEFAULT_CEF_EXTENSION_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_EXTENSION_PERMISSION_REQUEST_ALLOWED, DEFAULT_CEF_EXTENSION_PERSISTENCE_ALLOWED,
+    DEFAULT_CEF_EXTENSION_POLICY_PRESENT, DEFAULT_CEF_EXTENSION_STORAGE_ALLOWED,
+    DEFAULT_CEF_EXTENSION_UPDATE_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
     DEFAULT_CEF_FILESYSTEM_API_ALLOWED, DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED,
     DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
@@ -76,8 +89,9 @@ use ltor_core::{
     DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED, DEFAULT_CEF_MEMORY_CACHE_PERSISTENCE_ALLOWED,
     DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION, DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
     DEFAULT_CEF_NOTIFICATION_DISPLAY_ALLOWED, DEFAULT_CEF_OFFLINE_CACHE_ALLOWED,
-    DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED, DEFAULT_CEF_PERIODIC_BACKGROUND_SYNC_ALLOWED,
-    DEFAULT_CEF_PERMISSION_PROMPT_POLICY, DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
+    DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED, DEFAULT_CEF_PACKED_EXTENSION_LOAD_ALLOWED,
+    DEFAULT_CEF_PERIODIC_BACKGROUND_SYNC_ALLOWED, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
+    DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
     DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
     DEFAULT_CEF_PERMISSION_REQUEST_BLUETOOTH_ALLOWED,
     DEFAULT_CEF_PERMISSION_REQUEST_CAMERA_ALLOWED, DEFAULT_CEF_PERMISSION_REQUEST_DEFAULT,
@@ -157,7 +171,8 @@ use ltor_core::{
     DEFAULT_CEF_STORAGE_CLEAR_ALLOWED, DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
     DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
     DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_SERVICE_WORKER_ALLOWED,
-    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_WEB_SQL_ALLOWED,
+    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_UNPACKED_EXTENSION_LOAD_ALLOWED,
+    DEFAULT_CEF_WEB_SQL_ALLOWED,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -1230,6 +1245,102 @@ impl CefServiceWorkerPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefExtensionPolicyDiagnostics {
+    pub cef_extension_policy_present: bool,
+    pub cef_extension_permission_default: &'static str,
+    pub cef_extension_permission_enforcement_mode: &'static str,
+    pub cef_extension_handler_hook_wired: bool,
+    pub cef_extension_load_allowed: bool,
+    pub cef_unpacked_extension_load_allowed: bool,
+    pub cef_packed_extension_load_allowed: bool,
+    pub cef_extension_install_allowed: bool,
+    pub cef_extension_update_allowed: bool,
+    pub cef_extension_permission_request_allowed: bool,
+    pub cef_extension_background_page_allowed: bool,
+    pub cef_extension_background_worker_allowed: bool,
+    pub cef_extension_content_script_allowed: bool,
+    pub cef_extension_storage_allowed: bool,
+    pub cef_extension_network_request_allowed: bool,
+    pub cef_extension_native_messaging_allowed: bool,
+    pub cef_extension_file_access_allowed: bool,
+    pub cef_extension_devtools_panel_allowed: bool,
+    pub cef_extension_management_ui_allowed: bool,
+    pub cef_extension_enumeration_allowed: bool,
+    pub cef_extension_import_allowed: bool,
+    pub cef_extension_export_allowed: bool,
+    pub cef_extension_persistence_allowed: bool,
+    pub cef_extension_local_file_read_allowed: bool,
+    pub cef_extension_local_file_write_allowed: bool,
+    pub cef_extension_permission_allows_extensions: bool,
+}
+
+impl CefExtensionPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_extension_policy_present: DEFAULT_CEF_EXTENSION_POLICY_PRESENT,
+            cef_extension_permission_default: DEFAULT_CEF_EXTENSION_PERMISSION_DEFAULT,
+            cef_extension_permission_enforcement_mode:
+                DEFAULT_CEF_EXTENSION_PERMISSION_ENFORCEMENT_MODE,
+            cef_extension_handler_hook_wired: DEFAULT_CEF_EXTENSION_HANDLER_HOOK_WIRED,
+            cef_extension_load_allowed: DEFAULT_CEF_EXTENSION_LOAD_ALLOWED,
+            cef_unpacked_extension_load_allowed: DEFAULT_CEF_UNPACKED_EXTENSION_LOAD_ALLOWED,
+            cef_packed_extension_load_allowed: DEFAULT_CEF_PACKED_EXTENSION_LOAD_ALLOWED,
+            cef_extension_install_allowed: DEFAULT_CEF_EXTENSION_INSTALL_ALLOWED,
+            cef_extension_update_allowed: DEFAULT_CEF_EXTENSION_UPDATE_ALLOWED,
+            cef_extension_permission_request_allowed:
+                DEFAULT_CEF_EXTENSION_PERMISSION_REQUEST_ALLOWED,
+            cef_extension_background_page_allowed: DEFAULT_CEF_EXTENSION_BACKGROUND_PAGE_ALLOWED,
+            cef_extension_background_worker_allowed:
+                DEFAULT_CEF_EXTENSION_BACKGROUND_WORKER_ALLOWED,
+            cef_extension_content_script_allowed: DEFAULT_CEF_EXTENSION_CONTENT_SCRIPT_ALLOWED,
+            cef_extension_storage_allowed: DEFAULT_CEF_EXTENSION_STORAGE_ALLOWED,
+            cef_extension_network_request_allowed: DEFAULT_CEF_EXTENSION_NETWORK_REQUEST_ALLOWED,
+            cef_extension_native_messaging_allowed: DEFAULT_CEF_EXTENSION_NATIVE_MESSAGING_ALLOWED,
+            cef_extension_file_access_allowed: DEFAULT_CEF_EXTENSION_FILE_ACCESS_ALLOWED,
+            cef_extension_devtools_panel_allowed: DEFAULT_CEF_EXTENSION_DEVTOOLS_PANEL_ALLOWED,
+            cef_extension_management_ui_allowed: DEFAULT_CEF_EXTENSION_MANAGEMENT_UI_ALLOWED,
+            cef_extension_enumeration_allowed: DEFAULT_CEF_EXTENSION_ENUMERATION_ALLOWED,
+            cef_extension_import_allowed: DEFAULT_CEF_EXTENSION_IMPORT_ALLOWED,
+            cef_extension_export_allowed: DEFAULT_CEF_EXTENSION_EXPORT_ALLOWED,
+            cef_extension_persistence_allowed: DEFAULT_CEF_EXTENSION_PERSISTENCE_ALLOWED,
+            cef_extension_local_file_read_allowed: DEFAULT_CEF_EXTENSION_LOCAL_FILE_READ_ALLOWED,
+            cef_extension_local_file_write_allowed: DEFAULT_CEF_EXTENSION_LOCAL_FILE_WRITE_ALLOWED,
+            cef_extension_permission_allows_extensions:
+                DEFAULT_CEF_EXTENSION_PERMISSION_ALLOWS_EXTENSIONS,
+        }
+    }
+
+    pub fn blocks_extensions_by_default(&self) -> bool {
+        self.cef_extension_policy_present
+            && self.cef_extension_permission_default == "deny"
+            && self.cef_extension_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_extension_handler_hook_wired
+            && !self.cef_extension_load_allowed
+            && !self.cef_unpacked_extension_load_allowed
+            && !self.cef_packed_extension_load_allowed
+            && !self.cef_extension_install_allowed
+            && !self.cef_extension_update_allowed
+            && !self.cef_extension_permission_request_allowed
+            && !self.cef_extension_background_page_allowed
+            && !self.cef_extension_background_worker_allowed
+            && !self.cef_extension_content_script_allowed
+            && !self.cef_extension_storage_allowed
+            && !self.cef_extension_network_request_allowed
+            && !self.cef_extension_native_messaging_allowed
+            && !self.cef_extension_file_access_allowed
+            && !self.cef_extension_devtools_panel_allowed
+            && !self.cef_extension_management_ui_allowed
+            && !self.cef_extension_enumeration_allowed
+            && !self.cef_extension_import_allowed
+            && !self.cef_extension_export_allowed
+            && !self.cef_extension_persistence_allowed
+            && !self.cef_extension_local_file_read_allowed
+            && !self.cef_extension_local_file_write_allowed
+            && !self.cef_extension_permission_allows_extensions
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1364,6 +1475,10 @@ impl BrowserSession {
 
     pub fn cef_service_worker_policy_diagnostics(&self) -> CefServiceWorkerPolicyDiagnostics {
         CefServiceWorkerPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_extension_policy_diagnostics(&self) -> CefExtensionPolicyDiagnostics {
+        CefExtensionPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1751,6 +1866,9 @@ mod tests {
         assert!(session
             .cef_service_worker_policy_diagnostics()
             .blocks_service_workers_by_default());
+        assert!(session
+            .cef_extension_policy_diagnostics()
+            .blocks_extensions_by_default());
     }
 
     #[test]
