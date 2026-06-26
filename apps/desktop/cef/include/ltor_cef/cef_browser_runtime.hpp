@@ -135,6 +135,16 @@ struct CefRuntimeConfigSummary {
   bool cef_download_metadata_persistence_allowed;
   bool cef_download_allows_external_urls;
   bool cef_download_permission_allows_downloads;
+  bool cef_popup_window_policy_present;
+  std::string cef_popup_window_permission_default;
+  std::string cef_popup_window_permission_enforcement_mode;
+  bool cef_popup_handler_hook_wired;
+  bool cef_popup_new_tab_allowed;
+  bool cef_popup_target_blank_allowed;
+  bool cef_popup_secondary_window_allowed;
+  bool cef_popup_system_browser_allowed;
+  bool cef_popup_allows_external_urls;
+  bool cef_popup_permission_allows_popups;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

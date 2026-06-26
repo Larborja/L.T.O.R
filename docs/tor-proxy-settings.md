@@ -55,6 +55,10 @@ Locked scaffold defaults: `cef_policy_enforcement_mode: locked_scaffold`, `cef_p
 
 Default-deny scaffold: `cef_download_permission_default: deny`, `cef_download_permission_allows_downloads: false`, no save dialog.
 
+### CEF popup/new-window policy (`feature/cef-popup-window-policy`)
+
+Default-deny scaffold: `cef_popup_window_permission_default: deny`, `cef_popup_permission_allows_popups: false`, no new tabs or target=_blank windows.
+
 Dry-run report:
 
 ```bash

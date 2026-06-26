@@ -52,6 +52,7 @@ Commands:
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
+  cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -175,6 +176,9 @@ normalize_command() {
       ;;
     cef-download-permission-policy-check | --cef-download-permission-policy-check)
       printf '%s\n' cef-download-permission-policy-check
+      ;;
+    cef-popup-window-policy-check | --cef-popup-window-policy-check)
+      printf '%s\n' cef-popup-window-policy-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -398,6 +402,9 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   cef-download-permission-policy-check)
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
+    ;;
+  cef-popup-window-policy-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   integration)

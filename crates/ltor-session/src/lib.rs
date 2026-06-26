@@ -11,7 +11,13 @@ use ltor_core::{
     DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
     DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
     DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING, DEFAULT_CEF_POLICY_ENFORCEMENT_MODE,
-    DEFAULT_CEF_POPUP_POLICY, DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+    DEFAULT_CEF_POPUP_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_POPUP_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_POPUP_NEW_TAB_ALLOWED, DEFAULT_CEF_POPUP_PERMISSION_ALLOWS_POPUPS,
+    DEFAULT_CEF_POPUP_POLICY, DEFAULT_CEF_POPUP_SECONDARY_WINDOW_ALLOWED,
+    DEFAULT_CEF_POPUP_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_POPUP_TARGET_BLANK_ALLOWED,
+    DEFAULT_CEF_POPUP_WINDOW_PERMISSION_DEFAULT,
+    DEFAULT_CEF_POPUP_WINDOW_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_WINDOW_POLICY_PRESENT,
+    DEFAULT_CEF_RESOURCE_LOAD_POLICY,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -121,6 +127,52 @@ impl CefDownloadPermissionDiagnostics {
     }
 }
 
+/// Locked CEF popup/new-window permission policy diagnostics (scaffold only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefPopupWindowPolicyDiagnostics {
+    pub cef_popup_window_policy_present: bool,
+    pub cef_popup_window_permission_default: &'static str,
+    pub cef_popup_window_permission_enforcement_mode: &'static str,
+    pub cef_popup_handler_hook_wired: bool,
+    pub cef_popup_new_tab_allowed: bool,
+    pub cef_popup_target_blank_allowed: bool,
+    pub cef_popup_secondary_window_allowed: bool,
+    pub cef_popup_system_browser_allowed: bool,
+    pub cef_popup_allows_external_urls: bool,
+    pub cef_popup_permission_allows_popups: bool,
+}
+
+impl CefPopupWindowPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_popup_window_policy_present: DEFAULT_CEF_POPUP_WINDOW_POLICY_PRESENT,
+            cef_popup_window_permission_default: DEFAULT_CEF_POPUP_WINDOW_PERMISSION_DEFAULT,
+            cef_popup_window_permission_enforcement_mode:
+                DEFAULT_CEF_POPUP_WINDOW_PERMISSION_ENFORCEMENT_MODE,
+            cef_popup_handler_hook_wired: DEFAULT_CEF_POPUP_HANDLER_HOOK_WIRED,
+            cef_popup_new_tab_allowed: DEFAULT_CEF_POPUP_NEW_TAB_ALLOWED,
+            cef_popup_target_blank_allowed: DEFAULT_CEF_POPUP_TARGET_BLANK_ALLOWED,
+            cef_popup_secondary_window_allowed: DEFAULT_CEF_POPUP_SECONDARY_WINDOW_ALLOWED,
+            cef_popup_system_browser_allowed: DEFAULT_CEF_POPUP_SYSTEM_BROWSER_ALLOWED,
+            cef_popup_allows_external_urls: DEFAULT_CEF_POPUP_ALLOWS_EXTERNAL_URLS,
+            cef_popup_permission_allows_popups: DEFAULT_CEF_POPUP_PERMISSION_ALLOWS_POPUPS,
+        }
+    }
+
+    pub fn denies_popups_by_default(&self) -> bool {
+        self.cef_popup_window_policy_present
+            && self.cef_popup_window_permission_default == "deny"
+            && self.cef_popup_window_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_popup_handler_hook_wired
+            && !self.cef_popup_new_tab_allowed
+            && !self.cef_popup_target_blank_allowed
+            && !self.cef_popup_secondary_window_allowed
+            && !self.cef_popup_system_browser_allowed
+            && !self.cef_popup_allows_external_urls
+            && !self.cef_popup_permission_allows_popups
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
@@ -198,6 +250,10 @@ impl BrowserSession {
 
     pub fn cef_download_permission_diagnostics(&self) -> CefDownloadPermissionDiagnostics {
         CefDownloadPermissionDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_popup_window_policy_diagnostics(&self) -> CefPopupWindowPolicyDiagnostics {
+        CefPopupWindowPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -543,6 +599,9 @@ mod tests {
         assert!(session
             .cef_download_permission_diagnostics()
             .denies_downloads_by_default());
+        assert!(session
+            .cef_popup_window_policy_diagnostics()
+            .denies_popups_by_default());
     }
 
     #[test]
