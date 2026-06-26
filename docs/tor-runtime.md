@@ -29,6 +29,7 @@ The scaffold does **not**:
 | `LTOR_TOR_BINARY` | yes (when opted in) | unset | Path to a developer-installed Tor binary |
 | `LTOR_TOR_SOCKS_HOST` | no | `127.0.0.1` | Expected SOCKS host for runtime planning |
 | `LTOR_TOR_SOCKS_PORT` | no | `9050` | Expected SOCKS port for runtime planning |
+| `LTOR_TOR_CONTROL_PORT` | no | unset | Optional control port for passive config detection (no connection) |
 | `LTOR_TOR_DATA_DIR` | no | unset | Optional data directory under an approved temp/local dev path |
 
 The same SOCKS defaults feed the CEF Tor proxy settings scaffold (`CefTorProxyAdapter`). See `docs/tor-proxy-settings.md`.
@@ -175,6 +176,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 
 ## Future Work
 
+- Passive Tor binary/config detection scaffold (`feature/tor-binary-detection-scaffold` — see `docs/tor-runtime-supervision-plan.md`)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

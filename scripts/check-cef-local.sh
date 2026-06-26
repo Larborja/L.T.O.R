@@ -66,6 +66,11 @@ if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-local-build.md"; 
   exit 1
 fi
 
+if ! grep -q "LTOR_TOR_CONTROL_PORT" "$ROOT/docs/tor-runtime.md"; then
+  echo "error: docs/tor-runtime.md must document LTOR_TOR_CONTROL_PORT for passive detection." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

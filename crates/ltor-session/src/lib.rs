@@ -4,8 +4,9 @@ use ltor_core::{load_default_policy, AppConfig, LtorError, LtorResult};
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
-    supervision_diagnostics_from_manager, NewCircuitRequest, NewCircuitResult, TorProcessConfig,
-    TorProcessManager, TorSupervisionDiagnostics,
+    detect_passive_tor_configuration, supervision_diagnostics_from_manager, NewCircuitRequest,
+    NewCircuitResult, TorDetectionDiagnostics, TorProcessConfig, TorProcessManager,
+    TorSupervisionDiagnostics,
 };
 
 pub mod new_identity;
@@ -80,6 +81,10 @@ impl BrowserSession {
 
     pub fn wipe_on_close_required(&self) -> bool {
         self.storage_policy.wipe_on_close
+    }
+
+    pub fn tor_detection_diagnostics(&self) -> TorDetectionDiagnostics {
+        detect_passive_tor_configuration()
     }
 
     pub fn tor_supervision_diagnostics(&self) -> TorSupervisionDiagnostics {
@@ -399,6 +404,9 @@ mod tests {
         assert!(!diagnostics.tor_launch_in_normal_validation);
         assert!(diagnostics.browsing_locked_until_tor_ready);
         assert!(session.browsing_locked_until_tor_ready());
+        assert!(session
+            .tor_detection_diagnostics()
+            .does_not_launch_or_connect());
     }
 
     #[test]

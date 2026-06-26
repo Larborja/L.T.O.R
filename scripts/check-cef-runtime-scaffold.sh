@@ -319,6 +319,21 @@ if ! grep -q "browsing_locked_until_tor_ready" "$ROOT/apps/desktop/cef/src/cef_p
   exit 1
 fi
 
+if ! grep -q "tor_detection_mode" "$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"; then
+  echo "error: CEF proxy settings missing tor_detection_mode diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "apply_tor_detection_scaffold_defaults" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp"; then
+  echo "error: CEF proxy settings missing passive Tor detection scaffold." >&2
+  exit 1
+fi
+
+if ! grep -q "pub mod detection" "$ROOT/crates/ltor-tor/src/lib.rs"; then
+  echo "error: ltor-tor must export detection module." >&2
+  exit 1
+fi
+
 if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-runtime-supervision-plan.md." >&2
   exit 1

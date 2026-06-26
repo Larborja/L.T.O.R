@@ -553,18 +553,46 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.tor_bootstrap_verified = proxy_summary.tor_bootstrap_verified;
   summary.browsing_locked_until_tor_ready = proxy_summary.browsing_locked_until_tor_ready;
   summary.external_browsing_allowed = proxy_summary.external_browsing_allowed;
+  summary.tor_binary_configured = proxy_summary.tor_binary_configured;
+  summary.tor_binary_path_label = proxy_summary.tor_binary_path_label;
+  summary.tor_binary_detected = proxy_summary.tor_binary_detected;
+  summary.tor_config_source = proxy_summary.tor_config_source;
+  summary.tor_socks_endpoint_configured = proxy_summary.tor_socks_endpoint_configured;
+  summary.tor_control_port_configured = proxy_summary.tor_control_port_configured;
+  summary.tor_detection_mode = proxy_summary.tor_detection_mode;
+  summary.tor_detection_launches_process = proxy_summary.tor_detection_launches_process;
+  summary.tor_detection_makes_network_calls = proxy_summary.tor_detection_makes_network_calls;
+  summary.tor_browsing_enabled = proxy_summary.tor_browsing_enabled;
 #else
-  summary.proxy_mode = "tor_socks_planned";
-  summary.proxy_reason_code = "proxy_not_configured";
-  summary.proxy_socks_endpoint = "127.0.0.1:9050";
-  summary.proxy_clearnet_fallback_allowed = false;
-  summary.tor_supervision_state = "not_configured";
-  summary.tor_supervision_enabled = "scaffold_only";
-  summary.tor_launch_in_normal_validation = false;
-  summary.tor_binary_bundled = false;
-  summary.tor_bootstrap_verified = false;
-  summary.browsing_locked_until_tor_ready = true;
-  summary.external_browsing_allowed = false;
+  const CefTorProxyBuildInput proxy_input{
+      config_.socks_host,
+      config_.socks_port,
+      "default",
+      config_.tor_readiness_state,
+      config_.tor_can_browse,
+  };
+  const auto proxy_summary = build_tor_proxy_settings_summary(proxy_input);
+  summary.proxy_mode = cef_tor_proxy_mode_label(proxy_summary.proxy_mode);
+  summary.proxy_reason_code = proxy_summary.reason_code;
+  summary.proxy_socks_endpoint = proxy_summary.socks_endpoint;
+  summary.proxy_clearnet_fallback_allowed = proxy_summary.clearnet_fallback_allowed;
+  summary.tor_supervision_state = proxy_summary.tor_supervision_state;
+  summary.tor_supervision_enabled = proxy_summary.tor_supervision_enabled;
+  summary.tor_launch_in_normal_validation = proxy_summary.tor_launch_in_normal_validation;
+  summary.tor_binary_bundled = proxy_summary.tor_binary_bundled;
+  summary.tor_bootstrap_verified = proxy_summary.tor_bootstrap_verified;
+  summary.browsing_locked_until_tor_ready = proxy_summary.browsing_locked_until_tor_ready;
+  summary.external_browsing_allowed = proxy_summary.external_browsing_allowed;
+  summary.tor_binary_configured = proxy_summary.tor_binary_configured;
+  summary.tor_binary_path_label = proxy_summary.tor_binary_path_label;
+  summary.tor_binary_detected = proxy_summary.tor_binary_detected;
+  summary.tor_config_source = proxy_summary.tor_config_source;
+  summary.tor_socks_endpoint_configured = proxy_summary.tor_socks_endpoint_configured;
+  summary.tor_control_port_configured = proxy_summary.tor_control_port_configured;
+  summary.tor_detection_mode = proxy_summary.tor_detection_mode;
+  summary.tor_detection_launches_process = proxy_summary.tor_detection_launches_process;
+  summary.tor_detection_makes_network_calls = proxy_summary.tor_detection_makes_network_calls;
+  summary.tor_browsing_enabled = proxy_summary.tor_browsing_enabled;
 #endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
@@ -701,6 +729,21 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.browsing_locked_until_tor_ready ? "true" : "false") << '\n';
   output << "  external_browsing_allowed: "
          << (summary.external_browsing_allowed ? "true" : "false") << '\n';
+  output << "  tor_binary_configured: "
+         << (summary.tor_binary_configured ? "true" : "false") << '\n';
+  output << "  tor_binary_path_label: " << summary.tor_binary_path_label << '\n';
+  output << "  tor_binary_detected: " << (summary.tor_binary_detected ? "true" : "false") << '\n';
+  output << "  tor_config_source: " << summary.tor_config_source << '\n';
+  output << "  tor_socks_endpoint_configured: "
+         << (summary.tor_socks_endpoint_configured ? "true" : "false") << '\n';
+  output << "  tor_control_port_configured: "
+         << (summary.tor_control_port_configured ? "true" : "false") << '\n';
+  output << "  tor_detection_mode: " << summary.tor_detection_mode << '\n';
+  output << "  tor_detection_launches_process: "
+         << (summary.tor_detection_launches_process ? "true" : "false") << '\n';
+  output << "  tor_detection_makes_network_calls: "
+         << (summary.tor_detection_makes_network_calls ? "true" : "false") << '\n';
+  output << "  tor_browsing_enabled: " << (summary.tor_browsing_enabled ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

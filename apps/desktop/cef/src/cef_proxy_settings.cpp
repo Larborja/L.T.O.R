@@ -1,6 +1,8 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 
+#include <cstdlib>
 #include <sstream>
+#include <sys/stat.h>
 
 namespace ltor_cef {
 
@@ -27,6 +29,25 @@ CefTorProxyMode resolve_proxy_mode(const std::string& tor_readiness_state,
   }
   reason_code = "proxy_not_configured";
   return CefTorProxyMode::TorSocksPlanned;
+}
+
+const char* env_or_null(const char* name) {
+  const char* value = std::getenv(name);
+  if (value == nullptr || value[0] == '\0') {
+    return nullptr;
+  }
+  return value;
+}
+
+bool regular_file_exists(const char* path) {
+  if (path == nullptr || path[0] == '\0') {
+    return false;
+  }
+  struct stat status {};
+  if (stat(path, &status) != 0) {
+    return false;
+  }
+  return (status.st_mode & S_IFMT) == S_IFREG;
 }
 
 }  // namespace
@@ -75,7 +96,8 @@ CefTorProxySettingsSummary build_tor_proxy_settings_summary(
   summary.intended_proxy_server_flag = proxy_flag.str();
   summary.intended_host_resolver_rules = "MAP * ~NOTFOUND , EXCLUDE localhost";
 
-  return apply_tor_supervision_scaffold_defaults(std::move(summary));
+  summary = apply_tor_supervision_scaffold_defaults(std::move(summary));
+  return apply_tor_detection_scaffold_defaults(std::move(summary));
 }
 
 CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
@@ -91,6 +113,56 @@ CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
   summary.tor_supervision_state = "not_configured";
   summary.placeholder_only = true;
   summary.intended_proxy_enforcement = "placeholder_only";
+  return summary;
+}
+
+CefTorProxySettingsSummary apply_tor_detection_scaffold_defaults(
+    CefTorProxySettingsSummary summary) {
+  summary.tor_detection_mode = "passive_only";
+  summary.tor_detection_launches_process = false;
+  summary.tor_detection_makes_network_calls = false;
+  summary.tor_browsing_enabled = false;
+  summary.tor_socks_endpoint_configured = true;
+
+  bool env_configured = false;
+  if (const char* binary = env_or_null("LTOR_TOR_BINARY")) {
+    summary.tor_binary_configured = true;
+    env_configured = true;
+    if (regular_file_exists(binary)) {
+      summary.tor_binary_path_label = "detected";
+      summary.tor_binary_detected = true;
+      summary.tor_supervision_state = "tor_config_detected";
+    } else {
+      summary.tor_binary_path_label = "configured_missing";
+      summary.tor_supervision_state = "tor_binary_missing";
+    }
+  } else {
+    summary.tor_binary_configured = false;
+    summary.tor_binary_path_label = "not_configured";
+    summary.tor_binary_detected = false;
+  }
+
+  if (env_or_null("LTOR_TOR_SOCKS_HOST") != nullptr) {
+    summary.socks_host = env_or_null("LTOR_TOR_SOCKS_HOST");
+    env_configured = true;
+  }
+  if (const char* socks_port = env_or_null("LTOR_TOR_SOCKS_PORT")) {
+    summary.socks_port = std::atoi(socks_port);
+    env_configured = true;
+  }
+  if (env_or_null("LTOR_TOR_CONTROL_PORT") != nullptr) {
+    summary.tor_control_port_configured = true;
+    env_configured = true;
+  } else {
+    summary.tor_control_port_configured = false;
+  }
+
+  summary.tor_config_source = env_configured ? "env" : "default_policy";
+
+  std::ostringstream endpoint;
+  endpoint << summary.socks_host << ':' << summary.socks_port;
+  summary.socks_endpoint = endpoint.str();
+
   return summary;
 }
 
@@ -123,11 +195,27 @@ void print_tor_proxy_settings_report(std::ostream& output,
          << (summary.tor_bootstrap_verified ? "true" : "false") << '\n';
   output << "  browsing_locked_until_tor_ready: "
          << (summary.browsing_locked_until_tor_ready ? "true" : "false") << '\n';
+  output << "  tor_binary_configured: "
+         << (summary.tor_binary_configured ? "true" : "false") << '\n';
+  output << "  tor_binary_path_label: " << summary.tor_binary_path_label << '\n';
+  output << "  tor_binary_detected: " << (summary.tor_binary_detected ? "true" : "false") << '\n';
+  output << "  tor_config_source: " << summary.tor_config_source << '\n';
+  output << "  tor_socks_endpoint_configured: "
+         << (summary.tor_socks_endpoint_configured ? "true" : "false") << '\n';
+  output << "  tor_control_port_configured: "
+         << (summary.tor_control_port_configured ? "true" : "false") << '\n';
+  output << "  tor_detection_mode: " << summary.tor_detection_mode << '\n';
+  output << "  tor_detection_launches_process: "
+         << (summary.tor_detection_launches_process ? "true" : "false") << '\n';
+  output << "  tor_detection_makes_network_calls: "
+         << (summary.tor_detection_makes_network_calls ? "true" : "false") << '\n';
+  output << "  tor_browsing_enabled: " << (summary.tor_browsing_enabled ? "true" : "false") << '\n';
   output << "  intended_proxy_server_flag: " << summary.intended_proxy_server_flag << '\n';
   output << "  intended_host_resolver_rules: " << summary.intended_host_resolver_rules
          << '\n';
   output << "  intended_proxy_enforcement: " << summary.intended_proxy_enforcement << '\n';
   output << "  Note: proxy flags are not applied until CefInitialize wiring exists.\n";
+  output << "  Note: passive Tor detection does not launch Tor or make network calls.\n";
   output << "  Note: does not guarantee anonymity; runtime leak validation is pending.\n";
 }
 

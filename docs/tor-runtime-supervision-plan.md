@@ -80,7 +80,33 @@ Default diagnostics (`TorSupervisionDiagnostics::scaffold_defaults()`):
 
 CEF runtime reports the same fields in `CefRuntimeConfigSummary` and `CefTorProxySettingsSummary` (see `apps/desktop/cef/src/cef_proxy_settings.cpp`).
 
-Session placeholder: `BrowserSession::tor_supervision_diagnostics()` (`crates/ltor-session`).
+Session placeholder: `BrowserSession::tor_supervision_diagnostics()` and `BrowserSession::tor_detection_diagnostics()` (`crates/ltor-session`).
+
+### Passive Tor binary/config detection (`feature/tor-binary-detection-scaffold`)
+
+Rust API: `ltor_tor::detect_passive_tor_configuration()` (`crates/ltor-tor/src/detection.rs`).
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `tor_binary_configured` | `false` | `LTOR_TOR_BINARY` unset in CI |
+| `tor_binary_path_label` | `not_configured` | Safe label — never raw filesystem paths |
+| `tor_binary_detected` | `false` | Passive file check when env path set |
+| `tor_config_source` | `default_policy` / `env` | Config origin |
+| `tor_socks_endpoint_configured` | `true` | Default loopback endpoint planned |
+| `tor_control_port_configured` | `false` | Only when `LTOR_TOR_CONTROL_PORT` set |
+| `tor_detection_mode` | `passive_only` | No spawn, no network |
+| `tor_detection_launches_process` | `false` | Never launches Tor |
+| `tor_detection_makes_network_calls` | `false` | No Tor/control-port connections |
+| `tor_browsing_enabled` | `false` | Tor browsing not active yet |
+
+**Passive detection does not prove Tor bootstrap, SOCKS reachability, or anonymity.** Browsing remains locked until a future branch verifies bootstrap and wires CEF proxy enforcement. **No clearnet fallback.**
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
+| `LTOR_TOR_SOCKS_HOST` | `127.0.0.1` | Planned SOCKS host |
+| `LTOR_TOR_SOCKS_PORT` | `9050` | Planned SOCKS port |
+| `LTOR_TOR_CONTROL_PORT` | unset | Optional control port label (no connection) |
 
 ## Browsing Gate Rules
 
@@ -98,6 +124,7 @@ See also: `docs/cef-enforcement-plan.md` (Tor / Network), `docs/tor-runtime.md` 
 | Module | Role |
 |--------|------|
 | `ltor_tor::supervision` | Supervision states, browsing gates, scaffold diagnostics |
+| `ltor_tor::detection` | Passive Tor binary/config detection (no spawn/network) |
 | `ltor_tor::process::TorProcessManager` | Future spawn/supervise entry point (start not implemented) |
 | `ltor_tor::runtime` | Optional env-based launch **planning** only |
 | `ltor_tor::status` | User-facing Tor status mapping |

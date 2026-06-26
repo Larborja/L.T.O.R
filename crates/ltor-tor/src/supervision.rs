@@ -10,8 +10,9 @@ use ltor_core::{
 };
 
 use crate::{
-    safe_tor_binary_path_label, tor_runtime_tests_enabled, TorProcessConfig, TorProcessManager,
-    TorRuntimeEnvConfig, TorRuntimeState, TorStatus, TorStatusKind,
+    detect_passive_tor_configuration, safe_tor_binary_path_label, tor_runtime_tests_enabled,
+    TorDetectionDiagnostics, TorProcessConfig, TorProcessManager, TorRuntimeEnvConfig,
+    TorRuntimeState, TorStatus, TorStatusKind,
 };
 
 /// Tor supervision lifecycle state for future process management.
@@ -117,6 +118,7 @@ pub struct TorSupervisionDiagnostics {
     pub clearnet_fallback_allowed: bool,
     pub supervision_state: TorSupervisionState,
     pub external_browsing_allowed: bool,
+    pub detection: TorDetectionDiagnostics,
 }
 
 impl TorSupervisionDiagnostics {
@@ -132,6 +134,7 @@ impl TorSupervisionDiagnostics {
             clearnet_fallback_allowed: DEFAULT_CLEARNET_FALLBACK_ALLOWED,
             supervision_state: state,
             external_browsing_allowed: gate.external_browsing_allowed,
+            detection: detect_passive_tor_configuration(),
         }
     }
 
@@ -144,6 +147,7 @@ impl TorSupervisionDiagnostics {
             gate.browsing_locked || DEFAULT_BROWSING_LOCKED_UNTIL_TOR_READY;
         diagnostics.tor_bootstrap_verified =
             state == TorSupervisionState::BootstrapComplete && DEFAULT_TOR_BOOTSTRAP_VERIFIED;
+        diagnostics.detection = detect_passive_tor_configuration();
         diagnostics
     }
 
@@ -152,6 +156,7 @@ impl TorSupervisionDiagnostics {
             && !self.tor_launch_in_normal_validation
             && !self.tor_binary_bundled
             && !self.tor_bootstrap_verified
+            && self.detection.does_not_launch_or_connect()
     }
 }
 
@@ -247,6 +252,7 @@ mod tests {
             TorSupervisionState::NotConfigured
         );
         assert!(diagnostics.does_not_claim_tor_browsing_active());
+        assert!(diagnostics.detection.does_not_launch_or_connect());
     }
 
     #[test]
