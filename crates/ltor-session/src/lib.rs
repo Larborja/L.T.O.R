@@ -1,8 +1,8 @@
 use std::fmt::{Display, Formatter};
 
 use ltor_core::{
-    load_default_policy, AppConfig, LtorError, LtorResult, DEFAULT_CEF_CACHE_STORAGE_API_ALLOWED,
-    DEFAULT_CEF_CACHE_STORAGE_HANDLER_HOOK_WIRED,
+    load_default_policy, AppConfig, LtorError, LtorResult, DEFAULT_CEF_BACKGROUND_SYNC_ALLOWED,
+    DEFAULT_CEF_CACHE_STORAGE_API_ALLOWED, DEFAULT_CEF_CACHE_STORAGE_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ALLOWS_STORAGE,
     DEFAULT_CEF_CACHE_STORAGE_PERMISSION_DEFAULT,
     DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ENFORCEMENT_MODE,
@@ -75,8 +75,9 @@ use ltor_core::{
     DEFAULT_CEF_MEDIA_DEVICE_SCREEN_CAPTURE_ALLOWED,
     DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED, DEFAULT_CEF_MEMORY_CACHE_PERSISTENCE_ALLOWED,
     DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION, DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
-    DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
-    DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
+    DEFAULT_CEF_NOTIFICATION_DISPLAY_ALLOWED, DEFAULT_CEF_OFFLINE_CACHE_ALLOWED,
+    DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED, DEFAULT_CEF_PERIODIC_BACKGROUND_SYNC_ALLOWED,
+    DEFAULT_CEF_PERMISSION_PROMPT_POLICY, DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
     DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
     DEFAULT_CEF_PERMISSION_REQUEST_BLUETOOTH_ALLOWED,
     DEFAULT_CEF_PERMISSION_REQUEST_CAMERA_ALLOWED, DEFAULT_CEF_PERMISSION_REQUEST_DEFAULT,
@@ -106,7 +107,8 @@ use ltor_core::{
     DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT, DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
     DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
-    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
+    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_PUSH_NOTIFICATION_ALLOWED,
+    DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_BLOB_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_CUSTOM_SCHEME_ALLOWED,
@@ -128,8 +130,20 @@ use ltor_core::{
     DEFAULT_CEF_REQUEST_RESOURCE_SCRIPT_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_SUBRESOURCE_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_THIRD_PARTY_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_WEBRTC_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_WEBSOCKET_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_XHR_FETCH_ALLOWED,
-    DEFAULT_CEF_RESOURCE_LOAD_POLICY, DEFAULT_CEF_SESSION_STORAGE_ALLOWED,
-    DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
+    DEFAULT_CEF_RESOURCE_LOAD_POLICY, DEFAULT_CEF_SERVICE_WORKER_ACTIVATION_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_CLEAR_ALLOWED, DEFAULT_CEF_SERVICE_WORKER_ENUMERATION_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_FETCH_INTERCEPTION_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_SERVICE_WORKER_LOCAL_FILE_READ_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_LOCAL_FILE_WRITE_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_PERMISSION_ALLOWS_SERVICE_WORKERS,
+    DEFAULT_CEF_SERVICE_WORKER_PERMISSION_DEFAULT,
+    DEFAULT_CEF_SERVICE_WORKER_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_SERVICE_WORKER_PERSISTENCE_ALLOWED, DEFAULT_CEF_SERVICE_WORKER_POLICY_PRESENT,
+    DEFAULT_CEF_SERVICE_WORKER_REGISTRATION_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_SCRIPT_LOAD_ALLOWED, DEFAULT_CEF_SERVICE_WORKER_STORAGE_ALLOWED,
+    DEFAULT_CEF_SERVICE_WORKER_UNREGISTER_ALLOWED, DEFAULT_CEF_SERVICE_WORKER_UPDATE_ALLOWED,
+    DEFAULT_CEF_SESSION_STORAGE_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_EXCEPTION_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_EXPORT_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_FETCH_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ALLOWS_BYPASS,
@@ -142,8 +156,8 @@ use ltor_core::{
     DEFAULT_CEF_SSL_TRUST_STORE_AUTOMATION_ALLOWED, DEFAULT_CEF_STORAGE_BUCKET_ALLOWED,
     DEFAULT_CEF_STORAGE_CLEAR_ALLOWED, DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
     DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
-    DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED,
-    DEFAULT_CEF_WEB_SQL_ALLOWED,
+    DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_SERVICE_WORKER_ALLOWED,
+    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_WEB_SQL_ALLOWED,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -1127,6 +1141,95 @@ impl CefCacheStoragePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefServiceWorkerPolicyDiagnostics {
+    pub cef_service_worker_policy_present: bool,
+    pub cef_service_worker_permission_default: &'static str,
+    pub cef_service_worker_permission_enforcement_mode: &'static str,
+    pub cef_service_worker_handler_hook_wired: bool,
+    pub cef_service_worker_registration_allowed: bool,
+    pub cef_service_worker_activation_allowed: bool,
+    pub cef_service_worker_update_allowed: bool,
+    pub cef_service_worker_fetch_interception_allowed: bool,
+    pub cef_service_worker_script_load_allowed: bool,
+    pub cef_service_worker_storage_allowed: bool,
+    pub cef_offline_cache_allowed: bool,
+    pub cef_background_sync_allowed: bool,
+    pub cef_periodic_background_sync_allowed: bool,
+    pub cef_push_notification_allowed: bool,
+    pub cef_notification_display_allowed: bool,
+    pub cef_third_party_service_worker_allowed: bool,
+    pub cef_service_worker_enumeration_allowed: bool,
+    pub cef_service_worker_unregister_allowed: bool,
+    pub cef_service_worker_clear_allowed: bool,
+    pub cef_service_worker_persistence_allowed: bool,
+    pub cef_service_worker_local_file_read_allowed: bool,
+    pub cef_service_worker_local_file_write_allowed: bool,
+    pub cef_service_worker_permission_allows_service_workers: bool,
+}
+
+impl CefServiceWorkerPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_service_worker_policy_present: DEFAULT_CEF_SERVICE_WORKER_POLICY_PRESENT,
+            cef_service_worker_permission_default: DEFAULT_CEF_SERVICE_WORKER_PERMISSION_DEFAULT,
+            cef_service_worker_permission_enforcement_mode:
+                DEFAULT_CEF_SERVICE_WORKER_PERMISSION_ENFORCEMENT_MODE,
+            cef_service_worker_handler_hook_wired: DEFAULT_CEF_SERVICE_WORKER_HANDLER_HOOK_WIRED,
+            cef_service_worker_registration_allowed:
+                DEFAULT_CEF_SERVICE_WORKER_REGISTRATION_ALLOWED,
+            cef_service_worker_activation_allowed: DEFAULT_CEF_SERVICE_WORKER_ACTIVATION_ALLOWED,
+            cef_service_worker_update_allowed: DEFAULT_CEF_SERVICE_WORKER_UPDATE_ALLOWED,
+            cef_service_worker_fetch_interception_allowed:
+                DEFAULT_CEF_SERVICE_WORKER_FETCH_INTERCEPTION_ALLOWED,
+            cef_service_worker_script_load_allowed: DEFAULT_CEF_SERVICE_WORKER_SCRIPT_LOAD_ALLOWED,
+            cef_service_worker_storage_allowed: DEFAULT_CEF_SERVICE_WORKER_STORAGE_ALLOWED,
+            cef_offline_cache_allowed: DEFAULT_CEF_OFFLINE_CACHE_ALLOWED,
+            cef_background_sync_allowed: DEFAULT_CEF_BACKGROUND_SYNC_ALLOWED,
+            cef_periodic_background_sync_allowed: DEFAULT_CEF_PERIODIC_BACKGROUND_SYNC_ALLOWED,
+            cef_push_notification_allowed: DEFAULT_CEF_PUSH_NOTIFICATION_ALLOWED,
+            cef_notification_display_allowed: DEFAULT_CEF_NOTIFICATION_DISPLAY_ALLOWED,
+            cef_third_party_service_worker_allowed: DEFAULT_CEF_THIRD_PARTY_SERVICE_WORKER_ALLOWED,
+            cef_service_worker_enumeration_allowed: DEFAULT_CEF_SERVICE_WORKER_ENUMERATION_ALLOWED,
+            cef_service_worker_unregister_allowed: DEFAULT_CEF_SERVICE_WORKER_UNREGISTER_ALLOWED,
+            cef_service_worker_clear_allowed: DEFAULT_CEF_SERVICE_WORKER_CLEAR_ALLOWED,
+            cef_service_worker_persistence_allowed: DEFAULT_CEF_SERVICE_WORKER_PERSISTENCE_ALLOWED,
+            cef_service_worker_local_file_read_allowed:
+                DEFAULT_CEF_SERVICE_WORKER_LOCAL_FILE_READ_ALLOWED,
+            cef_service_worker_local_file_write_allowed:
+                DEFAULT_CEF_SERVICE_WORKER_LOCAL_FILE_WRITE_ALLOWED,
+            cef_service_worker_permission_allows_service_workers:
+                DEFAULT_CEF_SERVICE_WORKER_PERMISSION_ALLOWS_SERVICE_WORKERS,
+        }
+    }
+
+    pub fn blocks_service_workers_by_default(&self) -> bool {
+        self.cef_service_worker_policy_present
+            && self.cef_service_worker_permission_default == "deny"
+            && self.cef_service_worker_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_service_worker_handler_hook_wired
+            && !self.cef_service_worker_registration_allowed
+            && !self.cef_service_worker_activation_allowed
+            && !self.cef_service_worker_update_allowed
+            && !self.cef_service_worker_fetch_interception_allowed
+            && !self.cef_service_worker_script_load_allowed
+            && !self.cef_service_worker_storage_allowed
+            && !self.cef_offline_cache_allowed
+            && !self.cef_background_sync_allowed
+            && !self.cef_periodic_background_sync_allowed
+            && !self.cef_push_notification_allowed
+            && !self.cef_notification_display_allowed
+            && !self.cef_third_party_service_worker_allowed
+            && !self.cef_service_worker_enumeration_allowed
+            && !self.cef_service_worker_unregister_allowed
+            && !self.cef_service_worker_clear_allowed
+            && !self.cef_service_worker_persistence_allowed
+            && !self.cef_service_worker_local_file_read_allowed
+            && !self.cef_service_worker_local_file_write_allowed
+            && !self.cef_service_worker_permission_allows_service_workers
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1257,6 +1360,10 @@ impl BrowserSession {
 
     pub fn cef_cache_storage_policy_diagnostics(&self) -> CefCacheStoragePolicyDiagnostics {
         CefCacheStoragePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_service_worker_policy_diagnostics(&self) -> CefServiceWorkerPolicyDiagnostics {
+        CefServiceWorkerPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1641,6 +1748,9 @@ mod tests {
         assert!(session
             .cef_cache_storage_policy_diagnostics()
             .blocks_cache_storage_by_default());
+        assert!(session
+            .cef_service_worker_policy_diagnostics()
+            .blocks_service_workers_by_default());
     }
 
     #[test]
