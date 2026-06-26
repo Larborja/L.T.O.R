@@ -158,6 +158,13 @@ fn readiness_diagnostics_for_state(
 mod tests {
     use super::*;
     use crate::runtime::{BINARY_ENV_VAR, CONTROL_PORT_ENV_VAR};
+    use std::sync::{Mutex, MutexGuard};
+
+    fn env_test_lock() -> MutexGuard<'static, ()> {
+        static LOCK: Mutex<()> = Mutex::new(());
+        LOCK.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
 
     #[test]
     fn scaffold_defaults_do_not_connect_or_unlock() {
@@ -173,6 +180,7 @@ mod tests {
 
     #[test]
     fn default_passive_state_is_bootstrap_not_checked() {
+        let _lock = env_test_lock();
         if std::env::var(BINARY_ENV_VAR).is_ok() || std::env::var(CONTROL_PORT_ENV_VAR).is_ok() {
             return;
         }
@@ -194,11 +202,21 @@ mod tests {
     fn binary_without_control_port_maps_to_control_port_not_configured() {
         use crate::detect_passive_tor_configuration;
 
+        let _lock = env_test_lock();
+        let prior_binary = std::env::var(BINARY_ENV_VAR).ok();
+        let prior_control = std::env::var(CONTROL_PORT_ENV_VAR).ok();
         let path = format!("/tmp/ltor-bootstrap-readiness-{}", std::process::id());
         std::env::set_var(BINARY_ENV_VAR, &path);
         std::env::remove_var(CONTROL_PORT_ENV_VAR);
         let detection = detect_passive_tor_configuration();
-        std::env::remove_var(BINARY_ENV_VAR);
+        match prior_binary {
+            Some(value) => std::env::set_var(BINARY_ENV_VAR, value),
+            None => std::env::remove_var(BINARY_ENV_VAR),
+        }
+        match prior_control {
+            Some(value) => std::env::set_var(CONTROL_PORT_ENV_VAR, value),
+            None => std::env::remove_var(CONTROL_PORT_ENV_VAR),
+        }
 
         if detection.tor_control_port_configured {
             return;
@@ -219,6 +237,7 @@ mod tests {
     fn control_port_env_maps_to_control_connection_deferred() {
         use crate::detect_passive_tor_configuration;
 
+        let _lock = env_test_lock();
         let prior = std::env::var(CONTROL_PORT_ENV_VAR).ok();
         std::env::set_var(CONTROL_PORT_ENV_VAR, "9051");
         let detection = detect_passive_tor_configuration();

@@ -95,7 +95,7 @@ Users with high-risk threat models should not rely on this alpha prototype.
 | DNS / resolver leakage | Network policy marks DNS leak prevention as planned; manual validation documented | Manual validation required |
 | WebRTC local IP exposure | Fingerprint policy disables WebRTC; `fingerprint_runtime_preferences` scaffold | Policy-covered; runtime enforcement pending |
 | Unsafe navigation before Tor readiness | `CefNavigationGateAdapter`; action gate; browsing locked by default | Scaffold; CEF hooks pending |
-| Unsafe downloads | `CefDownloadGateAdapter`; download policy; metadata wipe planning | Scaffold; CEF hooks pending |
+| Unsafe downloads | `CefDownloadGateAdapter`; `CefDownloadPermissionPolicyScaffold`; download policy; metadata wipe planning | Scaffold; CEF hooks pending; default-deny permission policy |
 | Permission / device access | `CefPermissionGateAdapter` blocks sensitive permissions by default | Scaffold; CEF hooks pending |
 | External protocol launches | `CefProtocolGateAdapter` blocks external protocols | Scaffold; CEF hooks pending |
 | Cross-session storage residue | `StorageIsolationAdapter` ephemeral session paths; wipe-on-close policy | Best-effort planning only |

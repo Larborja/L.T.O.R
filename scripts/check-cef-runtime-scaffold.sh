@@ -45,6 +45,8 @@ apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_navigation_policy_hooks.hpp
 apps/desktop/cef/src/cef_navigation_policy_hooks.cpp
+apps/desktop/cef/include/ltor_cef/cef_download_permission_policy.hpp
+apps/desktop/cef/src/cef_download_permission_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -396,8 +398,38 @@ if ! grep -q "cef_navigation_policy_diagnostics" "$ROOT/crates/ltor-session/src/
   exit 1
 fi
 
+if ! grep -q "cef_download_permission_policy_present" "$ROOT/apps/desktop/cef/src/cef_download_permission_policy.cpp"; then
+  echo "error: CEF download permission policy missing cef_download_permission_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefDownloadPermissionPolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_download_permission_policy.hpp"; then
+  echo "error: CEF download permission policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_download_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing download permission diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_download_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_download_permission_policy.cpp"; then
+  echo "error: CEF download permission policy must deny downloads by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_download_permission_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF download permission diagnostics." >&2
+  exit 1
+fi
+
 if ! grep -q "feature/cef-navigation-policy-hooks" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-navigation-policy-hooks branch." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-download-permission-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-download-permission-policy branch." >&2
   exit 1
 fi
 

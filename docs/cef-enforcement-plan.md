@@ -64,6 +64,28 @@ CEF binaries must **not** be vendored into this repository. Developers unpack th
 
 **CEF callbacks are not registered in normal validation.** Packaged local start pages may pass placeholder gates only. External browsing remains disabled/deferred.
 
+## Download Permission Policy (`feature/cef-download-permission-policy`)
+
+C++ API: `ltor_cef::build_cef_download_permission_policy_summary()` (`apps/desktop/cef/src/cef_download_permission_policy.cpp`).
+
+Session API: `BrowserSession::cef_download_permission_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_download_permission_policy_present` | `true` | Scaffold present |
+| `cef_download_permission_default` | `deny` | Default-deny for private alpha |
+| `cef_download_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_download_handler_hook_wired` | `false` | CefDownloadHandler not registered |
+| `cef_download_save_dialog_allowed` | `false` | No save dialog / file chooser |
+| `cef_download_auto_open_allowed` | `false` | No auto-open |
+| `cef_download_metadata_persistence_allowed` | `false` | No download metadata persistence |
+| `cef_download_allows_external_urls` | `false` | External URLs blocked at permission layer |
+| `cef_download_permission_allows_downloads` | `false` | Downloads denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No active download flow, allowlist, or network validation in normal CI.
+
+**Downloads remain blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

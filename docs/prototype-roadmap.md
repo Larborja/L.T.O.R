@@ -154,6 +154,7 @@ Avoid:
 - [ ] `feature/tor-bootstrap-readiness-scaffold` — Tor bootstrap readiness labels (no control port, no network, browsing remains locked)
 - [ ] `feature/cef-tor-proxy-settings-scaffold` — CEF Tor SOCKS proxy planning (no command-line apply, no browsing unlock)
 - [ ] `feature/cef-navigation-policy-hooks` — CEF navigation/policy hook scaffolding (locked; external browsing disabled)
+- [ ] `feature/cef-download-permission-policy` — CEF download permission policy scaffolding (default-deny; no active download flow)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

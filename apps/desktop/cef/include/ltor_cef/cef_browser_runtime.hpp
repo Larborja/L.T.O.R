@@ -126,6 +126,15 @@ struct CefRuntimeConfigSummary {
   std::string cef_local_file_policy;
   std::string cef_policy_enforcement_mode;
   bool cef_policy_allows_external_browsing;
+  bool cef_download_permission_policy_present;
+  std::string cef_download_permission_default;
+  std::string cef_download_permission_enforcement_mode;
+  bool cef_download_handler_hook_wired;
+  bool cef_download_save_dialog_allowed;
+  bool cef_download_auto_open_allowed;
+  bool cef_download_metadata_persistence_allowed;
+  bool cef_download_allows_external_urls;
+  bool cef_download_permission_allows_downloads;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;
