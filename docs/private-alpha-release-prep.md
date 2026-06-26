@@ -41,7 +41,7 @@ It does **not** perform uploads, tagging, or release creation.
 - **Private GitHub Release** access follows repository access controls — not a separate security boundary.
 - **Do not include secrets/tokens** in release notes, artifacts, or checksum sidecars.
 - **Do not upload generated logs** containing private local paths unless intentionally reviewed and redacted.
-- **Do not upload CEF SDK or Tor binaries** unless a future explicit licensing/bundling policy is created and approved.
+- **Do not upload CEF SDK or Tor binaries** outside the approved generated private-alpha artifact path. The standalone artifact may include staged CEF runtime framework/helper files; this is not permission to upload the SDK tree or any Tor binary.
 - A private release does **not** replace responsible disclosure, threat modeling, or manual runtime validation.
 - Making the repo public later is a **separate decision** — this prep does not imply open-source publication.
 
@@ -86,7 +86,7 @@ Or build the macOS package directly:
 
 See `docs/private-alpha-artifact-build.md` for checksum, release notes, and checklist staging.
 
-Contents: local unsigned `.app` from repo-owned scripts — **not signed**, **not notarized**, CEF/Tor **not bundled**. Launcher targets **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — not Safari/default browser. Brand icons (`ltor-icon-1024.png`, `favicon.png`, optional `ltor-icon.icns`) copy from `assets/brand/` when present — **brand asset only**, not a security guarantee.
+Contents: local unsigned `.app` from repo-owned scripts — **not signed**, **not notarized**. Default artifacts do not bundle CEF runtime files and target the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — not Safari/default browser. With `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the generated private-alpha zip may include the standalone bundled CEF `L.T.O.R.app` with `ltor-cef-runtime`, `Chromium Embedded Framework.framework`, helper app bundles, and the generated start page. Tor is **not bundled**. Brand icons (`ltor-icon-1024.png`, `favicon.png`, optional `ltor-icon.icns`) copy from `assets/brand/` when present — **brand asset only**, not a security guarantee.
 
 ## Required Validation Before Upload
 
@@ -116,7 +116,7 @@ Manual maintainer checklist (no automation in this repo):
 - [ ] Confirm artifact generated **locally** on maintainer machine
 - [ ] Confirm artifact filename includes **private alpha** and **unsigned** (e.g. `LTOR-macOS-private-alpha-unsigned.zip`)
 - [ ] Confirm **no secrets/tokens** in artifact or release notes
-- [ ] Confirm **no vendored CEF/Tor binaries** unless explicitly approved later
+- [ ] Confirm **no vendored CEF SDK tree or Tor binaries**; standalone CEF runtime files may appear only inside the generated unsigned private-alpha artifact
 - [ ] Confirm release notes use **safe wording** (see template)
 - [ ] Confirm app is **unsigned** and **not notarized**
 - [ ] Confirm tester instructions mention **macOS warning** / **right-click → Open**
@@ -168,7 +168,7 @@ Share with trusted testers only:
 2. Verify checksum if provided (optional local `shasum -a 256`)
 3. Unzip and open `L.T.O.R.app` using **right-click → Open** if macOS warns
 4. Read `Contents/Resources/README-LOCAL-ALPHA.txt` inside the app
-5. Install **CEF SDK** and **Tor** separately for runtime testing — not bundled
+5. Install **Tor** separately for runtime testing. Install **CEF SDK** only for developer rebuilds or default repo-local CEF testing; standalone private-alpha artifacts may already include CEF runtime files.
 6. Run manual validation per `docs/local-alpha-runtime-validation.md` and report pass/fail/not-run
 7. Do **not** use for high-risk browsing — **not intended for high-risk browsing**
 8. Report issues privately — do not publicly disclose sensitive findings before maintainer review
@@ -198,7 +198,7 @@ Approved phrases: experimental prototype, local unsigned macOS test artifact, ma
 - No automated release/upload/tag scripts in this repository
 - Artifact is local unsigned package — not a signed release
 - CEF enforcement remains scaffolded unless proven locally
-- Tor and CEF SDK are not bundled
+- Tor and the CEF SDK tree are not bundled; standalone artifacts may include copied CEF runtime framework/helper files under the unsigned `.app`
 - Private repo access is not a strong anonymity boundary
 - **Manual validation required** for runtime privacy behavior
 - Storage cleanup is **best-effort cleanup** only
@@ -220,7 +220,7 @@ If private release prep fails or is blocked:
 
 After private alpha release prep is documented:
 
-- `feature/private-alpha-release-artifact` — local artifact staging (`docs/private-alpha-artifact-build.md`)
+- `feature/private-alpha-release-artifact` / `feature/private-alpha-standalone-artifact` — local artifact staging (`docs/private-alpha-artifact-build.md`)
 - Then maintainer completes one **manual private GitHub Release** upload (outside repo automation)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)

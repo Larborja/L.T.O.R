@@ -15,6 +15,7 @@ After local alpha runtime validation, macOS package build, and private alpha rel
 - Release notes copy from template
 - Artifact checklist copy from template
 - Optional build manifest
+- Optional standalone bundled CEF `L.T.O.R.app` contents when explicitly requested
 
 This supports **manual private GitHub Release upload** — not automated release creation.
 
@@ -26,7 +27,8 @@ This supports **manual private GitHub Release upload** — not automated release
 | Checksum + release notes + checklist generation | Automatic GitHub Release or tag creation |
 | Reuses local macOS package builder | Signed, notarized, or App Store-ready product |
 | Manual upload instructions for maintainers | GitHub API calls, `gh release create`, or upload scripts |
-| CI-safe documentation validation | Vendored CEF SDK or Tor binaries |
+| CI-safe documentation validation | Vendored CEF SDK tree or Tor binaries |
+| Opt-in standalone CEF runtime bundle in generated `build/` artifact | Signing, notarization, or production release packaging |
 
 **Manual validation required** before any upload. **Private testing only.**
 
@@ -40,13 +42,13 @@ Before `--build` on a maintainer machine:
 4. Run CI-safe checks — `./scripts/ltor-prototype.sh check`
 5. macOS maintainer machine for `--build` (package zip step uses local zip tooling)
 
-**CEF SDK and Tor are external** — not bundled in default `--build-app` artifacts. Use `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` to stage a standalone CEF bundle into the zip at build time (local SDK required; output stays under `build/` only).
+**CEF SDK and Tor are external** for normal checks and default package builds. Use `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` to stage a standalone CEF runtime bundle into the zip at build time (local SDK required; output stays under `build/` only).
 
 ```sh
 LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
 ```
 
-When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip may contain `L.T.O.R.app` with bundled CEF framework/helpers. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**. Bundled CEF launch supports **manual** window close for local `CefShutdown` validation (`shutdown_clean: true`); timeout-kill is not clean shutdown. If macOS prompts for Chromium Safe Storage or Keychain access, private-alpha testers should **deny** it.
+When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip must contain `L.T.O.R.app` with `Contents/MacOS/ltor-cef-runtime`, `Contents/Frameworks/Chromium Embedded Framework.framework`, CEF helper app bundles, and the generated start page at `Contents/Resources/ltor-start-page.html`. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**. Bundled CEF launch supports **manual** window close for local `CefShutdown` validation (`shutdown_clean: true`); timeout-kill is not clean shutdown. If macOS prompts for Chromium Safe Storage or Keychain access, private-alpha testers should **deny** it.
 
 Missing CEF/Tor is **not** a CI failure.
 
@@ -64,6 +66,43 @@ build/private-alpha-release/
 ```
 
 Output is **gitignored**. **Do not commit** generated release staging files.
+
+### Standalone bundled CEF zip contents
+
+When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` and `LTOR_CEF_ROOT` points to a local macOS CEF SDK, the private alpha zip is expected to include:
+
+```text
+LTOR-macOS-private-alpha-unsigned.zip
+  L.T.O.R.app/
+    Contents/
+      MacOS/
+        ltor
+        ltor-cef-runtime
+      Frameworks/
+        Chromium Embedded Framework.framework/
+        ltor-cef-runtime Helper.app/
+        ltor-cef-runtime Helper (Alerts).app/
+        ltor-cef-runtime Helper (GPU).app/
+        ltor-cef-runtime Helper (Plugin).app/
+        ltor-cef-runtime Helper (Renderer).app/
+      Resources/
+        ltor-start-page.html
+        ltor-local-cef-launcher.sh
+  BUILD-NOTES.txt
+```
+
+The CEF SDK source tree under `third_party_local/cef/` remains local and ignored by Git. The artifact contains only the staged app runtime files needed for this unsigned private-alpha package.
+
+The builder and checker print diagnostics for:
+
+- whether bundled CEF was requested
+- whether bundled CEF was included
+- whether the CEF framework was detected
+- CEF helper app count
+- generated start page path
+- artifact zip path
+- build manifest path
+- checksum path
 
 ## Artifact Naming Convention
 
@@ -127,10 +166,13 @@ Maintainer steps (GitHub UI only):
 - macOS may show unidentified-developer warning — testers use **right-click → Open**
 - **Not App Store ready**. **Not production ready**.
 
-## CEF/Tor External Dependency Warning
+## CEF/Tor Dependency Warning
 
-- CEF SDK and Tor are **NOT bundled** in the zip
-- Testers install separately for runtime validation
+- Default `--build-app` artifacts do **not** bundle CEF runtime files
+- `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` copies local CEF runtime framework/helper files into the generated unsigned `build/` artifact only
+- The CEF SDK source tree stays local and ignored; do **not** upload or commit `third_party_local/cef/`
+- Tor is **NOT bundled** in any private alpha artifact
+- Testers install Tor separately for runtime validation
 - See `docs/local-macos-alpha-package.md`, `apps/desktop/cef/README.md`, `docs/tor-runtime.md`
 
 ## Validation Commands
@@ -149,6 +191,7 @@ Local maintainer build (opt-in):
 ```sh
 ./scripts/build-private-alpha-artifact.sh --plan
 ./scripts/build-private-alpha-artifact.sh --build
+LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
 ./scripts/ltor-prototype.sh build-private-alpha-artifact
 ./scripts/build-private-alpha-artifact.sh --clean
 ```
@@ -159,7 +202,8 @@ Local maintainer build (opt-in):
 |-------|--------|
 | Package zip build fails | Run `./scripts/build-local-macos-alpha-package.sh --build-app` and `--zip` separately; read BUILD-NOTES |
 | `shasum` missing | Install/use macOS shasum or generate checksum manually offline |
-| CEF/Tor missing locally | Expected for package shell — document as not-run; not a CI failure |
+| CEF/Tor missing locally | Expected for CI-safe checks and default package shell — document as not-run; not a CI failure |
+| `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1` fails | Confirm `LTOR_CEF_ROOT`, macOS CEF framework layout, CMake, and Cargo; do not fake success |
 | Upload attempted via script | **Out of scope** — use GitHub UI only |
 | Unsafe wording in notes | Re-read templates and claim boundaries below |
 
@@ -195,7 +239,7 @@ After private alpha artifact handoff to trusted testers:
 - `docs/local-alpha-runtime-validation.md` — local runtime validation workflow
 - `docs/local-macos-alpha-package.md` — local unsigned macOS package builder
 - `assets/brand/README.md` — brand icon assets
-- `docs/prototype-roadmap.md` — milestone tracking (`feature/private-alpha-release-artifact`)
+- `docs/prototype-roadmap.md` — milestone tracking (`feature/private-alpha-release-artifact`, `feature/private-alpha-standalone-artifact`)
 
 ## Commands
 

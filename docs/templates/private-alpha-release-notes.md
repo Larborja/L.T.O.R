@@ -26,10 +26,11 @@ Artifact list for this private alpha release:
 
 | File | Description |
 |------|-------------|
-| `LTOR-macOS-private-alpha-unsigned.zip` | Local unsigned macOS `.app` bundle (private alpha) |
-| `LTOR-macOS-private-alpha-unsigned.sha256.txt` | Optional local checksum (if generated offline) |
+| `LTOR-macOS-private-alpha-unsigned.zip` | Local unsigned macOS `.app` bundle (private alpha; may include standalone CEF runtime when explicitly built with `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`) |
+| `CHECKSUMS.txt` | Local offline checksum output from artifact builder |
+| `BUILD-MANIFEST.txt` | Local build manifest with bundled CEF requested/included diagnostics |
 
-CEF SDK and Tor are **not bundled**. Install separately for runtime testing.
+Default artifacts do not bundle CEF runtime files. Standalone private-alpha artifacts may include CEF runtime framework/helper files copied into the generated unsigned `.app`. The CEF SDK tree and Tor are **not bundled**; Tor must be installed separately for runtime testing.
 
 ## Validation summary
 
@@ -39,8 +40,11 @@ Maintainer validation before upload (record pass/fail/not-run):
 - `./scripts/check-local-macos-alpha-package.sh` — 
 - `./scripts/check-local-alpha-runtime-validation.sh` — 
 - `./scripts/build-local-macos-alpha-package.sh --zip` — 
+- `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` — pass / fail / not-run
+- `./scripts/check-private-alpha-artifact.sh` after artifact build — pass / fail / not-run
 - `cargo test --workspace` — 
 - Local CEF SDK: detected / not detected / not-run
+- Bundled CEF requested/included: yes / no / not-run
 - Local Tor: detected / not detected / not-run
 - Local runtime validation: pass / fail / not-run
 
@@ -50,13 +54,14 @@ Maintainer validation before upload (record pass/fail/not-run):
 2. Unzip `LTOR-macOS-private-alpha-unsigned.zip`
 3. Open `L.T.O.R.app` — if macOS blocks launch, **right-click → Open**
 4. Read `Contents/Resources/README-LOCAL-ALPHA.txt`
-5. Install CEF and Tor locally for deeper runtime tests (not included)
+5. If macOS prompts for Chromium Safe Storage or Keychain access during local CEF testing, deny it for this private alpha.
+6. Install Tor locally for deeper runtime tests. Install the CEF SDK only if rebuilding or using the default repo-local CEF path.
 
 ## Known limitations
 
 - Unsigned local test package — **not signed**, **not notarized**, **not App Store ready**
-- Shell launcher placeholder unless separately linked to CEF runtime
-- No bundled Tor or CEF SDK
+- Default package uses repo-local CEF launcher path; standalone artifact may include bundled CEF runtime files
+- No bundled Tor or CEF SDK tree
 - CEF enforcement scaffolded — live behavior requires manual validation
 - **Private alpha** — not a public release
 - Reduces traceability intent only — **does not guarantee anonymity**

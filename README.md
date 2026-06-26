@@ -38,6 +38,7 @@ Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-loca
 Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`  
 Validate private alpha artifact workflow: `./scripts/check-private-alpha-artifact.sh`  
 Stage private alpha release artifacts locally: `./scripts/build-private-alpha-artifact.sh --build` → `build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip` (**manual private GitHub Release upload only** — unsigned, not notarized, private testing).
+Stage opt-in standalone CEF private alpha artifact locally: `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` (requires local `LTOR_CEF_ROOT`; CEF runtime files are copied into generated `build/` output only; Tor is not bundled).
 
 ## Current Status
 
@@ -83,6 +84,7 @@ Implemented now:
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
 - Local Tor readiness wiring (`TorReadinessResolver`) feeding start page, integration, and action-gate summaries without spawning Tor by default.
+- Private alpha artifact staging with optional standalone bundled CEF `L.T.O.R.app` validation when local CEF SDK output is present.
 
 Still placeholder:
 

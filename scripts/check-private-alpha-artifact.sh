@@ -15,6 +15,12 @@ PACKAGE_BUILDER="$ROOT/scripts/build-local-macos-alpha-package.sh"
 BRAND_SOURCE="$ROOT/assets/brand/ltor-icon-source.png"
 README="$ROOT/README.md"
 ROADMAP="$ROOT/docs/prototype-roadmap.md"
+OUTPUT_ROOT="$ROOT/build/private-alpha-release"
+ARTIFACT_ZIP="$OUTPUT_ROOT/LTOR-macOS-private-alpha-unsigned.zip"
+CHECKSUMS="$OUTPUT_ROOT/CHECKSUMS.txt"
+RELEASE_NOTES="$OUTPUT_ROOT/RELEASE-NOTES.md"
+ARTIFACT_CHECKLIST="$OUTPUT_ROOT/ARTIFACT-CHECKLIST.md"
+BUILD_MANIFEST="$OUTPUT_ROOT/BUILD-MANIFEST.txt"
 
 usage() {
   cat <<EOF
@@ -125,6 +131,12 @@ require_pattern_in "$doc_content" "feature/private-alpha-release-artifact" "road
 require_pattern_in "$doc_content" "shasum" "checksum tooling"
 require_pattern_in "$doc_content" "CEF SDK" "CEF external"
 require_pattern_in "$doc_content" "Tor" "Tor external"
+require_pattern_in "$doc_content" "LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1" "standalone CEF opt-in"
+require_pattern_in "$doc_content" "Chromium Embedded Framework.framework" "CEF framework artifact"
+require_pattern_in "$doc_content" "ltor-cef-runtime" "bundled CEF runtime"
+require_pattern_in "$doc_content" "helper app" "CEF helper apps"
+require_pattern_in "$doc_content" "generated start page" "generated start page"
+require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage prompt warning"
 
 require_pattern_in "$builder_content" "--check-only" "check-only flag"
 require_pattern_in "$builder_content" "--plan" "plan flag"
@@ -134,6 +146,11 @@ require_pattern_in "$builder_content" "--clean" "clean flag"
 require_pattern_in "$builder_content" "LTOR-macOS-private-alpha-unsigned.zip" "builder artifact name"
 require_pattern_in "$builder_content" "build/private-alpha-release/" "builder output dir"
 require_pattern_in "$builder_content" "CHECKSUMS.txt" "builder checksums"
+require_pattern_in "$builder_content" "bundled_cef_requested" "builder CEF requested diagnostics"
+require_pattern_in "$builder_content" "bundled_cef_included" "builder CEF included diagnostics"
+require_pattern_in "$builder_content" "helper_app_count" "builder helper count diagnostics"
+require_pattern_in "$builder_content" "generated_start_page_path" "builder start page diagnostics"
+require_pattern_in "$builder_content" "Artifact zip path" "builder manifest artifact path"
 require_pattern_in "$builder_content" "build-local-macos-alpha-package.sh" "package builder reuse"
 require_pattern_in "$builder_content" "No GitHub Release" "no release creation"
 
@@ -254,6 +271,140 @@ EOF
 if [ "$unsafe_found" -ne 0 ]; then
   exit 1
 fi
+
+zip_list_entries() {
+  zip_path="$1"
+  if command -v zipinfo >/dev/null 2>&1; then
+    zipinfo -1 "$zip_path"
+    return $?
+  fi
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -Z1 "$zip_path"
+    return $?
+  fi
+  echo "error: zipinfo or unzip is required to validate local artifact structure." >&2
+  return 1
+}
+
+require_zip_exact() {
+  entries="$1"
+  path="$2"
+  label="$3"
+  if ! printf '%s\n' "$entries" | grep -F -x "$path" >/dev/null; then
+    echo "error: artifact zip missing $label: $path" >&2
+    exit 1
+  fi
+}
+
+require_zip_prefix() {
+  entries="$1"
+  prefix="$2"
+  label="$3"
+  if ! printf '%s\n' "$entries" | grep -F "$prefix" >/dev/null; then
+    echo "error: artifact zip missing $label under: $prefix" >&2
+    exit 1
+  fi
+}
+
+zip_has_prefix() {
+  entries="$1"
+  prefix="$2"
+  printf '%s\n' "$entries" | grep -F "$prefix" >/dev/null
+}
+
+zip_helper_count() {
+  entries="$1"
+  printf '%s\n' "$entries" | awk -F/ '
+    $1 == "L.T.O.R.app" &&
+    $2 == "Contents" &&
+    $3 == "Frameworks" &&
+    $4 ~ /^ltor-cef-runtime Helper.*\.app$/ {
+      print $1 "/" $2 "/" $3 "/" $4
+    }
+  ' | sort -u | wc -l | tr -d ' '
+}
+
+manifest_value() {
+  field="$1"
+  sed -n "s/^$field: //p" "$BUILD_MANIFEST" | head -n 1
+}
+
+validate_local_artifact_outputs() {
+  if [ ! -f "$ARTIFACT_ZIP" ]; then
+    echo "  local artifact structure: skipped (no local zip present)"
+    return 0
+  fi
+
+  require_file "$CHECKSUMS" "private alpha checksums"
+  require_file "$RELEASE_NOTES" "generated release notes"
+  require_file "$ARTIFACT_CHECKLIST" "generated artifact checklist"
+  require_file "$BUILD_MANIFEST" "build manifest"
+
+  manifest_content="$(cat "$BUILD_MANIFEST")"
+  require_pattern_in "$manifest_content" "Bundled CEF requested:" "manifest CEF requested"
+  require_pattern_in "$manifest_content" "Bundled CEF included:" "manifest CEF included"
+  require_pattern_in "$manifest_content" "CEF framework detected:" "manifest CEF framework"
+  require_pattern_in "$manifest_content" "CEF helper app count:" "manifest helper count"
+  require_pattern_in "$manifest_content" "Generated start page path:" "manifest start page"
+  require_pattern_in "$manifest_content" "Artifact zip path:" "manifest artifact path"
+  require_pattern_in "$manifest_content" "Checksum path:" "manifest checksum path"
+  require_pattern_in "$manifest_content" "Manifest path:" "manifest path"
+
+  if ! command -v shasum >/dev/null 2>&1; then
+    echo "error: shasum is required to validate CHECKSUMS.txt for local artifact outputs." >&2
+    exit 1
+  fi
+  expected_checksum="$(awk 'length($1) == 64 && $2 == "LTOR-macOS-private-alpha-unsigned.zip" { print $1; exit }' "$CHECKSUMS")"
+  if [ -z "$expected_checksum" ]; then
+    echo "error: CHECKSUMS.txt does not contain a sha256 entry for LTOR-macOS-private-alpha-unsigned.zip" >&2
+    exit 1
+  fi
+  actual_checksum="$(shasum -a 256 "$ARTIFACT_ZIP" | awk '{ print $1 }')"
+  if [ "$actual_checksum" != "$expected_checksum" ]; then
+    echo "error: checksum validation failed for $ARTIFACT_ZIP" >&2
+    exit 1
+  fi
+
+  entries="$(zip_list_entries "$ARTIFACT_ZIP")"
+
+  require_zip_prefix "$entries" "L.T.O.R.app/" "L.T.O.R.app bundle"
+  require_zip_exact "$entries" "L.T.O.R.app/Contents/MacOS/ltor" "app launcher"
+  require_zip_exact "$entries" "BUILD-NOTES.txt" "build notes"
+
+  bundled_requested="$(manifest_value "Bundled CEF requested")"
+  bundled_included="$(manifest_value "Bundled CEF included")"
+  manifest_helper_count="$(manifest_value "CEF helper app count")"
+  helper_count="$(zip_helper_count "$entries")"
+
+  if [ "$bundled_requested" = "true" ] && [ "$bundled_included" != "true" ]; then
+    echo "error: manifest says bundled CEF was requested but not included." >&2
+    exit 1
+  fi
+
+  if [ "$bundled_included" = "true" ]; then
+    require_zip_exact "$entries" "L.T.O.R.app/Contents/MacOS/ltor-cef-runtime" "bundled CEF runtime"
+    require_zip_prefix "$entries" "L.T.O.R.app/Contents/Frameworks/Chromium Embedded Framework.framework/" "CEF framework"
+    require_zip_exact "$entries" "L.T.O.R.app/Contents/Resources/ltor-start-page.html" "generated Tor-gated start page"
+    if [ "$helper_count" -lt 5 ]; then
+      echo "error: expected at least 5 CEF helper app bundles in artifact zip; found $helper_count" >&2
+      exit 1
+    fi
+    if [ "$manifest_helper_count" -lt 5 ]; then
+      echo "error: manifest helper count is too low: $manifest_helper_count" >&2
+      exit 1
+    fi
+  elif zip_has_prefix "$entries" "L.T.O.R.app/Contents/Frameworks/Chromium Embedded Framework.framework/"; then
+    echo "error: artifact zip contains bundled CEF framework but manifest does not mark bundled CEF included." >&2
+    exit 1
+  fi
+
+  echo "  local artifact structure: validated"
+  echo "  checksum file: validated"
+  echo "  bundled CEF included: $bundled_included"
+  echo "  helper app count: $helper_count"
+}
+
+validate_local_artifact_outputs
 
 echo "OK: private alpha release artifact workflow validated."
 echo "  docs and build script: present"

@@ -158,6 +158,46 @@ ltor_install_brand_assets() {
   fi
 }
 
+ltor_print_app_bundle_diagnostics() {
+  label="$1"
+  bundled_cef_requested="$2"
+  runtime_path="$(ltor_cef_macos_app_runtime_path "$APP_ROOT")"
+  framework_path="$(ltor_cef_macos_app_framework_path "$APP_ROOT")"
+  generated_start_page_path="$(ltor_cef_macos_app_start_page_path "$APP_ROOT")"
+  helper_count="$(ltor_cef_macos_count_helper_apps "$APP_ROOT")"
+  bundled_cef_runtime_detected=false
+  cef_framework_detected=false
+  generated_start_page_detected=false
+  bundled_cef_included=false
+
+  if ltor_cef_macos_runtime_detected "$APP_ROOT"; then
+    bundled_cef_runtime_detected=true
+  fi
+  if ltor_cef_macos_framework_detected "$APP_ROOT"; then
+    cef_framework_detected=true
+  fi
+  if ltor_cef_macos_start_page_detected "$APP_ROOT"; then
+    generated_start_page_detected=true
+  fi
+  if ltor_cef_macos_standalone_bundle_complete "$APP_ROOT"; then
+    bundled_cef_included=true
+  fi
+
+  echo
+  echo "Local macOS package diagnostics ($label):"
+  echo "  bundled_cef_requested: $bundled_cef_requested"
+  echo "  bundled_cef_included: $bundled_cef_included"
+  echo "  bundled_cef_runtime_detected: $bundled_cef_runtime_detected"
+  echo "  cef_framework_detected: $cef_framework_detected"
+  echo "  helper_app_count: $helper_count"
+  echo "  generated_start_page_detected: $generated_start_page_detected"
+  echo "  generated_start_page_path: $generated_start_page_path"
+  echo "  app_bundle_path: $APP_ROOT"
+  echo "  zip_path: $ZIP_PATH"
+  echo "  runtime_path: $runtime_path"
+  echo "  framework_path: $framework_path"
+}
+
 ltor_write_info_plist() {
   version="$1"
   resources="$2"
@@ -211,9 +251,11 @@ Local unsigned package for private/developer testing only.
 Not signed. Not notarized. Not App Store ready. Not production ready.
 Manual validation required. Best-effort cleanup only — not secure deletion.
 Does not claim leak-free behavior or fingerprint-proofing.
-CEF SDK and Tor are NOT bundled. Install separately.
+Default package mode does not bundle CEF. Standalone CEF mode copies CEF runtime files into build/ only.
+Tor is NOT bundled. Install Tor separately for runtime validation.
 See docs/local-macos-alpha-package.md"
 
+  rm -rf "$APP_ROOT"
   mkdir -p \
     "$APP_ROOT/Contents/MacOS" \
     "$APP_ROOT/Contents/Resources/cef" \
@@ -264,8 +306,10 @@ EOF
   cat >"$APP_ROOT/Contents/Resources/cef/DEPENDENCY-NOTES.txt" <<EOF
 $ALPHA_NOTICE
 
-CEF SDK is NOT vendored or bundled in this local unsigned package.
-Install locally and set LTOR_CEF_ROOT when building linked runtime binaries.
+CEF SDK files are NOT vendored in this repository.
+Default package mode does not bundle CEF runtime files.
+Standalone CEF mode copies runtime framework/helper files into build/ only.
+Install the SDK locally and set LTOR_CEF_ROOT when building linked runtime binaries.
 See apps/desktop/cef/README.md and docs/cef-local-build.md
 EOF
 
@@ -289,6 +333,7 @@ Not a public release. Not signed. Not notarized.
 EOF
 
   echo "Built local unsigned app bundle: $APP_ROOT"
+  ltor_print_app_bundle_diagnostics "default-app" "false"
 }
 
 ltor_build_standalone_cef_app() {
@@ -381,6 +426,7 @@ EOF
   echo "Built standalone unsigned app bundle: $APP_ROOT"
   echo "Run: $APP_ROOT/Contents/MacOS/ltor"
   echo "Optional quarantine cleanup: xattr -dr com.apple.quarantine \"$APP_ROOT\""
+  ltor_print_app_bundle_diagnostics "standalone-cef" "true"
 }
 
 ltor_build_zip() {
@@ -393,8 +439,12 @@ ltor_build_zip() {
       echo "Standalone CEF bundle missing — building with --build-standalone-cef ..."
       ltor_build_standalone_cef_app
     fi
-  elif [ ! -d "$APP_ROOT" ]; then
-    echo "App bundle missing — building first..."
+  else
+    if [ -d "$APP_ROOT" ]; then
+      echo "Refreshing default app bundle before zip to avoid stale standalone CEF output."
+    else
+      echo "App bundle missing — building first..."
+    fi
     ltor_build_app
   fi
   (
@@ -404,6 +454,11 @@ ltor_build_zip() {
   )
   echo "Created local private test archive: $ZIP_PATH"
   echo "Local/private test output only — not a public release."
+  if [ "${LTOR_INCLUDE_LOCAL_CEF_BUNDLE:-0}" = "1" ]; then
+    ltor_print_app_bundle_diagnostics "zip" "true"
+  else
+    ltor_print_app_bundle_diagnostics "zip" "false"
+  fi
 }
 
 ltor_clean() {

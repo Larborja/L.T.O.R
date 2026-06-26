@@ -49,7 +49,7 @@ What you can run and inspect today:
 | Local macOS alpha package (CI-safe) | `./scripts/build-local-macos-alpha-package.sh --check-only` | Local unsigned `.app`; `--build-standalone-cef` bundles CEF into `build/` (opt-in, local SDK) |
 | Local CEF app launcher package (CI-safe) | `./scripts/check-local-cef-app-launcher-package.sh` | Validates launcher targets CEF path not Safari |
 | Brand icon assets (CI-safe) | `./scripts/check-brand-icon-assets.sh` | PNG brand icons for README/docs/local macOS package |
-| Private alpha release artifact (CI-safe) | `./scripts/check-private-alpha-artifact.sh` | Local artifact staging for manual private GitHub Release |
+| Private alpha release artifact (CI-safe) | `./scripts/check-private-alpha-artifact.sh` | Local artifact staging for manual private GitHub Release; validates local standalone CEF zip structure when present |
 | Private alpha release prep (CI-safe) | `./scripts/check-private-alpha-release-prep.sh` | Private GitHub Release prep templates and checklist |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
@@ -144,6 +144,7 @@ Avoid:
 - [x] `feature/local-cef-app-launcher-package` — macOS package launcher targets local CEF runtime path (not Safari/default browser)
 - [x] `feature/brand-icon-assets` — L.T.O.R brand/logo PNG variants and local macOS package icon resources
 - [x] `feature/private-alpha-release-artifact` — local private alpha artifact staging (zip, checksum, release notes)
+- [x] `feature/private-alpha-standalone-artifact` — opt-in private alpha zip with standalone bundled CEF app validation
 - [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
