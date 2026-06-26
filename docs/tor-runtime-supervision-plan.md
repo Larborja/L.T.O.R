@@ -165,6 +165,27 @@ Session API: `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()`.
 
 **CEF traffic is not routed through Tor yet.** This does not prove anonymity or public release readiness. **No clearnet fallback.** **No proxy bypass** in Tor mode.
 
+### Tor-readiness gated runtime scaffold (`feature/tor-readiness-gated-runtime-scaffold`)
+
+Rust API: `ltor_tor::plan_tor_readiness_gated_runtime()` (`crates/ltor-tor/src/readiness_gate.rs`).
+
+C++ API: `ltor_cef::build_cef_tor_readiness_gate_summary()` (`apps/desktop/cef/src/cef_tor_readiness_gate.cpp`).
+
+Session API: `BrowserSession::cef_tor_readiness_gate_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `tor_readiness_gate_enabled` | `true` | Gate active as diagnostics |
+| `tor_readiness_current_state` | `not_ready` | Passive scaffold state |
+| `cef_proxy_apply_blocked_until_tor_ready` | `true` | Live CEF proxy apply blocked |
+| `external_navigation_blocked_until_tor_ready` | `true` | External browsing blocked |
+| `direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass rules |
+| `network_validation_performed` | `false` | No DNS/network validation in CI |
+| `manual_validation_required` | `true` | Manual validation required later |
+
+**Tor is not launched and external browsing remains blocked until Tor readiness is verified.** CEF proxy settings remain planned but not live-applied.
+
 ### CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks`)
 
 C++ API: `ltor_cef::build_cef_navigation_policy_hooks_summary()` (`apps/desktop/cef/src/cef_navigation_policy_hooks.cpp`).

@@ -50,6 +50,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF service-worker policy: `BrowserSession::cef_service_worker_policy_diagnostics()` — default deny; service-worker registration/fetch interception/background sync/push notifications blocked in normal CI
 - CEF extension policy: `BrowserSession::cef_extension_policy_diagnostics()` — default deny; extension loading/install/permissions/content scripts/native messaging blocked in normal CI
 - CEF Tor proxy settings policy: `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()` — planned but not live-applied; Tor not launched; external browsing blocked until Tor ready in normal CI
+- Tor-readiness gated runtime: `BrowserSession::cef_tor_readiness_gate_diagnostics()` — CEF proxy apply and external browsing blocked until Tor readiness; no network validation in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -120,6 +121,7 @@ Implemented now:
 - CEF service-worker policy scaffold (`CefServiceWorkerPolicyScaffold`, `cef_service_worker_policy.cpp`) for future service-worker registration/fetch/background-sync gating (CI-safe; `cef_service_worker_permission_default: deny`; no service-worker allowlists; no service-worker persistence paths).
 - CEF extension policy scaffold (`CefExtensionPolicyScaffold`, `cef_extension_policy.cpp`) for future extension load/install/content-script/native-messaging gating (CI-safe; `cef_extension_permission_default: deny`; no extension allowlists; no extension persistence paths).
 - CEF Tor proxy settings policy scaffold (`CefTorProxySettingsScaffold`, `cef_tor_proxy_settings.cpp`) for future CefInitialize Tor SOCKS proxy gating when Tor ready (CI-safe; `cef_tor_proxy_live_apply_enabled: false`; no clearnet fallback; no proxy bypass; Tor not launched).
+- Tor-readiness gated runtime scaffold (`CefTorReadinessGateScaffold`, `cef_tor_readiness_gate.cpp`, `ltor_tor::plan_tor_readiness_gated_runtime()`) for future CEF proxy apply and external browsing unlock when Tor ready (CI-safe; `cef_proxy_apply_blocked_until_tor_ready: true`; no network validation).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).

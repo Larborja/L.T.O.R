@@ -556,6 +556,36 @@ Reserved state enum values `not_configured`, `planned`, `blocked_until_tor_ready
 
 **Tor is not launched, no connection to Tor is attempted, and CEF Tor proxy settings are not live-applied by default.** No clearnet fallback, no proxy bypass rules, and external browsing remains disabled/deferred. DNS leak risk must be manually validated later. This does not prove anonymity or public release readiness. Manual validation required.
 
+## Tor-Readiness Gated Runtime (`feature/tor-readiness-gated-runtime-scaffold`)
+
+Rust API: `ltor_tor::plan_tor_readiness_gated_runtime()` (`crates/ltor-tor/src/readiness_gate.rs`).
+
+C++ API: `ltor_cef::build_cef_tor_readiness_gate_summary()` (`apps/desktop/cef/src/cef_tor_readiness_gate.cpp`).
+
+Session API: `BrowserSession::cef_tor_readiness_gate_diagnostics()`, `BrowserSession::tor_readiness_gated_runtime_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_tor_readiness_gate_present` | `true` | Scaffold present |
+| `cef_tor_readiness_gate_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `tor_readiness_gate_enabled` | `true` | Gate active as diagnostics |
+| `tor_readiness_required_for_cef_proxy` | `true` | CEF proxy apply requires Tor readiness |
+| `tor_readiness_required_for_external_browsing` | `true` | External browsing requires Tor readiness |
+| `tor_readiness_current_state` | `not_ready` | Passive scaffold state (not verified) |
+| `cef_proxy_apply_blocked_until_tor_ready` | `true` | Live CEF proxy apply blocked |
+| `external_navigation_blocked_until_tor_ready` | `true` | External navigation blocked |
+| `direct_clearnet_fallback_allowed` | `false` | No direct clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass rules |
+| `network_validation_performed` | `false` | No DNS/network validation in CI |
+| `manual_validation_required` | `true` | Manual validation required later |
+| `cef_tor_readiness_gate_handler_hook_wired` | `false` | Runtime gate hook not registered |
+
+Reserved state enum values `unknown`, `not_ready`, `ready`, `blocked_until_ready`, and `manual_validation_required` exist. Reserved decision enum values `deny`, `block`, `allow_when_tor_ready`, and inactive `allow_private_alpha_manual_override` exist.
+
+Connects CEF Tor proxy settings diagnostics to Tor readiness gating without live apply or external browsing unlock.
+
+**Tor is not launched, no connection to Tor is attempted, CEF proxy settings are not live-applied, and external browsing remains blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

@@ -45,6 +45,7 @@
 #include "ltor_cef/cef_extension_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_proxy_settings.hpp"
+#include "ltor_cef/cef_tor_readiness_gate.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_storage_settings.hpp"
@@ -530,6 +531,25 @@ void apply_tor_proxy_settings_policy_to_runtime_summary(
   summary.cef_tor_proxy_socks_port = policy.cef_tor_proxy_socks_port;
   summary.cef_tor_proxy_scheme = policy.cef_tor_proxy_scheme;
   summary.cef_tor_proxy_handler_hook_wired = policy.cef_tor_proxy_handler_hook_wired;
+}
+
+void apply_tor_readiness_gate_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                                 const CefTorReadinessGateSummary& gate) {
+  summary.cef_tor_readiness_gate_present = gate.cef_tor_readiness_gate_present;
+  summary.cef_tor_readiness_gate_enforcement_mode = gate.cef_tor_readiness_gate_enforcement_mode;
+  summary.tor_readiness_gate_enabled = gate.tor_readiness_gate_enabled;
+  summary.tor_readiness_required_for_cef_proxy = gate.tor_readiness_required_for_cef_proxy;
+  summary.tor_readiness_required_for_external_browsing =
+      gate.tor_readiness_required_for_external_browsing;
+  summary.tor_readiness_current_state = gate.tor_readiness_current_state;
+  summary.cef_proxy_apply_blocked_until_tor_ready = gate.cef_proxy_apply_blocked_until_tor_ready;
+  summary.external_navigation_blocked_until_tor_ready =
+      gate.external_navigation_blocked_until_tor_ready;
+  summary.direct_clearnet_fallback_allowed = gate.direct_clearnet_fallback_allowed;
+  summary.proxy_bypass_allowed = gate.proxy_bypass_allowed;
+  summary.network_validation_performed = gate.network_validation_performed;
+  summary.manual_validation_required = gate.manual_validation_required;
+  summary.cef_tor_readiness_gate_handler_hook_wired = gate.cef_tor_readiness_gate_handler_hook_wired;
 }
 
 }  // namespace
@@ -1124,6 +1144,33 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_tor_proxy_settings_state_label(sample_proxy_bypass.state) << " ("
             << sample_proxy_bypass.reason_code << ") — " << sample_proxy_bypass.user_safe_message
             << '\n';
+  const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
+  print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
+  const auto sample_runtime_readiness_gate =
+      CefTorReadinessGateScaffold::evaluate_tor_readiness_gate_placeholder("packaged_start_page");
+  const auto sample_cef_proxy_apply_gate =
+      CefTorReadinessGateScaffold::evaluate_cef_proxy_apply_gate_placeholder("packaged_start_page");
+  const auto sample_external_browsing_unlock_gate =
+      CefTorReadinessGateScaffold::evaluate_external_browsing_unlock_gate_placeholder(
+          "external_probe");
+  const auto sample_direct_clearnet_fallback =
+      CefTorReadinessGateScaffold::evaluate_direct_clearnet_fallback_placeholder("external_probe");
+  std::cout << "Tor-readiness runtime gate placeholder: "
+            << cef_tor_readiness_gate_state_label(sample_runtime_readiness_gate.state) << " ("
+            << sample_runtime_readiness_gate.reason_code << ") — "
+            << sample_runtime_readiness_gate.user_safe_message << '\n';
+  std::cout << "CEF proxy apply gate placeholder: "
+            << cef_tor_readiness_gate_decision_label(sample_cef_proxy_apply_gate.decision) << " ("
+            << sample_cef_proxy_apply_gate.reason_code << ") — "
+            << sample_cef_proxy_apply_gate.user_safe_message << '\n';
+  std::cout << "External browsing unlock gate placeholder: "
+            << cef_tor_readiness_gate_decision_label(sample_external_browsing_unlock_gate.decision)
+            << " (" << sample_external_browsing_unlock_gate.reason_code << ") — "
+            << sample_external_browsing_unlock_gate.user_safe_message << '\n';
+  std::cout << "Direct clearnet fallback gate placeholder: "
+            << cef_tor_readiness_gate_decision_label(sample_direct_clearnet_fallback.decision)
+            << " (" << sample_direct_clearnet_fallback.reason_code << ") — "
+            << sample_direct_clearnet_fallback.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1379,6 +1426,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future extension load / install / content-script / native-messaging gates)\n";
   std::cout << "  - tor_proxy_settings_policy -> CefTorProxySettingsScaffold "
                "(future CefInitialize Tor SOCKS proxy flags when Tor ready)\n";
+  std::cout << "  - tor_readiness_gate -> CefTorReadinessGateScaffold "
+               "(future CEF proxy apply / external browsing unlock when Tor ready)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1416,6 +1465,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_extension_policy_report(std::cout, extension_policy_summary);
   const auto tor_proxy_settings_policy_summary = build_cef_tor_proxy_settings_policy_summary();
   print_cef_tor_proxy_settings_policy_report(std::cout, tor_proxy_settings_policy_summary);
+  const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
+  print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1633,6 +1684,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_extension_policy_to_runtime_summary(summary, extension_policy_summary);
   const auto tor_proxy_settings_policy_summary = build_cef_tor_proxy_settings_policy_summary();
   apply_tor_proxy_settings_policy_to_runtime_summary(summary, tor_proxy_settings_policy_summary);
+  const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
+  apply_tor_readiness_gate_to_runtime_summary(summary, tor_readiness_gate_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -2383,6 +2436,30 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  cef_tor_proxy_scheme: " << summary.cef_tor_proxy_scheme << '\n';
   output << "  cef_tor_proxy_handler_hook_wired: "
          << (summary.cef_tor_proxy_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_tor_readiness_gate_present: "
+         << (summary.cef_tor_readiness_gate_present ? "true" : "false") << '\n';
+  output << "  cef_tor_readiness_gate_enforcement_mode: "
+         << summary.cef_tor_readiness_gate_enforcement_mode << '\n';
+  output << "  tor_readiness_gate_enabled: "
+         << (summary.tor_readiness_gate_enabled ? "true" : "false") << '\n';
+  output << "  tor_readiness_required_for_cef_proxy: "
+         << (summary.tor_readiness_required_for_cef_proxy ? "true" : "false") << '\n';
+  output << "  tor_readiness_required_for_external_browsing: "
+         << (summary.tor_readiness_required_for_external_browsing ? "true" : "false") << '\n';
+  output << "  tor_readiness_current_state: " << summary.tor_readiness_current_state << '\n';
+  output << "  cef_proxy_apply_blocked_until_tor_ready: "
+         << (summary.cef_proxy_apply_blocked_until_tor_ready ? "true" : "false") << '\n';
+  output << "  external_navigation_blocked_until_tor_ready: "
+         << (summary.external_navigation_blocked_until_tor_ready ? "true" : "false") << '\n';
+  output << "  direct_clearnet_fallback_allowed: "
+         << (summary.direct_clearnet_fallback_allowed ? "true" : "false") << '\n';
+  output << "  proxy_bypass_allowed: " << (summary.proxy_bypass_allowed ? "true" : "false") << '\n';
+  output << "  network_validation_performed: "
+         << (summary.network_validation_performed ? "true" : "false") << '\n';
+  output << "  manual_validation_required: "
+         << (summary.manual_validation_required ? "true" : "false") << '\n';
+  output << "  cef_tor_readiness_gate_handler_hook_wired: "
+         << (summary.cef_tor_readiness_gate_handler_hook_wired ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

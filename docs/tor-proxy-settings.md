@@ -125,6 +125,20 @@ Default locked scaffold: `cef_tor_proxy_settings_state: blocked_until_tor_ready`
 
 Tor is not launched. CEF proxy flags are not passed to `CefInitialize` yet. DNS leak risk must be manually validated later.
 
+### CEF Tor-readiness gated runtime (`feature/tor-readiness-gated-runtime-scaffold`)
+
+Default locked scaffold: `tor_readiness_current_state: not_ready`, `cef_proxy_apply_blocked_until_tor_ready: true`, `external_navigation_blocked_until_tor_ready: true`. Connects CEF Tor proxy settings to Tor readiness gating without live apply or external browsing unlock.
+
+| Field | Default |
+|-------|---------|
+| `tor_readiness_gate_enabled` | `true` |
+| `direct_clearnet_fallback_allowed` | `false` |
+| `proxy_bypass_allowed` | `false` |
+| `network_validation_performed` | `false` |
+| `manual_validation_required` | `true` |
+
+Tor is not launched. No connection to Tor is attempted. No DNS/network validation in normal CI.
+
 ### CEF extension policy (`feature/cef-extension-policy-scaffold`)
 
 Default-deny scaffold: `cef_extension_permission_default: deny`, `cef_extension_permission_allows_extensions: false`, no extension loading/install/update/permission requests; no content scripts, background pages/workers, native messaging, storage, or network/file access; no extension allowlists or persistence paths.
