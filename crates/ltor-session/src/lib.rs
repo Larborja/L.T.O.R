@@ -29,7 +29,15 @@ use ltor_core::{
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
-    DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+    DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_DRAG_DROP_DRAG_IN_ALLOWED,
+    DEFAULT_CEF_DRAG_DROP_DRAG_OUT_ALLOWED, DEFAULT_CEF_DRAG_DROP_DRAG_OUT_DOWNLOAD_ALLOWED,
+    DEFAULT_CEF_DRAG_DROP_EXTERNAL_NAVIGATION_DROP_ALLOWED,
+    DEFAULT_CEF_DRAG_DROP_FILE_DROP_ALLOWED, DEFAULT_CEF_DRAG_DROP_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_DRAG_DROP_HTML_DROP_ALLOWED, DEFAULT_CEF_DRAG_DROP_LOCAL_FILE_READ_ALLOWED,
+    DEFAULT_CEF_DRAG_DROP_NATIVE_PROMPT_ALLOWED, DEFAULT_CEF_DRAG_DROP_PERMISSION_ALLOWS_DRAG_DROP,
+    DEFAULT_CEF_DRAG_DROP_PERMISSION_DEFAULT, DEFAULT_CEF_DRAG_DROP_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_DRAG_DROP_POLICY_PRESENT, DEFAULT_CEF_DRAG_DROP_TEXT_DROP_ALLOWED,
+    DEFAULT_CEF_DRAG_DROP_URL_DROP_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
     DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED, DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED,
     DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED,
     DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
@@ -659,6 +667,69 @@ impl CefMediaDevicePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefDragDropPolicyDiagnostics {
+    pub cef_drag_drop_policy_present: bool,
+    pub cef_drag_drop_permission_default: &'static str,
+    pub cef_drag_drop_permission_enforcement_mode: &'static str,
+    pub cef_drag_drop_handler_hook_wired: bool,
+    pub cef_drag_drop_file_drop_allowed: bool,
+    pub cef_drag_drop_url_drop_allowed: bool,
+    pub cef_drag_drop_text_drop_allowed: bool,
+    pub cef_drag_drop_html_drop_allowed: bool,
+    pub cef_drag_drop_drag_in_allowed: bool,
+    pub cef_drag_drop_drag_out_allowed: bool,
+    pub cef_drag_drop_drag_out_download_allowed: bool,
+    pub cef_drag_drop_external_navigation_drop_allowed: bool,
+    pub cef_drag_drop_local_file_read_allowed: bool,
+    pub cef_drag_drop_native_prompt_allowed: bool,
+    pub cef_drag_drop_permission_allows_drag_drop: bool,
+}
+
+impl CefDragDropPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_drag_drop_policy_present: DEFAULT_CEF_DRAG_DROP_POLICY_PRESENT,
+            cef_drag_drop_permission_default: DEFAULT_CEF_DRAG_DROP_PERMISSION_DEFAULT,
+            cef_drag_drop_permission_enforcement_mode:
+                DEFAULT_CEF_DRAG_DROP_PERMISSION_ENFORCEMENT_MODE,
+            cef_drag_drop_handler_hook_wired: DEFAULT_CEF_DRAG_DROP_HANDLER_HOOK_WIRED,
+            cef_drag_drop_file_drop_allowed: DEFAULT_CEF_DRAG_DROP_FILE_DROP_ALLOWED,
+            cef_drag_drop_url_drop_allowed: DEFAULT_CEF_DRAG_DROP_URL_DROP_ALLOWED,
+            cef_drag_drop_text_drop_allowed: DEFAULT_CEF_DRAG_DROP_TEXT_DROP_ALLOWED,
+            cef_drag_drop_html_drop_allowed: DEFAULT_CEF_DRAG_DROP_HTML_DROP_ALLOWED,
+            cef_drag_drop_drag_in_allowed: DEFAULT_CEF_DRAG_DROP_DRAG_IN_ALLOWED,
+            cef_drag_drop_drag_out_allowed: DEFAULT_CEF_DRAG_DROP_DRAG_OUT_ALLOWED,
+            cef_drag_drop_drag_out_download_allowed:
+                DEFAULT_CEF_DRAG_DROP_DRAG_OUT_DOWNLOAD_ALLOWED,
+            cef_drag_drop_external_navigation_drop_allowed:
+                DEFAULT_CEF_DRAG_DROP_EXTERNAL_NAVIGATION_DROP_ALLOWED,
+            cef_drag_drop_local_file_read_allowed: DEFAULT_CEF_DRAG_DROP_LOCAL_FILE_READ_ALLOWED,
+            cef_drag_drop_native_prompt_allowed: DEFAULT_CEF_DRAG_DROP_NATIVE_PROMPT_ALLOWED,
+            cef_drag_drop_permission_allows_drag_drop:
+                DEFAULT_CEF_DRAG_DROP_PERMISSION_ALLOWS_DRAG_DROP,
+        }
+    }
+
+    pub fn denies_drag_drop_by_default(&self) -> bool {
+        self.cef_drag_drop_policy_present
+            && self.cef_drag_drop_permission_default == "deny"
+            && self.cef_drag_drop_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_drag_drop_handler_hook_wired
+            && !self.cef_drag_drop_file_drop_allowed
+            && !self.cef_drag_drop_url_drop_allowed
+            && !self.cef_drag_drop_text_drop_allowed
+            && !self.cef_drag_drop_html_drop_allowed
+            && !self.cef_drag_drop_drag_in_allowed
+            && !self.cef_drag_drop_drag_out_allowed
+            && !self.cef_drag_drop_drag_out_download_allowed
+            && !self.cef_drag_drop_external_navigation_drop_allowed
+            && !self.cef_drag_drop_local_file_read_allowed
+            && !self.cef_drag_drop_native_prompt_allowed
+            && !self.cef_drag_drop_permission_allows_drag_drop
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -769,6 +840,10 @@ impl BrowserSession {
 
     pub fn cef_media_device_policy_diagnostics(&self) -> CefMediaDevicePolicyDiagnostics {
         CefMediaDevicePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_drag_drop_policy_diagnostics(&self) -> CefDragDropPolicyDiagnostics {
+        CefDragDropPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1138,6 +1213,9 @@ mod tests {
         assert!(session
             .cef_media_device_policy_diagnostics()
             .denies_media_devices_by_default());
+        assert!(session
+            .cef_drag_drop_policy_diagnostics()
+            .denies_drag_drop_by_default());
     }
 
     #[test]

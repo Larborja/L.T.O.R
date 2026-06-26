@@ -321,6 +321,23 @@ Session API: `BrowserSession::cef_media_device_policy_diagnostics()`.
 
 **Camera, microphone, audio/video/screen/display capture, device enumeration, and getUserMedia are denied by default** in the private alpha scaffold. Complements general permission-request policy. No native prompts or macOS privacy permissions. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF drag-and-drop policy scaffold (`feature/cef-drag-drop-policy`)
+
+C++ API: `ltor_cef::build_cef_drag_drop_policy_summary()` (`apps/desktop/cef/src/cef_drag_drop_policy.cpp`).
+
+Session API: `BrowserSession::cef_drag_drop_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_drag_drop_policy_present` | `true` | Scaffold present |
+| `cef_drag_drop_permission_default` | `deny` | Default deny/suppress for private alpha |
+| `cef_drag_drop_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_drag_drop_permission_allows_drag_drop` | `false` | All drag-and-drop denied by default |
+| `cef_drag_drop_local_file_read_allowed` | `false` | No local file reads from drops |
+| `cef_drag_drop_native_prompt_allowed` | `false` | No native drag/drop prompts |
+
+**File, URL, text, and HTML drops; drag-out; drag-out downloads; and external navigation from drops are denied/suppressed by default** in the private alpha scaffold. No local file reads from drag/drop paths. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

@@ -42,6 +42,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF file dialog policy: `BrowserSession::cef_file_dialog_policy_diagnostics()` — default deny; open/save/upload/directory dialogs blocked in normal CI
 - CEF permission request policy: `BrowserSession::cef_permission_request_policy_diagnostics()` — default deny; geolocation/media/device/notification permissions blocked in normal CI
 - CEF media device policy: `BrowserSession::cef_media_device_policy_diagnostics()` — default deny; camera/microphone/capture/enumeration/getUserMedia blocked in normal CI
+- CEF drag-and-drop policy: `BrowserSession::cef_drag_drop_policy_diagnostics()` — default deny; file/URL/text/HTML drops and drag-out blocked in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -104,6 +105,7 @@ Implemented now:
 - CEF file dialog policy scaffold (`CefFileDialogPolicyScaffold`, `cef_file_dialog_policy.cpp`) for future open/save/upload/directory dialog gating (CI-safe; `cef_file_dialog_permission_default: deny`; no native file chooser prompts).
 - CEF permission request policy scaffold (`CefPermissionRequestPolicyScaffold`, `cef_permission_request_policy.cpp`) for future CefPermissionHandler gating (CI-safe; `cef_permission_request_default: deny`; no native permission prompts).
 - CEF media device policy scaffold (`CefMediaDevicePolicyScaffold`, `cef_media_device_policy.cpp`) for future getUserMedia / enumerateDevices / screen capture gating (CI-safe; `cef_media_device_permission_default: deny`; no native prompts; no macOS privacy permissions).
+- CEF drag-and-drop policy scaffold (`CefDragDropPolicyScaffold`, `cef_drag_drop_policy.cpp`) for future drag enter/over/drop / drag-out gating (CI-safe; `cef_drag_drop_permission_default: deny`; no local file reads; no external navigation from drops).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).

@@ -291,6 +291,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 15. CEF file dialog policy scaffold (`feature/cef-file-dialog-policy` — default deny; open/save/upload/directory file dialogs blocked by policy; no native file chooser prompts).
 16. CEF permission request policy scaffold (`feature/cef-permission-request-policy` — default deny; geolocation/notifications/media/device permissions blocked by policy; no native permission prompts).
 17. CEF media device policy scaffold (`feature/cef-media-device-policy` — default deny; camera/microphone/capture/enumeration/getUserMedia blocked by policy; no native prompts; no macOS privacy permissions requested).
+18. CEF drag-and-drop policy scaffold (`feature/cef-drag-drop-policy` — default deny; file/URL/text/HTML drops and drag-out blocked by policy; no local file reads from drops).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

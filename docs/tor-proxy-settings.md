@@ -87,6 +87,10 @@ Default-deny scaffold: `cef_permission_request_default: deny`, `cef_permission_r
 
 Default-deny scaffold: `cef_media_device_permission_default: deny`, `cef_media_device_permission_allows_media_devices: false`, no camera/microphone/capture/enumeration/getUserMedia; no native prompts; no macOS privacy permissions requested.
 
+### CEF drag-and-drop policy (`feature/cef-drag-drop-policy`)
+
+Default-deny scaffold: `cef_drag_drop_permission_default: deny`, `cef_drag_drop_permission_allows_drag_drop: false`, no file/URL/text/HTML drops, drag-out, or drag-out downloads; no local file reads from drops; no external navigation from dropped URLs.
+
 Dry-run report:
 
 ```bash

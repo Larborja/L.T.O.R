@@ -292,6 +292,34 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Camera, microphone, capture, enumeration, and getUserMedia remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Drag-and-Drop Policy (`feature/cef-drag-drop-policy`)
+
+C++ API: `ltor_cef::build_cef_drag_drop_policy_summary()` (`apps/desktop/cef/src/cef_drag_drop_policy.cpp`).
+
+Session API: `BrowserSession::cef_drag_drop_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_drag_drop_policy_present` | `true` | Scaffold present |
+| `cef_drag_drop_permission_default` | `deny` | Default deny/suppress for private alpha |
+| `cef_drag_drop_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_drag_drop_handler_hook_wired` | `false` | Drag/drop callbacks not registered |
+| `cef_drag_drop_file_drop_allowed` | `false` | No file drops |
+| `cef_drag_drop_url_drop_allowed` | `false` | No URL drops |
+| `cef_drag_drop_text_drop_allowed` | `false` | No text drops |
+| `cef_drag_drop_html_drop_allowed` | `false` | No HTML drops |
+| `cef_drag_drop_drag_in_allowed` | `false` | No drag-in |
+| `cef_drag_drop_drag_out_allowed` | `false` | No drag-out |
+| `cef_drag_drop_drag_out_download_allowed` | `false` | No drag-out downloads |
+| `cef_drag_drop_external_navigation_drop_allowed` | `false` | No navigation from dropped URLs |
+| `cef_drag_drop_local_file_read_allowed` | `false` | No local file reads from drops |
+| `cef_drag_drop_native_prompt_allowed` | `false` | No native drag/drop prompts |
+| `cef_drag_drop_permission_allows_drag_drop` | `false` | All drag-and-drop denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No drag/drop allowlist, local file reads, external navigation from drops, or network validation in normal CI.
+
+**File, URL, text, and HTML drops; drag-out; and drag-out downloads remain denied/suppressed by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
