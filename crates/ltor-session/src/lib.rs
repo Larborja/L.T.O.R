@@ -88,8 +88,28 @@ use ltor_core::{
     DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT, DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
     DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
-    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_RESOURCE_LOAD_POLICY,
-    DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
+    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_BLOB_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_CUSTOM_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_DATA_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_DIRECT_CLEARNET_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_EXTERNAL_REQUESTS_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_FETCH_PERFORMED, DEFAULT_CEF_REQUEST_RESOURCE_FILE_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_REQUEST_RESOURCE_LOCAL_FILE_READ_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_LOCAL_FILE_WRITE_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_MIXED_CONTENT_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_NON_LOCAL_SCHEME_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_PACKAGED_LOCAL_START_PAGE_ONLY,
+    DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_ALLOWS_EXTERNAL_RESOURCES,
+    DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_DEFAULT,
+    DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_REQUEST_RESOURCE_POLICY_PRESENT,
+    DEFAULT_CEF_REQUEST_RESOURCE_REDIRECT_EXTERNAL_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_SCRIPT_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_SUBRESOURCE_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_THIRD_PARTY_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_WEBRTC_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_WEBSOCKET_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_XHR_FETCH_ALLOWED,
+    DEFAULT_CEF_RESOURCE_LOAD_POLICY, DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_EXCEPTION_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_EXPORT_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_FETCH_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ALLOWS_BYPASS,
@@ -807,6 +827,114 @@ impl CefSslCertificatePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefRequestResourcePolicyDiagnostics {
+    pub cef_request_resource_policy_present: bool,
+    pub cef_request_resource_permission_default: &'static str,
+    pub cef_request_resource_permission_enforcement_mode: &'static str,
+    pub cef_request_resource_handler_hook_wired: bool,
+    pub cef_request_resource_external_requests_allowed: bool,
+    pub cef_request_resource_direct_clearnet_allowed: bool,
+    pub cef_request_resource_websocket_allowed: bool,
+    pub cef_request_resource_webrtc_allowed: bool,
+    pub cef_request_resource_redirect_external_allowed: bool,
+    pub cef_request_resource_third_party_allowed: bool,
+    pub cef_request_resource_mixed_content_allowed: bool,
+    pub cef_request_resource_non_local_scheme_allowed: bool,
+    pub cef_request_resource_file_scheme_allowed: bool,
+    pub cef_request_resource_data_scheme_allowed: bool,
+    pub cef_request_resource_blob_scheme_allowed: bool,
+    pub cef_request_resource_about_scheme_allowed: bool,
+    pub cef_request_resource_custom_scheme_allowed: bool,
+    pub cef_request_resource_subresource_allowed: bool,
+    pub cef_request_resource_script_allowed: bool,
+    pub cef_request_resource_xhr_fetch_allowed: bool,
+    pub cef_request_resource_packaged_local_start_page_only: bool,
+    pub cef_request_resource_local_file_read_allowed: bool,
+    pub cef_request_resource_local_file_write_allowed: bool,
+    pub cef_request_resource_fetch_performed: bool,
+    pub cef_request_resource_permission_allows_external_resources: bool,
+}
+
+impl CefRequestResourcePolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_request_resource_policy_present: DEFAULT_CEF_REQUEST_RESOURCE_POLICY_PRESENT,
+            cef_request_resource_permission_default:
+                DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_DEFAULT,
+            cef_request_resource_permission_enforcement_mode:
+                DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_ENFORCEMENT_MODE,
+            cef_request_resource_handler_hook_wired:
+                DEFAULT_CEF_REQUEST_RESOURCE_HANDLER_HOOK_WIRED,
+            cef_request_resource_external_requests_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_EXTERNAL_REQUESTS_ALLOWED,
+            cef_request_resource_direct_clearnet_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_DIRECT_CLEARNET_ALLOWED,
+            cef_request_resource_websocket_allowed: DEFAULT_CEF_REQUEST_RESOURCE_WEBSOCKET_ALLOWED,
+            cef_request_resource_webrtc_allowed: DEFAULT_CEF_REQUEST_RESOURCE_WEBRTC_ALLOWED,
+            cef_request_resource_redirect_external_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_REDIRECT_EXTERNAL_ALLOWED,
+            cef_request_resource_third_party_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_THIRD_PARTY_ALLOWED,
+            cef_request_resource_mixed_content_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_MIXED_CONTENT_ALLOWED,
+            cef_request_resource_non_local_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_NON_LOCAL_SCHEME_ALLOWED,
+            cef_request_resource_file_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_FILE_SCHEME_ALLOWED,
+            cef_request_resource_data_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_DATA_SCHEME_ALLOWED,
+            cef_request_resource_blob_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_BLOB_SCHEME_ALLOWED,
+            cef_request_resource_about_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
+            cef_request_resource_custom_scheme_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_CUSTOM_SCHEME_ALLOWED,
+            cef_request_resource_subresource_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_SUBRESOURCE_ALLOWED,
+            cef_request_resource_script_allowed: DEFAULT_CEF_REQUEST_RESOURCE_SCRIPT_ALLOWED,
+            cef_request_resource_xhr_fetch_allowed: DEFAULT_CEF_REQUEST_RESOURCE_XHR_FETCH_ALLOWED,
+            cef_request_resource_packaged_local_start_page_only:
+                DEFAULT_CEF_REQUEST_RESOURCE_PACKAGED_LOCAL_START_PAGE_ONLY,
+            cef_request_resource_local_file_read_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_LOCAL_FILE_READ_ALLOWED,
+            cef_request_resource_local_file_write_allowed:
+                DEFAULT_CEF_REQUEST_RESOURCE_LOCAL_FILE_WRITE_ALLOWED,
+            cef_request_resource_fetch_performed: DEFAULT_CEF_REQUEST_RESOURCE_FETCH_PERFORMED,
+            cef_request_resource_permission_allows_external_resources:
+                DEFAULT_CEF_REQUEST_RESOURCE_PERMISSION_ALLOWS_EXTERNAL_RESOURCES,
+        }
+    }
+
+    pub fn blocks_external_resources_by_default(&self) -> bool {
+        self.cef_request_resource_policy_present
+            && self.cef_request_resource_permission_default == "deny"
+            && self.cef_request_resource_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_request_resource_handler_hook_wired
+            && !self.cef_request_resource_external_requests_allowed
+            && !self.cef_request_resource_direct_clearnet_allowed
+            && !self.cef_request_resource_websocket_allowed
+            && !self.cef_request_resource_webrtc_allowed
+            && !self.cef_request_resource_redirect_external_allowed
+            && !self.cef_request_resource_third_party_allowed
+            && !self.cef_request_resource_mixed_content_allowed
+            && !self.cef_request_resource_non_local_scheme_allowed
+            && !self.cef_request_resource_file_scheme_allowed
+            && !self.cef_request_resource_data_scheme_allowed
+            && !self.cef_request_resource_blob_scheme_allowed
+            && !self.cef_request_resource_about_scheme_allowed
+            && !self.cef_request_resource_custom_scheme_allowed
+            && !self.cef_request_resource_subresource_allowed
+            && !self.cef_request_resource_script_allowed
+            && !self.cef_request_resource_xhr_fetch_allowed
+            && self.cef_request_resource_packaged_local_start_page_only
+            && !self.cef_request_resource_local_file_read_allowed
+            && !self.cef_request_resource_local_file_write_allowed
+            && !self.cef_request_resource_fetch_performed
+            && !self.cef_request_resource_permission_allows_external_resources
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -925,6 +1053,10 @@ impl BrowserSession {
 
     pub fn cef_ssl_certificate_policy_diagnostics(&self) -> CefSslCertificatePolicyDiagnostics {
         CefSslCertificatePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_request_resource_policy_diagnostics(&self) -> CefRequestResourcePolicyDiagnostics {
+        CefRequestResourcePolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1300,6 +1432,9 @@ mod tests {
         assert!(session
             .cef_ssl_certificate_policy_diagnostics()
             .fails_closed_on_ssl_by_default());
+        assert!(session
+            .cef_request_resource_policy_diagnostics()
+            .blocks_external_resources_by_default());
     }
 
     #[test]

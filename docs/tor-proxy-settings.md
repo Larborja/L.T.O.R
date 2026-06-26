@@ -95,6 +95,10 @@ Default-deny scaffold: `cef_printing_permission_default: deny`, `cef_printing_pe
 
 Default fail-closed scaffold: `cef_ssl_certificate_permission_default: fail_closed`, `cef_ssl_certificate_permission_allows_bypass: false`, no certificate error bypass/exceptions/insecure TLS fallback/mixed-content/HSTS bypass; no Keychain, trust-store automation, or certificate fetching.
 
+### CEF request/resource policy (`feature/cef-request-resource-policy-scaffold`)
+
+Default-deny scaffold: `cef_request_resource_permission_default: deny`, `cef_request_resource_permission_allows_external_resources: false`, no external/clearnet/WebSocket/WebRTC/XHR/subresource loading; packaged local start-page main-frame only; no resource fetching.
+
 Dry-run report:
 
 ```bash

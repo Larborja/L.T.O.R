@@ -67,6 +67,8 @@ apps/desktop/cef/include/ltor_cef/cef_printing_policy.hpp
 apps/desktop/cef/src/cef_printing_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_ssl_certificate_policy.hpp
 apps/desktop/cef/src/cef_ssl_certificate_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_request_resource_policy.hpp
+apps/desktop/cef/src/cef_request_resource_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -750,6 +752,36 @@ fi
 
 if ! grep -q "feature/cef-ssl-certificate-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-ssl-certificate-policy-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_request_resource_policy_present" "$ROOT/apps/desktop/cef/src/cef_request_resource_policy.cpp"; then
+  echo "error: CEF request/resource policy missing cef_request_resource_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefRequestResourcePolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_request_resource_policy.hpp"; then
+  echo "error: CEF request/resource policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_request_resource_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing request/resource policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_request_resource_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_request_resource_policy.cpp"; then
+  echo "error: CEF request/resource policy must deny external resources by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_request_resource_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF request/resource policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-request-resource-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-request-resource-policy-scaffold branch." >&2
   exit 1
 fi
 

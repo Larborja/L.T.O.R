@@ -38,6 +38,7 @@
 #include "ltor_cef/cef_media_device_policy.hpp"
 #include "ltor_cef/cef_printing_policy.hpp"
 #include "ltor_cef/cef_ssl_certificate_policy.hpp"
+#include "ltor_cef/cef_request_resource_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -334,6 +335,53 @@ void apply_ssl_certificate_policy_to_runtime_summary(
   summary.cef_ssl_native_prompt_allowed = policy.cef_ssl_native_prompt_allowed;
   summary.cef_ssl_certificate_permission_allows_bypass =
       policy.cef_ssl_certificate_permission_allows_bypass;
+}
+
+void apply_request_resource_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefRequestResourcePolicySummary& policy) {
+  summary.cef_request_resource_policy_present = policy.cef_request_resource_policy_present;
+  summary.cef_request_resource_permission_default = policy.cef_request_resource_permission_default;
+  summary.cef_request_resource_permission_enforcement_mode =
+      policy.cef_request_resource_permission_enforcement_mode;
+  summary.cef_request_resource_handler_hook_wired = policy.cef_request_resource_handler_hook_wired;
+  summary.cef_request_resource_external_requests_allowed =
+      policy.cef_request_resource_external_requests_allowed;
+  summary.cef_request_resource_direct_clearnet_allowed =
+      policy.cef_request_resource_direct_clearnet_allowed;
+  summary.cef_request_resource_websocket_allowed = policy.cef_request_resource_websocket_allowed;
+  summary.cef_request_resource_webrtc_allowed = policy.cef_request_resource_webrtc_allowed;
+  summary.cef_request_resource_redirect_external_allowed =
+      policy.cef_request_resource_redirect_external_allowed;
+  summary.cef_request_resource_third_party_allowed =
+      policy.cef_request_resource_third_party_allowed;
+  summary.cef_request_resource_mixed_content_allowed =
+      policy.cef_request_resource_mixed_content_allowed;
+  summary.cef_request_resource_non_local_scheme_allowed =
+      policy.cef_request_resource_non_local_scheme_allowed;
+  summary.cef_request_resource_file_scheme_allowed =
+      policy.cef_request_resource_file_scheme_allowed;
+  summary.cef_request_resource_data_scheme_allowed =
+      policy.cef_request_resource_data_scheme_allowed;
+  summary.cef_request_resource_blob_scheme_allowed =
+      policy.cef_request_resource_blob_scheme_allowed;
+  summary.cef_request_resource_about_scheme_allowed =
+      policy.cef_request_resource_about_scheme_allowed;
+  summary.cef_request_resource_custom_scheme_allowed =
+      policy.cef_request_resource_custom_scheme_allowed;
+  summary.cef_request_resource_subresource_allowed =
+      policy.cef_request_resource_subresource_allowed;
+  summary.cef_request_resource_script_allowed = policy.cef_request_resource_script_allowed;
+  summary.cef_request_resource_xhr_fetch_allowed = policy.cef_request_resource_xhr_fetch_allowed;
+  summary.cef_request_resource_packaged_local_start_page_only =
+      policy.cef_request_resource_packaged_local_start_page_only;
+  summary.cef_request_resource_local_file_read_allowed =
+      policy.cef_request_resource_local_file_read_allowed;
+  summary.cef_request_resource_local_file_write_allowed =
+      policy.cef_request_resource_local_file_write_allowed;
+  summary.cef_request_resource_fetch_performed = policy.cef_request_resource_fetch_performed;
+  summary.cef_request_resource_permission_allows_external_resources =
+      policy.cef_request_resource_permission_allows_external_resources;
 }
 
 }  // namespace
@@ -714,6 +762,42 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_ssl_certificate_permission_decision_label(sample_client_certificate.decision)
             << " (" << sample_client_certificate.reason_code << ") — "
             << sample_client_certificate.user_safe_message << '\n';
+  const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
+  print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
+  const auto sample_main_frame =
+      CefRequestResourcePolicyScaffold::evaluate_main_frame_request_placeholder(
+          config_.resolved_start_page_target.empty() ? config_.start_page_url
+                                                     : config_.resolved_start_page_target,
+          "packaged_start_page");
+  const auto sample_external_main_frame =
+      CefRequestResourcePolicyScaffold::evaluate_main_frame_request_placeholder(
+          "https://example.com/",
+          "external_probe");
+  const auto sample_xhr_fetch =
+      CefRequestResourcePolicyScaffold::evaluate_xhr_fetch_placeholder(
+          "https://example.com/api",
+          "packaged_start_page");
+  const auto sample_websocket =
+      CefRequestResourcePolicyScaffold::evaluate_subresource_request_placeholder(
+          CefRequestResourceOperation::Websocket,
+          "wss://example.com/socket",
+          "packaged_start_page");
+  std::cout << "Main-frame request placeholder: "
+            << cef_request_resource_permission_decision_label(sample_main_frame.decision) << " ("
+            << sample_main_frame.reason_code << ") — " << sample_main_frame.user_safe_message
+            << '\n';
+  std::cout << "External main-frame placeholder: "
+            << cef_request_resource_permission_decision_label(sample_external_main_frame.decision)
+            << " (" << sample_external_main_frame.reason_code << ") — "
+            << sample_external_main_frame.user_safe_message << '\n';
+  std::cout << "XHR/fetch placeholder: "
+            << cef_request_resource_permission_decision_label(sample_xhr_fetch.decision) << " ("
+            << sample_xhr_fetch.reason_code << ") — " << sample_xhr_fetch.user_safe_message
+            << '\n';
+  std::cout << "WebSocket placeholder: "
+            << cef_request_resource_permission_decision_label(sample_websocket.decision) << " ("
+            << sample_websocket.reason_code << ") — " << sample_websocket.user_safe_message
+            << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -957,6 +1041,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future print dialog / print-to-PDF / system printer gates)\n";
   std::cout << "  - ssl_certificate_policy -> CefSslCertificatePolicyScaffold "
                "(future certificate error / mixed content / HSTS / client cert gates)\n";
+  std::cout << "  - request_resource_policy -> CefRequestResourcePolicyScaffold "
+               "(future main-frame / subresource / XHR / WebSocket request gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -982,6 +1068,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_printing_policy_report(std::cout, printing_policy_summary);
   const auto ssl_certificate_policy_summary = build_cef_ssl_certificate_policy_summary();
   print_cef_ssl_certificate_policy_report(std::cout, ssl_certificate_policy_summary);
+  const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
+  print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1187,6 +1275,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_printing_policy_to_runtime_summary(summary, printing_policy_summary);
   const auto ssl_certificate_policy_summary = build_cef_ssl_certificate_policy_summary();
   apply_ssl_certificate_policy_to_runtime_summary(summary, ssl_certificate_policy_summary);
+  const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
+  apply_request_resource_policy_to_runtime_summary(summary, request_resource_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1669,6 +1759,58 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_ssl_native_prompt_allowed ? "true" : "false") << '\n';
   output << "  cef_ssl_certificate_permission_allows_bypass: "
          << (summary.cef_ssl_certificate_permission_allows_bypass ? "true" : "false") << '\n';
+  output << "  cef_request_resource_policy_present: "
+         << (summary.cef_request_resource_policy_present ? "true" : "false") << '\n';
+  output << "  cef_request_resource_permission_default: "
+         << summary.cef_request_resource_permission_default << '\n';
+  output << "  cef_request_resource_permission_enforcement_mode: "
+         << summary.cef_request_resource_permission_enforcement_mode << '\n';
+  output << "  cef_request_resource_handler_hook_wired: "
+         << (summary.cef_request_resource_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_request_resource_external_requests_allowed: "
+         << (summary.cef_request_resource_external_requests_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_direct_clearnet_allowed: "
+         << (summary.cef_request_resource_direct_clearnet_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_websocket_allowed: "
+         << (summary.cef_request_resource_websocket_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_webrtc_allowed: "
+         << (summary.cef_request_resource_webrtc_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_redirect_external_allowed: "
+         << (summary.cef_request_resource_redirect_external_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_third_party_allowed: "
+         << (summary.cef_request_resource_third_party_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_mixed_content_allowed: "
+         << (summary.cef_request_resource_mixed_content_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_non_local_scheme_allowed: "
+         << (summary.cef_request_resource_non_local_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_file_scheme_allowed: "
+         << (summary.cef_request_resource_file_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_data_scheme_allowed: "
+         << (summary.cef_request_resource_data_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_blob_scheme_allowed: "
+         << (summary.cef_request_resource_blob_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_about_scheme_allowed: "
+         << (summary.cef_request_resource_about_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_custom_scheme_allowed: "
+         << (summary.cef_request_resource_custom_scheme_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_subresource_allowed: "
+         << (summary.cef_request_resource_subresource_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_script_allowed: "
+         << (summary.cef_request_resource_script_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_xhr_fetch_allowed: "
+         << (summary.cef_request_resource_xhr_fetch_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_packaged_local_start_page_only: "
+         << (summary.cef_request_resource_packaged_local_start_page_only ? "true" : "false")
+         << '\n';
+  output << "  cef_request_resource_local_file_read_allowed: "
+         << (summary.cef_request_resource_local_file_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_local_file_write_allowed: "
+         << (summary.cef_request_resource_local_file_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_fetch_performed: "
+         << (summary.cef_request_resource_fetch_performed ? "true" : "false") << '\n';
+  output << "  cef_request_resource_permission_allows_external_resources: "
+         << (summary.cef_request_resource_permission_allows_external_resources ? "true" : "false")
+         << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
