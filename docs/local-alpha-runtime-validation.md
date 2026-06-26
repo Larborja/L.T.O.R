@@ -129,6 +129,7 @@ Align with `docs/runtime-leak-validation.md` and `docs/tor-proxy-settings.md`:
 - Confirm opt-in Tor launch command via `BrowserSession::cef_tor_opt_in_launch_command_diagnostics()` (`tor_opt_in_launch_command_enabled_by_default: false`; command planning/check only; no Tor spawn)
 - Confirm Tor runtime manual validation plan via `BrowserSession::tor_runtime_manual_validation_plan_diagnostics()` and [tor-runtime-manual-validation-plan.md](tor-runtime-manual-validation-plan.md) (`tor_manual_validation_required: true`; docs/diagnostics only)
 - Confirm Tor runtime readiness status via `BrowserSession::tor_runtime_readiness_status_diagnostics()` and [tor-runtime-readiness-status.md](tor-runtime-readiness-status.md) (`tor_readiness_status_command_diagnostics_only: true`; no Tor spawn)
+- Confirm CEF proxy-apply readiness guard via `BrowserSession::cef_proxy_apply_readiness_guard_diagnostics()` and [cef-proxy-apply-readiness-guard.md](cef-proxy-apply-readiness-guard.md) (`cef_proxy_apply_live_enabled_by_default: false`; no live CEF proxy apply)
 - Manually observe whether clearnet fallback is disabled in configuration summaries
 - Record pass/fail/not-run — does not prove leak-free behavior
 

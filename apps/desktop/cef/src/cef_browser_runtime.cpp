@@ -46,6 +46,7 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_readiness_gate.hpp"
+#include "ltor_cef/cef_proxy_apply_readiness_guard.hpp"
 #include "ltor_cef/cef_tor_opt_in_launch.hpp"
 #include "ltor_cef/cef_tor_opt_in_launch_command.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
@@ -552,6 +553,29 @@ void apply_tor_readiness_gate_to_runtime_summary(CefRuntimeConfigSummary& summar
   summary.network_validation_performed = gate.network_validation_performed;
   summary.manual_validation_required = gate.manual_validation_required;
   summary.cef_tor_readiness_gate_handler_hook_wired = gate.cef_tor_readiness_gate_handler_hook_wired;
+}
+
+void apply_cef_proxy_apply_readiness_guard_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefProxyApplyReadinessGuardSummary& guard) {
+  summary.cef_proxy_apply_guard_present = guard.cef_proxy_apply_guard_present;
+  summary.cef_proxy_apply_guard_enforcement_mode = guard.cef_proxy_apply_guard_enforcement_mode;
+  summary.cef_proxy_apply_guard_enabled = guard.cef_proxy_apply_guard_enabled;
+  summary.cef_proxy_apply_requested = guard.cef_proxy_apply_requested;
+  summary.cef_proxy_apply_live_enabled_by_default = guard.cef_proxy_apply_live_enabled_by_default;
+  summary.cef_proxy_apply_requires_tor_readiness = guard.cef_proxy_apply_requires_tor_readiness;
+  summary.cef_proxy_apply_current_state = guard.cef_proxy_apply_current_state;
+  summary.cef_proxy_apply_guard_blocked_until_tor_ready = guard.cef_proxy_apply_blocked_until_tor_ready;
+  summary.cef_proxy_apply_ready_label_only = guard.cef_proxy_apply_ready_label_only;
+  summary.cef_proxy_apply_performed = guard.cef_proxy_apply_performed;
+  summary.cef_proxy_apply_network_validation_performed =
+      guard.cef_proxy_apply_network_validation_performed;
+  summary.cef_proxy_apply_unlocks_external_browsing = guard.cef_proxy_apply_unlocks_external_browsing;
+  summary.cef_proxy_apply_direct_clearnet_fallback_allowed =
+      guard.cef_proxy_apply_direct_clearnet_fallback_allowed;
+  summary.cef_proxy_apply_proxy_bypass_allowed = guard.cef_proxy_apply_proxy_bypass_allowed;
+  summary.cef_proxy_apply_manual_validation_required = guard.cef_proxy_apply_manual_validation_required;
+  summary.cef_proxy_apply_guard_handler_hook_wired = guard.cef_proxy_apply_guard_handler_hook_wired;
 }
 
 void apply_tor_opt_in_launch_to_runtime_summary(CefRuntimeConfigSummary& summary,
@@ -1203,6 +1227,22 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << '\n';
   const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
   print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
+  const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
+  print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
+  const auto sample_cef_proxy_apply_guard =
+      CefProxyApplyReadinessGuardScaffold::evaluate_cef_proxy_apply_guard_placeholder(
+          "packaged_start_page");
+  const auto sample_cef_proxy_apply_readiness =
+      CefProxyApplyReadinessGuardScaffold::evaluate_cef_proxy_apply_tor_readiness_placeholder(
+          "packaged_start_page");
+  std::cout << "CEF proxy-apply readiness guard placeholder: "
+            << cef_proxy_apply_readiness_guard_state_label(sample_cef_proxy_apply_guard.state)
+            << " (" << sample_cef_proxy_apply_guard.reason_code << ") — "
+            << sample_cef_proxy_apply_guard.user_safe_message << '\n';
+  std::cout << "CEF proxy-apply Tor readiness placeholder: "
+            << cef_proxy_apply_readiness_guard_state_label(sample_cef_proxy_apply_readiness.state)
+            << " (" << sample_cef_proxy_apply_readiness.reason_code << ") — "
+            << sample_cef_proxy_apply_readiness.user_safe_message << '\n';
   const auto sample_runtime_readiness_gate =
       CefTorReadinessGateScaffold::evaluate_tor_readiness_gate_placeholder("packaged_start_page");
   const auto sample_cef_proxy_apply_gate =
@@ -1583,6 +1623,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_tor_proxy_settings_policy_report(std::cout, tor_proxy_settings_policy_summary);
   const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
   print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
+  const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
+  print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   print_cef_tor_opt_in_launch_report(std::cout, tor_opt_in_launch_summary);
   hook_interface_connected_placeholder_ = true;
@@ -1804,6 +1846,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_tor_proxy_settings_policy_to_runtime_summary(summary, tor_proxy_settings_policy_summary);
   const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
   apply_tor_readiness_gate_to_runtime_summary(summary, tor_readiness_gate_summary);
+  const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
+  apply_cef_proxy_apply_readiness_guard_to_runtime_summary(summary, cef_proxy_apply_guard_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   apply_tor_opt_in_launch_to_runtime_summary(summary, tor_opt_in_launch_summary);
   const auto tor_opt_in_launch_command_summary = build_cef_tor_opt_in_launch_command_summary();
@@ -2582,6 +2626,21 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.manual_validation_required ? "true" : "false") << '\n';
   output << "  cef_tor_readiness_gate_handler_hook_wired: "
          << (summary.cef_tor_readiness_gate_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_guard_present: "
+         << (summary.cef_proxy_apply_guard_present ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_guard_enabled: "
+         << (summary.cef_proxy_apply_guard_enabled ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_live_enabled_by_default: "
+         << (summary.cef_proxy_apply_live_enabled_by_default ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_current_state: " << summary.cef_proxy_apply_current_state << '\n';
+  output << "  cef_proxy_apply_guard_blocked_until_tor_ready: "
+         << (summary.cef_proxy_apply_guard_blocked_until_tor_ready ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_performed: "
+         << (summary.cef_proxy_apply_performed ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_unlocks_external_browsing: "
+         << (summary.cef_proxy_apply_unlocks_external_browsing ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_guard_handler_hook_wired: "
+         << (summary.cef_proxy_apply_guard_handler_hook_wired ? "true" : "false") << '\n';
   output << "  cef_tor_opt_in_launch_present: "
          << (summary.cef_tor_opt_in_launch_present ? "true" : "false") << '\n';
   output << "  cef_tor_opt_in_launch_enforcement_mode: "

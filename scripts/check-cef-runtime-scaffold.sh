@@ -81,6 +81,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp
 apps/desktop/cef/src/cef_tor_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
+apps/desktop/cef/include/ltor_cef/cef_proxy_apply_readiness_guard.hpp
+apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
@@ -983,6 +985,36 @@ fi
 
 if ! grep -q "feature/tor-readiness-gated-runtime-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-readiness-gated-runtime-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_guard_present" "$ROOT/apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp"; then
+  echo "error: CEF proxy-apply readiness guard missing cef_proxy_apply_guard_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefProxyApplyReadinessGuardScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_apply_readiness_guard.hpp"; then
+  echo "error: CEF proxy-apply readiness guard missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_proxy_apply_current_state = "blocked_until_tor_ready"' "$ROOT/apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp"; then
+  echo "error: CEF proxy-apply readiness guard must remain blocked by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_readiness_guard_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF proxy-apply readiness guard diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_cef_proxy_apply_readiness_guard" "$ROOT/crates/ltor-tor/src/proxy_apply_readiness_guard.rs"; then
+  echo "error: ltor-tor must expose plan_cef_proxy_apply_readiness_guard." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-proxy-apply-readiness-guard-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-proxy-apply-readiness-guard-scaffold branch." >&2
   exit 1
 fi
 

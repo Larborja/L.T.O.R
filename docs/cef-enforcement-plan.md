@@ -703,6 +703,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-readiness-status-check
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## CEF Proxy-Apply Readiness Guard (`feature/cef-proxy-apply-readiness-guard-scaffold`)
+
+Document: [cef-proxy-apply-readiness-guard.md](cef-proxy-apply-readiness-guard.md)
+
+Rust API: `ltor_tor::plan_cef_proxy_apply_readiness_guard()` (`crates/ltor-tor/src/proxy_apply_readiness_guard.rs`).
+
+C++ API: `ltor_cef::build_cef_proxy_apply_readiness_guard_summary()` (`apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp`).
+
+Session API: `BrowserSession::cef_proxy_apply_readiness_guard_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-readiness-guard-check` (scaffold/check only; does not apply live CEF proxy, spawn Tor, connect, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_proxy_apply_guard_enabled` | `true` | Guard scaffold present |
+| `cef_proxy_apply_requested` | `true` | Proxy apply planned (not live) |
+| `cef_proxy_apply_live_enabled_by_default` | `false` | No live apply in default runtime |
+| `cef_proxy_apply_requires_tor_readiness` | `true` | Tor readiness required before apply |
+| `cef_proxy_apply_current_state` | `blocked_until_tor_ready` | Apply blocked until Tor ready |
+| `cef_proxy_apply_performed` | `false` | No proxy apply performed |
+| `cef_proxy_apply_unlocks_external_browsing` | `false` | Proxy apply does not unlock browsing |
+| `cef_proxy_apply_direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `cef_proxy_apply_proxy_bypass_allowed` | `false` | No proxy bypass rules |
+
+**Scaffold/check-only.** Live CEF proxy settings are not applied. Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
