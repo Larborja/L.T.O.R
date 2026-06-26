@@ -145,6 +145,16 @@ struct CefRuntimeConfigSummary {
   bool cef_popup_system_browser_allowed;
   bool cef_popup_allows_external_urls;
   bool cef_popup_permission_allows_popups;
+  bool cef_javascript_dialog_policy_present;
+  std::string cef_javascript_dialog_permission_default;
+  std::string cef_javascript_dialog_permission_enforcement_mode;
+  bool cef_javascript_dialog_handler_hook_wired;
+  bool cef_javascript_dialog_alert_allowed;
+  bool cef_javascript_dialog_confirm_allowed;
+  bool cef_javascript_dialog_prompt_allowed;
+  bool cef_javascript_dialog_beforeunload_allowed;
+  bool cef_javascript_dialog_native_ui_allowed;
+  bool cef_javascript_dialog_permission_allows_dialogs;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

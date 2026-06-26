@@ -210,6 +210,21 @@ Session API: `BrowserSession::cef_popup_window_policy_diagnostics()`.
 
 **Popups, target=_blank windows, new tabs, and secondary browser windows are blocked by default** in the private alpha scaffold. No system browser fallback. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF JavaScript dialog policy scaffold (`feature/cef-javascript-dialog-policy`)
+
+C++ API: `ltor_cef::build_cef_javascript_dialog_policy_summary()` (`apps/desktop/cef/src/cef_javascript_dialog_policy.cpp`).
+
+Session API: `BrowserSession::cef_javascript_dialog_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_javascript_dialog_policy_present` | `true` | Scaffold present |
+| `cef_javascript_dialog_permission_default` | `auto_dismiss` | Default auto-dismiss for private alpha |
+| `cef_javascript_dialog_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_javascript_dialog_permission_allows_dialogs` | `false` | Dialogs denied/auto-dismissed by default |
+
+**Alert, confirm, prompt, and beforeunload JavaScript dialogs are auto-dismissed by default** in the private alpha scaffold. No native modal UI. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

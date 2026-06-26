@@ -59,6 +59,10 @@ Default-deny scaffold: `cef_download_permission_default: deny`, `cef_download_pe
 
 Default-deny scaffold: `cef_popup_window_permission_default: deny`, `cef_popup_permission_allows_popups: false`, no new tabs or target=_blank windows.
 
+### CEF JavaScript dialog policy (`feature/cef-javascript-dialog-policy`)
+
+Default auto-dismiss scaffold: `cef_javascript_dialog_permission_default: auto_dismiss`, `cef_javascript_dialog_permission_allows_dialogs: false`, no native modal UI.
+
 Dry-run report:
 
 ```bash

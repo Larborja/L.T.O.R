@@ -35,6 +35,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF navigation policy: `BrowserSession::cef_navigation_policy_diagnostics()` — locked scaffold; external browsing disabled in normal CI
 - CEF download permission policy: `BrowserSession::cef_download_permission_diagnostics()` — default-deny; downloads blocked in normal CI
 - CEF popup/new-window policy: `BrowserSession::cef_popup_window_policy_diagnostics()` — default-deny; popups blocked in normal CI
+- CEF JavaScript dialog policy: `BrowserSession::cef_javascript_dialog_policy_diagnostics()` — default auto-dismiss; dialogs blocked in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -90,6 +91,7 @@ Implemented now:
 - CEF navigation/policy hooks scaffold (`CefNavigationPolicyHookScaffold`, `cef_navigation_policy_hooks.cpp`) for future handler wiring (CI-safe; `cef_policy_enforcement_mode: locked_scaffold`; external browsing disabled).
 - CEF download permission policy scaffold (`CefDownloadPermissionPolicyScaffold`, `cef_download_permission_policy.cpp`) for future OnBeforeDownload permission gating (CI-safe; `cef_download_permission_default: deny`; no save dialog).
 - CEF popup/new-window policy scaffold (`CefPopupWindowPolicyScaffold`, `cef_popup_window_policy.cpp`) for future OnBeforePopup permission gating (CI-safe; `cef_popup_window_permission_default: deny`; no secondary windows).
+- CEF JavaScript dialog policy scaffold (`CefJavascriptDialogPolicyScaffold`, `cef_javascript_dialog_policy.cpp`) for future OnJSDialog / OnBeforeUnloadDialog gating (CI-safe; `cef_javascript_dialog_permission_default: auto_dismiss`; no native modal UI).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
