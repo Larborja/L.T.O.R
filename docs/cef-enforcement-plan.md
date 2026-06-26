@@ -158,6 +158,29 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Context menus remain suppressed by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## DevTools/Inspection Policy (`feature/cef-devtools-policy`)
+
+C++ API: `ltor_cef::build_cef_devtools_policy_summary()` (`apps/desktop/cef/src/cef_devtools_policy.cpp`).
+
+Session API: `BrowserSession::cef_devtools_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_devtools_policy_present` | `true` | Scaffold present |
+| `cef_devtools_permission_default` | `deny` | Default deny for private alpha |
+| `cef_devtools_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_devtools_handler_hook_wired` | `false` | CefDevTools callbacks not registered |
+| `cef_devtools_show_allowed` | `false` | No ShowDevTools |
+| `cef_devtools_inspect_element_allowed` | `false` | No inspect element |
+| `cef_devtools_remote_debugging_allowed` | `false` | No remote debugging |
+| `cef_devtools_debug_ui_allowed` | `false` | No developer/debug UI |
+| `cef_devtools_remote_debugging_port_exposed` | `false` | No remote debugging ports |
+| `cef_devtools_permission_allows_devtools` | `false` | DevTools denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No DevTools allowlist, remote debugging ports, or network validation in normal CI.
+
+**DevTools, inspect element, and remote debugging remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

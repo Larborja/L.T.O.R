@@ -53,6 +53,8 @@ apps/desktop/cef/include/ltor_cef/cef_javascript_dialog_policy.hpp
 apps/desktop/cef/src/cef_javascript_dialog_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_context_menu_policy.hpp
 apps/desktop/cef/src/cef_context_menu_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_devtools_policy.hpp
+apps/desktop/cef/src/cef_devtools_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -526,6 +528,36 @@ fi
 
 if ! grep -q "feature/cef-context-menu-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-context-menu-policy branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_devtools_policy_present" "$ROOT/apps/desktop/cef/src/cef_devtools_policy.cpp"; then
+  echo "error: CEF DevTools policy missing cef_devtools_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefDevtoolsPolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_devtools_policy.hpp"; then
+  echo "error: CEF DevTools policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_devtools_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing DevTools policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_devtools_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_devtools_policy.cpp"; then
+  echo "error: CEF DevTools policy must deny DevTools by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_devtools_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF DevTools policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-devtools-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-devtools-policy branch." >&2
   exit 1
 fi
 

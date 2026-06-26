@@ -9,6 +9,9 @@ pub mod runtime;
 pub mod status;
 pub mod supervision;
 
+#[cfg(test)]
+mod test_env_lock;
+
 pub use bootstrap::TorBootstrapStatus;
 pub use bootstrap_readiness::{
     readiness_state_from_bootstrap_status, readiness_state_from_supervision_bootstrap_label,

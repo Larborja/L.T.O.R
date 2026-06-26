@@ -240,6 +240,22 @@ Session API: `BrowserSession::cef_context_menu_policy_diagnostics()`.
 
 **Right-click context menus and menu commands are suppressed by default** in the private alpha scaffold. No open/save/download/copy-link/inspect/print/view-source actions. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF DevTools/inspection policy scaffold (`feature/cef-devtools-policy`)
+
+C++ API: `ltor_cef::build_cef_devtools_policy_summary()` (`apps/desktop/cef/src/cef_devtools_policy.cpp`).
+
+Session API: `BrowserSession::cef_devtools_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_devtools_policy_present` | `true` | Scaffold present |
+| `cef_devtools_permission_default` | `deny` | Default deny for private alpha |
+| `cef_devtools_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_devtools_permission_allows_devtools` | `false` | DevTools denied by default |
+| `cef_devtools_remote_debugging_port_exposed` | `false` | No remote debugging ports |
+
+**DevTools, inspect element, and remote debugging are denied by default** in the private alpha scaffold. No developer/debug UI or remote debugging ports. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

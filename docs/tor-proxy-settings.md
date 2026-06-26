@@ -67,6 +67,10 @@ Default auto-dismiss scaffold: `cef_javascript_dialog_permission_default: auto_d
 
 Default suppress scaffold: `cef_context_menu_permission_default: suppress`, `cef_context_menu_permission_allows_menus: false`, no native context menus.
 
+### CEF DevTools/inspection policy (`feature/cef-devtools-policy`)
+
+Default-deny scaffold: `cef_devtools_permission_default: deny`, `cef_devtools_permission_allows_devtools: false`, no DevTools/inspect element/remote debugging ports.
+
 Dry-run report:
 
 ```bash
