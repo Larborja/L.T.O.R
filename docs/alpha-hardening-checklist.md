@@ -200,7 +200,8 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 11. Prepare v0.1.1 private alpha release docs/templates (`feature/v0.1.1-private-alpha-release-prep` — see `docs/private-alpha-release-prep.md`)
 12. Plan Tor runtime supervision (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`; Tor not launched in normal CI)
 13. Add passive Tor binary/config detection (`feature/tor-binary-detection-scaffold` — no spawn, no network, browsing remains locked)
-14. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
+14. Add Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — no control port connection, bootstrap not verified, browsing remains locked)
+15. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work
 
@@ -216,5 +217,6 @@ The following may follow in later branches — **none are complete today**:
 - Issue tracker cleanup and contributor onboarding polish
 - Tor runtime supervision planning (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`)
 - Passive Tor binary/config detection (`feature/tor-binary-detection-scaffold` — see `docs/tor-runtime-supervision-plan.md`)
+- Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — see `docs/tor-runtime-supervision-plan.md`)
 
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.

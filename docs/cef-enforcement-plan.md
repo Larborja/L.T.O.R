@@ -48,7 +48,7 @@ CEF binaries must **not** be vendored into this repository. Developers unpack th
 | `webrtc_ip_leak_prevention` | `--disable-webrtc`, feature policy | `ltor-fingerprint-policy`, `ltor-network-policy` | WebRTC disabled by default |
 | `background_service_blocking` | Request filters for background fetches | `ltor-tracker-policy` | Block non-policy background requests |
 
-**Startup order:** Tor must reach supervision state `bootstrap_complete` and be **verified ready** before CEF navigation is unlocked. Proxy settings must be applied before the first `CefBrowserHost::CreateBrowser` call. See `docs/tor-runtime-supervision-plan.md` for lifecycle states and browsing gates. **Tor browsing is not active yet** in the current scaffold.
+**Startup order:** Tor must reach supervision state `bootstrap_complete` and be **verified ready** before CEF navigation is unlocked. Bootstrap readiness is scaffold-only today (`tor_bootstrap_check_mode: scaffold_only`); control-port connection is **deferred** in normal validation. Proxy settings must be applied before the first `CefBrowserHost::CreateBrowser` call. See `docs/tor-runtime-supervision-plan.md` for lifecycle states, bootstrap readiness labels, and browsing gates. **Tor browsing is not active yet** in the current scaffold.
 
 ## Storage
 

@@ -177,6 +177,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 ## Future Work
 
 - Passive Tor binary/config detection scaffold (`feature/tor-binary-detection-scaffold` — see `docs/tor-runtime-supervision-plan.md`)
+- Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — planning labels only; no control-port connection in normal validation)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

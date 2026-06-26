@@ -1,4 +1,5 @@
 pub mod bootstrap;
+pub mod bootstrap_readiness;
 pub mod circuit;
 pub mod detection;
 pub mod error;
@@ -9,6 +10,11 @@ pub mod status;
 pub mod supervision;
 
 pub use bootstrap::TorBootstrapStatus;
+pub use bootstrap_readiness::{
+    readiness_state_from_bootstrap_status, readiness_state_from_supervision_bootstrap_label,
+    resolve_passive_bootstrap_readiness, TorBootstrapReadinessDiagnostics,
+    TorBootstrapReadinessState, BOOTSTRAP_CHECK_MODE_SCAFFOLD_ONLY,
+};
 pub use circuit::{NewCircuitRequest, NewCircuitResult};
 pub use detection::{
     detect_passive_tor_configuration, tor_binary_file_detected_passively, TorConfigSource,

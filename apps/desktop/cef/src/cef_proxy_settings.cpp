@@ -97,7 +97,8 @@ CefTorProxySettingsSummary build_tor_proxy_settings_summary(
   summary.intended_host_resolver_rules = "MAP * ~NOTFOUND , EXCLUDE localhost";
 
   summary = apply_tor_supervision_scaffold_defaults(std::move(summary));
-  return apply_tor_detection_scaffold_defaults(std::move(summary));
+  summary = apply_tor_detection_scaffold_defaults(std::move(summary));
+  return apply_tor_bootstrap_readiness_scaffold_defaults(std::move(summary));
 }
 
 CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
@@ -166,6 +167,34 @@ CefTorProxySettingsSummary apply_tor_detection_scaffold_defaults(
   return summary;
 }
 
+CefTorProxySettingsSummary apply_tor_bootstrap_readiness_scaffold_defaults(
+    CefTorProxySettingsSummary summary) {
+  summary.tor_bootstrap_check_mode = "scaffold_only";
+  summary.tor_control_connection_attempted = false;
+  summary.tor_control_auth_attempted = false;
+  summary.tor_bootstrap_verified = false;
+  summary.tor_browsing_unlocked_by_bootstrap = false;
+  summary.browsing_locked_until_tor_ready = true;
+  summary.external_browsing_allowed = false;
+  summary.clearnet_fallback_allowed = false;
+  summary.browsing_locked = true;
+
+  if (!summary.tor_control_port_configured) {
+    if (summary.tor_binary_configured) {
+      summary.tor_bootstrap_status_label = "control_port_not_configured";
+      summary.tor_bootstrap_percent_label = "not_checked";
+    } else {
+      summary.tor_bootstrap_status_label = "bootstrap_not_checked";
+      summary.tor_bootstrap_percent_label = "not_checked";
+    }
+  } else {
+    summary.tor_bootstrap_status_label = "control_connection_deferred";
+    summary.tor_bootstrap_percent_label = "unknown";
+  }
+
+  return summary;
+}
+
 void print_tor_proxy_settings_report(std::ostream& output,
                                      const CefTorProxySettingsSummary& summary) {
   output << "\n== CEF Tor proxy settings (scaffold) ==\n";
@@ -210,12 +239,22 @@ void print_tor_proxy_settings_report(std::ostream& output,
   output << "  tor_detection_makes_network_calls: "
          << (summary.tor_detection_makes_network_calls ? "true" : "false") << '\n';
   output << "  tor_browsing_enabled: " << (summary.tor_browsing_enabled ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_check_mode: " << summary.tor_bootstrap_check_mode << '\n';
+  output << "  tor_control_connection_attempted: "
+         << (summary.tor_control_connection_attempted ? "true" : "false") << '\n';
+  output << "  tor_control_auth_attempted: "
+         << (summary.tor_control_auth_attempted ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_percent_label: " << summary.tor_bootstrap_percent_label << '\n';
+  output << "  tor_bootstrap_status_label: " << summary.tor_bootstrap_status_label << '\n';
+  output << "  tor_browsing_unlocked_by_bootstrap: "
+         << (summary.tor_browsing_unlocked_by_bootstrap ? "true" : "false") << '\n';
   output << "  intended_proxy_server_flag: " << summary.intended_proxy_server_flag << '\n';
   output << "  intended_host_resolver_rules: " << summary.intended_host_resolver_rules
          << '\n';
   output << "  intended_proxy_enforcement: " << summary.intended_proxy_enforcement << '\n';
   output << "  Note: proxy flags are not applied until CefInitialize wiring exists.\n";
   output << "  Note: passive Tor detection does not launch Tor or make network calls.\n";
+  output << "  Note: bootstrap readiness is scaffold only; control port not connected.\n";
   output << "  Note: does not guarantee anonymity; runtime leak validation is pending.\n";
 }
 

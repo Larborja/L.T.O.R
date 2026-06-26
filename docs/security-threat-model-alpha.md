@@ -108,6 +108,7 @@ Key components:
 
 - Tor runtime supervision planning — `docs/tor-runtime-supervision-plan.md`
 - Passive Tor binary detection — `ltor_tor::detection` (no spawn/network)
+- Tor bootstrap readiness scaffold — `ltor_tor::bootstrap_readiness` (no control port connection in normal validation)
 - Tor readiness wiring — `crates/ltor-native-bridge/src/tor_readiness.rs`
 - CEF Tor proxy settings scaffold — `docs/tor-proxy-settings.md`
 - Navigation action gate — `CefNavigationGateAdapter`

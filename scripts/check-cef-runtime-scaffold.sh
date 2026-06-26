@@ -334,6 +334,21 @@ if ! grep -q "pub mod detection" "$ROOT/crates/ltor-tor/src/lib.rs"; then
   exit 1
 fi
 
+if ! grep -q "pub mod bootstrap_readiness" "$ROOT/crates/ltor-tor/src/lib.rs"; then
+  echo "error: ltor-tor must export bootstrap_readiness module." >&2
+  exit 1
+fi
+
+if ! grep -q "apply_tor_bootstrap_readiness_scaffold_defaults" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp"; then
+  echo "error: CEF proxy settings missing bootstrap readiness scaffold." >&2
+  exit 1
+fi
+
+if ! grep -q "tor_bootstrap_check_mode" "$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"; then
+  echo "error: CEF proxy settings missing tor_bootstrap_check_mode diagnostics." >&2
+  exit 1
+fi
+
 if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-runtime-supervision-plan.md." >&2
   exit 1

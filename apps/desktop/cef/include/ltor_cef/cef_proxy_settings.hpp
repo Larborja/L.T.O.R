@@ -48,6 +48,12 @@ struct CefTorProxySettingsSummary {
   bool tor_detection_launches_process = false;
   bool tor_detection_makes_network_calls = false;
   bool tor_browsing_enabled = false;
+  std::string tor_bootstrap_check_mode = "scaffold_only";
+  bool tor_control_connection_attempted = false;
+  bool tor_control_auth_attempted = false;
+  std::string tor_bootstrap_percent_label = "not_checked";
+  std::string tor_bootstrap_status_label = "bootstrap_not_checked";
+  bool tor_browsing_unlocked_by_bootstrap = false;
   std::string reason_code = "proxy_not_configured";
   std::string intended_proxy_server_flag;
   std::string intended_host_resolver_rules;
@@ -71,6 +77,10 @@ CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
 
 /// Passive Tor binary/config detection defaults (env/filesystem only; no spawn/network).
 CefTorProxySettingsSummary apply_tor_detection_scaffold_defaults(
+    CefTorProxySettingsSummary summary);
+
+/// Tor bootstrap readiness scaffold defaults (no control port connection).
+CefTorProxySettingsSummary apply_tor_bootstrap_readiness_scaffold_defaults(
     CefTorProxySettingsSummary summary);
 
 void print_tor_proxy_settings_report(std::ostream& output,

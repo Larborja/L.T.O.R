@@ -101,6 +101,37 @@ Rust API: `ltor_tor::detect_passive_tor_configuration()` (`crates/ltor-tor/src/d
 
 **Passive detection does not prove Tor bootstrap, SOCKS reachability, or anonymity.** Browsing remains locked until a future branch verifies bootstrap and wires CEF proxy enforcement. **No clearnet fallback.**
 
+### Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold`)
+
+Rust API: `ltor_tor::resolve_passive_bootstrap_readiness()` (`crates/ltor-tor/src/bootstrap_readiness.rs`).
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `tor_bootstrap_check_mode` | `scaffold_only` | No live control-port checks in normal validation |
+| `tor_control_connection_attempted` | `false` | Control port never connected in CI |
+| `tor_control_auth_attempted` | `false` | No control authentication |
+| `tor_bootstrap_percent_label` | `not_checked` / `unknown` | Safe label — not a live bootstrap percent |
+| `tor_bootstrap_status_label` | see states below | Planning label only |
+| `tor_bootstrap_verified` | `false` | Bootstrap is not verified yet |
+| `tor_browsing_unlocked_by_bootstrap` | `false` | Browsing stays locked |
+| `browsing_locked_until_tor_ready` | `true` | Tor-first gate default |
+| `external_browsing_allowed` | `false` | External browsing disabled/deferred |
+| `clearnet_fallback_allowed` | `false` | Fail closed |
+
+**Bootstrap readiness states** (planning vocabulary — not verified in normal validation):
+
+| Label | Meaning |
+|-------|---------|
+| `bootstrap_not_checked` | Default scaffold; no bootstrap check performed |
+| `control_port_not_configured` | Binary/env present but `LTOR_TOR_CONTROL_PORT` unset |
+| `control_connection_deferred` | Control port configured; connection deferred (no socket) |
+| `bootstrap_status_unknown` | Future live check could not determine status |
+| `bootstrap_in_progress` | Future mapping when Tor is bootstrapping |
+| `bootstrap_complete` | Future mapping when bootstrap completes (still unverified in scaffold) |
+| `bootstrap_failed` | Future mapping when bootstrap fails |
+
+**Bootstrap readiness does not prove Tor bootstrap, anonymity, or public release readiness.** Control-port connection is **deferred**. CEF proxy enforcement is still required before real browsing. **Tor browsing is not active yet.**
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
@@ -125,6 +156,7 @@ See also: `docs/cef-enforcement-plan.md` (Tor / Network), `docs/tor-runtime.md` 
 |--------|------|
 | `ltor_tor::supervision` | Supervision states, browsing gates, scaffold diagnostics |
 | `ltor_tor::detection` | Passive Tor binary/config detection (no spawn/network) |
+| `ltor_tor::bootstrap_readiness` | Bootstrap readiness labels (no control port/network) |
 | `ltor_tor::process::TorProcessManager` | Future spawn/supervise entry point (start not implemented) |
 | `ltor_tor::runtime` | Optional env-based launch **planning** only |
 | `ltor_tor::status` | User-facing Tor status mapping |

@@ -10,7 +10,8 @@ use ltor_core::{
 };
 
 use crate::{
-    detect_passive_tor_configuration, safe_tor_binary_path_label, tor_runtime_tests_enabled,
+    detect_passive_tor_configuration, resolve_passive_bootstrap_readiness,
+    safe_tor_binary_path_label, tor_runtime_tests_enabled, TorBootstrapReadinessDiagnostics,
     TorDetectionDiagnostics, TorProcessConfig, TorProcessManager, TorRuntimeEnvConfig,
     TorRuntimeState, TorStatus, TorStatusKind,
 };
@@ -119,12 +120,14 @@ pub struct TorSupervisionDiagnostics {
     pub supervision_state: TorSupervisionState,
     pub external_browsing_allowed: bool,
     pub detection: TorDetectionDiagnostics,
+    pub bootstrap_readiness: TorBootstrapReadinessDiagnostics,
 }
 
 impl TorSupervisionDiagnostics {
     pub fn scaffold_defaults() -> Self {
         let state = TorSupervisionState::NotConfigured;
         let gate = state.browsing_gate();
+        let detection = detect_passive_tor_configuration();
         Self {
             tor_supervision_enabled: DEFAULT_TOR_SUPERVISION_MODE,
             tor_launch_in_normal_validation: DEFAULT_TOR_LAUNCH_IN_NORMAL_VALIDATION,
@@ -134,7 +137,8 @@ impl TorSupervisionDiagnostics {
             clearnet_fallback_allowed: DEFAULT_CLEARNET_FALLBACK_ALLOWED,
             supervision_state: state,
             external_browsing_allowed: gate.external_browsing_allowed,
-            detection: detect_passive_tor_configuration(),
+            detection: detection.clone(),
+            bootstrap_readiness: resolve_passive_bootstrap_readiness(&detection),
         }
     }
 
@@ -148,6 +152,8 @@ impl TorSupervisionDiagnostics {
         diagnostics.tor_bootstrap_verified =
             state == TorSupervisionState::BootstrapComplete && DEFAULT_TOR_BOOTSTRAP_VERIFIED;
         diagnostics.detection = detect_passive_tor_configuration();
+        diagnostics.bootstrap_readiness =
+            resolve_passive_bootstrap_readiness(&diagnostics.detection);
         diagnostics
     }
 
@@ -157,6 +163,7 @@ impl TorSupervisionDiagnostics {
             && !self.tor_binary_bundled
             && !self.tor_bootstrap_verified
             && self.detection.does_not_launch_or_connect()
+            && self.bootstrap_readiness.does_not_connect_or_verify()
     }
 }
 
@@ -253,6 +260,12 @@ mod tests {
         );
         assert!(diagnostics.does_not_claim_tor_browsing_active());
         assert!(diagnostics.detection.does_not_launch_or_connect());
+        assert!(diagnostics.bootstrap_readiness.does_not_connect_or_verify());
+        assert!(diagnostics.bootstrap_readiness.keeps_browsing_locked());
+        assert_eq!(
+            diagnostics.bootstrap_readiness.tor_bootstrap_check_mode,
+            "scaffold_only"
+        );
     }
 
     #[test]

@@ -99,6 +99,12 @@ struct CefRuntimeConfigSummary {
   bool tor_detection_launches_process;
   bool tor_detection_makes_network_calls;
   bool tor_browsing_enabled;
+  std::string tor_bootstrap_check_mode;
+  bool tor_control_connection_attempted;
+  bool tor_control_auth_attempted;
+  std::string tor_bootstrap_percent_label;
+  std::string tor_bootstrap_status_label;
+  bool tor_browsing_unlocked_by_bootstrap;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

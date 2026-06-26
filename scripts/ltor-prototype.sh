@@ -48,6 +48,7 @@ Commands:
   private-alpha-validation-report, --private-alpha-validation-report  Print manual bundled CEF validation report template
   tor-supervision-plan-check, --tor-supervision-plan-check  Validate Tor runtime supervision plan (CI-safe)
   tor-binary-detection-check, --tor-binary-detection-check  Validate passive Tor detection scaffold (CI-safe)
+  tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -159,6 +160,9 @@ normalize_command() {
       ;;
     tor-binary-detection-check | --tor-binary-detection-check)
       printf '%s\n' tor-binary-detection-check
+      ;;
+    tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
+      printf '%s\n' tor-bootstrap-readiness-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -370,6 +374,9 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
     ;;
   tor-binary-detection-check)
+    exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
+    ;;
+  tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
     ;;
   integration)
