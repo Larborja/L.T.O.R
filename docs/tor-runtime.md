@@ -185,6 +185,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - CEF JavaScript dialog policy scaffold (`feature/cef-javascript-dialog-policy` — default auto-dismiss; dialogs blocked by policy)
 - CEF context menu policy scaffold (`feature/cef-context-menu-policy` — default suppress; context menus blocked by policy)
 - CEF DevTools/inspection policy scaffold (`feature/cef-devtools-policy` — default deny; DevTools/inspect/remote debugging blocked by policy)
+- CEF clipboard policy scaffold (`feature/cef-clipboard-policy` — default deny; clipboard read/write/copy/cut/paste blocked by policy)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

@@ -2,8 +2,16 @@ use std::fmt::{Display, Formatter};
 
 use ltor_core::{
     load_default_policy, AppConfig, LtorError, LtorResult,
-    DEFAULT_CEF_CONTEXT_MENU_COPY_LINK_COMMANDS_ALLOWED, DEFAULT_CEF_CONTEXT_MENU_DISPLAY_ALLOWED,
-    DEFAULT_CEF_CONTEXT_MENU_HANDLER_HOOK_WIRED, DEFAULT_CEF_CONTEXT_MENU_INSPECT_DEVTOOLS_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_COPY_COMMAND_ALLOWED, DEFAULT_CEF_CLIPBOARD_CUT_COMMAND_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_CLIPBOARD_NATIVE_PERMISSION_PROMPT_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_PASTE_AND_MATCH_STYLE_COMMAND_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_PASTE_COMMAND_ALLOWED, DEFAULT_CEF_CLIPBOARD_PERMISSION_ALLOWS_CLIPBOARD,
+    DEFAULT_CEF_CLIPBOARD_PERMISSION_DEFAULT, DEFAULT_CEF_CLIPBOARD_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_CLIPBOARD_POLICY_PRESENT, DEFAULT_CEF_CLIPBOARD_READ_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_WRITE_ALLOWED, DEFAULT_CEF_CONTEXT_MENU_COPY_LINK_COMMANDS_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_DISPLAY_ALLOWED, DEFAULT_CEF_CONTEXT_MENU_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_CONTEXT_MENU_INSPECT_DEVTOOLS_ALLOWED,
     DEFAULT_CEF_CONTEXT_MENU_NAVIGATION_COMMANDS_ALLOWED,
     DEFAULT_CEF_CONTEXT_MENU_OPEN_NEW_TAB_WINDOW_ALLOWED,
     DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ALLOWS_MENUS, DEFAULT_CEF_CONTEXT_MENU_PERMISSION_DEFAULT,
@@ -358,6 +366,60 @@ impl CefDevtoolsPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefClipboardPolicyDiagnostics {
+    pub cef_clipboard_policy_present: bool,
+    pub cef_clipboard_permission_default: &'static str,
+    pub cef_clipboard_permission_enforcement_mode: &'static str,
+    pub cef_clipboard_handler_hook_wired: bool,
+    pub cef_clipboard_read_allowed: bool,
+    pub cef_clipboard_write_allowed: bool,
+    pub cef_clipboard_copy_command_allowed: bool,
+    pub cef_clipboard_cut_command_allowed: bool,
+    pub cef_clipboard_paste_command_allowed: bool,
+    pub cef_clipboard_paste_and_match_style_command_allowed: bool,
+    pub cef_clipboard_native_permission_prompt_allowed: bool,
+    pub cef_clipboard_permission_allows_clipboard: bool,
+}
+
+impl CefClipboardPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_clipboard_policy_present: DEFAULT_CEF_CLIPBOARD_POLICY_PRESENT,
+            cef_clipboard_permission_default: DEFAULT_CEF_CLIPBOARD_PERMISSION_DEFAULT,
+            cef_clipboard_permission_enforcement_mode:
+                DEFAULT_CEF_CLIPBOARD_PERMISSION_ENFORCEMENT_MODE,
+            cef_clipboard_handler_hook_wired: DEFAULT_CEF_CLIPBOARD_HANDLER_HOOK_WIRED,
+            cef_clipboard_read_allowed: DEFAULT_CEF_CLIPBOARD_READ_ALLOWED,
+            cef_clipboard_write_allowed: DEFAULT_CEF_CLIPBOARD_WRITE_ALLOWED,
+            cef_clipboard_copy_command_allowed: DEFAULT_CEF_CLIPBOARD_COPY_COMMAND_ALLOWED,
+            cef_clipboard_cut_command_allowed: DEFAULT_CEF_CLIPBOARD_CUT_COMMAND_ALLOWED,
+            cef_clipboard_paste_command_allowed: DEFAULT_CEF_CLIPBOARD_PASTE_COMMAND_ALLOWED,
+            cef_clipboard_paste_and_match_style_command_allowed:
+                DEFAULT_CEF_CLIPBOARD_PASTE_AND_MATCH_STYLE_COMMAND_ALLOWED,
+            cef_clipboard_native_permission_prompt_allowed:
+                DEFAULT_CEF_CLIPBOARD_NATIVE_PERMISSION_PROMPT_ALLOWED,
+            cef_clipboard_permission_allows_clipboard:
+                DEFAULT_CEF_CLIPBOARD_PERMISSION_ALLOWS_CLIPBOARD,
+        }
+    }
+
+    pub fn denies_clipboard_by_default(&self) -> bool {
+        self.cef_clipboard_policy_present
+            && self.cef_clipboard_permission_default == "deny"
+            && self.cef_clipboard_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_clipboard_handler_hook_wired
+            && !self.cef_clipboard_read_allowed
+            && !self.cef_clipboard_write_allowed
+            && !self.cef_clipboard_copy_command_allowed
+            && !self.cef_clipboard_cut_command_allowed
+            && !self.cef_clipboard_paste_command_allowed
+            && !self.cef_clipboard_paste_and_match_style_command_allowed
+            && !self.cef_clipboard_native_permission_prompt_allowed
+            && !self.cef_clipboard_permission_allows_clipboard
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -450,6 +512,10 @@ impl BrowserSession {
 
     pub fn cef_devtools_policy_diagnostics(&self) -> CefDevtoolsPolicyDiagnostics {
         CefDevtoolsPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_clipboard_policy_diagnostics(&self) -> CefClipboardPolicyDiagnostics {
+        CefClipboardPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -807,6 +873,9 @@ mod tests {
         assert!(session
             .cef_devtools_policy_diagnostics()
             .denies_devtools_by_default());
+        assert!(session
+            .cef_clipboard_policy_diagnostics()
+            .denies_clipboard_by_default());
     }
 
     #[test]

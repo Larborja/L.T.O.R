@@ -71,6 +71,10 @@ Default suppress scaffold: `cef_context_menu_permission_default: suppress`, `cef
 
 Default-deny scaffold: `cef_devtools_permission_default: deny`, `cef_devtools_permission_allows_devtools: false`, no DevTools/inspect element/remote debugging ports.
 
+### CEF clipboard policy (`feature/cef-clipboard-policy`)
+
+Default-deny scaffold: `cef_clipboard_permission_default: deny`, `cef_clipboard_permission_allows_clipboard: false`, no JavaScript clipboard access or copy/cut/paste commands; no native clipboard permission prompts.
+
 Dry-run report:
 
 ```bash

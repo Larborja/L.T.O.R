@@ -178,6 +178,18 @@ struct CefRuntimeConfigSummary {
   bool cef_devtools_debug_ui_allowed;
   bool cef_devtools_remote_debugging_port_exposed;
   bool cef_devtools_permission_allows_devtools;
+  bool cef_clipboard_policy_present;
+  std::string cef_clipboard_permission_default;
+  std::string cef_clipboard_permission_enforcement_mode;
+  bool cef_clipboard_handler_hook_wired;
+  bool cef_clipboard_read_allowed;
+  bool cef_clipboard_write_allowed;
+  bool cef_clipboard_copy_command_allowed;
+  bool cef_clipboard_cut_command_allowed;
+  bool cef_clipboard_paste_command_allowed;
+  bool cef_clipboard_paste_and_match_style_command_allowed;
+  bool cef_clipboard_native_permission_prompt_allowed;
+  bool cef_clipboard_permission_allows_clipboard;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;
