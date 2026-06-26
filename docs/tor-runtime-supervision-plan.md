@@ -288,6 +288,22 @@ Session API: `BrowserSession::cef_file_dialog_policy_diagnostics()`.
 
 **Open/save/upload/directory file dialogs are denied by default** in the private alpha scaffold. No native file chooser, save dialog, or upload prompt. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF permission request policy scaffold (`feature/cef-permission-request-policy`)
+
+C++ API: `ltor_cef::build_cef_permission_request_policy_summary()` (`apps/desktop/cef/src/cef_permission_request_policy.cpp`).
+
+Session API: `BrowserSession::cef_permission_request_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_permission_request_policy_present` | `true` | Scaffold present |
+| `cef_permission_request_default` | `deny` | Default deny for private alpha |
+| `cef_permission_request_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_permission_request_allows_permissions` | `false` | All requests denied by default |
+| `cef_permission_request_native_prompt_allowed` | `false` | No native permission prompts |
+
+**Geolocation, notifications, media capture, sensors, device, and unknown permission requests are denied by default** in the private alpha scaffold. No native permission prompts. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

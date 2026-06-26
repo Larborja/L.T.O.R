@@ -230,6 +230,40 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Open/save/upload/directory file dialogs remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Permission Request Policy (`feature/cef-permission-request-policy`)
+
+C++ API: `ltor_cef::build_cef_permission_request_policy_summary()` (`apps/desktop/cef/src/cef_permission_request_policy.cpp`).
+
+Session API: `BrowserSession::cef_permission_request_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_permission_request_policy_present` | `true` | Scaffold present |
+| `cef_permission_request_default` | `deny` | Default deny for private alpha |
+| `cef_permission_request_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_permission_request_handler_hook_wired` | `false` | CefPermissionHandler not registered |
+| `cef_permission_request_geolocation_allowed` | `false` | No geolocation |
+| `cef_permission_request_notifications_allowed` | `false` | No notifications |
+| `cef_permission_request_camera_allowed` | `false` | No camera |
+| `cef_permission_request_microphone_allowed` | `false` | No microphone |
+| `cef_permission_request_media_capture_allowed` | `false` | No media capture |
+| `cef_permission_request_midi_allowed` | `false` | No MIDI |
+| `cef_permission_request_sensors_allowed` | `false` | No sensors |
+| `cef_permission_request_pointer_lock_allowed` | `false` | No pointer lock |
+| `cef_permission_request_fullscreen_allowed` | `false` | No fullscreen |
+| `cef_permission_request_background_sync_allowed` | `false` | No background sync |
+| `cef_permission_request_persistent_storage_allowed` | `false` | No persistent storage prompt |
+| `cef_permission_request_idle_detection_allowed` | `false` | No idle detection |
+| `cef_permission_request_serial_allowed` | `false` | No serial devices |
+| `cef_permission_request_hid_allowed` | `false` | No HID devices |
+| `cef_permission_request_bluetooth_allowed` | `false` | No Bluetooth |
+| `cef_permission_request_native_prompt_allowed` | `false` | No native permission prompts |
+| `cef_permission_request_allows_permissions` | `false` | All requests denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No permission allowlist, native prompts, or network validation in normal CI.
+
+**General browser permission requests remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

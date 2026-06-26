@@ -161,6 +161,7 @@ Avoid:
 - [ ] `feature/cef-devtools-policy` — CEF DevTools/inspection policy scaffolding (default deny; no remote debugging ports)
 - [ ] `feature/cef-clipboard-policy` — CEF clipboard policy scaffolding (default deny; no native clipboard prompts)
 - [ ] `feature/cef-file-dialog-policy` — CEF file dialog policy scaffolding (default deny; no native file chooser/save/upload prompts)
+- [ ] `feature/cef-permission-request-policy` — CEF general permission request policy scaffolding (default deny; no native permission prompts)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

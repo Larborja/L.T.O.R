@@ -18,6 +18,7 @@ Current status:
 - DevTools and inspection are denied by default in the private alpha (`cef_devtools_permission_default: deny`; no ShowDevTools, inspect element, or remote debugging ports)
 - clipboard access is denied by default in the private alpha (`cef_clipboard_permission_default: deny`; no JavaScript clipboard read/write or copy/cut/paste commands; no native clipboard permission prompts)
 - file dialogs are denied by default in the private alpha (`cef_file_dialog_permission_default: deny`; no open/save/upload/directory native file chooser prompts)
+- general permission requests are denied by default in the private alpha (`cef_permission_request_default: deny`; no geolocation/camera/microphone/notification/device permissions; no native permission prompts)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -77,6 +78,8 @@ apps/desktop/cef/include/ltor_cef/cef_clipboard_policy.hpp
 apps/desktop/cef/src/cef_clipboard_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_file_dialog_policy.hpp
 apps/desktop/cef/src/cef_file_dialog_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_permission_request_policy.hpp
+apps/desktop/cef/src/cef_permission_request_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

@@ -34,6 +34,7 @@
 #include "ltor_cef/cef_devtools_policy.hpp"
 #include "ltor_cef/cef_clipboard_policy.hpp"
 #include "ltor_cef/cef_file_dialog_policy.hpp"
+#include "ltor_cef/cef_permission_request_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -221,6 +222,45 @@ void apply_file_dialog_policy_to_runtime_summary(CefRuntimeConfigSummary& summar
   summary.cef_file_dialog_native_chooser_allowed = policy.cef_file_dialog_native_chooser_allowed;
   summary.cef_file_dialog_permission_allows_file_dialogs =
       policy.cef_file_dialog_permission_allows_file_dialogs;
+}
+
+void apply_permission_request_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefPermissionRequestPolicySummary& policy) {
+  summary.cef_permission_request_policy_present = policy.cef_permission_request_policy_present;
+  summary.cef_permission_request_default = policy.cef_permission_request_default;
+  summary.cef_permission_request_enforcement_mode =
+      policy.cef_permission_request_enforcement_mode;
+  summary.cef_permission_request_handler_hook_wired = policy.cef_permission_request_handler_hook_wired;
+  summary.cef_permission_request_geolocation_allowed =
+      policy.cef_permission_request_geolocation_allowed;
+  summary.cef_permission_request_notifications_allowed =
+      policy.cef_permission_request_notifications_allowed;
+  summary.cef_permission_request_camera_allowed = policy.cef_permission_request_camera_allowed;
+  summary.cef_permission_request_microphone_allowed =
+      policy.cef_permission_request_microphone_allowed;
+  summary.cef_permission_request_media_capture_allowed =
+      policy.cef_permission_request_media_capture_allowed;
+  summary.cef_permission_request_midi_allowed = policy.cef_permission_request_midi_allowed;
+  summary.cef_permission_request_sensors_allowed = policy.cef_permission_request_sensors_allowed;
+  summary.cef_permission_request_pointer_lock_allowed =
+      policy.cef_permission_request_pointer_lock_allowed;
+  summary.cef_permission_request_fullscreen_allowed =
+      policy.cef_permission_request_fullscreen_allowed;
+  summary.cef_permission_request_background_sync_allowed =
+      policy.cef_permission_request_background_sync_allowed;
+  summary.cef_permission_request_persistent_storage_allowed =
+      policy.cef_permission_request_persistent_storage_allowed;
+  summary.cef_permission_request_idle_detection_allowed =
+      policy.cef_permission_request_idle_detection_allowed;
+  summary.cef_permission_request_serial_allowed = policy.cef_permission_request_serial_allowed;
+  summary.cef_permission_request_hid_allowed = policy.cef_permission_request_hid_allowed;
+  summary.cef_permission_request_bluetooth_allowed =
+      policy.cef_permission_request_bluetooth_allowed;
+  summary.cef_permission_request_native_prompt_allowed =
+      policy.cef_permission_request_native_prompt_allowed;
+  summary.cef_permission_request_allows_permissions =
+      policy.cef_permission_request_allows_permissions;
 }
 
 }  // namespace
@@ -502,6 +542,30 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_file_dialog_permission_decision_label(sample_save_dialog.decision) << " ("
             << sample_save_dialog.reason_code << ") — " << sample_save_dialog.user_safe_message
             << '\n';
+  const auto permission_request_policy_summary = build_cef_permission_request_policy_summary();
+  print_cef_permission_request_policy_report(std::cout, permission_request_policy_summary);
+  const auto sample_geolocation =
+      CefPermissionRequestPolicyScaffold::evaluate_permission_request_placeholder(
+          CefPermissionRequestKind::Geolocation,
+          "packaged_start_page");
+  const auto sample_camera =
+      CefPermissionRequestPolicyScaffold::evaluate_media_permission_placeholder(
+          CefPermissionRequestKind::Camera,
+          "packaged_start_page");
+  const auto sample_unknown_permission =
+      CefPermissionRequestPolicyScaffold::evaluate_unknown_permission_placeholder(
+          "experimental-feature");
+  std::cout << "Permission request placeholder (geolocation): "
+            << cef_permission_request_decision_label(sample_geolocation.decision) << " ("
+            << sample_geolocation.reason_code << ") — " << sample_geolocation.user_safe_message
+            << '\n';
+  std::cout << "Media permission placeholder (camera): "
+            << cef_permission_request_decision_label(sample_camera.decision) << " ("
+            << sample_camera.reason_code << ") — " << sample_camera.user_safe_message << '\n';
+  std::cout << "Unknown permission placeholder: "
+            << cef_permission_request_decision_label(sample_unknown_permission.decision) << " ("
+            << sample_unknown_permission.reason_code << ") — "
+            << sample_unknown_permission.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -737,6 +801,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future clipboard read/write and copy/cut/paste command gates)\n";
   std::cout << "  - file_dialog_policy -> CefFileDialogPolicyScaffold "
                "(future CefDialogHandler / file upload / save dialog gates)\n";
+  std::cout << "  - permission_request_policy -> CefPermissionRequestPolicyScaffold "
+               "(future CefPermissionHandler::OnRequestPermission / media/device gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -754,6 +820,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_clipboard_policy_report(std::cout, clipboard_policy_summary);
   const auto file_dialog_policy_summary = build_cef_file_dialog_policy_summary();
   print_cef_file_dialog_policy_report(std::cout, file_dialog_policy_summary);
+  const auto permission_request_policy_summary = build_cef_permission_request_policy_summary();
+  print_cef_permission_request_policy_report(std::cout, permission_request_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -951,6 +1019,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_clipboard_policy_to_runtime_summary(summary, clipboard_policy_summary);
   const auto file_dialog_policy_summary = build_cef_file_dialog_policy_summary();
   apply_file_dialog_policy_to_runtime_summary(summary, file_dialog_policy_summary);
+  const auto permission_request_policy_summary = build_cef_permission_request_policy_summary();
+  apply_permission_request_policy_to_runtime_summary(summary, permission_request_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1296,6 +1366,48 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_file_dialog_native_chooser_allowed ? "true" : "false") << '\n';
   output << "  cef_file_dialog_permission_allows_file_dialogs: "
          << (summary.cef_file_dialog_permission_allows_file_dialogs ? "true" : "false") << '\n';
+  output << "  cef_permission_request_policy_present: "
+         << (summary.cef_permission_request_policy_present ? "true" : "false") << '\n';
+  output << "  cef_permission_request_default: " << summary.cef_permission_request_default
+         << '\n';
+  output << "  cef_permission_request_enforcement_mode: "
+         << summary.cef_permission_request_enforcement_mode << '\n';
+  output << "  cef_permission_request_handler_hook_wired: "
+         << (summary.cef_permission_request_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_permission_request_geolocation_allowed: "
+         << (summary.cef_permission_request_geolocation_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_notifications_allowed: "
+         << (summary.cef_permission_request_notifications_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_camera_allowed: "
+         << (summary.cef_permission_request_camera_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_microphone_allowed: "
+         << (summary.cef_permission_request_microphone_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_media_capture_allowed: "
+         << (summary.cef_permission_request_media_capture_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_midi_allowed: "
+         << (summary.cef_permission_request_midi_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_sensors_allowed: "
+         << (summary.cef_permission_request_sensors_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_pointer_lock_allowed: "
+         << (summary.cef_permission_request_pointer_lock_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_fullscreen_allowed: "
+         << (summary.cef_permission_request_fullscreen_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_background_sync_allowed: "
+         << (summary.cef_permission_request_background_sync_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_persistent_storage_allowed: "
+         << (summary.cef_permission_request_persistent_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_idle_detection_allowed: "
+         << (summary.cef_permission_request_idle_detection_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_serial_allowed: "
+         << (summary.cef_permission_request_serial_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_hid_allowed: "
+         << (summary.cef_permission_request_hid_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_bluetooth_allowed: "
+         << (summary.cef_permission_request_bluetooth_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_native_prompt_allowed: "
+         << (summary.cef_permission_request_native_prompt_allowed ? "true" : "false") << '\n';
+  output << "  cef_permission_request_allows_permissions: "
+         << (summary.cef_permission_request_allows_permissions ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
