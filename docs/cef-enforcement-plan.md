@@ -48,7 +48,21 @@ CEF binaries must **not** be vendored into this repository. Developers unpack th
 | `webrtc_ip_leak_prevention` | `--disable-webrtc`, feature policy | `ltor-fingerprint-policy`, `ltor-network-policy` | WebRTC disabled by default |
 | `background_service_blocking` | Request filters for background fetches | `ltor-tracker-policy` | Block non-policy background requests |
 
-**Startup order:** Tor must reach supervision state `bootstrap_complete` and be **verified ready** before CEF navigation is unlocked. Bootstrap readiness is scaffold-only today (`tor_bootstrap_check_mode: scaffold_only`); control-port connection is **deferred** in normal validation. CEF proxy settings are planned only (`cef_proxy_mode: tor_socks_planned`, `cef_proxy_applied_to_command_line: false`); DNS must be remote/proxied through SOCKS5 before browsing can be enabled. **No proxy bypass** in Tor mode. Proxy settings must be applied before the first `CefBrowserHost::CreateBrowser` call. See `docs/tor-runtime-supervision-plan.md` for lifecycle states, bootstrap readiness labels, proxy scaffold fields, and browsing gates. **Tor browsing is not active yet** in the current scaffold.
+**Startup order:** Tor must reach supervision state `bootstrap_complete` and be **verified ready** before CEF navigation is unlocked. Bootstrap readiness is scaffold-only today (`tor_bootstrap_check_mode: scaffold_only`); control-port connection is **deferred** in normal validation. CEF proxy settings are planned only (`cef_proxy_mode: tor_socks_planned`, `cef_proxy_applied_to_command_line: false`); DNS must be remote/proxied through SOCKS5 before browsing can be enabled. **No proxy bypass** in Tor mode. CEF navigation/policy hooks are locked (`cef_policy_enforcement_mode: locked_scaffold`, `cef_policy_allows_external_browsing: false`) — see `feature/cef-navigation-policy-hooks` and `apps/desktop/cef/src/cef_navigation_policy_hooks.cpp`. Proxy settings must be applied before the first `CefBrowserHost::CreateBrowser` call. See `docs/tor-runtime-supervision-plan.md` for lifecycle states, bootstrap readiness labels, proxy scaffold fields, policy hook diagnostics, and browsing gates. **Tor browsing is not active yet** in the current scaffold.
+
+## Navigation / Action Gates (`feature/cef-navigation-policy-hooks`)
+
+| Hook | CEF / Chromium integration point | Native scaffold | Default policy |
+|------|----------------------------------|-----------------|----------------|
+| `before_navigation` | `CefRequestHandler::OnBeforeBrowse` | `NavigationGate` | `block_external_until_tor_ready` |
+| `before_resource_load` | `CefRequestHandler::OnBeforeResourceLoad` | planned | `block_external_until_tor_ready` |
+| `before_popup` | `CefLifeSpanHandler::OnBeforePopup` | `PermissionGate` | `block` |
+| `before_download` | `CefDownloadHandler::OnBeforeDownload` | `DownloadGate` | `block` |
+| `before_external_protocol` | `CefRequestHandler::OnProtocolExecution` | `ProtocolGate` | `block` |
+| `before_permission_request` | `CefPermissionHandler` | `PermissionGate` | `deny` |
+| `local_file_access` | file URL + packaged start page policy | `CefNavigationPolicyHookScaffold` | `allow_packaged_start_page_only` |
+
+**CEF callbacks are not registered in normal validation.** Packaged local start pages may pass placeholder gates only. External browsing remains disabled/deferred.
 
 ## Storage
 

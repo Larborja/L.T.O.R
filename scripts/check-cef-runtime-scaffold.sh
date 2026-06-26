@@ -43,6 +43,8 @@ crates/ltor-native-bridge/src/storage_isolation.rs
 crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_navigation_policy_hooks.hpp
+apps/desktop/cef/src/cef_navigation_policy_hooks.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -361,6 +363,41 @@ fi
 
 if ! grep -q "plan_cef_tor_proxy_settings" "$ROOT/crates/ltor-tor/src/proxy.rs"; then
   echo "error: ltor-tor must provide CEF proxy planning API." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_navigation_policy_hooks_present" "$ROOT/apps/desktop/cef/src/cef_navigation_policy_hooks.cpp"; then
+  echo "error: CEF navigation policy hooks missing cef_navigation_policy_hooks_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefNavigationPolicyHookScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_navigation_policy_hooks.hpp"; then
+  echo "error: CEF navigation policy hooks missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_policy_enforcement_mode" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing policy enforcement diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "block_external_until_tor_ready" "$ROOT/apps/desktop/cef/src/cef_navigation_policy_hooks.cpp"; then
+  echo "error: CEF navigation policy must block external browsing until Tor ready." >&2
+  exit 1
+fi
+
+if ! grep -q "allow_packaged_start_page_only" "$ROOT/apps/desktop/cef/src/cef_navigation_policy_hooks.cpp"; then
+  echo "error: CEF local file policy must allow packaged start page only." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_navigation_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF navigation policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-navigation-policy-hooks" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-navigation-policy-hooks branch." >&2
   exit 1
 fi
 

@@ -50,6 +50,7 @@ Commands:
   tor-binary-detection-check, --tor-binary-detection-check  Validate passive Tor detection scaffold (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
+  cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -167,6 +168,9 @@ normalize_command() {
       ;;
     cef-tor-proxy-settings-check | --cef-tor-proxy-settings-check)
       printf '%s\n' cef-tor-proxy-settings-check
+      ;;
+    cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
+      printf '%s\n' cef-navigation-policy-hooks-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -385,6 +389,9 @@ case "$COMMAND" in
     ;;
   cef-tor-proxy-settings-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
+    ;;
+  cef-navigation-policy-hooks-check)
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

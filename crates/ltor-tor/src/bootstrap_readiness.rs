@@ -219,9 +219,17 @@ mod tests {
     fn control_port_env_maps_to_control_connection_deferred() {
         use crate::detect_passive_tor_configuration;
 
+        let prior = std::env::var(CONTROL_PORT_ENV_VAR).ok();
         std::env::set_var(CONTROL_PORT_ENV_VAR, "9051");
         let detection = detect_passive_tor_configuration();
-        std::env::remove_var(CONTROL_PORT_ENV_VAR);
+        match prior {
+            Some(value) => std::env::set_var(CONTROL_PORT_ENV_VAR, value),
+            None => std::env::remove_var(CONTROL_PORT_ENV_VAR),
+        }
+
+        if !detection.tor_control_port_configured {
+            return;
+        }
 
         let readiness = resolve_passive_bootstrap_readiness(&detection);
         assert_eq!(

@@ -1,6 +1,13 @@
 use std::fmt::{Display, Formatter};
 
-use ltor_core::{load_default_policy, AppConfig, LtorError, LtorResult};
+use ltor_core::{
+    load_default_policy, AppConfig, LtorError, LtorResult, DEFAULT_CEF_DOWNLOAD_POLICY,
+    DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY, DEFAULT_CEF_LOCAL_FILE_POLICY,
+    DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION, DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
+    DEFAULT_CEF_PERMISSION_PROMPT_POLICY, DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING,
+    DEFAULT_CEF_POLICY_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_POLICY,
+    DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+};
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
@@ -16,6 +23,53 @@ pub use new_identity::{
     NewIdentityError, NewIdentityPlan, NewIdentityPlanner, NewIdentityRequest, NewIdentityResult,
     NewIdentityState, NewIdentityStep, NEW_IDENTITY_DISCLAIMER,
 };
+
+/// Locked CEF navigation/policy hook diagnostics (scaffold only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefNavigationPolicyDiagnostics {
+    pub cef_navigation_policy_hooks_present: bool,
+    pub cef_navigation_default_action: &'static str,
+    pub cef_resource_load_policy: &'static str,
+    pub cef_popup_policy: &'static str,
+    pub cef_download_policy: &'static str,
+    pub cef_external_protocol_policy: &'static str,
+    pub cef_permission_prompt_policy: &'static str,
+    pub cef_local_file_policy: &'static str,
+    pub cef_policy_enforcement_mode: &'static str,
+    pub cef_policy_allows_external_browsing: bool,
+}
+
+impl CefNavigationPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_navigation_policy_hooks_present: DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
+            cef_navigation_default_action: DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
+            cef_resource_load_policy: DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+            cef_popup_policy: DEFAULT_CEF_POPUP_POLICY,
+            cef_download_policy: DEFAULT_CEF_DOWNLOAD_POLICY,
+            cef_external_protocol_policy: DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+            cef_permission_prompt_policy: DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
+            cef_local_file_policy: DEFAULT_CEF_LOCAL_FILE_POLICY,
+            cef_policy_enforcement_mode: DEFAULT_CEF_POLICY_ENFORCEMENT_MODE,
+            cef_policy_allows_external_browsing: DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING,
+        }
+    }
+
+    pub fn keeps_external_browsing_locked(&self) -> bool {
+        !self.cef_policy_allows_external_browsing
+            && self.cef_navigation_default_action == "block_external_until_tor_ready"
+            && self.cef_resource_load_policy == "block_external_until_tor_ready"
+            && self.cef_popup_policy == "block"
+            && self.cef_download_policy == "block"
+            && self.cef_external_protocol_policy == "block"
+            && self.cef_permission_prompt_policy == "deny"
+            && self.cef_policy_enforcement_mode == "locked_scaffold"
+    }
+
+    pub fn allows_packaged_start_page_only(&self) -> bool {
+        self.cef_local_file_policy == "allow_packaged_start_page_only"
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
@@ -86,6 +140,10 @@ impl BrowserSession {
 
     pub fn tor_detection_diagnostics(&self) -> TorDetectionDiagnostics {
         detect_passive_tor_configuration()
+    }
+
+    pub fn cef_navigation_policy_diagnostics(&self) -> CefNavigationPolicyDiagnostics {
+        CefNavigationPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -422,6 +480,12 @@ mod tests {
         assert!(session
             .cef_tor_proxy_planning_diagnostics()
             .does_not_apply_or_enable_browsing());
+        assert!(session
+            .cef_navigation_policy_diagnostics()
+            .keeps_external_browsing_locked());
+        assert!(session
+            .cef_navigation_policy_diagnostics()
+            .allows_packaged_start_page_only());
     }
 
     #[test]
