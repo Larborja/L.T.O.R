@@ -320,6 +320,36 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Print dialog, preview, silent print, print-to-PDF, and system printer access remain denied/suppressed by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## SSL/Certificate Policy (`feature/cef-ssl-certificate-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_ssl_certificate_policy_summary()` (`apps/desktop/cef/src/cef_ssl_certificate_policy.cpp`).
+
+Session API: `BrowserSession::cef_ssl_certificate_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_ssl_certificate_policy_present` | `true` | Scaffold present |
+| `cef_ssl_certificate_permission_default` | `fail_closed` | Default fail-closed for private alpha |
+| `cef_ssl_certificate_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_ssl_certificate_handler_hook_wired` | `false` | Certificate callbacks not registered |
+| `cef_ssl_certificate_error_bypass_allowed` | `false` | No certificate error bypass |
+| `cef_ssl_certificate_exception_allowed` | `false` | No user certificate exceptions |
+| `cef_ssl_insecure_tls_fallback_allowed` | `false` | No insecure TLS fallback |
+| `cef_ssl_mixed_content_bypass_allowed` | `false` | No mixed-content bypass |
+| `cef_ssl_hsts_bypass_allowed` | `false` | No HSTS bypass |
+| `cef_ssl_client_certificate_prompt_allowed` | `false` | No client certificate prompts |
+| `cef_ssl_certificate_viewer_allowed` | `false` | No certificate viewer UI |
+| `cef_ssl_certificate_export_allowed` | `false` | No certificate export |
+| `cef_ssl_keychain_access_allowed` | `false` | No Keychain access |
+| `cef_ssl_trust_store_automation_allowed` | `false` | No trust-store automation |
+| `cef_ssl_certificate_fetch_allowed` | `false` | No certificate fetching |
+| `cef_ssl_native_prompt_allowed` | `false` | No native certificate prompts |
+| `cef_ssl_certificate_permission_allows_bypass` | `false` | All certificate/TLS bypass denied by default |
+
+Reserved decision enum values `deny` and `allow_private_alpha_manual_override` exist; default evaluation returns `fail_closed`. No certificate allowlist, Keychain access, trust-store queries, or network certificate fetching in normal CI.
+
+**Certificate error bypass, exceptions, insecure TLS fallback, mixed-content bypass, and HSTS bypass remain fail-closed by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

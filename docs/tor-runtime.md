@@ -190,6 +190,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - CEF permission request policy scaffold (`feature/cef-permission-request-policy` — default deny; geolocation/media/device/notification permissions blocked by policy)
 - CEF media device policy scaffold (`feature/cef-media-device-policy` — default deny; camera/microphone/capture/enumeration/getUserMedia blocked by policy)
 - CEF printing policy scaffold (`feature/cef-printing-policy` — default deny; print dialog/preview/print-to-PDF/system printer blocked by policy)
+- CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; certificate bypass/exceptions/TLS fallback blocked by policy)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

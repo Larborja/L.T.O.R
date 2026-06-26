@@ -65,6 +65,8 @@ apps/desktop/cef/include/ltor_cef/cef_media_device_policy.hpp
 apps/desktop/cef/src/cef_media_device_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_printing_policy.hpp
 apps/desktop/cef/src/cef_printing_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_ssl_certificate_policy.hpp
+apps/desktop/cef/src/cef_ssl_certificate_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -718,6 +720,36 @@ fi
 
 if ! grep -q "feature/cef-printing-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-printing-policy branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_ssl_certificate_policy_present" "$ROOT/apps/desktop/cef/src/cef_ssl_certificate_policy.cpp"; then
+  echo "error: CEF SSL/certificate policy missing cef_ssl_certificate_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefSslCertificatePolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_ssl_certificate_policy.hpp"; then
+  echo "error: CEF SSL/certificate policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_ssl_certificate_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing SSL/certificate policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_ssl_certificate_permission_default = "fail_closed"' "$ROOT/apps/desktop/cef/src/cef_ssl_certificate_policy.cpp"; then
+  echo "error: CEF SSL/certificate policy must fail closed by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_ssl_certificate_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF SSL/certificate policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-ssl-certificate-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-ssl-certificate-policy-scaffold branch." >&2
   exit 1
 fi
 

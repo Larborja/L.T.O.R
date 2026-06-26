@@ -170,6 +170,7 @@ require_pattern_in "$doc_content" "cef-file-dialog-policy" "file dialog policy b
 require_pattern_in "$doc_content" "cef-permission-request-policy" "permission request policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-media-device-policy" "media device policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-printing-policy" "printing policy branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "cef-ssl-certificate-policy-scaffold" "SSL/certificate policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "passive" "passive detection wording" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Tor not launched" "tor not launched boundary" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"

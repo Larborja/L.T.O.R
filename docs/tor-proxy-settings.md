@@ -91,6 +91,10 @@ Default-deny scaffold: `cef_media_device_permission_default: deny`, `cef_media_d
 
 Default-deny scaffold: `cef_printing_permission_default: deny`, `cef_printing_permission_allows_printing: false`, no print dialog/preview/silent print/print-to-PDF/system printer; no local file/PDF output paths.
 
+### CEF SSL/certificate policy (`feature/cef-ssl-certificate-policy-scaffold`)
+
+Default fail-closed scaffold: `cef_ssl_certificate_permission_default: fail_closed`, `cef_ssl_certificate_permission_allows_bypass: false`, no certificate error bypass/exceptions/insecure TLS fallback/mixed-content/HSTS bypass; no Keychain, trust-store automation, or certificate fetching.
+
 Dry-run report:
 
 ```bash
