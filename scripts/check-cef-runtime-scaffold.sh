@@ -71,6 +71,8 @@ apps/desktop/cef/include/ltor_cef/cef_request_resource_policy.hpp
 apps/desktop/cef/src/cef_request_resource_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_cookie_policy.hpp
 apps/desktop/cef/src/cef_cookie_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_cache_storage_policy.hpp
+apps/desktop/cef/src/cef_cache_storage_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -814,6 +816,36 @@ fi
 
 if ! grep -q "feature/cef-cookie-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-cookie-policy-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cache_storage_policy_present" "$ROOT/apps/desktop/cef/src/cef_cache_storage_policy.cpp"; then
+  echo "error: CEF cache/storage policy missing cef_cache_storage_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefCacheStoragePolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_cache_storage_policy.hpp"; then
+  echo "error: CEF cache/storage policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cache_storage_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing cache/storage policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_cache_storage_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_cache_storage_policy.cpp"; then
+  echo "error: CEF cache/storage policy must deny storage persistence by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cache_storage_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF cache/storage policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-cache-storage-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-cache-storage-policy-scaffold branch." >&2
   exit 1
 fi
 

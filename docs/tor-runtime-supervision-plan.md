@@ -396,6 +396,28 @@ Session API: `BrowserSession::cef_cookie_policy_diagnostics()`.
 
 **Cookie reads, writes, persistence, third-party/cross-site cookies, manager access, enumeration, and import/export are denied/blocked by default** in the private alpha scaffold. No cookie allowlists or cookie persistence paths. No local file reads/writes from cookie paths. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF cache/storage policy scaffold (`feature/cef-cache-storage-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_cache_storage_policy_summary()` (`apps/desktop/cef/src/cef_cache_storage_policy.cpp`).
+
+Session API: `BrowserSession::cef_cache_storage_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_cache_storage_policy_present` | `true` | Scaffold present |
+| `cef_cache_storage_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_cache_storage_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_cache_storage_permission_allows_storage` | `false` | All cache/storage access blocked by default |
+| `cef_disk_cache_allowed` | `false` | No persistent disk cache |
+| `cef_local_storage_allowed` | `false` | No localStorage persistence |
+| `cef_indexed_db_allowed` | `false` | No IndexedDB persistence |
+| `cef_cache_storage_api_allowed` | `false` | No Cache Storage API persistence |
+| `cef_filesystem_api_allowed` | `false` | No filesystem API persistence |
+| `cef_third_party_storage_allowed` | `false` | No third-party storage |
+| `cef_storage_enumeration_allowed` | `false` | No storage enumeration |
+
+**Persistent disk cache, localStorage, IndexedDB, Cache Storage API, filesystem API, origin storage, third-party storage, and storage enumeration are denied/blocked by default** in the private alpha scaffold. No storage allowlists or storage persistence paths. Ephemeral profile/cache diagnostics may exist; persistence is not broadened. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

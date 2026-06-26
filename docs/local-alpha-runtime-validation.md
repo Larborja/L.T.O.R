@@ -295,6 +295,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 19. CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; certificate bypass/exceptions/TLS fallback blocked by policy; no Keychain/trust-store automation).
 20. CEF request/resource policy scaffold (`feature/cef-request-resource-policy-scaffold` — default deny; external/clearnet/WebSocket/WebRTC/subresource requests blocked by policy; no resource fetching).
 21. CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold` — default deny; cookie reads/writes/persistence/third-party/manager access blocked by policy; no cookie allowlists).
+22. CEF cache/storage policy scaffold (`feature/cef-cache-storage-policy-scaffold` — default deny; persistent disk cache/localStorage/IndexedDB/Cache Storage API/third-party storage blocked by policy; no storage allowlists).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

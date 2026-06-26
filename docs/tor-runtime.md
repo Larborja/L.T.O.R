@@ -193,6 +193,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; certificate bypass/exceptions/TLS fallback blocked by policy)
 - CEF request/resource policy scaffold (`feature/cef-request-resource-policy-scaffold` — default deny; external/clearnet/WebSocket/WebRTC/subresource requests blocked by policy)
 - CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold` — default deny; cookie reads/writes/persistence/third-party/manager access blocked by policy)
+- CEF cache/storage policy scaffold (`feature/cef-cache-storage-policy-scaffold` — default deny; persistent disk cache/localStorage/IndexedDB/Cache Storage API/third-party storage blocked by policy)
 - Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port

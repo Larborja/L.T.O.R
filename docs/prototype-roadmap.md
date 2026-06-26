@@ -167,6 +167,7 @@ Avoid:
 - [ ] `feature/cef-ssl-certificate-policy-scaffold` — CEF SSL/certificate policy scaffolding (default fail-closed; no certificate bypass; no Keychain/trust-store automation)
 - [ ] `feature/cef-request-resource-policy-scaffold` — CEF request/resource policy scaffolding (default deny; no external resource loading; no resource fetching)
 - [ ] `feature/cef-cookie-policy-scaffold` — CEF cookie policy scaffolding (default deny; no cookie reads/writes/persistence; no cookie manager access)
+- [ ] `feature/cef-cache-storage-policy-scaffold` — CEF cache/storage policy scaffolding (default deny; no persistent disk cache/localStorage/IndexedDB; no storage persistence)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)
