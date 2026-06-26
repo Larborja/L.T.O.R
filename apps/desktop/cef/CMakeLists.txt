@@ -61,6 +61,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_start_page.cpp
     src/cef_proxy_settings.cpp
     src/cef_navigation_policy_hooks.cpp
+    src/cef_download_permission_policy.cpp
     src/cef_storage_settings.cpp
     src/cef_ephemeral_storage.cpp
     src/cef_fingerprint_preferences.cpp

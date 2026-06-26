@@ -177,6 +177,23 @@ Session API: `BrowserSession::cef_navigation_policy_diagnostics()`.
 
 **Policy hooks are scaffolded only** — CEF callbacks are not registered. External browsing remains disabled/deferred. Tor routing is not active. Policy hooks are required before any future browsing unlock. **Manual validation required.** This does not prove anonymity or public release readiness.
 
+### CEF download permission policy scaffold (`feature/cef-download-permission-policy`)
+
+C++ API: `ltor_cef::build_cef_download_permission_policy_summary()` (`apps/desktop/cef/src/cef_download_permission_policy.cpp`).
+
+Session API: `BrowserSession::cef_download_permission_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_download_permission_policy_present` | `true` | Scaffold present |
+| `cef_download_permission_default` | `deny` | Default-deny for private alpha |
+| `cef_download_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_download_handler_hook_wired` | `false` | CefDownloadHandler not registered |
+| `cef_download_save_dialog_allowed` | `false` | No save dialog |
+| `cef_download_permission_allows_downloads` | `false` | Downloads denied by default |
+
+**Downloads are blocked by default** in the private alpha scaffold. No save dialog, file chooser, or active download flow. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

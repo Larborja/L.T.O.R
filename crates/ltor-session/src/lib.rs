@@ -1,12 +1,17 @@
 use std::fmt::{Display, Formatter};
 
 use ltor_core::{
-    load_default_policy, AppConfig, LtorError, LtorResult, DEFAULT_CEF_DOWNLOAD_POLICY,
-    DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY, DEFAULT_CEF_LOCAL_FILE_POLICY,
-    DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION, DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
-    DEFAULT_CEF_PERMISSION_PROMPT_POLICY, DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING,
-    DEFAULT_CEF_POLICY_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_POLICY,
-    DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+    load_default_policy, AppConfig, LtorError, LtorResult,
+    DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED,
+    DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED, DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
+    DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
+    DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
+    DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+    DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
+    DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
+    DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING, DEFAULT_CEF_POLICY_ENFORCEMENT_MODE,
+    DEFAULT_CEF_POPUP_POLICY, DEFAULT_CEF_RESOURCE_LOAD_POLICY,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -68,6 +73,51 @@ impl CefNavigationPolicyDiagnostics {
 
     pub fn allows_packaged_start_page_only(&self) -> bool {
         self.cef_local_file_policy == "allow_packaged_start_page_only"
+    }
+}
+
+/// Locked CEF download permission policy diagnostics (scaffold only).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefDownloadPermissionDiagnostics {
+    pub cef_download_permission_policy_present: bool,
+    pub cef_download_permission_default: &'static str,
+    pub cef_download_permission_enforcement_mode: &'static str,
+    pub cef_download_handler_hook_wired: bool,
+    pub cef_download_save_dialog_allowed: bool,
+    pub cef_download_auto_open_allowed: bool,
+    pub cef_download_metadata_persistence_allowed: bool,
+    pub cef_download_allows_external_urls: bool,
+    pub cef_download_permission_allows_downloads: bool,
+}
+
+impl CefDownloadPermissionDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_download_permission_policy_present: DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT,
+            cef_download_permission_default: DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
+            cef_download_permission_enforcement_mode:
+                DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
+            cef_download_handler_hook_wired: DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED,
+            cef_download_save_dialog_allowed: DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED,
+            cef_download_auto_open_allowed: DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED,
+            cef_download_metadata_persistence_allowed:
+                DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
+            cef_download_allows_external_urls: DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS,
+            cef_download_permission_allows_downloads:
+                DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS,
+        }
+    }
+
+    pub fn denies_downloads_by_default(&self) -> bool {
+        self.cef_download_permission_policy_present
+            && self.cef_download_permission_default == "deny"
+            && self.cef_download_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_download_handler_hook_wired
+            && !self.cef_download_save_dialog_allowed
+            && !self.cef_download_auto_open_allowed
+            && !self.cef_download_metadata_persistence_allowed
+            && !self.cef_download_allows_external_urls
+            && !self.cef_download_permission_allows_downloads
     }
 }
 
@@ -144,6 +194,10 @@ impl BrowserSession {
 
     pub fn cef_navigation_policy_diagnostics(&self) -> CefNavigationPolicyDiagnostics {
         CefNavigationPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_download_permission_diagnostics(&self) -> CefDownloadPermissionDiagnostics {
+        CefDownloadPermissionDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -486,6 +540,9 @@ mod tests {
         assert!(session
             .cef_navigation_policy_diagnostics()
             .allows_packaged_start_page_only());
+        assert!(session
+            .cef_download_permission_diagnostics()
+            .denies_downloads_by_default());
     }
 
     #[test]

@@ -160,6 +160,7 @@ require_pattern_in "$doc_content" "tor-binary-detection-scaffold" "passive tor d
 require_pattern_in "$doc_content" "tor-bootstrap-readiness-scaffold" "bootstrap readiness branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-tor-proxy-settings-scaffold" "cef proxy scaffold branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-navigation-policy-hooks" "navigation policy hooks branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "cef-download-permission-policy" "download permission policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "passive" "passive detection wording" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Tor not launched" "tor not launched boundary" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"

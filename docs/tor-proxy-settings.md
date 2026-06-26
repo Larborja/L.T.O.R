@@ -51,6 +51,10 @@ DNS must be remote/proxied through SOCKS5 before browsing can be enabled. **CEF 
 
 Locked scaffold defaults: `cef_policy_enforcement_mode: locked_scaffold`, `cef_policy_allows_external_browsing: false`, packaged local start page only.
 
+### CEF download permission policy (`feature/cef-download-permission-policy`)
+
+Default-deny scaffold: `cef_download_permission_default: deny`, `cef_download_permission_allows_downloads: false`, no save dialog.
+
 Dry-run report:
 
 ```bash
