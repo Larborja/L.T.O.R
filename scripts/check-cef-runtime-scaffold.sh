@@ -59,6 +59,8 @@ apps/desktop/cef/include/ltor_cef/cef_clipboard_policy.hpp
 apps/desktop/cef/src/cef_clipboard_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_file_dialog_policy.hpp
 apps/desktop/cef/src/cef_file_dialog_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_permission_request_policy.hpp
+apps/desktop/cef/src/cef_permission_request_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -622,6 +624,36 @@ fi
 
 if ! grep -q "feature/cef-file-dialog-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-file-dialog-policy branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_permission_request_policy_present" "$ROOT/apps/desktop/cef/src/cef_permission_request_policy.cpp"; then
+  echo "error: CEF permission request policy missing cef_permission_request_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefPermissionRequestPolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_permission_request_policy.hpp"; then
+  echo "error: CEF permission request policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_permission_request_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing permission request policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_permission_request_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_permission_request_policy.cpp"; then
+  echo "error: CEF permission request policy must deny permission requests by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_permission_request_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF permission request policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-permission-request-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-permission-request-policy branch." >&2
   exit 1
 fi
 

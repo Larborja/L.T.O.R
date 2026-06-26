@@ -79,6 +79,10 @@ Default-deny scaffold: `cef_clipboard_permission_default: deny`, `cef_clipboard_
 
 Default-deny scaffold: `cef_file_dialog_permission_default: deny`, `cef_file_dialog_permission_allows_file_dialogs: false`, no open/save/upload/directory native file dialogs.
 
+### CEF permission request policy (`feature/cef-permission-request-policy`)
+
+Default-deny scaffold: `cef_permission_request_default: deny`, `cef_permission_request_allows_permissions: false`, no geolocation/camera/microphone/notification/device permissions; no native permission prompts.
+
 Dry-run report:
 
 ```bash

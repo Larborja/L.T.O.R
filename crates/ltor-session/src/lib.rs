@@ -48,12 +48,28 @@ use ltor_core::{
     DEFAULT_CEF_JAVASCRIPT_DIALOG_POLICY_PRESENT, DEFAULT_CEF_JAVASCRIPT_DIALOG_PROMPT_ALLOWED,
     DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
     DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
-    DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING, DEFAULT_CEF_POLICY_ENFORCEMENT_MODE,
-    DEFAULT_CEF_POPUP_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_POPUP_HANDLER_HOOK_WIRED,
-    DEFAULT_CEF_POPUP_NEW_TAB_ALLOWED, DEFAULT_CEF_POPUP_PERMISSION_ALLOWS_POPUPS,
-    DEFAULT_CEF_POPUP_POLICY, DEFAULT_CEF_POPUP_SECONDARY_WINDOW_ALLOWED,
-    DEFAULT_CEF_POPUP_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_POPUP_TARGET_BLANK_ALLOWED,
-    DEFAULT_CEF_POPUP_WINDOW_PERMISSION_DEFAULT,
+    DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
+    DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_BLUETOOTH_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_CAMERA_ALLOWED, DEFAULT_CEF_PERMISSION_REQUEST_DEFAULT,
+    DEFAULT_CEF_PERMISSION_REQUEST_ENFORCEMENT_MODE,
+    DEFAULT_CEF_PERMISSION_REQUEST_FULLSCREEN_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_GEOLOCATION_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_HANDLER_HOOK_WIRED, DEFAULT_CEF_PERMISSION_REQUEST_HID_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_IDLE_DETECTION_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_MEDIA_CAPTURE_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_MICROPHONE_ALLOWED, DEFAULT_CEF_PERMISSION_REQUEST_MIDI_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_NATIVE_PROMPT_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_NOTIFICATIONS_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_PERSISTENT_STORAGE_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_POINTER_LOCK_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_POLICY_PRESENT, DEFAULT_CEF_PERMISSION_REQUEST_SENSORS_ALLOWED,
+    DEFAULT_CEF_PERMISSION_REQUEST_SERIAL_ALLOWED, DEFAULT_CEF_POLICY_ALLOWS_EXTERNAL_BROWSING,
+    DEFAULT_CEF_POLICY_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_ALLOWS_EXTERNAL_URLS,
+    DEFAULT_CEF_POPUP_HANDLER_HOOK_WIRED, DEFAULT_CEF_POPUP_NEW_TAB_ALLOWED,
+    DEFAULT_CEF_POPUP_PERMISSION_ALLOWS_POPUPS, DEFAULT_CEF_POPUP_POLICY,
+    DEFAULT_CEF_POPUP_SECONDARY_WINDOW_ALLOWED, DEFAULT_CEF_POPUP_SYSTEM_BROWSER_ALLOWED,
+    DEFAULT_CEF_POPUP_TARGET_BLANK_ALLOWED, DEFAULT_CEF_POPUP_WINDOW_PERMISSION_DEFAULT,
     DEFAULT_CEF_POPUP_WINDOW_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_WINDOW_POLICY_PRESENT,
     DEFAULT_CEF_RESOURCE_LOAD_POLICY,
 };
@@ -477,6 +493,97 @@ impl CefFileDialogPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefPermissionRequestPolicyDiagnostics {
+    pub cef_permission_request_policy_present: bool,
+    pub cef_permission_request_default: &'static str,
+    pub cef_permission_request_enforcement_mode: &'static str,
+    pub cef_permission_request_handler_hook_wired: bool,
+    pub cef_permission_request_geolocation_allowed: bool,
+    pub cef_permission_request_notifications_allowed: bool,
+    pub cef_permission_request_camera_allowed: bool,
+    pub cef_permission_request_microphone_allowed: bool,
+    pub cef_permission_request_media_capture_allowed: bool,
+    pub cef_permission_request_midi_allowed: bool,
+    pub cef_permission_request_sensors_allowed: bool,
+    pub cef_permission_request_pointer_lock_allowed: bool,
+    pub cef_permission_request_fullscreen_allowed: bool,
+    pub cef_permission_request_background_sync_allowed: bool,
+    pub cef_permission_request_persistent_storage_allowed: bool,
+    pub cef_permission_request_idle_detection_allowed: bool,
+    pub cef_permission_request_serial_allowed: bool,
+    pub cef_permission_request_hid_allowed: bool,
+    pub cef_permission_request_bluetooth_allowed: bool,
+    pub cef_permission_request_native_prompt_allowed: bool,
+    pub cef_permission_request_allows_permissions: bool,
+}
+
+impl CefPermissionRequestPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_permission_request_policy_present: DEFAULT_CEF_PERMISSION_REQUEST_POLICY_PRESENT,
+            cef_permission_request_default: DEFAULT_CEF_PERMISSION_REQUEST_DEFAULT,
+            cef_permission_request_enforcement_mode:
+                DEFAULT_CEF_PERMISSION_REQUEST_ENFORCEMENT_MODE,
+            cef_permission_request_handler_hook_wired:
+                DEFAULT_CEF_PERMISSION_REQUEST_HANDLER_HOOK_WIRED,
+            cef_permission_request_geolocation_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_GEOLOCATION_ALLOWED,
+            cef_permission_request_notifications_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_NOTIFICATIONS_ALLOWED,
+            cef_permission_request_camera_allowed: DEFAULT_CEF_PERMISSION_REQUEST_CAMERA_ALLOWED,
+            cef_permission_request_microphone_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_MICROPHONE_ALLOWED,
+            cef_permission_request_media_capture_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_MEDIA_CAPTURE_ALLOWED,
+            cef_permission_request_midi_allowed: DEFAULT_CEF_PERMISSION_REQUEST_MIDI_ALLOWED,
+            cef_permission_request_sensors_allowed: DEFAULT_CEF_PERMISSION_REQUEST_SENSORS_ALLOWED,
+            cef_permission_request_pointer_lock_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_POINTER_LOCK_ALLOWED,
+            cef_permission_request_fullscreen_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_FULLSCREEN_ALLOWED,
+            cef_permission_request_background_sync_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
+            cef_permission_request_persistent_storage_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_PERSISTENT_STORAGE_ALLOWED,
+            cef_permission_request_idle_detection_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_IDLE_DETECTION_ALLOWED,
+            cef_permission_request_serial_allowed: DEFAULT_CEF_PERMISSION_REQUEST_SERIAL_ALLOWED,
+            cef_permission_request_hid_allowed: DEFAULT_CEF_PERMISSION_REQUEST_HID_ALLOWED,
+            cef_permission_request_bluetooth_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_BLUETOOTH_ALLOWED,
+            cef_permission_request_native_prompt_allowed:
+                DEFAULT_CEF_PERMISSION_REQUEST_NATIVE_PROMPT_ALLOWED,
+            cef_permission_request_allows_permissions:
+                DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
+        }
+    }
+
+    pub fn denies_permission_requests_by_default(&self) -> bool {
+        self.cef_permission_request_policy_present
+            && self.cef_permission_request_default == "deny"
+            && self.cef_permission_request_enforcement_mode == "locked_scaffold"
+            && !self.cef_permission_request_handler_hook_wired
+            && !self.cef_permission_request_geolocation_allowed
+            && !self.cef_permission_request_notifications_allowed
+            && !self.cef_permission_request_camera_allowed
+            && !self.cef_permission_request_microphone_allowed
+            && !self.cef_permission_request_media_capture_allowed
+            && !self.cef_permission_request_midi_allowed
+            && !self.cef_permission_request_sensors_allowed
+            && !self.cef_permission_request_pointer_lock_allowed
+            && !self.cef_permission_request_fullscreen_allowed
+            && !self.cef_permission_request_background_sync_allowed
+            && !self.cef_permission_request_persistent_storage_allowed
+            && !self.cef_permission_request_idle_detection_allowed
+            && !self.cef_permission_request_serial_allowed
+            && !self.cef_permission_request_hid_allowed
+            && !self.cef_permission_request_bluetooth_allowed
+            && !self.cef_permission_request_native_prompt_allowed
+            && !self.cef_permission_request_allows_permissions
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -577,6 +684,12 @@ impl BrowserSession {
 
     pub fn cef_file_dialog_policy_diagnostics(&self) -> CefFileDialogPolicyDiagnostics {
         CefFileDialogPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_permission_request_policy_diagnostics(
+        &self,
+    ) -> CefPermissionRequestPolicyDiagnostics {
+        CefPermissionRequestPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -940,6 +1053,9 @@ mod tests {
         assert!(session
             .cef_file_dialog_policy_diagnostics()
             .denies_file_dialogs_by_default());
+        assert!(session
+            .cef_permission_request_policy_diagnostics()
+            .denies_permission_requests_by_default());
     }
 
     #[test]
