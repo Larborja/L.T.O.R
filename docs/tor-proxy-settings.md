@@ -83,6 +83,10 @@ Default-deny scaffold: `cef_file_dialog_permission_default: deny`, `cef_file_dia
 
 Default-deny scaffold: `cef_permission_request_default: deny`, `cef_permission_request_allows_permissions: false`, no geolocation/camera/microphone/notification/device permissions; no native permission prompts.
 
+### CEF media device policy (`feature/cef-media-device-policy`)
+
+Default-deny scaffold: `cef_media_device_permission_default: deny`, `cef_media_device_permission_allows_media_devices: false`, no camera/microphone/capture/enumeration/getUserMedia; no native prompts; no macOS privacy permissions requested.
+
 Dry-run report:
 
 ```bash

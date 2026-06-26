@@ -264,6 +264,34 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **General browser permission requests remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Media Device Policy (`feature/cef-media-device-policy`)
+
+C++ API: `ltor_cef::build_cef_media_device_policy_summary()` (`apps/desktop/cef/src/cef_media_device_policy.cpp`).
+
+Session API: `BrowserSession::cef_media_device_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_media_device_policy_present` | `true` | Scaffold present |
+| `cef_media_device_permission_default` | `deny` | Default deny for private alpha |
+| `cef_media_device_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_media_device_handler_hook_wired` | `false` | Media-device callbacks not registered |
+| `cef_media_device_camera_allowed` | `false` | No camera |
+| `cef_media_device_microphone_allowed` | `false` | No microphone |
+| `cef_media_device_audio_capture_allowed` | `false` | No audio capture |
+| `cef_media_device_video_capture_allowed` | `false` | No video capture |
+| `cef_media_device_screen_capture_allowed` | `false` | No screen capture |
+| `cef_media_device_display_capture_allowed` | `false` | No display capture |
+| `cef_media_device_enumeration_allowed` | `false` | No enumerateDevices |
+| `cef_media_device_get_user_media_allowed` | `false` | No getUserMedia |
+| `cef_media_device_native_prompt_allowed` | `false` | No native camera/mic/screen prompts |
+| `cef_media_device_macos_privacy_permissions_requested` | `false` | No macOS privacy permissions requested |
+| `cef_media_device_permission_allows_media_devices` | `false` | All media-device access denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. Complements general permission-request policy; no media-device allowlist, native prompts, macOS privacy requests, or network validation in normal CI.
+
+**Camera, microphone, capture, enumeration, and getUserMedia remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
