@@ -452,7 +452,7 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
     ;;
   cef-tor-proxy-settings-check)
-    exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

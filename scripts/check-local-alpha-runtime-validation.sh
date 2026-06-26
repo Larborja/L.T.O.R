@@ -158,6 +158,7 @@ require_pattern_in "$doc_content" "private-alpha-validation-report.md" "validati
 require_pattern_in "$doc_content" "tor-runtime-supervision-plan.md" "tor supervision plan ref" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "tor-binary-detection-scaffold" "passive tor detection branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "tor-bootstrap-readiness-scaffold" "bootstrap readiness branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "cef_tor_proxy_settings_policy_diagnostics" "tor proxy settings policy diagnostics" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-tor-proxy-settings-scaffold" "cef proxy scaffold branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-navigation-policy-hooks" "navigation policy hooks branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-download-permission-policy" "download permission policy branch" "local-alpha-runtime-validation.md"

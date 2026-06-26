@@ -111,6 +111,20 @@ Default-deny scaffold: `cef_cache_storage_permission_default: deny`, `cef_cache_
 
 Default-deny scaffold: `cef_service_worker_permission_default: deny`, `cef_service_worker_permission_allows_service_workers: false`, no service-worker registration/activation/update/fetch interception/script loading; no offline cache, background sync, or push notifications; no service-worker allowlists or persistence paths.
 
+### CEF Tor proxy settings policy (`feature/cef-tor-proxy-settings-scaffold`)
+
+Default locked scaffold: `cef_tor_proxy_settings_state: blocked_until_tor_ready`, `cef_tor_proxy_live_apply_enabled: false`, `cef_tor_proxy_handler_hook_wired: false`. Intended loopback SOCKS endpoint labels only (`127.0.0.1:9050`); no connection attempted. Complements `cef_proxy_settings.hpp` planning layer.
+
+| Field | Default |
+|-------|---------|
+| `cef_tor_proxy_settings_mode` | `localhost_socks5_planned` |
+| `cef_tor_proxy_no_clearnet_fallback` | `true` |
+| `cef_tor_proxy_bypass_list_empty` | `true` |
+| `cef_tor_proxy_external_browsing_blocked_until_ready` | `true` |
+| `cef_tor_proxy_dns_leak_warning_present` | `true` |
+
+Tor is not launched. CEF proxy flags are not passed to `CefInitialize` yet. DNS leak risk must be manually validated later.
+
 ### CEF extension policy (`feature/cef-extension-policy-scaffold`)
 
 Default-deny scaffold: `cef_extension_permission_default: deny`, `cef_extension_permission_allows_extensions: false`, no extension loading/install/update/permission requests; no content scripts, background pages/workers, native messaging, storage, or network/file access; no extension allowlists or persistence paths.
@@ -125,6 +139,8 @@ cargo run -p ltor-native-bridge --bin ltor-cef-proxy-demo
 ## C++ local CEF scaffold
 
 `apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp` mirrors the Rust summary for local `ltor-cef-runtime` builds when `LTOR_CEF_PROXY_SETTINGS_WIRED=1`.
+
+`apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp` provides the locked Tor proxy settings policy scaffold (`CefTorProxySettingsScaffold`) with placeholder evaluators. Live CefInitialize proxy hook registration remains deferred.
 
 `CefBrowserRuntime` prints proxy fields in its config summary. Proxy command-line flags are **not** passed to `CefInitialize` yet.
 

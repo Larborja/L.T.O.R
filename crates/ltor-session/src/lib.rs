@@ -171,8 +171,16 @@ use ltor_core::{
     DEFAULT_CEF_STORAGE_CLEAR_ALLOWED, DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
     DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
     DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_SERVICE_WORKER_ALLOWED,
-    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_UNPACKED_EXTENSION_LOAD_ALLOWED,
-    DEFAULT_CEF_WEB_SQL_ALLOWED,
+    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_TOR_PROXY_BYPASS_LIST_EMPTY,
+    DEFAULT_CEF_TOR_PROXY_DNS_LEAK_WARNING_PRESENT,
+    DEFAULT_CEF_TOR_PROXY_EXTERNAL_BROWSING_BLOCKED_UNTIL_READY,
+    DEFAULT_CEF_TOR_PROXY_HANDLER_HOOK_WIRED, DEFAULT_CEF_TOR_PROXY_LIVE_APPLY_ENABLED,
+    DEFAULT_CEF_TOR_PROXY_NO_CLEARNET_FALLBACK, DEFAULT_CEF_TOR_PROXY_REQUIRES_TOR_READINESS,
+    DEFAULT_CEF_TOR_PROXY_SCHEME, DEFAULT_CEF_TOR_PROXY_SETTINGS_ENFORCEMENT_MODE,
+    DEFAULT_CEF_TOR_PROXY_SETTINGS_MODE, DEFAULT_CEF_TOR_PROXY_SETTINGS_PLANNED,
+    DEFAULT_CEF_TOR_PROXY_SETTINGS_PRESENT, DEFAULT_CEF_TOR_PROXY_SETTINGS_STATE,
+    DEFAULT_CEF_TOR_PROXY_SOCKS_HOST, DEFAULT_CEF_TOR_PROXY_SOCKS_PORT,
+    DEFAULT_CEF_UNPACKED_EXTENSION_LOAD_ALLOWED, DEFAULT_CEF_WEB_SQL_ALLOWED,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -1341,6 +1349,59 @@ impl CefExtensionPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefTorProxySettingsPolicyDiagnostics {
+    pub cef_tor_proxy_settings_present: bool,
+    pub cef_tor_proxy_settings_state: &'static str,
+    pub cef_tor_proxy_settings_mode: &'static str,
+    pub cef_tor_proxy_settings_enforcement_mode: &'static str,
+    pub cef_tor_proxy_settings_planned: bool,
+    pub cef_tor_proxy_live_apply_enabled: bool,
+    pub cef_tor_proxy_requires_tor_readiness: bool,
+    pub cef_tor_proxy_no_clearnet_fallback: bool,
+    pub cef_tor_proxy_external_browsing_blocked_until_ready: bool,
+    pub cef_tor_proxy_bypass_list_empty: bool,
+    pub cef_tor_proxy_dns_leak_warning_present: bool,
+    pub cef_tor_proxy_socks_host: &'static str,
+    pub cef_tor_proxy_socks_port: u16,
+    pub cef_tor_proxy_scheme: &'static str,
+    pub cef_tor_proxy_handler_hook_wired: bool,
+}
+
+impl CefTorProxySettingsPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_tor_proxy_settings_present: DEFAULT_CEF_TOR_PROXY_SETTINGS_PRESENT,
+            cef_tor_proxy_settings_state: DEFAULT_CEF_TOR_PROXY_SETTINGS_STATE,
+            cef_tor_proxy_settings_mode: DEFAULT_CEF_TOR_PROXY_SETTINGS_MODE,
+            cef_tor_proxy_settings_enforcement_mode:
+                DEFAULT_CEF_TOR_PROXY_SETTINGS_ENFORCEMENT_MODE,
+            cef_tor_proxy_settings_planned: DEFAULT_CEF_TOR_PROXY_SETTINGS_PLANNED,
+            cef_tor_proxy_live_apply_enabled: DEFAULT_CEF_TOR_PROXY_LIVE_APPLY_ENABLED,
+            cef_tor_proxy_requires_tor_readiness: DEFAULT_CEF_TOR_PROXY_REQUIRES_TOR_READINESS,
+            cef_tor_proxy_no_clearnet_fallback: DEFAULT_CEF_TOR_PROXY_NO_CLEARNET_FALLBACK,
+            cef_tor_proxy_external_browsing_blocked_until_ready:
+                DEFAULT_CEF_TOR_PROXY_EXTERNAL_BROWSING_BLOCKED_UNTIL_READY,
+            cef_tor_proxy_bypass_list_empty: DEFAULT_CEF_TOR_PROXY_BYPASS_LIST_EMPTY,
+            cef_tor_proxy_dns_leak_warning_present: DEFAULT_CEF_TOR_PROXY_DNS_LEAK_WARNING_PRESENT,
+            cef_tor_proxy_socks_host: DEFAULT_CEF_TOR_PROXY_SOCKS_HOST,
+            cef_tor_proxy_socks_port: DEFAULT_CEF_TOR_PROXY_SOCKS_PORT,
+            cef_tor_proxy_scheme: DEFAULT_CEF_TOR_PROXY_SCHEME,
+            cef_tor_proxy_handler_hook_wired: DEFAULT_CEF_TOR_PROXY_HANDLER_HOOK_WIRED,
+        }
+    }
+
+    pub fn blocks_live_proxy_apply_by_default(&self) -> bool {
+        self.cef_tor_proxy_settings_present
+            && self.cef_tor_proxy_settings_enforcement_mode == "locked_scaffold"
+            && !self.cef_tor_proxy_live_apply_enabled
+            && !self.cef_tor_proxy_handler_hook_wired
+            && self.cef_tor_proxy_external_browsing_blocked_until_ready
+            && self.cef_tor_proxy_no_clearnet_fallback
+            && self.cef_tor_proxy_bypass_list_empty
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1483,6 +1544,12 @@ impl BrowserSession {
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
         CefTorProxyPlanningDiagnostics::scaffold_defaults()
+    }
+
+    pub fn cef_tor_proxy_settings_policy_diagnostics(
+        &self,
+    ) -> CefTorProxySettingsPolicyDiagnostics {
+        CefTorProxySettingsPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
@@ -1815,6 +1882,9 @@ mod tests {
         assert!(session
             .cef_tor_proxy_planning_diagnostics()
             .does_not_apply_or_enable_browsing());
+        assert!(session
+            .cef_tor_proxy_settings_policy_diagnostics()
+            .blocks_live_proxy_apply_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

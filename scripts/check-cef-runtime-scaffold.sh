@@ -77,6 +77,8 @@ apps/desktop/cef/include/ltor_cef/cef_service_worker_policy.hpp
 apps/desktop/cef/src/cef_service_worker_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_extension_policy.hpp
 apps/desktop/cef/src/cef_extension_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp
+apps/desktop/cef/src/cef_tor_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -910,6 +912,36 @@ fi
 
 if ! grep -q "feature/cef-extension-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-extension-policy-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_proxy_settings_present" "$ROOT/apps/desktop/cef/src/cef_tor_proxy_settings.cpp"; then
+  echo "error: CEF Tor proxy settings policy missing cef_tor_proxy_settings_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefTorProxySettingsScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp"; then
+  echo "error: CEF Tor proxy settings policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_proxy_settings_state" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing Tor proxy settings policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_tor_proxy_settings_state = "blocked_until_tor_ready"' "$ROOT/apps/desktop/cef/src/cef_tor_proxy_settings.cpp"; then
+  echo "error: CEF Tor proxy settings must remain blocked until Tor ready by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_proxy_settings_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF Tor proxy settings policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-tor-proxy-settings-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-tor-proxy-settings-scaffold branch." >&2
   exit 1
 fi
 

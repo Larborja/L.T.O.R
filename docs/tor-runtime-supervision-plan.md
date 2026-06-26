@@ -136,7 +136,11 @@ Rust API: `ltor_tor::resolve_passive_bootstrap_readiness()` (`crates/ltor-tor/sr
 
 Rust API: `ltor_tor::plan_cef_tor_proxy_settings()` (`crates/ltor-tor/src/proxy.rs`).
 
-C++ API: `apply_cef_tor_proxy_settings_scaffold_defaults()` (`apps/desktop/cef/src/cef_proxy_settings.cpp`).
+C++ planning API: `apply_cef_tor_proxy_settings_scaffold_defaults()` (`apps/desktop/cef/src/cef_proxy_settings.cpp`).
+
+C++ policy API: `ltor_cef::build_cef_tor_proxy_settings_policy_summary()` (`apps/desktop/cef/src/cef_tor_proxy_settings.cpp`).
+
+Session API: `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()`.
 
 | Field | Default | Notes |
 |-------|---------|-------|
@@ -151,6 +155,11 @@ C++ API: `apply_cef_tor_proxy_settings_scaffold_defaults()` (`apps/desktop/cef/s
 | `cef_proxy_requires_tor_bootstrap` | `true` | Bootstrap verification required before unlock |
 | `cef_proxy_waits_for_tor_ready` | `true` | Browsing waits for Tor readiness |
 | `cef_external_browsing_unlocked` | `false` | External browsing disabled/deferred |
+| `cef_tor_proxy_settings_state` | `blocked_until_tor_ready` | Policy scaffold blocks live apply until Tor ready |
+| `cef_tor_proxy_live_apply_enabled` | `false` | CefInitialize proxy hook not live |
+| `cef_tor_proxy_no_clearnet_fallback` | `true` | No direct clearnet fallback |
+| `cef_tor_proxy_bypass_list_empty` | `true` | No proxy bypass rules |
+| `cef_tor_proxy_handler_hook_wired` | `false` | Proxy handler not registered |
 
 **Intended future CEF flag shape (not applied yet):** `--proxy-server=socks5://127.0.0.1:9050` with `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost` for remote DNS through SOCKS5.
 
