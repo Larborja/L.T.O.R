@@ -181,6 +181,31 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **DevTools, inspect element, and remote debugging remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Clipboard Policy (`feature/cef-clipboard-policy`)
+
+C++ API: `ltor_cef::build_cef_clipboard_policy_summary()` (`apps/desktop/cef/src/cef_clipboard_policy.cpp`).
+
+Session API: `BrowserSession::cef_clipboard_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_clipboard_policy_present` | `true` | Scaffold present |
+| `cef_clipboard_permission_default` | `deny` | Default deny for private alpha |
+| `cef_clipboard_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_clipboard_handler_hook_wired` | `false` | Clipboard callbacks not registered |
+| `cef_clipboard_read_allowed` | `false` | No JavaScript clipboard read |
+| `cef_clipboard_write_allowed` | `false` | No JavaScript clipboard write |
+| `cef_clipboard_copy_command_allowed` | `false` | No copy command |
+| `cef_clipboard_cut_command_allowed` | `false` | No cut command |
+| `cef_clipboard_paste_command_allowed` | `false` | No paste command |
+| `cef_clipboard_paste_and_match_style_command_allowed` | `false` | No paste-and-match-style |
+| `cef_clipboard_native_permission_prompt_allowed` | `false` | No native clipboard prompts |
+| `cef_clipboard_permission_allows_clipboard` | `false` | Clipboard denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No clipboard allowlist, native permission prompts, or network validation in normal CI.
+
+**Clipboard read/write and copy/cut/paste commands remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

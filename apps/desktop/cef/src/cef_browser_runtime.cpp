@@ -32,6 +32,7 @@
 #include "ltor_cef/cef_javascript_dialog_policy.hpp"
 #include "ltor_cef/cef_context_menu_policy.hpp"
 #include "ltor_cef/cef_devtools_policy.hpp"
+#include "ltor_cef/cef_clipboard_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -181,6 +182,26 @@ void apply_devtools_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
   summary.cef_devtools_remote_debugging_port_exposed =
       policy.cef_devtools_remote_debugging_port_exposed;
   summary.cef_devtools_permission_allows_devtools = policy.cef_devtools_permission_allows_devtools;
+}
+
+void apply_clipboard_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                               const CefClipboardPolicySummary& policy) {
+  summary.cef_clipboard_policy_present = policy.cef_clipboard_policy_present;
+  summary.cef_clipboard_permission_default = policy.cef_clipboard_permission_default;
+  summary.cef_clipboard_permission_enforcement_mode =
+      policy.cef_clipboard_permission_enforcement_mode;
+  summary.cef_clipboard_handler_hook_wired = policy.cef_clipboard_handler_hook_wired;
+  summary.cef_clipboard_read_allowed = policy.cef_clipboard_read_allowed;
+  summary.cef_clipboard_write_allowed = policy.cef_clipboard_write_allowed;
+  summary.cef_clipboard_copy_command_allowed = policy.cef_clipboard_copy_command_allowed;
+  summary.cef_clipboard_cut_command_allowed = policy.cef_clipboard_cut_command_allowed;
+  summary.cef_clipboard_paste_command_allowed = policy.cef_clipboard_paste_command_allowed;
+  summary.cef_clipboard_paste_and_match_style_command_allowed =
+      policy.cef_clipboard_paste_and_match_style_command_allowed;
+  summary.cef_clipboard_native_permission_prompt_allowed =
+      policy.cef_clipboard_native_permission_prompt_allowed;
+  summary.cef_clipboard_permission_allows_clipboard =
+      policy.cef_clipboard_permission_allows_clipboard;
 }
 
 }  // namespace
@@ -413,6 +434,34 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_devtools_permission_decision_label(sample_remote_debugging.decision) << " ("
             << sample_remote_debugging.reason_code << ") — "
             << sample_remote_debugging.user_safe_message << '\n';
+  const auto clipboard_policy_summary = build_cef_clipboard_policy_summary();
+  print_cef_clipboard_policy_report(std::cout, clipboard_policy_summary);
+  const auto sample_clipboard_read =
+      CefClipboardPolicyScaffold::evaluate_clipboard_read_placeholder("packaged_start_page");
+  const auto sample_clipboard_write =
+      CefClipboardPolicyScaffold::evaluate_clipboard_write_placeholder("packaged_start_page");
+  const auto sample_copy_command =
+      CefClipboardPolicyScaffold::evaluate_clipboard_command_placeholder(
+          CefClipboardOperation::Copy);
+  const auto sample_paste_command =
+      CefClipboardPolicyScaffold::evaluate_clipboard_command_placeholder(
+          CefClipboardOperation::Paste);
+  std::cout << "Clipboard read placeholder: "
+            << cef_clipboard_permission_decision_label(sample_clipboard_read.decision) << " ("
+            << sample_clipboard_read.reason_code << ") — "
+            << sample_clipboard_read.user_safe_message << '\n';
+  std::cout << "Clipboard write placeholder: "
+            << cef_clipboard_permission_decision_label(sample_clipboard_write.decision) << " ("
+            << sample_clipboard_write.reason_code << ") — "
+            << sample_clipboard_write.user_safe_message << '\n';
+  std::cout << "Clipboard copy command placeholder: "
+            << cef_clipboard_permission_decision_label(sample_copy_command.decision) << " ("
+            << sample_copy_command.reason_code << ") — " << sample_copy_command.user_safe_message
+            << '\n';
+  std::cout << "Clipboard paste command placeholder: "
+            << cef_clipboard_permission_decision_label(sample_paste_command.decision) << " ("
+            << sample_paste_command.reason_code << ") — "
+            << sample_paste_command.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -644,6 +693,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefContextMenuHandler::OnBeforeContextMenu / OnContextMenuCommand)\n";
   std::cout << "  - devtools_policy -> CefDevtoolsPolicyScaffold "
                "(future CefDevTools / inspect element / remote debugging gates)\n";
+  std::cout << "  - clipboard_policy -> CefClipboardPolicyScaffold "
+               "(future clipboard read/write and copy/cut/paste command gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -657,6 +708,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_context_menu_policy_report(std::cout, context_menu_policy_summary);
   const auto devtools_policy_summary = build_cef_devtools_policy_summary();
   print_cef_devtools_policy_report(std::cout, devtools_policy_summary);
+  const auto clipboard_policy_summary = build_cef_clipboard_policy_summary();
+  print_cef_clipboard_policy_report(std::cout, clipboard_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -850,6 +903,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_context_menu_policy_to_runtime_summary(summary, context_menu_policy_summary);
   const auto devtools_policy_summary = build_cef_devtools_policy_summary();
   apply_devtools_policy_to_runtime_summary(summary, devtools_policy_summary);
+  const auto clipboard_policy_summary = build_cef_clipboard_policy_summary();
+  apply_clipboard_policy_to_runtime_summary(summary, clipboard_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1148,6 +1203,31 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_devtools_remote_debugging_port_exposed ? "true" : "false") << '\n';
   output << "  cef_devtools_permission_allows_devtools: "
          << (summary.cef_devtools_permission_allows_devtools ? "true" : "false") << '\n';
+  output << "  cef_clipboard_policy_present: "
+         << (summary.cef_clipboard_policy_present ? "true" : "false") << '\n';
+  output << "  cef_clipboard_permission_default: " << summary.cef_clipboard_permission_default
+         << '\n';
+  output << "  cef_clipboard_permission_enforcement_mode: "
+         << summary.cef_clipboard_permission_enforcement_mode << '\n';
+  output << "  cef_clipboard_handler_hook_wired: "
+         << (summary.cef_clipboard_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_clipboard_read_allowed: "
+         << (summary.cef_clipboard_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_write_allowed: "
+         << (summary.cef_clipboard_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_copy_command_allowed: "
+         << (summary.cef_clipboard_copy_command_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_cut_command_allowed: "
+         << (summary.cef_clipboard_cut_command_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_paste_command_allowed: "
+         << (summary.cef_clipboard_paste_command_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_paste_and_match_style_command_allowed: "
+         << (summary.cef_clipboard_paste_and_match_style_command_allowed ? "true" : "false")
+         << '\n';
+  output << "  cef_clipboard_native_permission_prompt_allowed: "
+         << (summary.cef_clipboard_native_permission_prompt_allowed ? "true" : "false") << '\n';
+  output << "  cef_clipboard_permission_allows_clipboard: "
+         << (summary.cef_clipboard_permission_allows_clipboard ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

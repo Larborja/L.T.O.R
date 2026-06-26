@@ -256,6 +256,22 @@ Session API: `BrowserSession::cef_devtools_policy_diagnostics()`.
 
 **DevTools, inspect element, and remote debugging are denied by default** in the private alpha scaffold. No developer/debug UI or remote debugging ports. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF clipboard policy scaffold (`feature/cef-clipboard-policy`)
+
+C++ API: `ltor_cef::build_cef_clipboard_policy_summary()` (`apps/desktop/cef/src/cef_clipboard_policy.cpp`).
+
+Session API: `BrowserSession::cef_clipboard_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_clipboard_policy_present` | `true` | Scaffold present |
+| `cef_clipboard_permission_default` | `deny` | Default deny for private alpha |
+| `cef_clipboard_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_clipboard_permission_allows_clipboard` | `false` | Clipboard denied by default |
+| `cef_clipboard_native_permission_prompt_allowed` | `false` | No native clipboard prompts |
+
+**Clipboard read/write and copy/cut/paste commands are denied by default** in the private alpha scaffold. No JavaScript clipboard access, browser command paths, or native permission prompts. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
