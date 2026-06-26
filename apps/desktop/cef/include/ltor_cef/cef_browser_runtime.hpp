@@ -105,6 +105,17 @@ struct CefRuntimeConfigSummary {
   std::string tor_bootstrap_percent_label;
   std::string tor_bootstrap_status_label;
   bool tor_browsing_unlocked_by_bootstrap;
+  std::string cef_proxy_mode;
+  std::string cef_proxy_scheme;
+  std::string cef_proxy_host_label;
+  std::string cef_proxy_port_label;
+  std::string cef_proxy_dns_mode;
+  std::string cef_proxy_bypass_list_policy;
+  bool cef_proxy_applied_to_command_line;
+  bool cef_proxy_enforcement_enabled;
+  bool cef_proxy_requires_tor_bootstrap;
+  bool cef_proxy_waits_for_tor_ready;
+  bool cef_external_browsing_unlocked;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

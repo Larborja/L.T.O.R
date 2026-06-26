@@ -98,7 +98,8 @@ CefTorProxySettingsSummary build_tor_proxy_settings_summary(
 
   summary = apply_tor_supervision_scaffold_defaults(std::move(summary));
   summary = apply_tor_detection_scaffold_defaults(std::move(summary));
-  return apply_tor_bootstrap_readiness_scaffold_defaults(std::move(summary));
+  summary = apply_tor_bootstrap_readiness_scaffold_defaults(std::move(summary));
+  return apply_cef_tor_proxy_settings_scaffold_defaults(std::move(summary));
 }
 
 CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
@@ -195,6 +196,39 @@ CefTorProxySettingsSummary apply_tor_bootstrap_readiness_scaffold_defaults(
   return summary;
 }
 
+CefTorProxySettingsSummary apply_cef_tor_proxy_settings_scaffold_defaults(
+    CefTorProxySettingsSummary summary) {
+  summary.cef_proxy_mode = cef_tor_proxy_mode_label(summary.proxy_mode);
+  summary.cef_proxy_scheme = "socks5";
+  summary.cef_proxy_host_label = summary.socks_host.empty() ? "127.0.0.1" : summary.socks_host;
+  summary.cef_proxy_port_label =
+      summary.socks_port > 0 ? std::to_string(summary.socks_port) : "9050";
+  summary.cef_proxy_dns_mode = "socks5_remote_dns_required";
+  summary.cef_proxy_bypass_list_policy = "no_bypass_planned";
+  summary.cef_proxy_applied_to_command_line = false;
+  summary.cef_proxy_enforcement_enabled = false;
+  summary.cef_proxy_requires_tor_bootstrap = true;
+  summary.cef_proxy_waits_for_tor_ready = true;
+  summary.cef_external_browsing_unlocked = false;
+  summary.proxy_bypass_list.clear();
+  summary.dns_over_socks = true;
+  summary.external_browsing_allowed = false;
+  summary.browsing_locked = true;
+  summary.placeholder_only = true;
+  summary.intended_proxy_enforcement = "placeholder_only";
+
+  std::ostringstream endpoint;
+  endpoint << summary.cef_proxy_host_label << ':' << summary.cef_proxy_port_label;
+  summary.socks_endpoint = endpoint.str();
+
+  std::ostringstream proxy_flag;
+  proxy_flag << "--proxy-server=socks5://" << summary.socks_endpoint;
+  summary.intended_proxy_server_flag = proxy_flag.str();
+  summary.intended_host_resolver_rules = "MAP * ~NOTFOUND , EXCLUDE localhost";
+
+  return summary;
+}
+
 void print_tor_proxy_settings_report(std::ostream& output,
                                      const CefTorProxySettingsSummary& summary) {
   output << "\n== CEF Tor proxy settings (scaffold) ==\n";
@@ -248,11 +282,29 @@ void print_tor_proxy_settings_report(std::ostream& output,
   output << "  tor_bootstrap_status_label: " << summary.tor_bootstrap_status_label << '\n';
   output << "  tor_browsing_unlocked_by_bootstrap: "
          << (summary.tor_browsing_unlocked_by_bootstrap ? "true" : "false") << '\n';
+  output << "  cef_proxy_mode: " << summary.cef_proxy_mode << '\n';
+  output << "  cef_proxy_scheme: " << summary.cef_proxy_scheme << '\n';
+  output << "  cef_proxy_host_label: " << summary.cef_proxy_host_label << '\n';
+  output << "  cef_proxy_port_label: " << summary.cef_proxy_port_label << '\n';
+  output << "  cef_proxy_dns_mode: " << summary.cef_proxy_dns_mode << '\n';
+  output << "  cef_proxy_bypass_list_policy: " << summary.cef_proxy_bypass_list_policy
+         << '\n';
+  output << "  cef_proxy_applied_to_command_line: "
+         << (summary.cef_proxy_applied_to_command_line ? "true" : "false") << '\n';
+  output << "  cef_proxy_enforcement_enabled: "
+         << (summary.cef_proxy_enforcement_enabled ? "true" : "false") << '\n';
+  output << "  cef_proxy_requires_tor_bootstrap: "
+         << (summary.cef_proxy_requires_tor_bootstrap ? "true" : "false") << '\n';
+  output << "  cef_proxy_waits_for_tor_ready: "
+         << (summary.cef_proxy_waits_for_tor_ready ? "true" : "false") << '\n';
+  output << "  cef_external_browsing_unlocked: "
+         << (summary.cef_external_browsing_unlocked ? "true" : "false") << '\n';
   output << "  intended_proxy_server_flag: " << summary.intended_proxy_server_flag << '\n';
   output << "  intended_host_resolver_rules: " << summary.intended_host_resolver_rules
          << '\n';
   output << "  intended_proxy_enforcement: " << summary.intended_proxy_enforcement << '\n';
   output << "  Note: proxy flags are not applied until CefInitialize wiring exists.\n";
+  output << "  Note: CEF traffic is not routed through Tor yet; proxy enforcement disabled.\n";
   output << "  Note: passive Tor detection does not launch Tor or make network calls.\n";
   output << "  Note: bootstrap readiness is scaffold only; control port not connected.\n";
   output << "  Note: does not guarantee anonymity; runtime leak validation is pending.\n";

@@ -58,6 +58,17 @@ struct CefTorProxySettingsSummary {
   std::string intended_proxy_server_flag;
   std::string intended_host_resolver_rules;
   std::string intended_proxy_enforcement = "placeholder_only";
+  std::string cef_proxy_mode = "tor_socks_planned";
+  std::string cef_proxy_scheme = "socks5";
+  std::string cef_proxy_host_label = "127.0.0.1";
+  std::string cef_proxy_port_label = "9050";
+  std::string cef_proxy_dns_mode = "socks5_remote_dns_required";
+  std::string cef_proxy_bypass_list_policy = "no_bypass_planned";
+  bool cef_proxy_applied_to_command_line = false;
+  bool cef_proxy_enforcement_enabled = false;
+  bool cef_proxy_requires_tor_bootstrap = true;
+  bool cef_proxy_waits_for_tor_ready = true;
+  bool cef_external_browsing_unlocked = false;
 };
 
 struct CefTorProxyBuildInput {
@@ -81,6 +92,10 @@ CefTorProxySettingsSummary apply_tor_detection_scaffold_defaults(
 
 /// Tor bootstrap readiness scaffold defaults (no control port connection).
 CefTorProxySettingsSummary apply_tor_bootstrap_readiness_scaffold_defaults(
+    CefTorProxySettingsSummary summary);
+
+/// CEF Tor SOCKS proxy command-line planning defaults (not applied at runtime).
+CefTorProxySettingsSummary apply_cef_tor_proxy_settings_scaffold_defaults(
     CefTorProxySettingsSummary summary);
 
 void print_tor_proxy_settings_report(std::ostream& output,

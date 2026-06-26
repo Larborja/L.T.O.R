@@ -5,9 +5,9 @@ use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
     detect_passive_tor_configuration, resolve_passive_bootstrap_readiness,
-    supervision_diagnostics_from_manager, NewCircuitRequest, NewCircuitResult,
-    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorProcessConfig, TorProcessManager,
-    TorSupervisionDiagnostics,
+    supervision_diagnostics_from_manager, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
+    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorProcessConfig,
+    TorProcessManager, TorSupervisionDiagnostics,
 };
 
 pub mod new_identity;
@@ -86,6 +86,10 @@ impl BrowserSession {
 
     pub fn tor_detection_diagnostics(&self) -> TorDetectionDiagnostics {
         detect_passive_tor_configuration()
+    }
+
+    pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
+        CefTorProxyPlanningDiagnostics::scaffold_defaults()
     }
 
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
@@ -415,6 +419,9 @@ mod tests {
         assert!(session
             .tor_bootstrap_readiness_diagnostics()
             .does_not_connect_or_verify());
+        assert!(session
+            .cef_tor_proxy_planning_diagnostics()
+            .does_not_apply_or_enable_browsing());
     }
 
     #[test]

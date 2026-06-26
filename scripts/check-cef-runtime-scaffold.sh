@@ -349,6 +349,21 @@ if ! grep -q "tor_bootstrap_check_mode" "$ROOT/apps/desktop/cef/src/cef_proxy_se
   exit 1
 fi
 
+if ! grep -q "apply_cef_tor_proxy_settings_scaffold_defaults" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp"; then
+  echo "error: CEF proxy settings missing CEF Tor proxy settings scaffold." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_applied_to_command_line" "$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"; then
+  echo "error: CEF proxy settings missing cef_proxy_applied_to_command_line diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_cef_tor_proxy_settings" "$ROOT/crates/ltor-tor/src/proxy.rs"; then
+  echo "error: ltor-tor must provide CEF proxy planning API." >&2
+  exit 1
+fi
+
 if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-runtime-supervision-plan.md." >&2
   exit 1

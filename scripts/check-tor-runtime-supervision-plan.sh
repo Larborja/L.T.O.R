@@ -10,6 +10,7 @@ SUPERVISION_RS="$ROOT/crates/ltor-tor/src/supervision.rs"
 DETECTION_RS="$ROOT/crates/ltor-tor/src/detection.rs"
 BOOTSTRAP_READINESS_RS="$ROOT/crates/ltor-tor/src/bootstrap_readiness.rs"
 TOR_RUNTIME_DOC="$ROOT/docs/tor-runtime.md"
+PROXY_RS="$ROOT/crates/ltor-tor/src/proxy.rs"
 CEF_ENFORCEMENT_DOC="$ROOT/docs/cef-enforcement-plan.md"
 CEF_PROXY_CPP="$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"
 CEF_RUNTIME_HPP="$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"
@@ -55,6 +56,7 @@ require_file "$DOC" "supervision plan doc"
 require_file "$SUPERVISION_RS" "supervision rust module"
 require_file "$DETECTION_RS" "detection rust module"
 require_file "$BOOTSTRAP_READINESS_RS" "bootstrap readiness rust module"
+require_file "$PROXY_RS" "cef proxy planning rust module"
 require_file "$CEF_PROXY_CPP" "cef proxy settings"
 require_file "$CEF_RUNTIME_HPP" "cef browser runtime header"
 
@@ -62,6 +64,7 @@ doc_content="$(cat "$DOC")"
 supervision_content="$(cat "$SUPERVISION_RS")"
 detection_content="$(cat "$DETECTION_RS")"
 bootstrap_readiness_content="$(cat "$BOOTSTRAP_READINESS_RS")"
+proxy_content="$(cat "$PROXY_RS")"
 cef_proxy_content="$(cat "$CEF_PROXY_CPP")"
 cef_runtime_content="$(cat "$CEF_RUNTIME_HPP")"
 readme_content="$(cat "$README")"
@@ -70,6 +73,7 @@ all_content="$doc_content
 $supervision_content
 $detection_content
 $bootstrap_readiness_content
+$proxy_content
 $cef_proxy_content
 $cef_runtime_content
 $readme_content
@@ -176,6 +180,33 @@ require_pattern_in "$bootstrap_readiness_content" "does_not_connect_or_verify" "
 require_pattern_in "$bootstrap_readiness_content" "TorBootstrapReadinessDiagnostics" "bootstrap readiness struct"
 require_pattern_in "$supervision_content" "bootstrap_readiness" "supervision bootstrap readiness field"
 
+for field in \
+  "cef_proxy_mode" \
+  "cef_proxy_scheme" \
+  "cef_proxy_host_label" \
+  "cef_proxy_port_label" \
+  "cef_proxy_dns_mode" \
+  "cef_proxy_bypass_list_policy" \
+  "cef_proxy_applied_to_command_line" \
+  "cef_proxy_enforcement_enabled" \
+  "cef_proxy_requires_tor_bootstrap" \
+  "cef_proxy_waits_for_tor_ready" \
+  "cef_external_browsing_unlocked"
+do
+  require_pattern_in "$doc_content" "$field" "doc cef proxy $field"
+  require_pattern_in "$cef_proxy_content" "$field" "cef proxy $field"
+done
+
+require_pattern_in "$doc_content" "feature/cef-tor-proxy-settings-scaffold" "cef proxy scaffold branch"
+require_pattern_in "$doc_content" "not routed through Tor yet" "cef not routed claim"
+require_pattern_in "$doc_content" "no_bypass_planned" "no bypass policy"
+require_pattern_in "$proxy_content" "plan_cef_tor_proxy_settings" "rust cef proxy planning API"
+require_pattern_in "$proxy_content" "CefTorProxyPlanningDiagnostics" "rust cef proxy planning struct"
+require_pattern_in "$proxy_content" "does_not_apply_or_enable_browsing" "rust no browsing unlock"
+require_pattern_in "$cef_proxy_content" "apply_cef_tor_proxy_settings_scaffold_defaults" "cef proxy scaffold defaults"
+require_pattern_in "$cef_proxy_content" "not routed through Tor yet" "cef not routed note"
+require_pattern_in "$cef_runtime_content" "cef_proxy_applied_to_command_line" "cef runtime proxy applied false"
+
 require_pattern_in "$cef_proxy_content" "tor_bootstrap_status_label" "cef bootstrap status label"
 require_pattern_in "$cef_proxy_content" "apply_tor_bootstrap_readiness_scaffold_defaults" "cef bootstrap readiness defaults"
 require_pattern_in "$cef_proxy_content" "bootstrap readiness is scaffold only" "cef bootstrap no connection note"
@@ -193,6 +224,7 @@ require_pattern_in "$readme_content" "tor-runtime-supervision-plan" "README supe
 require_pattern_in "$roadmap_content" "feature/tor-runtime-supervision-plan" "roadmap supervision branch"
 require_pattern_in "$roadmap_content" "feature/tor-binary-detection-scaffold" "roadmap detection branch"
 require_pattern_in "$roadmap_content" "feature/tor-bootstrap-readiness-scaffold" "roadmap bootstrap readiness branch"
+require_pattern_in "$roadmap_content" "feature/cef-tor-proxy-settings-scaffold" "roadmap cef proxy scaffold branch"
 
 is_negated_context() {
   line="$1"
@@ -245,6 +277,7 @@ echo "OK: Tor runtime supervision plan validated."
 echo "  supervision states: documented in Rust and docs"
 echo "  passive Tor detection fields: present"
 echo "  bootstrap readiness scaffold: present"
+echo "  cef tor proxy settings scaffold: present"
 echo "  scaffold diagnostics: present"
 echo "  browsing lock / no clearnet fallback: documented"
 echo "  Tor not launched in normal validation: documented"
