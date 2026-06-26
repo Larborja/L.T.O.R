@@ -147,7 +147,8 @@ Avoid:
 - [x] `feature/private-alpha-release-artifact` — local private alpha artifact staging (zip, checksum, release notes)
 - [x] `feature/private-alpha-standalone-artifact` — opt-in private alpha zip with standalone bundled CEF app validation
 - [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
-- [ ] `feature/manual-private-alpha-test-pass` — documented manual bundled CEF private-alpha validation report and checks
+- [x] `feature/manual-private-alpha-test-pass` — documented manual bundled CEF private-alpha validation report and checks
+- [ ] `feature/v0.1.1-private-alpha-release-prep` — v0.1.1 private alpha release docs/templates/checks (manual GitHub pre-release upload only)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

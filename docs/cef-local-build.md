@@ -293,7 +293,7 @@ LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --buil
 
 The generated private-alpha zip remains unsigned and local/private. The checker validates the artifact structure when `build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip` is present, including `L.T.O.R.app/Contents/MacOS/ltor-cef-runtime`, `Chromium Embedded Framework.framework`, helper app bundles, `Contents/Resources/ltor-start-page.html`, `BUILD-NOTES.txt`, `BUILD-MANIFEST.txt`, and `CHECKSUMS.txt`.
 
-See `docs/local-macos-alpha-package.md`, `docs/private-alpha-artifact-build.md`, and `docs/templates/private-alpha-validation-report.md` (manual bundled CEF private-alpha validation report).
+See `docs/local-macos-alpha-package.md`, `docs/private-alpha-artifact-build.md`, `docs/private-alpha-release-prep.md` (`v0.1.1-private-alpha`), and `docs/templates/private-alpha-validation-report.md` (manual bundled CEF private-alpha validation report).
 
 ### Runtime configuration (local demo)
 

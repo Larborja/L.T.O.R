@@ -275,6 +275,8 @@ ltor_build_artifact() {
   cat >"$BUILD_MANIFEST" <<EOF
 L.T.O.R private alpha artifact build manifest
 =============================================
+Release name: v0.1.1-private-alpha
+Release title: L.T.O.R v0.1.1 Private Alpha
 Experimental prototype — private alpha — local unsigned package.
 Does not guarantee anonymity. Not production ready.
 Not signed. Not notarized. Not App Store ready.

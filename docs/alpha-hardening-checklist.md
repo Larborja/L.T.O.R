@@ -197,7 +197,8 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 8. Add brand icon assets for README/docs/package (`feature/brand-icon-assets` — see `assets/brand/README.md`)
 9. Stage private alpha release artifacts (`feature/private-alpha-release-artifact` — see `docs/private-alpha-artifact-build.md`)
 10. Record manual bundled CEF private-alpha validation using `docs/templates/private-alpha-validation-report.md`
-11. Then consider private/test GitHub release with clear experimental warnings (not a signed release)
+11. Prepare v0.1.1 private alpha release docs/templates (`feature/v0.1.1-private-alpha-release-prep` — see `docs/private-alpha-release-prep.md`)
+12. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work
 
@@ -211,6 +212,6 @@ The following may follow in later branches — **none are complete today**:
 - Linux package research (no Linux package today)
 - Windows portable package research (no Windows installer today)
 - Issue tracker cleanup and contributor onboarding polish
-- Private alpha release preparation with explicit non-production warnings
+- Private alpha release preparation with explicit non-production warnings (`feature/v0.1.1-private-alpha-release-prep`)
 
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.

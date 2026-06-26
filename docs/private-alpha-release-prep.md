@@ -10,6 +10,15 @@ L.T.O.R is a **Tor-first experimental privacy browser prototype**. This document
 
 Validated by `./scripts/check-private-alpha-release-prep.sh` (CI-safe; no network, GitHub, or signing required).
 
+## v0.1.1 Private Alpha Release Identity
+
+| Field | Value |
+|-------|-------|
+| **Release name (tag)** | `v0.1.1-private-alpha` |
+| **Release title** | `L.T.O.R v0.1.1 Private Alpha` |
+| **Upload method** | manual private GitHub **pre-release** upload only |
+| **Automation** | none — repo scripts do not create tags, releases, or uploads |
+
 ## Purpose
 
 After local alpha runtime validation and local unsigned macOS packaging (`docs/local-macos-alpha-package.md`), maintainers may want to share a **private alpha** build with **trusted testers** through a **private GitHub Release**.
@@ -54,6 +63,66 @@ Normal CI and documentation validation (no upload, tags, GitHub API, or signing)
 - `./scripts/ltor-prototype.sh check`
 
 Default validation: `./scripts/check-private-alpha-release-prep.sh`
+
+## Manual Release Preparation Sequence (v0.1.1)
+
+Exact maintainer sequence for **`v0.1.1-private-alpha`** / **`L.T.O.R v0.1.1 Private Alpha`**. All steps are human-performed unless noted as a local script. **Do not commit** generated artifacts, checksums, or completed validation reports.
+
+1. **Switch to clean `main`** — sync local `main` with the intended release base; confirm no unreviewed local changes in generated `build/` output.
+2. **Create release prep branch** — e.g. `feature/v0.1.1-private-alpha-release-prep` (docs/scripts/templates only on this branch).
+3. **Build standalone CEF package** (local maintainer machine; requires local `LTOR_CEF_ROOT`):
+
+   ```sh
+   ./scripts/build-local-macos-alpha-package.sh --build-standalone-cef
+   ```
+
+4. **Build private-alpha artifact with bundled CEF**:
+
+   ```sh
+   LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
+   ```
+
+   Output: `build/private-alpha-release/` (`LTOR-macOS-private-alpha-unsigned.zip`, `BUILD-MANIFEST.txt`, `CHECKSUMS.txt`, `RELEASE-NOTES.md`, `ARTIFACT-CHECKLIST.md`).
+
+5. **Run artifact and check scripts**:
+
+   ```sh
+   ./scripts/check-private-alpha-artifact.sh
+   ./scripts/check-local-alpha-runtime-validation.sh
+   ./scripts/check-local-macos-alpha-package.sh
+   ./scripts/check-cef-local.sh
+   ./scripts/check-cef-runtime-scaffold.sh
+   ./scripts/check-local-cef-app-launcher-package.sh
+   ```
+
+6. **Run prototype and Rust validation**:
+
+   ```sh
+   ./scripts/ltor-prototype.sh check
+   cargo fmt --all --check
+   cargo test --workspace
+   ```
+
+7. **Optionally perform manual app launch from Terminal** (local only; not required for CI):
+
+   ```sh
+   build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor
+   ```
+
+   Observe ephemeral CEF paths, `keychain_integration_used_by_ltor: false`, clean shutdown diagnostics, and deny Chromium Safe Storage if prompted. **Do not** use AppleScript, System Events, Accessibility, Keychain automation, or lldb.
+
+8. **Fill validation report locally** — copy `docs/templates/private-alpha-validation-report.md`, complete for this pass, store outside git or in private notes. **Do not commit** completed reports.
+
+9. **Commit only docs/scripts/templates** on the release prep branch — never commit `build/private-alpha-release/`, CEF SDK trees, zips, checksums, or completed validation reports.
+
+10. **After merge to `main`**, create the GitHub **pre-release manually** in the GitHub UI:
+    - Tag/name: `v0.1.1-private-alpha`
+    - Title: `L.T.O.R v0.1.1 Private Alpha`
+    - Attach artifacts from `build/private-alpha-release/` after local review
+    - Paste/customize release notes from `docs/templates/private-alpha-release-notes.md`
+    - **Do not** use `gh release create`, GitHub API scripts, or tag-push automation from this repo
+
+**Generated outputs remain gitignored** under `build/private-alpha-release/`.
 
 ## Release Artifact Expectations
 

@@ -10,7 +10,9 @@ Copy this template for each manual private-alpha bundled CEF validation pass. St
 
 | Field | Value |
 |-------|-------|
-| **Branch** | e.g. `feature/manual-private-alpha-test-pass` |
+| **Release name** | `v0.1.1-private-alpha` |
+| **Release title** | `L.T.O.R v0.1.1 Private Alpha` |
+| **Branch** | e.g. `feature/v0.1.1-private-alpha-release-prep` |
 | **Git commit SHA** | e.g. `abc1234` |
 | **Date/time (local)** | YYYY-MM-DD HH:MM TZ |
 | **macOS version** | e.g. `15.x` |
