@@ -563,6 +563,12 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.tor_detection_launches_process = proxy_summary.tor_detection_launches_process;
   summary.tor_detection_makes_network_calls = proxy_summary.tor_detection_makes_network_calls;
   summary.tor_browsing_enabled = proxy_summary.tor_browsing_enabled;
+  summary.tor_bootstrap_check_mode = proxy_summary.tor_bootstrap_check_mode;
+  summary.tor_control_connection_attempted = proxy_summary.tor_control_connection_attempted;
+  summary.tor_control_auth_attempted = proxy_summary.tor_control_auth_attempted;
+  summary.tor_bootstrap_percent_label = proxy_summary.tor_bootstrap_percent_label;
+  summary.tor_bootstrap_status_label = proxy_summary.tor_bootstrap_status_label;
+  summary.tor_browsing_unlocked_by_bootstrap = proxy_summary.tor_browsing_unlocked_by_bootstrap;
 #else
   const CefTorProxyBuildInput proxy_input{
       config_.socks_host,
@@ -593,6 +599,12 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.tor_detection_launches_process = proxy_summary.tor_detection_launches_process;
   summary.tor_detection_makes_network_calls = proxy_summary.tor_detection_makes_network_calls;
   summary.tor_browsing_enabled = proxy_summary.tor_browsing_enabled;
+  summary.tor_bootstrap_check_mode = proxy_summary.tor_bootstrap_check_mode;
+  summary.tor_control_connection_attempted = proxy_summary.tor_control_connection_attempted;
+  summary.tor_control_auth_attempted = proxy_summary.tor_control_auth_attempted;
+  summary.tor_bootstrap_percent_label = proxy_summary.tor_bootstrap_percent_label;
+  summary.tor_bootstrap_status_label = proxy_summary.tor_bootstrap_status_label;
+  summary.tor_browsing_unlocked_by_bootstrap = proxy_summary.tor_browsing_unlocked_by_bootstrap;
 #endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
@@ -744,6 +756,15 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  tor_detection_makes_network_calls: "
          << (summary.tor_detection_makes_network_calls ? "true" : "false") << '\n';
   output << "  tor_browsing_enabled: " << (summary.tor_browsing_enabled ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_check_mode: " << summary.tor_bootstrap_check_mode << '\n';
+  output << "  tor_control_connection_attempted: "
+         << (summary.tor_control_connection_attempted ? "true" : "false") << '\n';
+  output << "  tor_control_auth_attempted: "
+         << (summary.tor_control_auth_attempted ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_percent_label: " << summary.tor_bootstrap_percent_label << '\n';
+  output << "  tor_bootstrap_status_label: " << summary.tor_bootstrap_status_label << '\n';
+  output << "  tor_browsing_unlocked_by_bootstrap: "
+         << (summary.tor_browsing_unlocked_by_bootstrap ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

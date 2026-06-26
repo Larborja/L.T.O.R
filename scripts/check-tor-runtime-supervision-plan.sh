@@ -8,6 +8,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 DOC="$ROOT/docs/tor-runtime-supervision-plan.md"
 SUPERVISION_RS="$ROOT/crates/ltor-tor/src/supervision.rs"
 DETECTION_RS="$ROOT/crates/ltor-tor/src/detection.rs"
+BOOTSTRAP_READINESS_RS="$ROOT/crates/ltor-tor/src/bootstrap_readiness.rs"
 TOR_RUNTIME_DOC="$ROOT/docs/tor-runtime.md"
 CEF_ENFORCEMENT_DOC="$ROOT/docs/cef-enforcement-plan.md"
 CEF_PROXY_CPP="$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"
@@ -53,12 +54,14 @@ require_pattern_in() {
 require_file "$DOC" "supervision plan doc"
 require_file "$SUPERVISION_RS" "supervision rust module"
 require_file "$DETECTION_RS" "detection rust module"
+require_file "$BOOTSTRAP_READINESS_RS" "bootstrap readiness rust module"
 require_file "$CEF_PROXY_CPP" "cef proxy settings"
 require_file "$CEF_RUNTIME_HPP" "cef browser runtime header"
 
 doc_content="$(cat "$DOC")"
 supervision_content="$(cat "$SUPERVISION_RS")"
 detection_content="$(cat "$DETECTION_RS")"
+bootstrap_readiness_content="$(cat "$BOOTSTRAP_READINESS_RS")"
 cef_proxy_content="$(cat "$CEF_PROXY_CPP")"
 cef_runtime_content="$(cat "$CEF_RUNTIME_HPP")"
 readme_content="$(cat "$README")"
@@ -66,6 +69,7 @@ roadmap_content="$(cat "$ROADMAP")"
 all_content="$doc_content
 $supervision_content
 $detection_content
+$bootstrap_readiness_content
 $cef_proxy_content
 $cef_runtime_content
 $readme_content
@@ -139,7 +143,44 @@ require_pattern_in "$detection_content" "detect_passive_tor_configuration" "pass
 require_pattern_in "$detection_content" "does_not_launch_or_connect" "no launch or connect"
 require_pattern_in "$detection_content" "TorDetectionDiagnostics" "detection struct"
 
-require_pattern_in "$cef_proxy_content" "tor_binary_path_label" "cef binary path label"
+for state in \
+  bootstrap_not_checked \
+  control_port_not_configured \
+  control_connection_deferred \
+  bootstrap_status_unknown \
+  bootstrap_in_progress \
+  bootstrap_complete \
+  bootstrap_failed
+do
+  require_pattern_in "$doc_content" "$state" "doc bootstrap readiness $state"
+  require_pattern_in "$bootstrap_readiness_content" "$state" "rust bootstrap readiness $state"
+done
+
+for field in \
+  "tor_bootstrap_check_mode" \
+  "tor_control_connection_attempted" \
+  "tor_control_auth_attempted" \
+  "tor_bootstrap_percent_label" \
+  "tor_bootstrap_status_label" \
+  "tor_browsing_unlocked_by_bootstrap"
+do
+  require_pattern_in "$doc_content" "$field" "doc bootstrap readiness $field"
+  require_pattern_in "$bootstrap_readiness_content" "$field" "rust bootstrap readiness $field"
+done
+
+require_pattern_in "$doc_content" "scaffold_only" "bootstrap check mode scaffold_only"
+require_pattern_in "$doc_content" "control port" "control port deferred doc"
+require_pattern_in "$doc_content" "feature/tor-bootstrap-readiness-scaffold" "bootstrap readiness branch"
+require_pattern_in "$bootstrap_readiness_content" "resolve_passive_bootstrap_readiness" "passive bootstrap API"
+require_pattern_in "$bootstrap_readiness_content" "does_not_connect_or_verify" "no control connection"
+require_pattern_in "$bootstrap_readiness_content" "TorBootstrapReadinessDiagnostics" "bootstrap readiness struct"
+require_pattern_in "$supervision_content" "bootstrap_readiness" "supervision bootstrap readiness field"
+
+require_pattern_in "$cef_proxy_content" "tor_bootstrap_status_label" "cef bootstrap status label"
+require_pattern_in "$cef_proxy_content" "apply_tor_bootstrap_readiness_scaffold_defaults" "cef bootstrap readiness defaults"
+require_pattern_in "$cef_proxy_content" "bootstrap readiness is scaffold only" "cef bootstrap no connection note"
+require_pattern_in "$cef_runtime_content" "tor_bootstrap_check_mode" "cef runtime bootstrap check mode"
+require_pattern_in "$cef_proxy_content" "scaffold_only" "cef scaffold_only"
 require_pattern_in "$cef_proxy_content" "tor_detection_mode" "cef detection mode"
 require_pattern_in "$cef_proxy_content" "apply_tor_detection_scaffold_defaults" "cef detection defaults"
 require_pattern_in "$cef_proxy_content" "passive Tor detection does not launch" "cef no launch note"
@@ -151,6 +192,7 @@ require_pattern_in "$cef_runtime_content" "tor_supervision_state" "cef runtime s
 require_pattern_in "$readme_content" "tor-runtime-supervision-plan" "README supervision doc"
 require_pattern_in "$roadmap_content" "feature/tor-runtime-supervision-plan" "roadmap supervision branch"
 require_pattern_in "$roadmap_content" "feature/tor-binary-detection-scaffold" "roadmap detection branch"
+require_pattern_in "$roadmap_content" "feature/tor-bootstrap-readiness-scaffold" "roadmap bootstrap readiness branch"
 
 is_negated_context() {
   line="$1"
@@ -202,6 +244,7 @@ fi
 echo "OK: Tor runtime supervision plan validated."
 echo "  supervision states: documented in Rust and docs"
 echo "  passive Tor detection fields: present"
+echo "  bootstrap readiness scaffold: present"
 echo "  scaffold diagnostics: present"
 echo "  browsing lock / no clearnet fallback: documented"
 echo "  Tor not launched in normal validation: documented"

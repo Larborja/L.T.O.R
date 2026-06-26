@@ -279,6 +279,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 3. Prepare v0.1.1 private alpha release (`feature/v0.1.1-private-alpha-release-prep` — `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual GitHub pre-release upload only).
 4. Plan Tor runtime supervision (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`; Tor not launched in normal CI).
 5. Passive Tor binary/config detection (`feature/tor-binary-detection-scaffold` — no spawn, no network; browsing remains locked).
+6. Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — no control port connection; bootstrap not verified; browsing remains locked).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 
