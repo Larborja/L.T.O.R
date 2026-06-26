@@ -166,6 +166,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_manual_validation_plan_diagnostics()`.
 
+### Tor runtime readiness status (private alpha)
+
+See [tor-runtime-readiness-status.md](tor-runtime-readiness-status.md) for the diagnostics-only readiness status command.
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-readiness-status-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_readiness_status_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.
@@ -216,6 +228,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold` — local Tor launch blocked by default; explicit opt-in required; no bundled Tor binary)
 - Opt-in Tor launch command scaffold (`feature/tor-runtime-opt-in-launch-command` — explicit command/planning path for private-alpha manual validation; disabled by default; no Tor spawn in CI/default runtime)
 - Tor runtime manual validation plan (`feature/tor-runtime-manual-validation-plan` — docs/diagnostics/check-only local validation checklist; no Tor spawn; no network tests)
+- Tor runtime readiness status command (`feature/tor-runtime-readiness-status-command` — diagnostics-only readiness/gating report; no Tor spawn; no network/DNS/leak tests)
 - CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled)
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; downloads blocked by policy)
 - CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new windows blocked by policy)

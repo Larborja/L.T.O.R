@@ -365,6 +365,12 @@ pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_DOC: &str =
 pub const DEFAULT_TOR_MANUAL_VALIDATION_PLAN_CHECK_COMMAND: &str =
     "tor-runtime-manual-validation-plan-check";
 pub const DEFAULT_TOR_MANUAL_VALIDATION_REQUIRED: bool = true;
+pub const DEFAULT_TOR_READINESS_STATUS_COMMAND_ENABLED: bool = true;
+pub const DEFAULT_TOR_READINESS_STATUS_COMMAND_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_READINESS_STATUS_CURRENT_STATE: &str = "blocked_until_ready";
+pub const DEFAULT_TOR_READINESS_STATUS_CHECK_COMMAND: &str = "tor-runtime-readiness-status-check";
+pub const DEFAULT_TOR_READINESS_STATUS_DOC: &str = "docs/tor-runtime-readiness-status.md";
+pub const DEFAULT_TOR_DNS_LEAK_TEST_PERFORMED: bool = false;
 pub const DEFAULT_TOR_DETECTION_MODE: &str = "passive_only";
 pub const DEFAULT_TOR_DETECTION_LAUNCHES_PROCESS: bool = false;
 pub const DEFAULT_TOR_DETECTION_MAKES_NETWORK_CALLS: bool = false;

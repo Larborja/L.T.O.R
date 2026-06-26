@@ -9,6 +9,7 @@ pub mod opt_in_launch_command;
 pub mod process;
 pub mod proxy;
 pub mod readiness_gate;
+pub mod readiness_status;
 pub mod runtime;
 pub mod status;
 pub mod supervision;
@@ -44,6 +45,11 @@ pub use opt_in_launch_command::{
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
 pub use readiness_gate::{plan_tor_readiness_gated_runtime, TorReadinessGatedRuntimeDiagnostics};
+pub use readiness_status::{
+    plan_tor_runtime_readiness_status, TorRuntimeReadinessStatusDiagnostics,
+    TorRuntimeReadinessStatusPlaceholderResult, TorRuntimeReadinessStatusScaffold,
+    TorRuntimeReadinessStatusState,
+};
 pub use runtime::{
     attempt_runtime_launch_scaffold, build_launch_plan, detect_tor_binary_from_env,
     safe_tor_binary_path_label, skip_reason_for_disabled_tor_runtime_tests,

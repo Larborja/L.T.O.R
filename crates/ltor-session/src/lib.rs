@@ -212,11 +212,12 @@ use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
     detect_passive_tor_configuration, plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch,
     plan_tor_readiness_gated_runtime, plan_tor_runtime_manual_validation,
-    resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
-    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
-    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
-    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
-    TorReadinessGatedRuntimeDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
+    plan_tor_runtime_readiness_status, resolve_passive_bootstrap_readiness,
+    supervision_diagnostics_from_manager, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
+    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
+    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
+    TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
+    TorRuntimeManualValidationPlanDiagnostics, TorRuntimeReadinessStatusDiagnostics,
     TorSupervisionDiagnostics,
 };
 
@@ -1811,6 +1812,10 @@ impl BrowserSession {
         plan_tor_runtime_manual_validation()
     }
 
+    pub fn tor_runtime_readiness_status_diagnostics(&self) -> TorRuntimeReadinessStatusDiagnostics {
+        plan_tor_runtime_readiness_status()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2168,6 +2173,9 @@ mod tests {
         assert!(session
             .tor_runtime_manual_validation_plan_diagnostics()
             .is_docs_and_diagnostics_only());
+        assert!(session
+            .tor_runtime_readiness_status_diagnostics()
+            .is_diagnostics_only_and_inert());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());
