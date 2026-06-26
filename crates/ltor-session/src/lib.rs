@@ -121,8 +121,8 @@ use ltor_core::{
     DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT, DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
     DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
-    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_PUSH_NOTIFICATION_ALLOWED,
-    DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
+    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_PROXY_APPLY_BLOCKED_UNTIL_TOR_READY,
+    DEFAULT_CEF_PUSH_NOTIFICATION_ALLOWED, DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_BLOB_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_CUSTOM_SCHEME_ALLOWED,
@@ -180,15 +180,23 @@ use ltor_core::{
     DEFAULT_CEF_TOR_PROXY_SETTINGS_MODE, DEFAULT_CEF_TOR_PROXY_SETTINGS_PLANNED,
     DEFAULT_CEF_TOR_PROXY_SETTINGS_PRESENT, DEFAULT_CEF_TOR_PROXY_SETTINGS_STATE,
     DEFAULT_CEF_TOR_PROXY_SOCKS_HOST, DEFAULT_CEF_TOR_PROXY_SOCKS_PORT,
+    DEFAULT_CEF_TOR_READINESS_GATE_ENFORCEMENT_MODE,
+    DEFAULT_CEF_TOR_READINESS_GATE_HANDLER_HOOK_WIRED, DEFAULT_CEF_TOR_READINESS_GATE_PRESENT,
     DEFAULT_CEF_UNPACKED_EXTENSION_LOAD_ALLOWED, DEFAULT_CEF_WEB_SQL_ALLOWED,
+    DEFAULT_CLEARNET_FALLBACK_ALLOWED, DEFAULT_EXTERNAL_NAVIGATION_BLOCKED_UNTIL_TOR_READY,
+    DEFAULT_NETWORK_VALIDATION_PERFORMED, DEFAULT_PROXY_BYPASS_ALLOWED,
+    DEFAULT_TOR_READINESS_CURRENT_STATE, DEFAULT_TOR_READINESS_GATE_ENABLED,
+    DEFAULT_TOR_READINESS_MANUAL_VALIDATION_REQUIRED, DEFAULT_TOR_READINESS_REQUIRED_FOR_CEF_PROXY,
+    DEFAULT_TOR_READINESS_REQUIRED_FOR_EXTERNAL_BROWSING,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
-    detect_passive_tor_configuration, resolve_passive_bootstrap_readiness,
-    supervision_diagnostics_from_manager, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
-    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorProcessConfig,
-    TorProcessManager, TorSupervisionDiagnostics,
+    detect_passive_tor_configuration, plan_tor_readiness_gated_runtime,
+    resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
+    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
+    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorProcessConfig, TorProcessManager,
+    TorReadinessGatedRuntimeDiagnostics, TorSupervisionDiagnostics,
 };
 
 pub mod new_identity;
@@ -1402,6 +1410,61 @@ impl CefTorProxySettingsPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefTorReadinessGateDiagnostics {
+    pub cef_tor_readiness_gate_present: bool,
+    pub cef_tor_readiness_gate_enforcement_mode: &'static str,
+    pub tor_readiness_gate_enabled: bool,
+    pub tor_readiness_required_for_cef_proxy: bool,
+    pub tor_readiness_required_for_external_browsing: bool,
+    pub tor_readiness_current_state: &'static str,
+    pub cef_proxy_apply_blocked_until_tor_ready: bool,
+    pub external_navigation_blocked_until_tor_ready: bool,
+    pub direct_clearnet_fallback_allowed: bool,
+    pub proxy_bypass_allowed: bool,
+    pub network_validation_performed: bool,
+    pub manual_validation_required: bool,
+    pub cef_tor_readiness_gate_handler_hook_wired: bool,
+}
+
+impl CefTorReadinessGateDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_tor_readiness_gate_present: DEFAULT_CEF_TOR_READINESS_GATE_PRESENT,
+            cef_tor_readiness_gate_enforcement_mode:
+                DEFAULT_CEF_TOR_READINESS_GATE_ENFORCEMENT_MODE,
+            tor_readiness_gate_enabled: DEFAULT_TOR_READINESS_GATE_ENABLED,
+            tor_readiness_required_for_cef_proxy: DEFAULT_TOR_READINESS_REQUIRED_FOR_CEF_PROXY,
+            tor_readiness_required_for_external_browsing:
+                DEFAULT_TOR_READINESS_REQUIRED_FOR_EXTERNAL_BROWSING,
+            tor_readiness_current_state: DEFAULT_TOR_READINESS_CURRENT_STATE,
+            cef_proxy_apply_blocked_until_tor_ready:
+                DEFAULT_CEF_PROXY_APPLY_BLOCKED_UNTIL_TOR_READY,
+            external_navigation_blocked_until_tor_ready:
+                DEFAULT_EXTERNAL_NAVIGATION_BLOCKED_UNTIL_TOR_READY,
+            direct_clearnet_fallback_allowed: DEFAULT_CLEARNET_FALLBACK_ALLOWED,
+            proxy_bypass_allowed: DEFAULT_PROXY_BYPASS_ALLOWED,
+            network_validation_performed: DEFAULT_NETWORK_VALIDATION_PERFORMED,
+            manual_validation_required: DEFAULT_TOR_READINESS_MANUAL_VALIDATION_REQUIRED,
+            cef_tor_readiness_gate_handler_hook_wired:
+                DEFAULT_CEF_TOR_READINESS_GATE_HANDLER_HOOK_WIRED,
+        }
+    }
+
+    pub fn blocks_runtime_unlock_by_default(&self) -> bool {
+        self.cef_tor_readiness_gate_present
+            && self.cef_tor_readiness_gate_enforcement_mode == "locked_scaffold"
+            && self.tor_readiness_gate_enabled
+            && self.cef_proxy_apply_blocked_until_tor_ready
+            && self.external_navigation_blocked_until_tor_ready
+            && !self.direct_clearnet_fallback_allowed
+            && !self.proxy_bypass_allowed
+            && !self.network_validation_performed
+            && self.manual_validation_required
+            && !self.cef_tor_readiness_gate_handler_hook_wired
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1550,6 +1613,14 @@ impl BrowserSession {
         &self,
     ) -> CefTorProxySettingsPolicyDiagnostics {
         CefTorProxySettingsPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_tor_readiness_gate_diagnostics(&self) -> CefTorReadinessGateDiagnostics {
+        CefTorReadinessGateDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn tor_readiness_gated_runtime_diagnostics(&self) -> TorReadinessGatedRuntimeDiagnostics {
+        plan_tor_readiness_gated_runtime()
     }
 
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
@@ -1885,6 +1956,15 @@ mod tests {
         assert!(session
             .cef_tor_proxy_settings_policy_diagnostics()
             .blocks_live_proxy_apply_by_default());
+        assert!(session
+            .cef_tor_readiness_gate_diagnostics()
+            .blocks_runtime_unlock_by_default());
+        assert!(session
+            .tor_readiness_gated_runtime_diagnostics()
+            .keeps_cef_proxy_apply_blocked());
+        assert!(session
+            .tor_readiness_gated_runtime_diagnostics()
+            .keeps_external_browsing_blocked());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

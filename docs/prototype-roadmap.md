@@ -153,6 +153,7 @@ Avoid:
 - [ ] `feature/tor-binary-detection-scaffold` — passive Tor binary/config detection (no spawn, no network, no browsing unlock)
 - [ ] `feature/tor-bootstrap-readiness-scaffold` — Tor bootstrap readiness labels (no control port, no network, browsing remains locked)
 - [x] `feature/cef-tor-proxy-settings-scaffold` — CEF Tor SOCKS proxy planning and locked policy scaffold (no command-line apply, no browsing unlock; Tor not launched)
+- [x] `feature/tor-readiness-gated-runtime-scaffold` — Tor-readiness gated runtime bridge (CEF proxy apply and external browsing blocked until Tor ready; no network validation)
 - [ ] `feature/cef-navigation-policy-hooks` — CEF navigation/policy hook scaffolding (locked; external browsing disabled)
 - [ ] `feature/cef-download-permission-policy` — CEF download permission policy scaffolding (default-deny; no active download flow)
 - [ ] `feature/cef-popup-window-policy` — CEF popup/new-window policy scaffolding (default-deny; no secondary windows)

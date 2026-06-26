@@ -79,6 +79,8 @@ apps/desktop/cef/include/ltor_cef/cef_extension_policy.hpp
 apps/desktop/cef/src/cef_extension_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp
 apps/desktop/cef/src/cef_tor_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
+apps/desktop/cef/src/cef_tor_readiness_gate.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -942,6 +944,41 @@ fi
 
 if ! grep -q "feature/cef-tor-proxy-settings-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-tor-proxy-settings-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_readiness_gate_present" "$ROOT/apps/desktop/cef/src/cef_tor_readiness_gate.cpp"; then
+  echo "error: CEF Tor-readiness gate missing cef_tor_readiness_gate_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefTorReadinessGateScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp"; then
+  echo "error: CEF Tor-readiness gate missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "tor_readiness_current_state" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing Tor-readiness gate diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'tor_readiness_current_state = "not_ready"' "$ROOT/apps/desktop/cef/src/cef_tor_readiness_gate.cpp"; then
+  echo "error: CEF Tor-readiness gate must remain not_ready by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_readiness_gate_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF Tor-readiness gate diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_tor_readiness_gated_runtime" "$ROOT/crates/ltor-tor/src/readiness_gate.rs"; then
+  echo "error: ltor-tor must expose plan_tor_readiness_gated_runtime." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/tor-readiness-gated-runtime-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference tor-readiness-gated-runtime-scaffold branch." >&2
   exit 1
 fi
 
