@@ -32,6 +32,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - Passive Tor detection: `ltor_tor::detect_passive_tor_configuration()` — env/filesystem only; see `docs/tor-runtime-supervision-plan.md`
 - Bootstrap readiness: `ltor_tor::resolve_passive_bootstrap_readiness()` — planning labels only; no control-port connection in normal CI
 - CEF proxy planning: `ltor_tor::plan_cef_tor_proxy_settings()` — planned SOCKS5 flags only; not applied to CEF command line in normal CI
+- CEF navigation policy: `BrowserSession::cef_navigation_policy_diagnostics()` — locked scaffold; external browsing disabled in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -84,6 +85,7 @@ Implemented now:
 - CEF permission/popup action-gate adapter (`CefPermissionGateAdapter`) for future permission and new-window callbacks (CI-safe dry-run; sensitive permissions blocked by default).
 - CEF external protocol action-gate adapter (`CefProtocolGateAdapter`) for future OnProtocolExecution callbacks (CI-safe dry-run; external handlers blocked by default).
 - CEF Tor SOCKS proxy settings scaffold (`CefTorProxyAdapter`, `apply_cef_tor_proxy_settings_scaffold_defaults`) for future Chromium proxy flags (CI-safe dry-run; `cef_proxy_applied_to_command_line: false`; clearnet fallback disabled by default).
+- CEF navigation/policy hooks scaffold (`CefNavigationPolicyHookScaffold`, `cef_navigation_policy_hooks.cpp`) for future handler wiring (CI-safe; `cef_policy_enforcement_mode: locked_scaffold`; external browsing disabled).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).

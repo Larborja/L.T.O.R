@@ -54,6 +54,8 @@ crates/ltor-native-bridge/src/fingerprint_runtime_preferences.rs
 crates/ltor-native-bridge/src/runtime_leak_validation.rs
 apps/desktop/cef/include/ltor_cef/cef_proxy_settings.hpp
 apps/desktop/cef/src/cef_proxy_settings.cpp
+apps/desktop/cef/include/ltor_cef/cef_navigation_policy_hooks.hpp
+apps/desktop/cef/src/cef_navigation_policy_hooks.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

@@ -281,6 +281,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 5. Passive Tor binary/config detection (`feature/tor-binary-detection-scaffold` — no spawn, no network; browsing remains locked).
 6. Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — no control port connection; bootstrap not verified; browsing remains locked).
 7. CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line; browsing remains locked).
+8. CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled; packaged start page only).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

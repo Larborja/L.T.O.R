@@ -116,6 +116,16 @@ struct CefRuntimeConfigSummary {
   bool cef_proxy_requires_tor_bootstrap;
   bool cef_proxy_waits_for_tor_ready;
   bool cef_external_browsing_unlocked;
+  bool cef_navigation_policy_hooks_present;
+  std::string cef_navigation_default_action;
+  std::string cef_resource_load_policy;
+  std::string cef_popup_policy;
+  std::string cef_download_policy;
+  std::string cef_external_protocol_policy;
+  std::string cef_permission_prompt_policy;
+  std::string cef_local_file_policy;
+  std::string cef_policy_enforcement_mode;
+  bool cef_policy_allows_external_browsing;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

@@ -26,9 +26,8 @@
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
 #include "ltor_desktop/protocol_gate.hpp"
 #endif
-#ifdef LTOR_CEF_PROXY_SETTINGS_WIRED
+#include "ltor_cef/cef_navigation_policy_hooks.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
-#endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_storage_settings.hpp"
@@ -71,6 +70,21 @@ NavigationGatePlaceholderResult from_navigation_gate_decision(
   };
 }
 #endif
+
+void apply_policy_hooks_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefNavigationPolicyHooksSummary& policy) {
+  summary.cef_navigation_policy_hooks_present = policy.cef_navigation_policy_hooks_present;
+  summary.cef_navigation_default_action = policy.cef_navigation_default_action;
+  summary.cef_resource_load_policy = policy.cef_resource_load_policy;
+  summary.cef_popup_policy = policy.cef_popup_policy;
+  summary.cef_download_policy = policy.cef_download_policy;
+  summary.cef_external_protocol_policy = policy.cef_external_protocol_policy;
+  summary.cef_permission_prompt_policy = policy.cef_permission_prompt_policy;
+  summary.cef_local_file_policy = policy.cef_local_file_policy;
+  summary.cef_policy_enforcement_mode = policy.cef_policy_enforcement_mode;
+  summary.cef_policy_allows_external_browsing = policy.cef_policy_allows_external_browsing;
+}
 
 }  // namespace
 
@@ -446,7 +460,11 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   std::cout << "  - proxy_settings -> CefTorProxySettings (future CefInitialize proxy flags)\n";
   std::cout << "  - storage_settings -> CefStorageSettings (future CefInitialize user-data/cache flags)\n";
   std::cout << "  - fingerprint_preferences -> CefFingerprintPreferences (future Chromium privacy flags)\n";
+  std::cout << "  - navigation_policy_hooks -> CefNavigationPolicyHookScaffold "
+               "(future CefRequestHandler / CefDownloadHandler / CefPermissionHandler)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
+  const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
+  print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -628,6 +646,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.cef_proxy_waits_for_tor_ready = proxy_summary.cef_proxy_waits_for_tor_ready;
   summary.cef_external_browsing_unlocked = proxy_summary.cef_external_browsing_unlocked;
 #endif
+  const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
+  apply_policy_hooks_to_runtime_summary(summary, policy_hooks_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -804,6 +824,22 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_proxy_waits_for_tor_ready ? "true" : "false") << '\n';
   output << "  cef_external_browsing_unlocked: "
          << (summary.cef_external_browsing_unlocked ? "true" : "false") << '\n';
+  output << "  cef_navigation_policy_hooks_present: "
+         << (summary.cef_navigation_policy_hooks_present ? "true" : "false") << '\n';
+  output << "  cef_navigation_default_action: " << summary.cef_navigation_default_action
+         << '\n';
+  output << "  cef_resource_load_policy: " << summary.cef_resource_load_policy << '\n';
+  output << "  cef_popup_policy: " << summary.cef_popup_policy << '\n';
+  output << "  cef_download_policy: " << summary.cef_download_policy << '\n';
+  output << "  cef_external_protocol_policy: " << summary.cef_external_protocol_policy
+         << '\n';
+  output << "  cef_permission_prompt_policy: " << summary.cef_permission_prompt_policy
+         << '\n';
+  output << "  cef_local_file_policy: " << summary.cef_local_file_policy << '\n';
+  output << "  cef_policy_enforcement_mode: " << summary.cef_policy_enforcement_mode
+         << '\n';
+  output << "  cef_policy_allows_external_browsing: "
+         << (summary.cef_policy_allows_external_browsing ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

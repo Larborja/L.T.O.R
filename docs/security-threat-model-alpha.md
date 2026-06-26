@@ -151,6 +151,7 @@ Even with current mitigations, significant residual risks remain:
 - **CEF runtime enforcement is incomplete** — gates and preferences are scaffolded; live CEF callbacks are not fully wired.
 - **Tor routing needs local runtime validation** — SOCKS endpoint planning does not prove live routing.
 - **Proxy settings are scaffolded, not proven complete** — `cef_proxy_mode: tor_socks_planned` is the default integration state; `cef_proxy_applied_to_command_line: false` and `cef_proxy_enforcement_enabled: false`; CEF traffic is not routed through Tor yet.
+- **Navigation/policy hooks are locked scaffold only** — `cef_policy_enforcement_mode: locked_scaffold` and `cef_policy_allows_external_browsing: false`; CEF callbacks are not registered in normal validation.
 - **Fingerprint preferences reduce surface but do not prevent fingerprinting** — `complete_protection_claimed: false` by design.
 - **Storage cleanup is best-effort and not secure deletion** — `storage_secure_deletion_claimed: false` by design.
 - **Local CEF/Tor builds may vary by platform** — behavior is not uniform across macOS, Linux, or Windows dev setups.

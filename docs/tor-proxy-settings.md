@@ -47,6 +47,10 @@ Reason codes include `proxy_not_configured`, `tor_proxy_not_ready`, and `tor_soc
 
 DNS must be remote/proxied through SOCKS5 before browsing can be enabled. **CEF traffic is not routed through Tor yet.** Bootstrap verification and policy hooks are still required.
 
+### CEF navigation/policy hooks (`feature/cef-navigation-policy-hooks`)
+
+Locked scaffold defaults: `cef_policy_enforcement_mode: locked_scaffold`, `cef_policy_allows_external_browsing: false`, packaged local start page only.
+
 Dry-run report:
 
 ```bash

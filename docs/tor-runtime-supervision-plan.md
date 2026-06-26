@@ -156,6 +156,27 @@ C++ API: `apply_cef_tor_proxy_settings_scaffold_defaults()` (`apps/desktop/cef/s
 
 **CEF traffic is not routed through Tor yet.** This does not prove anonymity or public release readiness. **No clearnet fallback.** **No proxy bypass** in Tor mode.
 
+### CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks`)
+
+C++ API: `ltor_cef::build_cef_navigation_policy_hooks_summary()` (`apps/desktop/cef/src/cef_navigation_policy_hooks.cpp`).
+
+Session API: `BrowserSession::cef_navigation_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_navigation_policy_hooks_present` | `true` | Handler coverage documented |
+| `cef_navigation_default_action` | `block_external_until_tor_ready` | Main-frame navigation |
+| `cef_resource_load_policy` | `block_external_until_tor_ready` | Subresource loads |
+| `cef_popup_policy` | `block` | Popups/new windows |
+| `cef_download_policy` | `block` | Downloads |
+| `cef_external_protocol_policy` | `block` | mailto/magnet/etc. |
+| `cef_permission_prompt_policy` | `deny` | Permission prompts |
+| `cef_local_file_policy` | `allow_packaged_start_page_only` | Packaged local start page only |
+| `cef_policy_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_policy_allows_external_browsing` | `false` | External browsing disabled/deferred |
+
+**Policy hooks are scaffolded only** — CEF callbacks are not registered. External browsing remains disabled/deferred. Tor routing is not active. Policy hooks are required before any future browsing unlock. **Manual validation required.** This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
@@ -187,6 +208,7 @@ See also: `docs/cef-enforcement-plan.md` (Tor / Network), `docs/tor-runtime.md` 
 | `ltor_tor::status` | User-facing Tor status mapping |
 | `ltor-session` | Session-level supervision diagnostic surface |
 | CEF `cef_proxy_settings` | Planned SOCKS proxy + supervision reporting |
+| CEF `cef_navigation_policy_hooks` | Locked navigation/policy hook diagnostics |
 
 Optional local Tor validation remains separate: `./scripts/check-tor-runtime.sh` (opt-in only; not normal CI).
 
