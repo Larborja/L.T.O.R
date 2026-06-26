@@ -51,6 +51,11 @@ if ! grep -qi "Keychain\|Safe Storage" "$ROOT/$DOC"; then
   exit 1
 fi
 
+if ! grep -qi "ephemeral.*profile\|LTOR_CEF_EPHEMERAL" "$ROOT/$DOC"; then
+  echo "error: $DOC must document ephemeral CEF profile/cache paths." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

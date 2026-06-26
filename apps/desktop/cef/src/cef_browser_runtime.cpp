@@ -30,6 +30,7 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 #endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
+#include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_storage_settings.hpp"
 #endif
 #ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
@@ -565,14 +566,23 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.storage_secure_deletion_claimed = storage_summary.secure_deletion_claimed;
 #else
   summary.storage_mode = "ephemeral_session";
-  summary.storage_profile_path_label =
-      "build/local-cef-demo/sessions/ltor-session-placeholder/profile";
-  summary.storage_cache_path_label =
-      "build/local-cef-demo/sessions/ltor-session-placeholder/cache";
+  summary.storage_profile_path_label = "build/local-cef-demo/profile";
+  summary.storage_cache_path_label = "build/local-cef-demo/cache";
   summary.persist_session_cookies = false;
   summary.download_metadata_persistence = false;
   summary.storage_secure_deletion_claimed = false;
 #endif
+  const CefEphemeralStoragePaths ephemeral_paths = resolve_ephemeral_cef_storage_paths();
+  summary.ephemeral_profile_enabled = ephemeral_paths.ephemeral_profile_enabled;
+  summary.persistent_browser_storage_disabled =
+      ephemeral_paths.persistent_browser_storage_disabled;
+  summary.keychain_integration_used_by_ltor = ephemeral_paths.keychain_integration_used_by_ltor;
+  if (!ephemeral_paths.profile_path_label.empty()) {
+    summary.storage_profile_path_label = ephemeral_paths.profile_path_label;
+  }
+  if (!ephemeral_paths.cache_path_label.empty()) {
+    summary.storage_cache_path_label = ephemeral_paths.cache_path_label;
+  }
 #ifdef LTOR_CEF_FINGERPRINT_PREFERENCES_WIRED
   const CefFingerprintBuildInput fingerprint_input{"standard", "standard"};
   const auto fingerprint_summary = build_fingerprint_preferences_summary(fingerprint_input);
@@ -675,6 +685,15 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.download_metadata_persistence ? "true" : "false") << '\n';
   output << "  storage_secure_deletion_claimed: "
          << (summary.storage_secure_deletion_claimed ? "true" : "false") << '\n';
+  output << "  ephemeral_profile_enabled: "
+         << (summary.ephemeral_profile_enabled ? "true" : "false") << '\n';
+  output << "  persistent_browser_storage: "
+         << (summary.persistent_browser_storage_disabled ? "disabled_deferred"
+                                                         : "not_disabled")
+         << '\n';
+  output << "  keychain_integration_used_by_ltor: "
+         << (summary.keychain_integration_used_by_ltor ? "true" : "false") << '\n';
+  output << "  chromium_safe_storage_note: deny_if_prompted_private_alpha_testing\n";
   output << "  fingerprint_mode: " << summary.fingerprint_mode << " (webrtc: "
          << summary.fingerprint_webrtc_policy << ")\n";
   output << "  fingerprint_complete_protection_claimed: "

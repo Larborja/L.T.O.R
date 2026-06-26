@@ -88,6 +88,9 @@ struct CefRuntimeConfigSummary {
   bool persist_session_cookies;
   bool download_metadata_persistence;
   bool storage_secure_deletion_claimed;
+  bool ephemeral_profile_enabled;
+  bool persistent_browser_storage_disabled;
+  bool keychain_integration_used_by_ltor;
   std::string fingerprint_mode;
   std::string fingerprint_webrtc_policy;
   bool fingerprint_complete_protection_claimed;

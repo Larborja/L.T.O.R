@@ -11,7 +11,8 @@ Current status:
 - CI does not require CEF; placeholder builds work without it
 - no fully functional Chromium browser yet — opt-in first window attempt is local-only
 - no proxy command-line flags are applied yet (scaffold reports intended settings; see `docs/tor-proxy-settings.md`)
-- ephemeral session storage paths are planned but not enforced at runtime (see `docs/storage-isolation.md`)
+- ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
+- `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
 - runtime leak validation is documented but not automated in CI (see `docs/runtime-leak-validation.md`)
 - prototype release prep checklist defines alpha readiness boundaries (see `docs/prototype-release-prep.md`)
@@ -104,6 +105,10 @@ At startup the demo prints a **CEF runtime config summary**:
 | `close_requested` | true when window close, Cmd+Q, or graceful signal requested exit |
 | `cef_shutdown_called` | true when `CefShutdown` ran (local validation only) |
 | `shutdown_clean` | true only for user-initiated window close/Cmd+Q — not script timeout |
+| `cef_profile_path_label` | ignored `build/` ephemeral profile path label |
+| `cef_cache_path_label` | ignored `build/` ephemeral cache path label |
+| `ephemeral_profile_enabled` | `true` on opt-in window attempts |
+| `keychain_integration_used_by_ltor` | always `false` |
 | `browser_window_launch` | `placeholder_only`, `local_build_ready`, `local_launch_attempted`, or `local_launch_unavailable` |
 | `runtime_privacy_enforcement` | `not_complete` |
 

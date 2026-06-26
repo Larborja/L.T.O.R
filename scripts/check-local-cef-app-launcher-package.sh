@@ -95,6 +95,8 @@ require_pattern_in "$template_content" "Local CEF SDK not detected" "missing CEF
 require_pattern_in "$template_content" "does not open Safari" "no Safari fallback"
 require_pattern_in "$template_content" "bundled_cef_runtime_detected" "bundled runtime diagnostics"
 require_pattern_in "$template_content" "cef_launch_mode: bundled_standalone" "bundled launch mode"
+require_pattern_in "$template_content" "ephemeral_profile_enabled" "ephemeral profile diagnostics"
+require_pattern_in "$template_content" "keychain_integration_used_by_ltor" "keychain integration false"
 require_pattern_in "$template_content" "shutdown_behavior" "shutdown diagnostics"
 require_pattern_in "$template_content" "build-standalone-cef" "standalone build hint"
 require_pattern_in "$builder_content" "build-standalone-cef" "standalone build command"

@@ -19,6 +19,31 @@ ltor_find_cef_root() {
   return 1
 }
 
+# Export ignored build/ ephemeral CEF profile/cache paths for local private-alpha testing.
+# Does not use Keychain, passwords, or macOS automation permissions.
+ltor_cef_export_ephemeral_storage_env() {
+  repo_root="$1"
+  storage_root="${2:-build/local-cef-demo}"
+
+  case "$storage_root" in
+    /*) ;;
+    *)
+      if [ -n "$repo_root" ]; then
+        storage_root="$(CDPATH= cd -- "$repo_root" && pwd)/$storage_root"
+      else
+        storage_root="$(CDPATH= cd -- "$(dirname -- "$storage_root")" 2>/dev/null && pwd)/$(basename -- "$storage_root")" 2>/dev/null \
+          || storage_root="$PWD/$storage_root"
+      fi
+      ;;
+  esac
+
+  export LTOR_CEF_STORAGE_CWD="${repo_root:-$PWD}"
+  export LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH="$storage_root"
+  export LTOR_CEF_EPHEMERAL_PROFILE_PATH="$storage_root/profile"
+  export LTOR_CEF_EPHEMERAL_CACHE_PATH="$storage_root/cache"
+  mkdir -p "$LTOR_CEF_EPHEMERAL_PROFILE_PATH" "$LTOR_CEF_EPHEMERAL_CACHE_PATH"
+}
+
 ltor_cef_runtime_binary_path() {
   build_dir="$1"
   printf '%s/apps/desktop/cef/ltor-cef-runtime\n' "$build_dir"

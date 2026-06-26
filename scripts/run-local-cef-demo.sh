@@ -523,6 +523,13 @@ run_attempt_window() {
 
   build_linked_runtime "$ATTEMPT_WINDOW_BUILD_DIR"
 
+  ltor_cef_export_ephemeral_storage_env "$ROOT" "build/local-cef-attempt-window/ephemeral"
+  echo "CEF ephemeral profile path: $LTOR_CEF_EPHEMERAL_PROFILE_PATH"
+  echo "CEF ephemeral cache path: $LTOR_CEF_EPHEMERAL_CACHE_PATH"
+  echo "keychain_integration_used_by_ltor: false"
+  echo "If Chromium Safe Storage appears, choose Deny for private-alpha testing."
+  echo
+
   LOG="$ATTEMPT_WINDOW_BUILD_DIR/attempt-window.log"
   STAGED_APP="$(ltor_cef_macos_dev_app_dir "$ATTEMPT_WINDOW_BUILD_DIR")"
 

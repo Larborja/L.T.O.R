@@ -251,6 +251,7 @@ runtime_privacy_enforcement: not_complete
 - **Manual only:** close the CEF window yourself or use Cmd+Q. No AppleScript, System Events, Accessibility, or Keychain automation is used or required.
 - Successful manual close should report `cef_shutdown_called: true` and `shutdown_clean: true`.
 - If macOS prompts for **Chromium Safe Storage** or Keychain access, **deny it** for private-alpha testing. L.T.O.R does not ask for, store, log, or handle passwords in this prototype path.
+- Local ephemeral CEF profile/cache paths default to ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (or `build/local-cef-attempt-window/ephemeral/*` during `--attempt-window`). This reduces reliance on persistent Chromium profile storage but **does not guarantee** Keychain prompts will never appear.
 - `./scripts/run-local-cef-demo.sh --attempt-window --timeout 25` waits up to 25 seconds, then sends **SIGTERM** via the shell (grace period) before SIGKILL if needed — this is not clean shutdown unless you closed the window first.
 - Script timeout is **not** clean shutdown: expect `shutdown_clean: false` and `shutdown_outcome: script_timeout` unless you closed the window manually.
 - On macOS, run only from a **staged `.app` bundle** or standalone `L.T.O.R.app` — never bare `ltor-cef-runtime` outside an app bundle.
@@ -313,6 +314,10 @@ When `ltor-cef-runtime` runs, it reports a **CEF runtime config summary**:
 | `start_page_gate_decision` | Action gate decision before load (`allow` for safe local pages) |
 | `action_gate_before_start_page` | always `true` |
 | `runtime_privacy_enforcement` | `not_complete` |
+| `cef_profile_path_label` | `build/local-cef-demo/profile` (or env override) |
+| `cef_cache_path_label` | `build/local-cef-demo/cache` (or env override) |
+| `ephemeral_profile_enabled` | `true` on opt-in window attempts |
+| `keychain_integration_used_by_ltor` | always `false` |
 
 Optional environment overrides at run time:
 
@@ -326,6 +331,8 @@ Optional environment overrides at run time:
 - `LTOR_CEF_START_PAGE_MODE` (`about_blank` default, `generated_static`, `local_file`, `local_ui_dev_server`)
 - `LTOR_CEF_GENERATED_START_PAGE_PATH` (path to generated Tor-gated HTML)
 - `LTOR_CEF_UI_DEV_SERVER_URL` (explicit localhost URL for developer mode only)
+- `LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH` / `LTOR_CEF_EPHEMERAL_PROFILE_PATH` / `LTOR_CEF_EPHEMERAL_CACHE_PATH` (ignored `build/` ephemeral test paths; set by demo scripts)
+- `LTOR_CEF_STORAGE_CWD` (repo root for resolving relative ephemeral path labels)
 
 Tor is **not** launched by the demo. General HTTPS navigation remains deferred until Tor is ready; internal start pages such as `about:blank` pass the action gate.
 
