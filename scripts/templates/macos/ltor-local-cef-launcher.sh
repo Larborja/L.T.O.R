@@ -74,6 +74,9 @@ ltor_print_diagnostics() {
   echo "bundled_start_page_detected: $bundled_start_page"
   echo "start_page_path: $start_page"
   echo "shutdown_behavior: close window or Cmd+Q for clean CefShutdown; manual validation only (no automation permissions)"
+  echo "ephemeral_profile_enabled: true"
+  echo "keychain_integration_used_by_ltor: false"
+  echo "chromium_safe_storage_note: deny_if_prompted_private_alpha_testing"
   echo "Privacy note: experimental prototype — does not guarantee anonymity."
   echo "Runtime privacy enforcement remains incomplete."
   echo ""
@@ -85,6 +88,25 @@ ltor_print_diagnostics() {
     return 0
   fi
   return 1
+}
+
+ltor_set_bundled_ephemeral_storage_env() {
+  repo_root=""
+  if repo_root="$(ltor_find_repo_root 2>/dev/null)"; then
+    :
+  fi
+
+  if [ -n "$repo_root" ] && [ -d "$repo_root/build" ]; then
+    storage_root="$repo_root/build/local-macos-alpha-package/ephemeral"
+  else
+    storage_root="${TMPDIR:-/tmp}/ltor-cef-ephemeral/L.T.O.R.app"
+  fi
+
+  export LTOR_CEF_STORAGE_CWD="$storage_root"
+  export LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH="$storage_root"
+  export LTOR_CEF_EPHEMERAL_PROFILE_PATH="$storage_root/profile"
+  export LTOR_CEF_EPHEMERAL_CACHE_PATH="$storage_root/cache"
+  mkdir -p "$LTOR_CEF_EPHEMERAL_PROFILE_PATH" "$LTOR_CEF_EPHEMERAL_CACHE_PATH"
 }
 
 ltor_launch_bundled_cef() {
@@ -99,7 +121,15 @@ ltor_launch_bundled_cef() {
   echo "Framework: $framework_path"
   echo "Start page: $start_page"
   echo "Close the window or use Cmd+Q to validate clean shutdown (cef_shutdown_called, shutdown_clean).
-If macOS prompts for Chromium Safe Storage or Keychain access, deny it for private-alpha testing."
+If macOS prompts for Chromium Safe Storage or Keychain access, deny it for private-alpha testing.
+L.T.O.R does not ask for, store, log, or handle passwords in this path."
+  echo ""
+
+  ltor_set_bundled_ephemeral_storage_env
+  echo "cef_profile_path_label: $LTOR_CEF_EPHEMERAL_PROFILE_PATH"
+  echo "cef_cache_path_label: $LTOR_CEF_EPHEMERAL_CACHE_PATH"
+  echo "ephemeral_profile_enabled: true"
+  echo "keychain_integration_used_by_ltor: false"
   echo ""
 
   export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1

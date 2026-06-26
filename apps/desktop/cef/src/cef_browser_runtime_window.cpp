@@ -1,5 +1,6 @@
 #include "ltor_cef/cef_browser_runtime_window.hpp"
 
+#include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
@@ -133,7 +134,7 @@ std::string environment_path_or_empty(const char* name) {
   return {};
 }
 
-void apply_macos_bundle_cef_settings(CefSettings& settings,
+void apply_macos_bundle_cef_settings(::CefSettings& settings,
                                      const CefBrowserRuntimeConfig& config) {
   const std::string framework_dir = environment_path_or_empty("LTOR_CEF_FRAMEWORK_DIR_PATH");
   const std::string main_bundle = environment_path_or_empty("LTOR_CEF_MAIN_BUNDLE_PATH");
@@ -320,8 +321,15 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   CefMainArgs main_args(argc, argv);
   CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
 
-  CefSettings settings;
+  ::CefSettings settings;
   settings.no_sandbox = true;
+  settings.persist_session_cookies = 0;
+
+  CefEphemeralStoragePaths ephemeral_paths = resolve_ephemeral_cef_storage_paths();
+  if (!ensure_ephemeral_cef_storage_directories(ephemeral_paths)) {
+    return unavailable_result(
+        "Failed to create local ephemeral CEF profile/cache directories under build/.");
+  }
 
 #if defined(__APPLE__)
   apply_macos_bundle_cef_settings(settings, config);
@@ -329,6 +337,16 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   CefString(&settings.resources_dir_path).FromASCII(config.resources_path.c_str());
   CefString(&settings.browser_subprocess_path).FromASCII(argv[0]);
 #endif
+
+  apply_ephemeral_paths_to_cef_settings(settings, ephemeral_paths);
+  ephemeral_paths.paths_applied_to_cef_settings = true;
+
+  std::cout << "\n== CEF ephemeral storage (local private-alpha test paths) ==\n";
+  print_ephemeral_cef_storage_diagnostics(std::cout, ephemeral_paths);
+  std::cout << "  Note: macOS/Chromium may still show Chromium Safe Storage prompts depending on "
+               "local system state. Deny for private-alpha testing.\n";
+  std::cout << "  L.T.O.R does not ask for, store, log, or handle passwords in this path.\n";
+  std::cout.flush();
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {
     return FirstWindowAttemptResult{

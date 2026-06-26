@@ -299,6 +299,21 @@ if ! grep -q "SIGTERM" "$ROOT/scripts/run-local-cef-demo.sh"; then
   exit 1
 fi
 
+if ! grep -q "cef_ephemeral_storage" "$ROOT/apps/desktop/cef/CMakeLists.txt"; then
+  echo "error: apps/desktop/cef/CMakeLists.txt must build cef_ephemeral_storage.cpp." >&2
+  exit 1
+fi
+
+if ! grep -q "keychain_integration_used_by_ltor" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing keychain_integration_used_by_ltor reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "ltor_cef_export_ephemeral_storage_env" "$ROOT/scripts/lib/cef-common.sh"; then
+  echo "error: cef-common.sh must export ephemeral CEF storage environment paths." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_stage_macos_cef_dev_app" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_stage_macos_cef_dev_app for macOS Helper staging." >&2
   exit 1

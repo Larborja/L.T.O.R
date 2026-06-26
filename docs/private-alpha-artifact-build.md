@@ -48,7 +48,7 @@ Before `--build` on a maintainer machine:
 LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
 ```
 
-When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip must contain `L.T.O.R.app` with `Contents/MacOS/ltor-cef-runtime`, `Contents/Frameworks/Chromium Embedded Framework.framework`, CEF helper app bundles, and the generated start page at `Contents/Resources/ltor-start-page.html`. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**. Bundled CEF launch supports **manual** window close for local `CefShutdown` validation (`shutdown_clean: true`); timeout-kill is not clean shutdown. If macOS prompts for Chromium Safe Storage or Keychain access, private-alpha testers should **deny** it.
+When `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1`, the artifact zip must contain `L.T.O.R.app` with `Contents/MacOS/ltor-cef-runtime`, `Contents/Frameworks/Chromium Embedded Framework.framework`, CEF helper app bundles, and the generated start page at `Contents/Resources/ltor-start-page.html`. Tor is still **not** bundled. The artifact remains **unsigned** and **not notarized**. Bundled CEF launch uses local ephemeral profile/cache paths under ignored `build/` or temp directories (`keychain_integration_used_by_ltor: false`). If macOS prompts for Chromium Safe Storage or Keychain access, private-alpha testers should **deny** it. L.T.O.R does not implement Keychain access or password handling in this path.
 
 Missing CEF/Tor is **not** a CI failure.
 

@@ -6,7 +6,8 @@ namespace ltor_cef {
 
 namespace {
 
-constexpr const char* kCefStorageRelativeRoot = "build/local-cef-demo/sessions";
+constexpr const char* kCefStorageProfileLabel = "build/local-cef-demo/profile";
+constexpr const char* kCefStorageCacheLabel = "build/local-cef-demo/cache";
 
 }  // namespace
 
@@ -30,9 +31,8 @@ CefStorageSettingsSummary build_storage_settings_summary(const CefStorageBuildIn
   CefStorageSettingsSummary summary;
   const std::string session = input.session_label.empty() ? "ltor-session-placeholder"
                                                           : input.session_label;
-  summary.profile_root_path_label =
-      std::string(kCefStorageRelativeRoot) + '/' + session + "/profile";
-  summary.cache_path_label = std::string(kCefStorageRelativeRoot) + '/' + session + "/cache";
+  summary.profile_root_path_label = kCefStorageProfileLabel;
+  summary.cache_path_label = kCefStorageCacheLabel;
   summary.user_data_path_label = summary.profile_root_path_label;
   summary.session_wipe_in_progress = input.session_wipe_in_progress;
   summary.storage_mode = input.session_wipe_in_progress
@@ -78,7 +78,13 @@ void print_storage_settings_report(std::ostream& output,
          << (summary.session_wipe_in_progress ? "true" : "false") << '\n';
   output << "  intended_user_data_dir_flag: " << summary.intended_user_data_dir_flag << '\n';
   output << "  intended_cache_path_flag: " << summary.intended_cache_path_flag << '\n';
-  output << "  Note: storage flags are not applied until CefInitialize wiring exists.\n";
+  output << "  ephemeral_profile_enabled: true\n";
+  output << "  persistent_browser_storage: disabled_deferred\n";
+  output << "  keychain_integration_used_by_ltor: false\n";
+  output << "  chromium_safe_storage_note: deny_if_prompted_private_alpha_testing\n";
+  if (summary.placeholder_only) {
+    output << "  Note: CefInitialize applies ephemeral paths only on opt-in window attempts.\n";
+  }
   output << "  Note: cleanup is best-effort temporary profile removal only.\n";
 }
 
