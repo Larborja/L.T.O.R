@@ -414,6 +414,43 @@ Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha
 
 **Cookie reads, writes, persistence, third-party/cross-site cookies, manager access, enumeration, and import/export remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Cache/Storage Policy (`feature/cef-cache-storage-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_cache_storage_policy_summary()` (`apps/desktop/cef/src/cef_cache_storage_policy.cpp`).
+
+Session API: `BrowserSession::cef_cache_storage_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_cache_storage_policy_present` | `true` | Scaffold present |
+| `cef_cache_storage_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_cache_storage_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_cache_storage_handler_hook_wired` | `false` | Cache/storage callbacks not registered |
+| `cef_http_cache_allowed` | `false` | No HTTP cache persistence |
+| `cef_disk_cache_allowed` | `false` | No persistent disk cache |
+| `cef_memory_cache_persistence_allowed` | `false` | No memory cache persistence |
+| `cef_local_storage_allowed` | `false` | No localStorage persistence |
+| `cef_session_storage_allowed` | `false` | No sessionStorage persistence |
+| `cef_indexed_db_allowed` | `false` | No IndexedDB persistence |
+| `cef_cache_storage_api_allowed` | `false` | No Cache Storage API persistence |
+| `cef_web_sql_allowed` | `false` | No WebSQL storage |
+| `cef_dom_storage_allowed` | `false` | No DOM storage persistence |
+| `cef_quota_persistent_storage_allowed` | `false` | No quota/persistent storage |
+| `cef_storage_bucket_allowed` | `false` | No storage bucket persistence |
+| `cef_filesystem_api_allowed` | `false` | No filesystem API persistence |
+| `cef_origin_storage_allowed` | `false` | No origin storage persistence |
+| `cef_third_party_storage_allowed` | `false` | No third-party storage |
+| `cef_storage_enumeration_allowed` | `false` | No storage enumeration |
+| `cef_storage_clear_allowed` | `false` | No live storage manager clear |
+| `cef_storage_persistence_allowed` | `false` | No storage persistence |
+| `cef_storage_local_file_read_allowed` | `false` | No local file reads from storage paths |
+| `cef_storage_local_file_write_allowed` | `false` | No local file writes from storage paths |
+| `cef_cache_storage_permission_allows_storage` | `false` | All cache/storage access blocked by default |
+
+Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha_manual_override` exist. Complements ephemeral profile/cache diagnostics; no storage allowlists, no storage persistence paths, and no network validation in normal CI.
+
+**Persistent disk cache, localStorage, IndexedDB, Cache Storage API, filesystem API, origin storage, third-party storage, and storage enumeration remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

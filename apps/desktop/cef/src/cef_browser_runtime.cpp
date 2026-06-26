@@ -40,6 +40,7 @@
 #include "ltor_cef/cef_ssl_certificate_policy.hpp"
 #include "ltor_cef/cef_request_resource_policy.hpp"
 #include "ltor_cef/cef_cookie_policy.hpp"
+#include "ltor_cef/cef_cache_storage_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -409,6 +410,37 @@ void apply_cookie_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
   summary.cef_cookie_local_file_read_allowed = policy.cef_cookie_local_file_read_allowed;
   summary.cef_cookie_local_file_write_allowed = policy.cef_cookie_local_file_write_allowed;
   summary.cef_cookie_permission_allows_cookies = policy.cef_cookie_permission_allows_cookies;
+}
+
+void apply_cache_storage_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefCacheStoragePolicySummary& policy) {
+  summary.cef_cache_storage_policy_present = policy.cef_cache_storage_policy_present;
+  summary.cef_cache_storage_permission_default = policy.cef_cache_storage_permission_default;
+  summary.cef_cache_storage_permission_enforcement_mode =
+      policy.cef_cache_storage_permission_enforcement_mode;
+  summary.cef_cache_storage_handler_hook_wired = policy.cef_cache_storage_handler_hook_wired;
+  summary.cef_http_cache_allowed = policy.cef_http_cache_allowed;
+  summary.cef_disk_cache_allowed = policy.cef_disk_cache_allowed;
+  summary.cef_memory_cache_persistence_allowed = policy.cef_memory_cache_persistence_allowed;
+  summary.cef_local_storage_allowed = policy.cef_local_storage_allowed;
+  summary.cef_session_storage_allowed = policy.cef_session_storage_allowed;
+  summary.cef_indexed_db_allowed = policy.cef_indexed_db_allowed;
+  summary.cef_cache_storage_api_allowed = policy.cef_cache_storage_api_allowed;
+  summary.cef_web_sql_allowed = policy.cef_web_sql_allowed;
+  summary.cef_dom_storage_allowed = policy.cef_dom_storage_allowed;
+  summary.cef_quota_persistent_storage_allowed = policy.cef_quota_persistent_storage_allowed;
+  summary.cef_storage_bucket_allowed = policy.cef_storage_bucket_allowed;
+  summary.cef_filesystem_api_allowed = policy.cef_filesystem_api_allowed;
+  summary.cef_origin_storage_allowed = policy.cef_origin_storage_allowed;
+  summary.cef_third_party_storage_allowed = policy.cef_third_party_storage_allowed;
+  summary.cef_storage_enumeration_allowed = policy.cef_storage_enumeration_allowed;
+  summary.cef_storage_clear_allowed = policy.cef_storage_clear_allowed;
+  summary.cef_storage_persistence_allowed = policy.cef_storage_persistence_allowed;
+  summary.cef_storage_local_file_read_allowed = policy.cef_storage_local_file_read_allowed;
+  summary.cef_storage_local_file_write_allowed = policy.cef_storage_local_file_write_allowed;
+  summary.cef_cache_storage_permission_allows_storage =
+      policy.cef_cache_storage_permission_allows_storage;
 }
 
 }  // namespace
@@ -857,6 +889,44 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_cookie_permission_decision_label(sample_cookie_manager_access.decision) << " ("
             << sample_cookie_manager_access.reason_code << ") — "
             << sample_cookie_manager_access.user_safe_message << '\n';
+  const auto cache_storage_policy_summary = build_cef_cache_storage_policy_summary();
+  print_cef_cache_storage_policy_report(std::cout, cache_storage_policy_summary);
+  const auto sample_disk_cache =
+      CefCacheStoragePolicyScaffold::evaluate_cache_operation_placeholder("packaged_start_page");
+  const auto sample_local_storage =
+      CefCacheStoragePolicyScaffold::evaluate_local_storage_placeholder("packaged_start_page");
+  const auto sample_indexed_db =
+      CefCacheStoragePolicyScaffold::evaluate_indexed_db_placeholder("packaged_start_page");
+  const auto sample_cache_storage_api =
+      CefCacheStoragePolicyScaffold::evaluate_cache_storage_api_placeholder("packaged_start_page");
+  const auto sample_persistent_storage =
+      CefCacheStoragePolicyScaffold::evaluate_persistent_storage_placeholder("packaged_start_page");
+  const auto sample_storage_enumeration =
+      CefCacheStoragePolicyScaffold::evaluate_storage_enumeration_placeholder("packaged_start_page");
+  std::cout << "Disk cache placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_disk_cache.decision) << " ("
+            << sample_disk_cache.reason_code << ") — " << sample_disk_cache.user_safe_message
+            << '\n';
+  std::cout << "localStorage placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_local_storage.decision) << " ("
+            << sample_local_storage.reason_code << ") — " << sample_local_storage.user_safe_message
+            << '\n';
+  std::cout << "IndexedDB placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_indexed_db.decision) << " ("
+            << sample_indexed_db.reason_code << ") — " << sample_indexed_db.user_safe_message
+            << '\n';
+  std::cout << "Cache Storage API placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_cache_storage_api.decision)
+            << " (" << sample_cache_storage_api.reason_code << ") — "
+            << sample_cache_storage_api.user_safe_message << '\n';
+  std::cout << "Persistent storage placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_persistent_storage.decision)
+            << " (" << sample_persistent_storage.reason_code << ") — "
+            << sample_persistent_storage.user_safe_message << '\n';
+  std::cout << "Storage enumeration placeholder: "
+            << cef_cache_storage_permission_decision_label(sample_storage_enumeration.decision)
+            << " (" << sample_storage_enumeration.reason_code << ") — "
+            << sample_storage_enumeration.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1104,6 +1174,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future main-frame / subresource / XHR / WebSocket request gates)\n";
   std::cout << "  - cookie_policy -> CefCookiePolicyScaffold "
                "(future CefCookieManager / cookie read-write / persistence gates)\n";
+  std::cout << "  - cache_storage_policy -> CefCacheStoragePolicyScaffold "
+               "(future cache / localStorage / IndexedDB / Cache Storage API gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1133,6 +1205,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
   const auto cookie_policy_summary = build_cef_cookie_policy_summary();
   print_cef_cookie_policy_report(std::cout, cookie_policy_summary);
+  const auto cache_storage_policy_summary = build_cef_cache_storage_policy_summary();
+  print_cef_cache_storage_policy_report(std::cout, cache_storage_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1342,6 +1416,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_request_resource_policy_to_runtime_summary(summary, request_resource_policy_summary);
   const auto cookie_policy_summary = build_cef_cookie_policy_summary();
   apply_cookie_policy_to_runtime_summary(summary, cookie_policy_summary);
+  const auto cache_storage_policy_summary = build_cef_cache_storage_policy_summary();
+  apply_cache_storage_policy_to_runtime_summary(summary, cache_storage_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1919,6 +1995,54 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_cookie_local_file_write_allowed ? "true" : "false") << '\n';
   output << "  cef_cookie_permission_allows_cookies: "
          << (summary.cef_cookie_permission_allows_cookies ? "true" : "false") << '\n';
+  output << "  cef_cache_storage_policy_present: "
+         << (summary.cef_cache_storage_policy_present ? "true" : "false") << '\n';
+  output << "  cef_cache_storage_permission_default: "
+         << summary.cef_cache_storage_permission_default << '\n';
+  output << "  cef_cache_storage_permission_enforcement_mode: "
+         << summary.cef_cache_storage_permission_enforcement_mode << '\n';
+  output << "  cef_cache_storage_handler_hook_wired: "
+         << (summary.cef_cache_storage_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_http_cache_allowed: "
+         << (summary.cef_http_cache_allowed ? "true" : "false") << '\n';
+  output << "  cef_disk_cache_allowed: "
+         << (summary.cef_disk_cache_allowed ? "true" : "false") << '\n';
+  output << "  cef_memory_cache_persistence_allowed: "
+         << (summary.cef_memory_cache_persistence_allowed ? "true" : "false") << '\n';
+  output << "  cef_local_storage_allowed: "
+         << (summary.cef_local_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_session_storage_allowed: "
+         << (summary.cef_session_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_indexed_db_allowed: "
+         << (summary.cef_indexed_db_allowed ? "true" : "false") << '\n';
+  output << "  cef_cache_storage_api_allowed: "
+         << (summary.cef_cache_storage_api_allowed ? "true" : "false") << '\n';
+  output << "  cef_web_sql_allowed: "
+         << (summary.cef_web_sql_allowed ? "true" : "false") << '\n';
+  output << "  cef_dom_storage_allowed: "
+         << (summary.cef_dom_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_quota_persistent_storage_allowed: "
+         << (summary.cef_quota_persistent_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_bucket_allowed: "
+         << (summary.cef_storage_bucket_allowed ? "true" : "false") << '\n';
+  output << "  cef_filesystem_api_allowed: "
+         << (summary.cef_filesystem_api_allowed ? "true" : "false") << '\n';
+  output << "  cef_origin_storage_allowed: "
+         << (summary.cef_origin_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_third_party_storage_allowed: "
+         << (summary.cef_third_party_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_enumeration_allowed: "
+         << (summary.cef_storage_enumeration_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_clear_allowed: "
+         << (summary.cef_storage_clear_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_persistence_allowed: "
+         << (summary.cef_storage_persistence_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_local_file_read_allowed: "
+         << (summary.cef_storage_local_file_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_storage_local_file_write_allowed: "
+         << (summary.cef_storage_local_file_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_cache_storage_permission_allows_storage: "
+         << (summary.cef_cache_storage_permission_allows_storage ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

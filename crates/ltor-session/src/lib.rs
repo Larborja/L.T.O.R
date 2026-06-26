@@ -1,9 +1,13 @@
 use std::fmt::{Display, Formatter};
 
 use ltor_core::{
-    load_default_policy, AppConfig, LtorError, LtorResult,
-    DEFAULT_CEF_CLIPBOARD_COPY_COMMAND_ALLOWED, DEFAULT_CEF_CLIPBOARD_CUT_COMMAND_ALLOWED,
-    DEFAULT_CEF_CLIPBOARD_HANDLER_HOOK_WIRED,
+    load_default_policy, AppConfig, LtorError, LtorResult, DEFAULT_CEF_CACHE_STORAGE_API_ALLOWED,
+    DEFAULT_CEF_CACHE_STORAGE_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ALLOWS_STORAGE,
+    DEFAULT_CEF_CACHE_STORAGE_PERMISSION_DEFAULT,
+    DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_CACHE_STORAGE_POLICY_PRESENT, DEFAULT_CEF_CLIPBOARD_COPY_COMMAND_ALLOWED,
+    DEFAULT_CEF_CLIPBOARD_CUT_COMMAND_ALLOWED, DEFAULT_CEF_CLIPBOARD_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_CLIPBOARD_NATIVE_PERMISSION_PROMPT_ALLOWED,
     DEFAULT_CEF_CLIPBOARD_PASTE_AND_MATCH_STYLE_COMMAND_ALLOWED,
     DEFAULT_CEF_CLIPBOARD_PASTE_COMMAND_ALLOWED, DEFAULT_CEF_CLIPBOARD_PERMISSION_ALLOWS_CLIPBOARD,
@@ -35,19 +39,21 @@ use ltor_core::{
     DEFAULT_CEF_DEVTOOLS_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_DEVTOOLS_POLICY_PRESENT,
     DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_ALLOWED,
     DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_PORT_EXPOSED, DEFAULT_CEF_DEVTOOLS_SHOW_ALLOWED,
+    DEFAULT_CEF_DISK_CACHE_ALLOWED, DEFAULT_CEF_DOM_STORAGE_ALLOWED,
     DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED,
     DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED, DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
     DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
-    DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED, DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED,
-    DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED,
-    DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
+    DEFAULT_CEF_FILESYSTEM_API_ALLOWED, DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED,
+    DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
     DEFAULT_CEF_FILE_DIALOG_PERMISSION_ALLOWS_FILE_DIALOGS,
     DEFAULT_CEF_FILE_DIALOG_PERMISSION_DEFAULT,
     DEFAULT_CEF_FILE_DIALOG_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_FILE_DIALOG_POLICY_PRESENT,
     DEFAULT_CEF_FILE_DIALOG_SAVE_FILE_ALLOWED, DEFAULT_CEF_FILE_DIALOG_UPLOAD_FILE_ALLOWED,
+    DEFAULT_CEF_HTTP_CACHE_ALLOWED, DEFAULT_CEF_INDEXED_DB_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_ALERT_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_BEFOREUNLOAD_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_CONFIRM_ALLOWED,
@@ -57,18 +63,19 @@ use ltor_core::{
     DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_DEFAULT,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_POLICY_PRESENT, DEFAULT_CEF_JAVASCRIPT_DIALOG_PROMPT_ALLOWED,
-    DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_MEDIA_DEVICE_AUDIO_CAPTURE_ALLOWED,
-    DEFAULT_CEF_MEDIA_DEVICE_CAMERA_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_DISPLAY_CAPTURE_ALLOWED,
-    DEFAULT_CEF_MEDIA_DEVICE_ENUMERATION_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_GET_USER_MEDIA_ALLOWED,
-    DEFAULT_CEF_MEDIA_DEVICE_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_LOCAL_STORAGE_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_AUDIO_CAPTURE_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_CAMERA_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_DISPLAY_CAPTURE_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_ENUMERATION_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_GET_USER_MEDIA_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_MEDIA_DEVICE_MACOS_PRIVACY_PERMISSIONS_REQUESTED,
     DEFAULT_CEF_MEDIA_DEVICE_MICROPHONE_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_NATIVE_PROMPT_ALLOWED,
     DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ALLOWS_MEDIA_DEVICES,
     DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_DEFAULT,
     DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_MEDIA_DEVICE_POLICY_PRESENT,
     DEFAULT_CEF_MEDIA_DEVICE_SCREEN_CAPTURE_ALLOWED,
-    DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
-    DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
+    DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED, DEFAULT_CEF_MEMORY_CACHE_PERSISTENCE_ALLOWED,
+    DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION, DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT,
+    DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
     DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
     DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
     DEFAULT_CEF_PERMISSION_REQUEST_BLUETOOTH_ALLOWED,
@@ -99,7 +106,8 @@ use ltor_core::{
     DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT, DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
     DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
-    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
+    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
+    DEFAULT_CEF_REQUEST_RESOURCE_ABOUT_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_BLOB_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_CUSTOM_SCHEME_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_DATA_SCHEME_ALLOWED,
@@ -120,7 +128,8 @@ use ltor_core::{
     DEFAULT_CEF_REQUEST_RESOURCE_SCRIPT_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_SUBRESOURCE_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_THIRD_PARTY_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_WEBRTC_ALLOWED,
     DEFAULT_CEF_REQUEST_RESOURCE_WEBSOCKET_ALLOWED, DEFAULT_CEF_REQUEST_RESOURCE_XHR_FETCH_ALLOWED,
-    DEFAULT_CEF_RESOURCE_LOAD_POLICY, DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
+    DEFAULT_CEF_RESOURCE_LOAD_POLICY, DEFAULT_CEF_SESSION_STORAGE_ALLOWED,
+    DEFAULT_CEF_SSL_CERTIFICATE_ERROR_BYPASS_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_EXCEPTION_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_EXPORT_ALLOWED,
     DEFAULT_CEF_SSL_CERTIFICATE_FETCH_ALLOWED, DEFAULT_CEF_SSL_CERTIFICATE_HANDLER_HOOK_WIRED,
     DEFAULT_CEF_SSL_CERTIFICATE_PERMISSION_ALLOWS_BYPASS,
@@ -130,7 +139,11 @@ use ltor_core::{
     DEFAULT_CEF_SSL_CLIENT_CERTIFICATE_PROMPT_ALLOWED, DEFAULT_CEF_SSL_HSTS_BYPASS_ALLOWED,
     DEFAULT_CEF_SSL_INSECURE_TLS_FALLBACK_ALLOWED, DEFAULT_CEF_SSL_KEYCHAIN_ACCESS_ALLOWED,
     DEFAULT_CEF_SSL_MIXED_CONTENT_BYPASS_ALLOWED, DEFAULT_CEF_SSL_NATIVE_PROMPT_ALLOWED,
-    DEFAULT_CEF_SSL_TRUST_STORE_AUTOMATION_ALLOWED,
+    DEFAULT_CEF_SSL_TRUST_STORE_AUTOMATION_ALLOWED, DEFAULT_CEF_STORAGE_BUCKET_ALLOWED,
+    DEFAULT_CEF_STORAGE_CLEAR_ALLOWED, DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
+    DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
+    DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED,
+    DEFAULT_CEF_WEB_SQL_ALLOWED,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -1026,6 +1039,94 @@ impl CefCookiePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefCacheStoragePolicyDiagnostics {
+    pub cef_cache_storage_policy_present: bool,
+    pub cef_cache_storage_permission_default: &'static str,
+    pub cef_cache_storage_permission_enforcement_mode: &'static str,
+    pub cef_cache_storage_handler_hook_wired: bool,
+    pub cef_http_cache_allowed: bool,
+    pub cef_disk_cache_allowed: bool,
+    pub cef_memory_cache_persistence_allowed: bool,
+    pub cef_local_storage_allowed: bool,
+    pub cef_session_storage_allowed: bool,
+    pub cef_indexed_db_allowed: bool,
+    pub cef_cache_storage_api_allowed: bool,
+    pub cef_web_sql_allowed: bool,
+    pub cef_dom_storage_allowed: bool,
+    pub cef_quota_persistent_storage_allowed: bool,
+    pub cef_storage_bucket_allowed: bool,
+    pub cef_filesystem_api_allowed: bool,
+    pub cef_origin_storage_allowed: bool,
+    pub cef_third_party_storage_allowed: bool,
+    pub cef_storage_enumeration_allowed: bool,
+    pub cef_storage_clear_allowed: bool,
+    pub cef_storage_persistence_allowed: bool,
+    pub cef_storage_local_file_read_allowed: bool,
+    pub cef_storage_local_file_write_allowed: bool,
+    pub cef_cache_storage_permission_allows_storage: bool,
+}
+
+impl CefCacheStoragePolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_cache_storage_policy_present: DEFAULT_CEF_CACHE_STORAGE_POLICY_PRESENT,
+            cef_cache_storage_permission_default: DEFAULT_CEF_CACHE_STORAGE_PERMISSION_DEFAULT,
+            cef_cache_storage_permission_enforcement_mode:
+                DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ENFORCEMENT_MODE,
+            cef_cache_storage_handler_hook_wired: DEFAULT_CEF_CACHE_STORAGE_HANDLER_HOOK_WIRED,
+            cef_http_cache_allowed: DEFAULT_CEF_HTTP_CACHE_ALLOWED,
+            cef_disk_cache_allowed: DEFAULT_CEF_DISK_CACHE_ALLOWED,
+            cef_memory_cache_persistence_allowed: DEFAULT_CEF_MEMORY_CACHE_PERSISTENCE_ALLOWED,
+            cef_local_storage_allowed: DEFAULT_CEF_LOCAL_STORAGE_ALLOWED,
+            cef_session_storage_allowed: DEFAULT_CEF_SESSION_STORAGE_ALLOWED,
+            cef_indexed_db_allowed: DEFAULT_CEF_INDEXED_DB_ALLOWED,
+            cef_cache_storage_api_allowed: DEFAULT_CEF_CACHE_STORAGE_API_ALLOWED,
+            cef_web_sql_allowed: DEFAULT_CEF_WEB_SQL_ALLOWED,
+            cef_dom_storage_allowed: DEFAULT_CEF_DOM_STORAGE_ALLOWED,
+            cef_quota_persistent_storage_allowed: DEFAULT_CEF_QUOTA_PERSISTENT_STORAGE_ALLOWED,
+            cef_storage_bucket_allowed: DEFAULT_CEF_STORAGE_BUCKET_ALLOWED,
+            cef_filesystem_api_allowed: DEFAULT_CEF_FILESYSTEM_API_ALLOWED,
+            cef_origin_storage_allowed: DEFAULT_CEF_ORIGIN_STORAGE_ALLOWED,
+            cef_third_party_storage_allowed: DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED,
+            cef_storage_enumeration_allowed: DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
+            cef_storage_clear_allowed: DEFAULT_CEF_STORAGE_CLEAR_ALLOWED,
+            cef_storage_persistence_allowed: DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED,
+            cef_storage_local_file_read_allowed: DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED,
+            cef_storage_local_file_write_allowed: DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
+            cef_cache_storage_permission_allows_storage:
+                DEFAULT_CEF_CACHE_STORAGE_PERMISSION_ALLOWS_STORAGE,
+        }
+    }
+
+    pub fn blocks_cache_storage_by_default(&self) -> bool {
+        self.cef_cache_storage_policy_present
+            && self.cef_cache_storage_permission_default == "deny"
+            && self.cef_cache_storage_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_cache_storage_handler_hook_wired
+            && !self.cef_http_cache_allowed
+            && !self.cef_disk_cache_allowed
+            && !self.cef_memory_cache_persistence_allowed
+            && !self.cef_local_storage_allowed
+            && !self.cef_session_storage_allowed
+            && !self.cef_indexed_db_allowed
+            && !self.cef_cache_storage_api_allowed
+            && !self.cef_web_sql_allowed
+            && !self.cef_dom_storage_allowed
+            && !self.cef_quota_persistent_storage_allowed
+            && !self.cef_storage_bucket_allowed
+            && !self.cef_filesystem_api_allowed
+            && !self.cef_origin_storage_allowed
+            && !self.cef_third_party_storage_allowed
+            && !self.cef_storage_enumeration_allowed
+            && !self.cef_storage_clear_allowed
+            && !self.cef_storage_persistence_allowed
+            && !self.cef_storage_local_file_read_allowed
+            && !self.cef_storage_local_file_write_allowed
+            && !self.cef_cache_storage_permission_allows_storage
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1152,6 +1253,10 @@ impl BrowserSession {
 
     pub fn cef_cookie_policy_diagnostics(&self) -> CefCookiePolicyDiagnostics {
         CefCookiePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_cache_storage_policy_diagnostics(&self) -> CefCacheStoragePolicyDiagnostics {
+        CefCacheStoragePolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1533,6 +1638,9 @@ mod tests {
         assert!(session
             .cef_cookie_policy_diagnostics()
             .blocks_cookies_by_default());
+        assert!(session
+            .cef_cache_storage_policy_diagnostics()
+            .blocks_cache_storage_by_default());
     }
 
     #[test]

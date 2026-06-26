@@ -103,6 +103,10 @@ Default-deny scaffold: `cef_request_resource_permission_default: deny`, `cef_req
 
 Default-deny scaffold: `cef_cookie_permission_default: deny`, `cef_cookie_permission_allows_cookies: false`, no cookie reads/writes/persistence/third-party/cross-site cookies; no cookie manager access, enumeration, import, or export; no cookie allowlists or cookie persistence paths.
 
+### CEF cache/storage policy (`feature/cef-cache-storage-policy-scaffold`)
+
+Default-deny scaffold: `cef_cache_storage_permission_default: deny`, `cef_cache_storage_permission_allows_storage: false`, no persistent disk cache/localStorage/IndexedDB/Cache Storage API/filesystem API persistence; no third-party storage or storage enumeration; no storage allowlists or storage persistence paths.
+
 Dry-run report:
 
 ```bash
