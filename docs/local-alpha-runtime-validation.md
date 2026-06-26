@@ -191,6 +191,61 @@ Store completed results locally or in issue notes — **do not commit** generate
 
 Print template path: `./scripts/run-local-alpha-runtime-validation.sh --results-template`
 
+## Manual Private Alpha Bundled CEF Validation Pass
+
+This section documents a **repeatable manual validation pass** for the standalone bundled CEF macOS private-alpha app path. It is **not** part of normal CI. **Manual GUI launch is not required in CI.** It does **not** require GUI automation, AppleScript, System Events, Accessibility, Keychain access, or lldb.
+
+**What this pass may help demonstrate locally:**
+
+- Standalone bundled CEF artifact builds and checksum validation
+- Manual terminal launch of `L.T.O.R.app`
+- Ephemeral CEF profile/cache path diagnostics in stdout
+- Manual window close and clean-shutdown field observation
+
+**What this pass does not prove:** anonymity, leak-free behavior, fingerprint-proofing, production readiness, or signed/notarized release quality.
+
+### Manual test sequence (maintainer / private-alpha tester)
+
+1. **Build standalone bundled CEF app** (local SDK required; output under `build/` only):
+
+   ```sh
+   export LTOR_CEF_ROOT="$PWD/third_party_local/cef/cef_binary_VERSION_platform"
+   ./scripts/build-local-macos-alpha-package.sh --build-standalone-cef
+   ```
+
+2. **Build private-alpha artifact with bundled CEF** (opt-in):
+
+   ```sh
+   LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build
+   ```
+
+3. **Verify artifact structure and checksums** (CI-safe when zip exists):
+
+   ```sh
+   ./scripts/check-private-alpha-artifact.sh
+   ```
+
+4. **Launch app manually from terminal** (no automation):
+
+   ```sh
+   xattr -dr com.apple.quarantine build/local-macos-alpha-package/L.T.O.R.app 2>/dev/null || true
+   build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor
+   ```
+
+5. **If Chromium Safe Storage appears, choose Deny.** Do not grant System Events, Accessibility, Keychain, or automation permissions.
+
+6. **Close the app window manually** (or Cmd+Q). Capture stdout diagnostics.
+
+7. **Confirm generated outputs remain ignored** — do not commit `build/`, zips, checksums, or validation notes.
+
+### Record results
+
+Copy `docs/templates/private-alpha-validation-report.md` and fill in branch/commit, paths, ephemeral storage labels, shutdown fields, and Safe Storage prompt result.
+
+Print template path: `./scripts/ltor-prototype.sh private-alpha-validation-report`
+
+See also: `docs/private-alpha-artifact-build.md`, `docs/local-macos-alpha-package.md`, `docs/cef-local-build.md`.
+
 ## Known Limitations
 
 - CEF enforcement remains scaffolded/incomplete unless proven on your machine.
@@ -230,7 +285,9 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 - `docs/prototype-release-prep.md` — release prep boundaries
 - `docs/macos-packaging-scaffold.md` — unsigned packaging scaffold
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
+- `docs/private-alpha-artifact-build.md` — private alpha artifact staging
 - `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
+- `docs/templates/private-alpha-validation-report.md` — manual bundled CEF validation report template
 - `docs/open-source-governance.md` — governance and safe wording
 - `docs/local-demo.md` — prototype launcher commands
 - `docs/dev-environment.md` — developer setup and script index

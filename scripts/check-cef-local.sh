@@ -56,6 +56,11 @@ if ! grep -qi "ephemeral.*profile\|LTOR_CEF_EPHEMERAL" "$ROOT/$DOC"; then
   exit 1
 fi
 
+if ! grep -qi "private-alpha-validation-report" "$ROOT/docs/local-alpha-runtime-validation.md"; then
+  echo "error: $DOC must reference private-alpha validation report template." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

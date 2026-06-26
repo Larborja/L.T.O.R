@@ -133,7 +133,36 @@ The name includes **private alpha** and **unsigned** to avoid confusion with sig
 
 - Copied from `docs/templates/private-alpha-artifact-checklist.md`
 - Written to `build/private-alpha-release/ARTIFACT-CHECKLIST.md`
-- Complete pass/fail/not-run fields before manual upload approval
+- Maintainer completes before manual upload
+
+## Manual Private Alpha Validation Report
+
+For bundled CEF private-alpha testing, maintainers copy `docs/templates/private-alpha-validation-report.md` and record:
+
+- branch / commit SHA, date/time, macOS version, architecture
+- artifact path, checksum file path, app launch path
+- bundled CEF included, helper app count, generated start page path
+- ephemeral CEF profile/cache/root-cache path labels
+- `ephemeral_profile_enabled: true`, `keychain_integration_used_by_ltor: false`
+- Chromium Safe Storage prompt result: **denied** / not shown
+- manual window open/close and shutdown fields (`close_requested`, `cef_shutdown_called`, `shutdown_clean`)
+- external browsing disabled/deferred; Tor not launched
+- no AppleScript/System Events/Accessibility automation; no signing/notarization; no secrets
+
+**Manual GUI launch is not required in CI.** Normal checks validate docs/template presence and conservative wording only.
+
+### Manual test sequence (summary)
+
+1. `./scripts/build-local-macos-alpha-package.sh --build-standalone-cef`
+2. `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build`
+3. `./scripts/check-private-alpha-artifact.sh`
+4. Launch manually: `build/local-macos-alpha-package/L.T.O.R.app/Contents/MacOS/ltor`
+5. Deny Chromium Safe Storage if prompted; close window manually; capture stdout
+6. Do not commit `build/` outputs or completed reports
+
+Print template: `./scripts/ltor-prototype.sh private-alpha-validation-report`
+
+See `docs/local-alpha-runtime-validation.md` (Manual Private Alpha Bundled CEF Validation Pass).
 
 ## Manual GitHub Release Upload Instructions
 

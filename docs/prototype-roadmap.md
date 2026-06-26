@@ -50,6 +50,7 @@ What you can run and inspect today:
 | Local CEF app launcher package (CI-safe) | `./scripts/check-local-cef-app-launcher-package.sh` | Validates launcher targets CEF path not Safari |
 | Brand icon assets (CI-safe) | `./scripts/check-brand-icon-assets.sh` | PNG brand icons for README/docs/local macOS package |
 | Private alpha release artifact (CI-safe) | `./scripts/check-private-alpha-artifact.sh` | Local artifact staging for manual private GitHub Release; validates local standalone CEF zip structure when present |
+| Manual private-alpha bundled CEF validation (docs/template) | `./scripts/check-local-alpha-runtime-validation.sh` | Repeatable manual validation report template; no GUI in CI |
 | Private alpha release prep (CI-safe) | `./scripts/check-private-alpha-release-prep.sh` | Private GitHub Release prep templates and checklist |
 | CEF start page (CI-safe) | `./scripts/run-local-cef-demo.sh --prepare-start-page` | Generates Tor-gated static HTML under `build/local-cef-demo/generated/` |
 | CEF start page + demo | `./scripts/run-local-cef-demo.sh --start-page` | Prepare HTML + run scaffold with `generated_static` target (requires SDK for run) |
@@ -146,6 +147,7 @@ Avoid:
 - [x] `feature/private-alpha-release-artifact` — local private alpha artifact staging (zip, checksum, release notes)
 - [x] `feature/private-alpha-standalone-artifact` — opt-in private alpha zip with standalone bundled CEF app validation
 - [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
+- [ ] `feature/manual-private-alpha-test-pass` — documented manual bundled CEF private-alpha validation report and checks
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

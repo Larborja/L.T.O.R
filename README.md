@@ -27,6 +27,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
 - [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
 - [docs/templates/private-alpha-artifact-checklist.md](docs/templates/private-alpha-artifact-checklist.md) — private alpha artifact checklist template
+- [docs/templates/private-alpha-validation-report.md](docs/templates/private-alpha-validation-report.md) — manual bundled CEF private-alpha validation report template
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -141,6 +142,7 @@ docs/
   templates/local-alpha-runtime-validation-results.md
   templates/private-alpha-release-notes.md
   templates/private-alpha-artifact-checklist.md
+  templates/private-alpha-validation-report.md
   cef-enforcement-plan.md
   cef-local-build.md
   dev-environment.md

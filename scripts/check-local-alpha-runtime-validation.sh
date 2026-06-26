@@ -7,6 +7,7 @@ set -eu
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 DOC="$ROOT/docs/local-alpha-runtime-validation.md"
 TEMPLATE="$ROOT/docs/templates/local-alpha-runtime-validation-results.md"
+PRIVATE_ALPHA_REPORT="$ROOT/docs/templates/private-alpha-validation-report.md"
 
 usage() {
   cat <<EOF
@@ -15,6 +16,7 @@ Usage: $0 [--help]
 Validates local alpha runtime validation documents:
   - docs/local-alpha-runtime-validation.md
   - docs/templates/local-alpha-runtime-validation-results.md
+  - docs/templates/private-alpha-validation-report.md
   - required references, boundaries, template fields, safe wording
   - no unsafe standalone overclaiming
 
@@ -69,11 +71,14 @@ require_pattern_in() {
 
 require_file "$DOC" "local alpha runtime validation doc"
 require_file "$TEMPLATE" "results template"
+require_file "$PRIVATE_ALPHA_REPORT" "private alpha validation report template"
 
 doc_content="$(cat "$DOC")"
 template_content="$(cat "$TEMPLATE")"
+private_alpha_report_content="$(cat "$PRIVATE_ALPHA_REPORT")"
 all_content="$doc_content
-$template_content"
+$template_content
+$private_alpha_report_content"
 
 echo "==> L.T.O.R local alpha runtime validation check"
 echo "Repository: $ROOT"
@@ -148,6 +153,10 @@ do
 done
 
 require_pattern_in "$doc_content" "feature/local-macos-alpha-package" "next phase branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "Manual Private Alpha Bundled CEF Validation Pass" "private alpha manual pass" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "private-alpha-validation-report.md" "validation report template ref" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "not required in CI" "no GUI in CI" "local-alpha-runtime-validation.md"
 
 # Template fields
 for field in \
@@ -176,6 +185,61 @@ for field in \
 do
   if ! printf '%s' "$template_content" | grep -q "$field"; then
     echo "error: results template missing field: $field" >&2
+    exit 1
+  fi
+done
+
+# Private alpha validation report template fields
+for field in \
+  "Branch" \
+  "Git commit SHA" \
+  "Date/time" \
+  "macOS version" \
+  "Architecture" \
+  "Artifact path" \
+  "Checksum file path" \
+  "App launch path" \
+  "Bundled CEF included" \
+  "Helper app count" \
+  "Generated local start page path" \
+  "cef_profile_path_label" \
+  "cef_cache_path_label" \
+  "cef_root_cache_path" \
+  "ephemeral_profile_enabled" \
+  "keychain_integration_used_by_ltor" \
+  "Chromium Safe Storage prompt" \
+  "App window opened" \
+  "App window closed manually" \
+  "close_requested observed" \
+  "cef_shutdown_called observed" \
+  "shutdown_clean observed" \
+  "External browsing disabled/deferred" \
+  "Tor launched" \
+  "AppleScript used" \
+  "System Events used" \
+  "Accessibility automation used" \
+  "Signing/notarization used" \
+  "Secrets/tokens/credentials involved"
+do
+  if ! printf '%s' "$private_alpha_report_content" | grep -q "$field"; then
+    echo "error: private alpha validation report missing field: $field" >&2
+    exit 1
+  fi
+done
+
+for phrase in \
+  "manual validation required" \
+  "does not guarantee anonymity" \
+  "not production ready" \
+  "not intended for high-risk browsing" \
+  "not signed" \
+  "not notarized" \
+  "choose Deny" \
+  "keychain_integration_used_by_ltor" \
+  "ephemeral_profile_enabled"
+do
+  if ! printf '%s' "$private_alpha_report_content" | grep -qi "$phrase"; then
+    echo "error: private alpha validation report missing phrase: $phrase" >&2
     exit 1
   fi
 done
@@ -284,6 +348,7 @@ fi
 
 echo "OK: local alpha runtime validation validated."
 echo "  document and template: present"
+echo "  private alpha validation report template: present"
 echo "  headings and references: present"
 echo "  template fields and safe wording: present"
 echo "  unsafe standalone claims: none detected"
