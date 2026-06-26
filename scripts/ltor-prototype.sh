@@ -46,6 +46,7 @@ Commands:
   private-alpha-release-notes, --private-alpha-release-notes  Print private alpha release notes template
   private-alpha-artifact-checklist, --private-alpha-artifact-checklist  Print artifact checklist template
   private-alpha-validation-report, --private-alpha-validation-report  Print manual bundled CEF validation report template
+  tor-supervision-plan-check, --tor-supervision-plan-check  Validate Tor runtime supervision plan (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -152,6 +153,9 @@ normalize_command() {
     private-alpha-validation-report | --private-alpha-validation-report)
       printf '%s\n' private-alpha-validation-report
       ;;
+    tor-supervision-plan-check | --tor-supervision-plan-check)
+      printf '%s\n' tor-supervision-plan-check
+      ;;
     integration | --integration)
       printf '%s\n' integration
       ;;
@@ -226,6 +230,7 @@ run_check() {
   run_step "Brand icon assets" "$ROOT/scripts/check-brand-icon-assets.sh"
   run_step "Private alpha release prep" "$ROOT/scripts/check-private-alpha-release-prep.sh"
   run_step "Private alpha release artifact" "$ROOT/scripts/check-private-alpha-artifact.sh"
+  run_step "Tor runtime supervision plan" "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
   run_step "Runtime integration report" "$ROOT/scripts/run-local-runtime-integration.sh" --check-only
 
   echo ""
@@ -356,6 +361,9 @@ case "$COMMAND" in
     echo ""
     echo "Manual bundled CEF private-alpha validation report — copy and fill after manual terminal launch."
     echo "Does not guarantee anonymity. Not production ready. Deny Chromium Safe Storage if prompted."
+    ;;
+  tor-supervision-plan-check)
+    exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
     ;;
   integration)
     exec "$ROOT/scripts/run-local-runtime-integration.sh" --summary

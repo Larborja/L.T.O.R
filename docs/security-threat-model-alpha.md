@@ -172,6 +172,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/leak-testing.md` — policy-level leak test fixtures
 - `docs/runtime-integration.md` — cross-component integration summary
 - `docs/tor-proxy-settings.md` — Tor SOCKS proxy scaffold
+- `docs/tor-runtime-supervision-plan.md` — Tor supervision lifecycle and browsing gate plan (Tor not launched in normal CI)
 - `docs/fingerprint-runtime-preferences.md` — fingerprint preference scaffold
 - `docs/storage-isolation.md` — ephemeral storage and cleanup planning
 - `docs/local-demo.md` — prototype launcher and dry-run demos

@@ -309,6 +309,21 @@ if ! grep -q "keychain_integration_used_by_ltor" "$ROOT/apps/desktop/cef/include
   exit 1
 fi
 
+if ! grep -q "tor_supervision_enabled" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing tor_supervision_enabled reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "browsing_locked_until_tor_ready" "$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"; then
+  echo "error: CEF proxy settings missing browsing_locked_until_tor_ready diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference tor-runtime-supervision-plan.md." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_cef_export_ephemeral_storage_env" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must export ephemeral CEF storage environment paths." >&2
   exit 1

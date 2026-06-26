@@ -82,6 +82,13 @@ struct CefRuntimeConfigSummary {
   std::string proxy_reason_code;
   std::string proxy_socks_endpoint;
   bool proxy_clearnet_fallback_allowed;
+  std::string tor_supervision_state;
+  std::string tor_supervision_enabled;
+  bool tor_launch_in_normal_validation;
+  bool tor_binary_bundled;
+  bool tor_bootstrap_verified;
+  bool browsing_locked_until_tor_ready;
+  bool external_browsing_allowed;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

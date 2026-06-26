@@ -1,0 +1,151 @@
+# Tor Runtime Supervision Plan
+
+L.T.O.R is a **Tor-first experimental privacy browser prototype**. This document defines the **conservative Tor runtime supervision plan** for future Tor-first browsing enforcement.
+
+**Tor browsing is not active yet.** v0.1.1 private alpha ships standalone bundled CEF, a locked local start page, clean shutdown diagnostics, and ephemeral CEF storage — **Tor is not launched**. This plan prepares lifecycle states, browsing gates, diagnostics, and CI-safe checks before real supervision is implemented (`feature/tor-runtime-supervision-plan`).
+
+**Does not guarantee anonymity.** **Manual validation required.** **Not production ready.** **Not intended for high-risk browsing.**
+
+Validated by `./scripts/check-tor-runtime-supervision-plan.sh` (CI-safe; no Tor spawn, network, or signing).
+
+## Purpose
+
+After v0.1.1 private alpha packaging, maintainers need a documented path from **CEF-local private alpha** to **Tor-verified browsing unlock** without overclaiming readiness today.
+
+This plan provides:
+
+- Tor supervision lifecycle states and browsing gate rules
+- Scaffold diagnostics (`tor_supervision_enabled: scaffold_only`, etc.)
+- Rust API in `crates/ltor-tor/src/supervision.rs`
+- CEF proxy/runtime reporting hooks (planning only)
+- CI-safe documentation and wording checks
+
+It does **not**:
+
+- spawn or supervise Tor processes in normal CI
+- bundle Tor binaries
+- enable external browsing
+- make live external network calls
+- claim Tor browsing works today
+
+## Current Status (v0.1.1 private alpha baseline)
+
+| Area | Today |
+|------|-------|
+| Standalone bundled CEF `L.T.O.R.app` | Local private-alpha artifact when explicitly built |
+| Local CEF window / locked start page | Manual local validation only |
+| Tor process supervision | **Not implemented** — scaffold/plan only |
+| Tor launch in normal validation | **false** |
+| Tor binary bundled | **false** |
+| Tor bootstrap verified | **false** |
+| Browsing locked until Tor ready | **true** |
+| Clearnet fallback | **false** — no clearnet fallback |
+| External browsing | **disabled/deferred** |
+| CEF SOCKS proxy enforcement | **planned/scaffolded** — not applied at runtime |
+
+## Tor Supervision Lifecycle States
+
+Primary enum: `ltor_tor::TorSupervisionState` (`crates/ltor-tor/src/supervision.rs`).
+
+| State | Meaning | Browsing gate (default policy) |
+|-------|---------|--------------------------------|
+| `not_configured` | No Tor binary/config ready for supervision | Locked; no external browsing |
+| `tor_binary_missing` | Config references a Tor binary that is missing | Locked; no external browsing |
+| `tor_config_detected` | Developer Tor binary path detected; launch not opted in | Locked; no external browsing |
+| `launch_deferred` | Launch explicitly deferred (opt-in/env gating) | Locked; no external browsing |
+| `launching` | Launch requested/planned; process supervision not wired | Locked; no external browsing |
+| `bootstrap_in_progress` | Bootstrap monitoring planned/in progress | Locked; no external browsing |
+| `bootstrap_complete` | Bootstrap complete in planning only; CEF proxy still pending | Locked for external browsing; CEF proxy enforcement still placeholder |
+| `failed` | Supervision or bootstrap failed | Locked; no clearnet fallback |
+| `stopped` | Tor stopped or not running | Locked; no external browsing |
+
+**Browsing must remain locked until Tor is verified ready** under default L.T.O.R policy (`ltor_core::DEFAULT_BROWSING_LOCKED_UNTIL_TOR_READY`).
+
+**No clearnet fallback.** **No external browsing** while Tor is missing or not ready.
+
+## Scaffold Diagnostics
+
+Default diagnostics (`TorSupervisionDiagnostics::scaffold_defaults()`):
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `tor_supervision_enabled` | `scaffold_only` | Real supervision not enabled |
+| `tor_launch_in_normal_validation` | `false` | Normal CI/docs checks do not launch Tor |
+| `tor_binary_bundled` | `false` | Tor is never bundled in artifacts |
+| `tor_bootstrap_verified` | `false` | Bootstrap is not verified in scaffold |
+| `browsing_locked_until_tor_ready` | `true` | Tor-first gate default |
+| `clearnet_fallback_allowed` | `false` | Fail closed |
+| `external_browsing_allowed` | `false` | External browsing disabled/deferred |
+| `supervision_state` | `not_configured` | Until live supervision exists |
+
+CEF runtime reports the same fields in `CefRuntimeConfigSummary` and `CefTorProxySettingsSummary` (see `apps/desktop/cef/src/cef_proxy_settings.cpp`).
+
+Session placeholder: `BrowserSession::tor_supervision_diagnostics()` (`crates/ltor-session`).
+
+## Browsing Gate Rules
+
+Under default policy (`tor_required: true`, `clearnet_fallback_allowed: false`):
+
+1. **General navigation** stays locked until `TorSupervisionState::BootstrapComplete` **and** CEF proxy enforcement is wired and verified manually.
+2. **Internal/generated start pages** may pass placeholder navigation gates for local alpha demos — this is **not** external browsing.
+3. **Failed or missing Tor** never unlocks clearnet fallback.
+4. **Placeholder `bootstrap_complete`** does **not** mean Tor browsing is production-ready — CEF proxy flags remain `placeholder_only`.
+
+See also: `docs/cef-enforcement-plan.md` (Tor / Network), `docs/tor-runtime.md` (optional local launch scaffold).
+
+## Relationship to Existing Tor Modules
+
+| Module | Role |
+|--------|------|
+| `ltor_tor::supervision` | Supervision states, browsing gates, scaffold diagnostics |
+| `ltor_tor::process::TorProcessManager` | Future spawn/supervise entry point (start not implemented) |
+| `ltor_tor::runtime` | Optional env-based launch **planning** only |
+| `ltor_tor::status` | User-facing Tor status mapping |
+| `ltor-session` | Session-level supervision diagnostic surface |
+| CEF `cef_proxy_settings` | Planned SOCKS proxy + supervision reporting |
+
+Optional local Tor validation remains separate: `./scripts/check-tor-runtime.sh` (opt-in only; not normal CI).
+
+## CI-Safe Checks
+
+Normal validation (no Tor, network, or spawn):
+
+```sh
+./scripts/check-tor-runtime-supervision-plan.sh
+./scripts/ltor-prototype.sh tor-supervision-plan-check
+./scripts/ltor-prototype.sh check
+```
+
+## Manual Validation (Future — Not Required for CI)
+
+When implementing real supervision on a maintainer machine:
+
+1. Configure local Tor binary via `LTOR_TOR_BINARY` (never bundled).
+2. Opt in with `LTOR_RUN_TOR_RUNTIME_TESTS=1` for launch **planning** tests only.
+3. Record pass/fail/not-run in local validation notes — **do not commit** completed reports.
+4. Do **not** claim Tor browsing works until bootstrap and CEF proxy enforcement are manually verified.
+
+## Claim Boundaries
+
+- experimental prototype / private alpha
+- manual validation required
+- does not guarantee anonymity
+- not production ready
+- not intended for high-risk browsing
+- Tor browsing **not active yet**
+- not signed / not notarized (for packaged artifacts)
+
+Do **not** describe this scaffold as: guaranteed anonymous, leak-free, fingerprint-proof, production ready, or Tor-browsing-enabled.
+
+## Related Documents
+
+- `docs/tor-runtime.md` — optional Tor launch planning scaffold
+- `docs/cef-enforcement-plan.md` — CEF proxy and hook mapping
+- `docs/local-alpha-runtime-validation.md` — local alpha validation workflow
+- `docs/private-alpha-release-prep.md` — v0.1.1 private alpha context
+- `docs/security-threat-model-alpha.md` — threat model boundaries
+- `docs/prototype-roadmap.md` — milestone tracking
+
+## Checker
+
+CI-safe validation: `./scripts/check-tor-runtime-supervision-plan.sh`

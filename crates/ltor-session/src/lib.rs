@@ -3,7 +3,10 @@ use std::fmt::{Display, Formatter};
 use ltor_core::{load_default_policy, AppConfig, LtorError, LtorResult};
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
-use ltor_tor::{NewCircuitRequest, NewCircuitResult, TorProcessConfig, TorProcessManager};
+use ltor_tor::{
+    supervision_diagnostics_from_manager, NewCircuitRequest, NewCircuitResult, TorProcessConfig,
+    TorProcessManager, TorSupervisionDiagnostics,
+};
 
 pub mod new_identity;
 
@@ -77,6 +80,16 @@ impl BrowserSession {
 
     pub fn wipe_on_close_required(&self) -> bool {
         self.storage_policy.wipe_on_close
+    }
+
+    pub fn tor_supervision_diagnostics(&self) -> TorSupervisionDiagnostics {
+        let manager = TorProcessManager::new(TorProcessConfig::system_default());
+        supervision_diagnostics_from_manager(&manager)
+    }
+
+    pub fn browsing_locked_until_tor_ready(&self) -> bool {
+        self.tor_supervision_diagnostics()
+            .browsing_locked_until_tor_ready
     }
 
     pub fn begin_wipe(&mut self, scope: StorageScope) -> LtorResult<WipePlan> {
@@ -375,6 +388,17 @@ mod tests {
             .expect("placeholder wipe result should close session");
 
         assert_eq!(session.state, SessionState::Closed);
+    }
+
+    #[test]
+    fn session_reports_scaffold_tor_supervision_diagnostics() {
+        let session = BrowserSession::new_placeholder("test-session", StoragePolicy::default());
+        let diagnostics = session.tor_supervision_diagnostics();
+
+        assert_eq!(diagnostics.tor_supervision_enabled, "scaffold_only");
+        assert!(!diagnostics.tor_launch_in_normal_validation);
+        assert!(diagnostics.browsing_locked_until_tor_ready);
+        assert!(session.browsing_locked_until_tor_ready());
     }
 
     #[test]

@@ -107,7 +107,7 @@ See `docs/local-demo.md` for run instructions.
 - [x] Prototype release prep checklist and safe release wording (`docs/prototype-release-prep.md`)
 - [ ] Enforced navigation through CEF hooks (not JSON samples only)
 - [ ] Storage wipe and New Identity with real CEF storage clearing
-- [ ] Tor bootstrap monitoring and browsing unlock when ready
+- [ ] Tor bootstrap monitoring and browsing unlock when ready (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`)
 - [ ] Runtime leak validation (DNS, WebRTC, proxy, storage categories)
 - [ ] Security-level runtime switching with coordinated enforcement
 - [ ] Reproducible build instructions and threat model review
@@ -148,7 +148,8 @@ Avoid:
 - [x] `feature/private-alpha-standalone-artifact` — opt-in private alpha zip with standalone bundled CEF app validation
 - [x] `feature/private-alpha-release-prep` — private alpha GitHub Release prep (manual upload; no automation)
 - [x] `feature/manual-private-alpha-test-pass` — documented manual bundled CEF private-alpha validation report and checks
-- [ ] `feature/v0.1.1-private-alpha-release-prep` — v0.1.1 private alpha release docs/templates/checks (manual GitHub pre-release upload only)
+- [x] `feature/v0.1.1-private-alpha-release-prep` — v0.1.1 private alpha release docs/templates/checks (manual GitHub pre-release upload only)
+- [ ] `feature/tor-runtime-supervision-plan` — Tor runtime supervision states, browsing gates, scaffold diagnostics (Tor not launched in CI)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)
@@ -168,3 +169,4 @@ Avoid:
 - `docs/private-alpha-artifact-build.md` — local private alpha artifact staging
 - `docs/cef-enforcement-plan.md` — CEF hook mapping
 - `docs/tor-runtime.md` — Tor runtime scaffold
+- `docs/tor-runtime-supervision-plan.md` — Tor supervision lifecycle and browsing gate plan

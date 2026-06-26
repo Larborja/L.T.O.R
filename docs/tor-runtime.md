@@ -175,6 +175,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 
 ## Future Work
 
+- Implement Tor runtime supervision per `docs/tor-runtime-supervision-plan.md`
 - spawn and supervise Tor when app-managed launch mode is implemented
 - parse bootstrap progress from Tor control port
 - connect `TorProcessManager::start()` to validated launch plans

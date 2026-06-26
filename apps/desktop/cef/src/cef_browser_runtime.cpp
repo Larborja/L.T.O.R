@@ -546,11 +546,25 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.proxy_reason_code = proxy_summary.reason_code;
   summary.proxy_socks_endpoint = proxy_summary.socks_endpoint;
   summary.proxy_clearnet_fallback_allowed = proxy_summary.clearnet_fallback_allowed;
+  summary.tor_supervision_state = proxy_summary.tor_supervision_state;
+  summary.tor_supervision_enabled = proxy_summary.tor_supervision_enabled;
+  summary.tor_launch_in_normal_validation = proxy_summary.tor_launch_in_normal_validation;
+  summary.tor_binary_bundled = proxy_summary.tor_binary_bundled;
+  summary.tor_bootstrap_verified = proxy_summary.tor_bootstrap_verified;
+  summary.browsing_locked_until_tor_ready = proxy_summary.browsing_locked_until_tor_ready;
+  summary.external_browsing_allowed = proxy_summary.external_browsing_allowed;
 #else
   summary.proxy_mode = "tor_socks_planned";
   summary.proxy_reason_code = "proxy_not_configured";
   summary.proxy_socks_endpoint = "127.0.0.1:9050";
   summary.proxy_clearnet_fallback_allowed = false;
+  summary.tor_supervision_state = "not_configured";
+  summary.tor_supervision_enabled = "scaffold_only";
+  summary.tor_launch_in_normal_validation = false;
+  summary.tor_binary_bundled = false;
+  summary.tor_bootstrap_verified = false;
+  summary.browsing_locked_until_tor_ready = true;
+  summary.external_browsing_allowed = false;
 #endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
@@ -676,6 +690,17 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  proxy_socks_endpoint: " << summary.proxy_socks_endpoint << '\n';
   output << "  clearnet_fallback_allowed: "
          << (summary.proxy_clearnet_fallback_allowed ? "true" : "false") << '\n';
+  output << "  tor_supervision_state: " << summary.tor_supervision_state << '\n';
+  output << "  tor_supervision_enabled: " << summary.tor_supervision_enabled << '\n';
+  output << "  tor_launch_in_normal_validation: "
+         << (summary.tor_launch_in_normal_validation ? "true" : "false") << '\n';
+  output << "  tor_binary_bundled: " << (summary.tor_binary_bundled ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_verified: "
+         << (summary.tor_bootstrap_verified ? "true" : "false") << '\n';
+  output << "  browsing_locked_until_tor_ready: "
+         << (summary.browsing_locked_until_tor_ready ? "true" : "false") << '\n';
+  output << "  external_browsing_allowed: "
+         << (summary.external_browsing_allowed ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
