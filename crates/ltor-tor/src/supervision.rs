@@ -242,8 +242,8 @@ fn supervision_state_from_runtime_state(
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::{TorLaunchMode, TorProcessConfig, TorProcessManager};
     use crate::test_env_lock::env_test_lock;
+    use crate::{TorLaunchMode, TorProcessConfig, TorProcessManager};
 
     #[test]
     fn scaffold_defaults_match_policy() {
