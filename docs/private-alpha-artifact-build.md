@@ -17,7 +17,17 @@ After local alpha runtime validation, macOS package build, and private alpha rel
 - Optional build manifest
 - Optional standalone bundled CEF `L.T.O.R.app` contents when explicitly requested
 
-This supports **manual private GitHub Release upload** — not automated release creation.
+This supports **manual private GitHub pre-release upload** — not automated release creation.
+
+## v0.1.1 Private Alpha Release Identity
+
+| Field | Value |
+|-------|-------|
+| **Release name (tag)** | `v0.1.1-private-alpha` |
+| **Release title** | `L.T.O.R v0.1.1 Private Alpha` |
+| **Upload** | manual GitHub pre-release UI only — no repo tag/release automation |
+
+**Generated outputs** under `build/private-alpha-release/` remain **gitignored**. Maintain clean shutdown diagnostics, ephemeral CEF paths, and `keychain_integration_used_by_ltor: false` in local manual validation only — not production guarantees.
 
 ## What This Workflow Is and Is Not
 
@@ -65,7 +75,7 @@ build/private-alpha-release/
   BUILD-MANIFEST.txt                      # optional local build metadata (no secrets)
 ```
 
-Output is **gitignored**. **Do not commit** generated release staging files.
+Output is **gitignored**. **Do not commit** generated outputs or release staging files.
 
 ### Standalone bundled CEF zip contents
 
@@ -145,7 +155,7 @@ For bundled CEF private-alpha testing, maintainers copy `docs/templates/private-
 - ephemeral CEF profile/cache/root-cache path labels
 - `ephemeral_profile_enabled: true`, `keychain_integration_used_by_ltor: false`
 - Chromium Safe Storage prompt result: **denied** / not shown
-- manual window open/close and shutdown fields (`close_requested`, `cef_shutdown_called`, `shutdown_clean`)
+- manual window open/close and **clean shutdown diagnostics** (`close_requested`, `cef_shutdown_called`, `shutdown_clean`)
 - external browsing disabled/deferred; Tor not launched
 - no AppleScript/System Events/Accessibility automation; no signing/notarization; no secrets
 
@@ -255,6 +265,7 @@ Do **not** describe artifacts as: untraceable, guaranteed anonymous, leak-free, 
 
 After private alpha artifact handoff to trusted testers:
 
+- `feature/v0.1.1-private-alpha-release-prep` — v0.1.1 release docs/templates/checks (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual GitHub pre-release upload only)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Deeper CEF runtime linking and Tor supervision (separate branches)

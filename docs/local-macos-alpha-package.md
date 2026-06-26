@@ -289,9 +289,11 @@ If build or local run fails:
 
 ## Recommended Next Phase
 
-**Next:** `feature/private-alpha-release-artifact` / `feature/private-alpha-standalone-artifact` (see `docs/private-alpha-artifact-build.md`) — stage `LTOR-macOS-private-alpha-unsigned.zip` with checksum, release notes, and optional standalone bundled CEF app contents under `build/private-alpha-release/`.
+**Next:** `feature/v0.1.1-private-alpha-release-prep` (see `docs/private-alpha-release-prep.md`) — prepare `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` docs/templates/checks for manual GitHub **pre-release** upload.
 
-Then use `docs/private-alpha-release-prep.md` for manual private GitHub Release upload — no repo automation.
+Prior artifact staging: `feature/private-alpha-release-artifact` / `feature/private-alpha-standalone-artifact` (see `docs/private-alpha-artifact-build.md`) — stage `LTOR-macOS-private-alpha-unsigned.zip` with checksum, release notes, and optional standalone bundled CEF app contents under `build/private-alpha-release/`.
+
+Use `docs/private-alpha-release-prep.md` for the exact manual release sequence — no repo automation.
 
 Future research branches (not complete today):
 

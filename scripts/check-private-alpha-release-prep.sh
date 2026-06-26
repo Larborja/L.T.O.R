@@ -97,6 +97,7 @@ require_heading "$doc_content" "## Purpose" "private-alpha-release-prep.md"
 require_heading "$doc_content" "## What This Release Prep Is and Is Not" "private-alpha-release-prep.md"
 require_heading "$doc_content" "## Private Repository Assumption" "private-alpha-release-prep.md"
 require_heading "$doc_content" "## CI-Safe Checks" "private-alpha-release-prep.md"
+require_heading "$doc_content" "## Manual Release Preparation Sequence (v0.1.1)" "v0.1.1 manual sequence"
 require_heading "$doc_content" "## Release Artifact Expectations" "private-alpha-release-prep.md"
 require_heading "$doc_content" "## Required Validation Before Upload" "private-alpha-release-prep.md"
 require_heading "$doc_content" "## Private GitHub Release Checklist" "private-alpha-release-prep.md"
@@ -174,6 +175,13 @@ do
   fi
 done
 
+require_pattern_in "$doc_content" "v0.1.1-private-alpha" "v0.1.1 release name" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "L.T.O.R v0.1.1 Private Alpha" "v0.1.1 release title" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "build-standalone-cef" "standalone CEF build step" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1" "bundled CEF artifact step" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "Do not commit" "do not commit generated outputs" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "pre-release manually" "manual pre-release upload" "private-alpha-release-prep.md"
+require_pattern_in "$doc_content" "generated outputs remain gitignored" "gitignored outputs" "private-alpha-release-prep.md"
 require_pattern_in "$doc_content" "feature/linux-alpha-package-scaffold" "linux next phase" "private-alpha-release-prep.md"
 require_pattern_in "$doc_content" "feature/windows-alpha-package-scaffold" "windows next phase" "private-alpha-release-prep.md"
 
@@ -192,7 +200,11 @@ do
   require_field_in "$notes_content" "$field" "$field (release notes)"
 done
 
-# Release notes safe wording
+require_pattern_in "$notes_content" "v0.1.1-private-alpha" "v0.1.1 release name" "private-alpha-release-notes.md"
+require_pattern_in "$notes_content" "L.T.O.R v0.1.1 Private Alpha" "v0.1.1 release title" "private-alpha-release-notes.md"
+require_pattern_in "$notes_content" "keychain_integration_used_by_ltor" "keychain integration false" "private-alpha-release-notes.md"
+require_pattern_in "$notes_content" "Tor not launched" "Tor not launched" "private-alpha-release-notes.md"
+require_pattern_in "$notes_content" "external browsing" "external browsing boundary" "private-alpha-release-notes.md"
 for phrase in \
   "experimental prototype" \
   "local unsigned macOS test artifact" \
@@ -212,7 +224,9 @@ do
   fi
 done
 
-# Artifact checklist fields
+require_pattern_in "$checklist_content" "v0.1.1-private-alpha" "v0.1.1 release name" "private-alpha-artifact-checklist.md"
+require_pattern_in "$checklist_content" "Checksum verified" "checksum verified field" "private-alpha-artifact-checklist.md"
+require_pattern_in "$checklist_content" "generated outputs" "generated outputs ignored" "private-alpha-artifact-checklist.md"
 for field in \
   "Release date" \
   "Release tag/name placeholder" \

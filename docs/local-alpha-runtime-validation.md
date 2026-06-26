@@ -273,7 +273,11 @@ When local validation fails or is blocked:
 
 After local alpha runtime validation is recorded on at least one developer machine:
 
-Package an **unsigned local macOS build** with the **local CEF launcher path** (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md#local-cef-launcher-path`). The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
+1. Package an **unsigned local macOS build** with the **local CEF launcher path** (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md#local-cef-launcher-path`).
+2. Complete manual bundled CEF validation using `docs/templates/private-alpha-validation-report.md`.
+3. Prepare v0.1.1 private alpha release (`feature/v0.1.1-private-alpha-release-prep` — `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual GitHub pre-release upload only).
+
+The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 
 See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md`, `docs/local-macos-alpha-package.md`, `docs/prototype-roadmap.md`.
 
