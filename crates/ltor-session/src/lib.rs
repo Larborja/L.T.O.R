@@ -30,6 +30,13 @@ use ltor_core::{
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
     DEFAULT_CEF_DOWNLOAD_SAVE_DIALOG_ALLOWED, DEFAULT_CEF_EXTERNAL_PROTOCOL_POLICY,
+    DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED, DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED,
+    DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED, DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED,
+    DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
+    DEFAULT_CEF_FILE_DIALOG_PERMISSION_ALLOWS_FILE_DIALOGS,
+    DEFAULT_CEF_FILE_DIALOG_PERMISSION_DEFAULT,
+    DEFAULT_CEF_FILE_DIALOG_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_FILE_DIALOG_POLICY_PRESENT,
+    DEFAULT_CEF_FILE_DIALOG_SAVE_FILE_ALLOWED, DEFAULT_CEF_FILE_DIALOG_UPLOAD_FILE_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_ALERT_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_BEFOREUNLOAD_ALLOWED,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_CONFIRM_ALLOWED,
@@ -420,6 +427,56 @@ impl CefClipboardPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefFileDialogPolicyDiagnostics {
+    pub cef_file_dialog_policy_present: bool,
+    pub cef_file_dialog_permission_default: &'static str,
+    pub cef_file_dialog_permission_enforcement_mode: &'static str,
+    pub cef_file_dialog_handler_hook_wired: bool,
+    pub cef_file_dialog_open_file_allowed: bool,
+    pub cef_file_dialog_open_multiple_files_allowed: bool,
+    pub cef_file_dialog_open_directory_allowed: bool,
+    pub cef_file_dialog_save_file_allowed: bool,
+    pub cef_file_dialog_upload_file_allowed: bool,
+    pub cef_file_dialog_native_chooser_allowed: bool,
+    pub cef_file_dialog_permission_allows_file_dialogs: bool,
+}
+
+impl CefFileDialogPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_file_dialog_policy_present: DEFAULT_CEF_FILE_DIALOG_POLICY_PRESENT,
+            cef_file_dialog_permission_default: DEFAULT_CEF_FILE_DIALOG_PERMISSION_DEFAULT,
+            cef_file_dialog_permission_enforcement_mode:
+                DEFAULT_CEF_FILE_DIALOG_PERMISSION_ENFORCEMENT_MODE,
+            cef_file_dialog_handler_hook_wired: DEFAULT_CEF_FILE_DIALOG_HANDLER_HOOK_WIRED,
+            cef_file_dialog_open_file_allowed: DEFAULT_CEF_FILE_DIALOG_OPEN_FILE_ALLOWED,
+            cef_file_dialog_open_multiple_files_allowed:
+                DEFAULT_CEF_FILE_DIALOG_OPEN_MULTIPLE_FILES_ALLOWED,
+            cef_file_dialog_open_directory_allowed: DEFAULT_CEF_FILE_DIALOG_OPEN_DIRECTORY_ALLOWED,
+            cef_file_dialog_save_file_allowed: DEFAULT_CEF_FILE_DIALOG_SAVE_FILE_ALLOWED,
+            cef_file_dialog_upload_file_allowed: DEFAULT_CEF_FILE_DIALOG_UPLOAD_FILE_ALLOWED,
+            cef_file_dialog_native_chooser_allowed: DEFAULT_CEF_FILE_DIALOG_NATIVE_CHOOSER_ALLOWED,
+            cef_file_dialog_permission_allows_file_dialogs:
+                DEFAULT_CEF_FILE_DIALOG_PERMISSION_ALLOWS_FILE_DIALOGS,
+        }
+    }
+
+    pub fn denies_file_dialogs_by_default(&self) -> bool {
+        self.cef_file_dialog_policy_present
+            && self.cef_file_dialog_permission_default == "deny"
+            && self.cef_file_dialog_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_file_dialog_handler_hook_wired
+            && !self.cef_file_dialog_open_file_allowed
+            && !self.cef_file_dialog_open_multiple_files_allowed
+            && !self.cef_file_dialog_open_directory_allowed
+            && !self.cef_file_dialog_save_file_allowed
+            && !self.cef_file_dialog_upload_file_allowed
+            && !self.cef_file_dialog_native_chooser_allowed
+            && !self.cef_file_dialog_permission_allows_file_dialogs
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -516,6 +573,10 @@ impl BrowserSession {
 
     pub fn cef_clipboard_policy_diagnostics(&self) -> CefClipboardPolicyDiagnostics {
         CefClipboardPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_file_dialog_policy_diagnostics(&self) -> CefFileDialogPolicyDiagnostics {
+        CefFileDialogPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -876,6 +937,9 @@ mod tests {
         assert!(session
             .cef_clipboard_policy_diagnostics()
             .denies_clipboard_by_default());
+        assert!(session
+            .cef_file_dialog_policy_diagnostics()
+            .denies_file_dialogs_by_default());
     }
 
     #[test]

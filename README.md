@@ -39,6 +39,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF context menu policy: `BrowserSession::cef_context_menu_policy_diagnostics()` — default suppress; context menus blocked in normal CI
 - CEF DevTools/inspection policy: `BrowserSession::cef_devtools_policy_diagnostics()` — default deny; DevTools/inspect/remote debugging blocked in normal CI
 - CEF clipboard policy: `BrowserSession::cef_clipboard_policy_diagnostics()` — default deny; clipboard read/write/copy/cut/paste blocked in normal CI
+- CEF file dialog policy: `BrowserSession::cef_file_dialog_policy_diagnostics()` — default deny; open/save/upload/directory dialogs blocked in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -98,6 +99,7 @@ Implemented now:
 - CEF context menu policy scaffold (`CefContextMenuPolicyScaffold`, `cef_context_menu_policy.cpp`) for future OnBeforeContextMenu / OnContextMenuCommand gating (CI-safe; `cef_context_menu_permission_default: suppress`; no native context menus).
 - CEF DevTools/inspection policy scaffold (`CefDevtoolsPolicyScaffold`, `cef_devtools_policy.cpp`) for future ShowDevTools / inspect element / remote debugging gating (CI-safe; `cef_devtools_permission_default: deny`; no remote debugging ports).
 - CEF clipboard policy scaffold (`CefClipboardPolicyScaffold`, `cef_clipboard_policy.cpp`) for future clipboard read/write and copy/cut/paste command gating (CI-safe; `cef_clipboard_permission_default: deny`; no native clipboard permission prompts).
+- CEF file dialog policy scaffold (`CefFileDialogPolicyScaffold`, `cef_file_dialog_policy.cpp`) for future open/save/upload/directory dialog gating (CI-safe; `cef_file_dialog_permission_default: deny`; no native file chooser prompts).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).

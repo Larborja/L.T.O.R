@@ -17,6 +17,7 @@ Current status:
 - context menus are suppressed by default in the private alpha (`cef_context_menu_permission_default: suppress`; no right-click menu actions)
 - DevTools and inspection are denied by default in the private alpha (`cef_devtools_permission_default: deny`; no ShowDevTools, inspect element, or remote debugging ports)
 - clipboard access is denied by default in the private alpha (`cef_clipboard_permission_default: deny`; no JavaScript clipboard read/write or copy/cut/paste commands; no native clipboard permission prompts)
+- file dialogs are denied by default in the private alpha (`cef_file_dialog_permission_default: deny`; no open/save/upload/directory native file chooser prompts)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -74,6 +75,8 @@ apps/desktop/cef/include/ltor_cef/cef_devtools_policy.hpp
 apps/desktop/cef/src/cef_devtools_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_clipboard_policy.hpp
 apps/desktop/cef/src/cef_clipboard_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_file_dialog_policy.hpp
+apps/desktop/cef/src/cef_file_dialog_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

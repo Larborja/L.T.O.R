@@ -75,6 +75,10 @@ Default-deny scaffold: `cef_devtools_permission_default: deny`, `cef_devtools_pe
 
 Default-deny scaffold: `cef_clipboard_permission_default: deny`, `cef_clipboard_permission_allows_clipboard: false`, no JavaScript clipboard access or copy/cut/paste commands; no native clipboard permission prompts.
 
+### CEF file dialog policy (`feature/cef-file-dialog-policy`)
+
+Default-deny scaffold: `cef_file_dialog_permission_default: deny`, `cef_file_dialog_permission_allows_file_dialogs: false`, no open/save/upload/directory native file dialogs.
+
 Dry-run report:
 
 ```bash

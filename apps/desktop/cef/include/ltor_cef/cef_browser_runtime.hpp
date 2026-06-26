@@ -190,6 +190,17 @@ struct CefRuntimeConfigSummary {
   bool cef_clipboard_paste_and_match_style_command_allowed;
   bool cef_clipboard_native_permission_prompt_allowed;
   bool cef_clipboard_permission_allows_clipboard;
+  bool cef_file_dialog_policy_present;
+  std::string cef_file_dialog_permission_default;
+  std::string cef_file_dialog_permission_enforcement_mode;
+  bool cef_file_dialog_handler_hook_wired;
+  bool cef_file_dialog_open_file_allowed;
+  bool cef_file_dialog_open_multiple_files_allowed;
+  bool cef_file_dialog_open_directory_allowed;
+  bool cef_file_dialog_save_file_allowed;
+  bool cef_file_dialog_upload_file_allowed;
+  bool cef_file_dialog_native_chooser_allowed;
+  bool cef_file_dialog_permission_allows_file_dialogs;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;
