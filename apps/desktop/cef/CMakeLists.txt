@@ -62,6 +62,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_proxy_settings.cpp
     src/cef_tor_proxy_settings.cpp
     src/cef_tor_readiness_gate.cpp
+    src/cef_tor_opt_in_launch.cpp
     src/cef_navigation_policy_hooks.cpp
     src/cef_download_permission_policy.cpp
     src/cef_popup_window_policy.cpp

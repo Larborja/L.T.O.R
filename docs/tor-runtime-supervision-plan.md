@@ -186,6 +186,20 @@ Session API: `BrowserSession::cef_tor_readiness_gate_diagnostics()`.
 
 **Tor is not launched and external browsing remains blocked until Tor readiness is verified.** CEF proxy settings remain planned but not live-applied.
 
+### Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold`)
+
+Rust API: `ltor_tor::plan_tor_opt_in_local_launch()` (`crates/ltor-tor/src/opt_in_launch.rs`).
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `tor_local_launch_enabled_by_default` | `false` | No auto-launch |
+| `tor_spawn_attempted` | `false` | No Tor spawn in CI/default runtime |
+| `tor_control_port_used` | `false` | Control port not used |
+| `tor_launch_unlocks_external_browsing` | `false` | Launch does not unlock browsing |
+| `cef_proxy_apply_after_launch` | `false` | CEF proxy not applied after launch |
+
+**No bundled Tor binary. Explicit private-alpha opt-in required for future local launch validation.**
+
 ### CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks`)
 
 C++ API: `ltor_cef::build_cef_navigation_policy_hooks_summary()` (`apps/desktop/cef/src/cef_navigation_policy_hooks.cpp`).

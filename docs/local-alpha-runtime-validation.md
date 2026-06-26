@@ -125,6 +125,7 @@ Align with `docs/runtime-leak-validation.md` and `docs/tor-proxy-settings.md`:
 - Confirm intended Tor SOCKS proxy settings via `./scripts/run-local-cef-demo.sh --proxy-check`
 - Confirm locked policy diagnostics via `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()` (`cef_tor_proxy_live_apply_enabled: false`; Tor not launched)
 - Confirm Tor-readiness gate via `BrowserSession::cef_tor_readiness_gate_diagnostics()` (`cef_proxy_apply_blocked_until_tor_ready: true`; external navigation blocked until Tor ready)
+- Confirm opt-in local Tor launch via `BrowserSession::cef_tor_opt_in_launch_diagnostics()` (`tor_local_launch_enabled_by_default: false`; no Tor spawn)
 - Manually observe whether clearnet fallback is disabled in configuration summaries
 - Record pass/fail/not-run — does not prove leak-free behavior
 
@@ -284,6 +285,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 6. Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — no control port connection; bootstrap not verified; browsing remains locked).
 7. CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — `CefTorProxySettingsScaffold`; planned SOCKS5 flags only; `cef_tor_proxy_live_apply_enabled: false`; not applied to command line; no clearnet fallback; no proxy bypass; Tor not launched; browsing remains locked).
 7b. Tor-readiness gated runtime scaffold (`feature/tor-readiness-gated-runtime-scaffold` — `CefTorReadinessGateScaffold`; `tor_readiness_current_state: not_ready`; CEF proxy apply and external browsing blocked until Tor readiness; no network validation; Tor not launched).
+7c. Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold` — `CefTorOptInLaunchScaffold`; `tor_local_launch_state: launch_blocked_by_default`; explicit opt-in required; no bundled Tor binary; no Tor spawn in CI).
 8. CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled; packaged start page only).
 9. CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; no save dialog; downloads blocked by policy).
 10. CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new tabs/target=_blank blocked by policy).

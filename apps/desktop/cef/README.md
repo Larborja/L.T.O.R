@@ -29,6 +29,7 @@ Current status:
 - extension access is denied/blocked by default in the private alpha (`cef_extension_permission_default: deny`; no extension loading/install/permissions/content scripts/native messaging; no extension allowlists)
 - Tor proxy settings are planned but not live-applied in the private alpha (`cef_tor_proxy_settings_state: blocked_until_tor_ready`; `cef_tor_proxy_live_apply_enabled: false`; no clearnet fallback; no proxy bypass; Tor not launched)
 - Tor-readiness gated runtime is scaffolded in the private alpha (`tor_readiness_current_state: not_ready`; `cef_proxy_apply_blocked_until_tor_ready: true`; external navigation blocked until Tor readiness; no network validation)
+- Opt-in local Tor launch is scaffolded in the private alpha (`tor_local_launch_state: launch_blocked_by_default`; `tor_local_launch_enabled_by_default: false`; no Tor spawn; no bundled Tor binary; explicit opt-in required)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -110,6 +111,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp
 apps/desktop/cef/src/cef_tor_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
+apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
