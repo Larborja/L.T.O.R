@@ -215,6 +215,7 @@ This branch should come **before** `feature/local-macos-alpha-package`. Runtime 
 26. Add CEF printing policy scaffold (`feature/cef-printing-policy` — default deny; no print dialog/preview/print-to-PDF; no system printer access)
 27. Add CEF SSL/certificate policy scaffold (`feature/cef-ssl-certificate-policy-scaffold` — default fail-closed; no certificate bypass; no Keychain/trust-store automation)
 28. Add CEF request/resource policy scaffold (`feature/cef-request-resource-policy-scaffold` — default deny; no external resource loading; no resource fetching)
+29. Add CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold` — default deny; no cookie reads/writes/persistence; no cookie manager access/enumeration/import/export)
 17. Then consider private/test GitHub release as manual pre-release `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha` with clear experimental warnings (not a signed release; upload via GitHub UI only)
 
 ## Future Hardening Work

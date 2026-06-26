@@ -99,6 +99,10 @@ Default fail-closed scaffold: `cef_ssl_certificate_permission_default: fail_clos
 
 Default-deny scaffold: `cef_request_resource_permission_default: deny`, `cef_request_resource_permission_allows_external_resources: false`, no external/clearnet/WebSocket/WebRTC/XHR/subresource loading; packaged local start-page main-frame only; no resource fetching.
 
+### CEF cookie policy (`feature/cef-cookie-policy-scaffold`)
+
+Default-deny scaffold: `cef_cookie_permission_default: deny`, `cef_cookie_permission_allows_cookies: false`, no cookie reads/writes/persistence/third-party/cross-site cookies; no cookie manager access, enumeration, import, or export; no cookie allowlists or cookie persistence paths.
+
 Dry-run report:
 
 ```bash

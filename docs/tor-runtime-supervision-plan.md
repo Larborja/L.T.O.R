@@ -373,6 +373,29 @@ Session API: `BrowserSession::cef_request_resource_policy_diagnostics()`.
 
 **External, clearnet, WebSocket, WebRTC, XHR/fetch, redirect, and subresource paths are denied/blocked by default** in the private alpha scaffold. No resource fetching or local file reads/writes from request paths. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF cookie policy scaffold (`feature/cef-cookie-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_cookie_policy_summary()` (`apps/desktop/cef/src/cef_cookie_policy.cpp`).
+
+Session API: `BrowserSession::cef_cookie_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_cookie_policy_present` | `true` | Scaffold present |
+| `cef_cookie_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_cookie_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_cookie_permission_allows_cookies` | `false` | All cookie access blocked by default |
+| `cef_cookie_read_allowed` | `false` | No cookie reads |
+| `cef_cookie_write_allowed` | `false` | No cookie writes |
+| `cef_cookie_persistent_allowed` | `false` | No persistent cookies |
+| `cef_cookie_third_party_allowed` | `false` | No third-party cookies |
+| `cef_cookie_manager_access_allowed` | `false` | No cookie manager access |
+| `cef_cookie_enumeration_allowed` | `false` | No cookie enumeration |
+| `cef_cookie_import_allowed` | `false` | No cookie import |
+| `cef_cookie_export_allowed` | `false` | No cookie export |
+
+**Cookie reads, writes, persistence, third-party/cross-site cookies, manager access, enumeration, and import/export are denied/blocked by default** in the private alpha scaffold. No cookie allowlists or cookie persistence paths. No local file reads/writes from cookie paths. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

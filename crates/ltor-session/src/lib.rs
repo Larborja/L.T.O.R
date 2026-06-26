@@ -18,7 +18,18 @@ use ltor_core::{
     DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_CONTEXT_MENU_POLICY_PRESENT,
     DEFAULT_CEF_CONTEXT_MENU_PRINT_VIEW_SOURCE_ALLOWED,
     DEFAULT_CEF_CONTEXT_MENU_SAVE_DOWNLOAD_COMMANDS_ALLOWED,
-    DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_DEVTOOLS_DEBUG_UI_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_COOKIE_CLEAR_ALLOWED,
+    DEFAULT_CEF_COOKIE_CROSS_SITE_ALLOWED, DEFAULT_CEF_COOKIE_DELETE_ALLOWED,
+    DEFAULT_CEF_COOKIE_ENUMERATION_ALLOWED, DEFAULT_CEF_COOKIE_EXPORT_ALLOWED,
+    DEFAULT_CEF_COOKIE_HANDLER_HOOK_WIRED, DEFAULT_CEF_COOKIE_IMPORT_ALLOWED,
+    DEFAULT_CEF_COOKIE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_COOKIE_LOCAL_FILE_WRITE_ALLOWED,
+    DEFAULT_CEF_COOKIE_MANAGER_ACCESS_ALLOWED, DEFAULT_CEF_COOKIE_PERMISSION_ALLOWS_COOKIES,
+    DEFAULT_CEF_COOKIE_PERMISSION_DEFAULT, DEFAULT_CEF_COOKIE_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_COOKIE_PERSISTENCE_ALLOWED, DEFAULT_CEF_COOKIE_PERSISTENT_ALLOWED,
+    DEFAULT_CEF_COOKIE_POLICY_PRESENT, DEFAULT_CEF_COOKIE_READ_ALLOWED,
+    DEFAULT_CEF_COOKIE_SAME_SITE_BYPASS_ALLOWED, DEFAULT_CEF_COOKIE_SECURE_DOWNGRADE_ALLOWED,
+    DEFAULT_CEF_COOKIE_SESSION_ALLOWED, DEFAULT_CEF_COOKIE_THIRD_PARTY_ALLOWED,
+    DEFAULT_CEF_COOKIE_WRITE_ALLOWED, DEFAULT_CEF_DEVTOOLS_DEBUG_UI_ALLOWED,
     DEFAULT_CEF_DEVTOOLS_HANDLER_HOOK_WIRED, DEFAULT_CEF_DEVTOOLS_INSPECT_ELEMENT_ALLOWED,
     DEFAULT_CEF_DEVTOOLS_PERMISSION_ALLOWS_DEVTOOLS, DEFAULT_CEF_DEVTOOLS_PERMISSION_DEFAULT,
     DEFAULT_CEF_DEVTOOLS_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_DEVTOOLS_POLICY_PRESENT,
@@ -935,6 +946,86 @@ impl CefRequestResourcePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefCookiePolicyDiagnostics {
+    pub cef_cookie_policy_present: bool,
+    pub cef_cookie_permission_default: &'static str,
+    pub cef_cookie_permission_enforcement_mode: &'static str,
+    pub cef_cookie_handler_hook_wired: bool,
+    pub cef_cookie_read_allowed: bool,
+    pub cef_cookie_write_allowed: bool,
+    pub cef_cookie_session_allowed: bool,
+    pub cef_cookie_persistent_allowed: bool,
+    pub cef_cookie_third_party_allowed: bool,
+    pub cef_cookie_cross_site_allowed: bool,
+    pub cef_cookie_same_site_bypass_allowed: bool,
+    pub cef_cookie_secure_downgrade_allowed: bool,
+    pub cef_cookie_delete_allowed: bool,
+    pub cef_cookie_clear_allowed: bool,
+    pub cef_cookie_persistence_allowed: bool,
+    pub cef_cookie_manager_access_allowed: bool,
+    pub cef_cookie_enumeration_allowed: bool,
+    pub cef_cookie_import_allowed: bool,
+    pub cef_cookie_export_allowed: bool,
+    pub cef_cookie_local_file_read_allowed: bool,
+    pub cef_cookie_local_file_write_allowed: bool,
+    pub cef_cookie_permission_allows_cookies: bool,
+}
+
+impl CefCookiePolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_cookie_policy_present: DEFAULT_CEF_COOKIE_POLICY_PRESENT,
+            cef_cookie_permission_default: DEFAULT_CEF_COOKIE_PERMISSION_DEFAULT,
+            cef_cookie_permission_enforcement_mode: DEFAULT_CEF_COOKIE_PERMISSION_ENFORCEMENT_MODE,
+            cef_cookie_handler_hook_wired: DEFAULT_CEF_COOKIE_HANDLER_HOOK_WIRED,
+            cef_cookie_read_allowed: DEFAULT_CEF_COOKIE_READ_ALLOWED,
+            cef_cookie_write_allowed: DEFAULT_CEF_COOKIE_WRITE_ALLOWED,
+            cef_cookie_session_allowed: DEFAULT_CEF_COOKIE_SESSION_ALLOWED,
+            cef_cookie_persistent_allowed: DEFAULT_CEF_COOKIE_PERSISTENT_ALLOWED,
+            cef_cookie_third_party_allowed: DEFAULT_CEF_COOKIE_THIRD_PARTY_ALLOWED,
+            cef_cookie_cross_site_allowed: DEFAULT_CEF_COOKIE_CROSS_SITE_ALLOWED,
+            cef_cookie_same_site_bypass_allowed: DEFAULT_CEF_COOKIE_SAME_SITE_BYPASS_ALLOWED,
+            cef_cookie_secure_downgrade_allowed: DEFAULT_CEF_COOKIE_SECURE_DOWNGRADE_ALLOWED,
+            cef_cookie_delete_allowed: DEFAULT_CEF_COOKIE_DELETE_ALLOWED,
+            cef_cookie_clear_allowed: DEFAULT_CEF_COOKIE_CLEAR_ALLOWED,
+            cef_cookie_persistence_allowed: DEFAULT_CEF_COOKIE_PERSISTENCE_ALLOWED,
+            cef_cookie_manager_access_allowed: DEFAULT_CEF_COOKIE_MANAGER_ACCESS_ALLOWED,
+            cef_cookie_enumeration_allowed: DEFAULT_CEF_COOKIE_ENUMERATION_ALLOWED,
+            cef_cookie_import_allowed: DEFAULT_CEF_COOKIE_IMPORT_ALLOWED,
+            cef_cookie_export_allowed: DEFAULT_CEF_COOKIE_EXPORT_ALLOWED,
+            cef_cookie_local_file_read_allowed: DEFAULT_CEF_COOKIE_LOCAL_FILE_READ_ALLOWED,
+            cef_cookie_local_file_write_allowed: DEFAULT_CEF_COOKIE_LOCAL_FILE_WRITE_ALLOWED,
+            cef_cookie_permission_allows_cookies: DEFAULT_CEF_COOKIE_PERMISSION_ALLOWS_COOKIES,
+        }
+    }
+
+    pub fn blocks_cookies_by_default(&self) -> bool {
+        self.cef_cookie_policy_present
+            && self.cef_cookie_permission_default == "deny"
+            && self.cef_cookie_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_cookie_handler_hook_wired
+            && !self.cef_cookie_read_allowed
+            && !self.cef_cookie_write_allowed
+            && !self.cef_cookie_session_allowed
+            && !self.cef_cookie_persistent_allowed
+            && !self.cef_cookie_third_party_allowed
+            && !self.cef_cookie_cross_site_allowed
+            && !self.cef_cookie_same_site_bypass_allowed
+            && !self.cef_cookie_secure_downgrade_allowed
+            && !self.cef_cookie_delete_allowed
+            && !self.cef_cookie_clear_allowed
+            && !self.cef_cookie_persistence_allowed
+            && !self.cef_cookie_manager_access_allowed
+            && !self.cef_cookie_enumeration_allowed
+            && !self.cef_cookie_import_allowed
+            && !self.cef_cookie_export_allowed
+            && !self.cef_cookie_local_file_read_allowed
+            && !self.cef_cookie_local_file_write_allowed
+            && !self.cef_cookie_permission_allows_cookies
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1057,6 +1148,10 @@ impl BrowserSession {
 
     pub fn cef_request_resource_policy_diagnostics(&self) -> CefRequestResourcePolicyDiagnostics {
         CefRequestResourcePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_cookie_policy_diagnostics(&self) -> CefCookiePolicyDiagnostics {
+        CefCookiePolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1435,6 +1530,9 @@ mod tests {
         assert!(session
             .cef_request_resource_policy_diagnostics()
             .blocks_external_resources_by_default());
+        assert!(session
+            .cef_cookie_policy_diagnostics()
+            .blocks_cookies_by_default());
     }
 
     #[test]

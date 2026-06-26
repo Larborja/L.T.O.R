@@ -23,6 +23,7 @@ Current status:
 - printing is denied/suppressed by default in the private alpha (`cef_printing_permission_default: deny`; no print dialog/preview/silent print/print-to-PDF; no system printer access; no local file/PDF output paths)
 - SSL/certificate decisions fail closed by default in the private alpha (`cef_ssl_certificate_permission_default: fail_closed`; no certificate error bypass/exceptions/insecure TLS fallback; no Keychain or trust-store automation)
 - request/resource loading is denied/blocked by default in the private alpha (`cef_request_resource_permission_default: deny`; no external/clearnet/WebSocket/WebRTC/subresource loading; packaged local start-page main-frame only; no resource fetching)
+- cookie access is denied/blocked by default in the private alpha (`cef_cookie_permission_default: deny`; no cookie reads/writes/persistence/third-party/cross-site cookies; no cookie manager access/enumeration/import/export; no cookie allowlists)
 - ephemeral session storage paths are planned under ignored `build/local-cef-demo/profile` and `build/local-cef-demo/cache` (applied on opt-in `CefInitialize` window attempts)
 - `keychain_integration_used_by_ltor: false` — deny Chromium Safe Storage prompts if they appear during private-alpha testing
 - fingerprint runtime preferences are planned but not enforced at runtime (see `docs/fingerprint-runtime-preferences.md`)
@@ -92,6 +93,8 @@ apps/desktop/cef/include/ltor_cef/cef_ssl_certificate_policy.hpp
 apps/desktop/cef/src/cef_ssl_certificate_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_request_resource_policy.hpp
 apps/desktop/cef/src/cef_request_resource_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_cookie_policy.hpp
+apps/desktop/cef/src/cef_cookie_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

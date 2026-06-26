@@ -69,6 +69,8 @@ apps/desktop/cef/include/ltor_cef/cef_ssl_certificate_policy.hpp
 apps/desktop/cef/src/cef_ssl_certificate_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_request_resource_policy.hpp
 apps/desktop/cef/src/cef_request_resource_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_cookie_policy.hpp
+apps/desktop/cef/src/cef_cookie_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -782,6 +784,36 @@ fi
 
 if ! grep -q "feature/cef-request-resource-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-request-resource-policy-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cookie_policy_present" "$ROOT/apps/desktop/cef/src/cef_cookie_policy.cpp"; then
+  echo "error: CEF cookie policy missing cef_cookie_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefCookiePolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_cookie_policy.hpp"; then
+  echo "error: CEF cookie policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cookie_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing cookie policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_cookie_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_cookie_policy.cpp"; then
+  echo "error: CEF cookie policy must deny cookie access by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_cookie_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF cookie policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-cookie-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-cookie-policy-scaffold branch." >&2
   exit 1
 fi
 

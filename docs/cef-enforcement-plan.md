@@ -379,6 +379,41 @@ Reserved decision enum values `deny`, `block`, `allow_packaged_local_start_page_
 
 **External, unknown, clearnet, WebSocket, WebRTC, and redirect resource paths remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Cookie Policy (`feature/cef-cookie-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_cookie_policy_summary()` (`apps/desktop/cef/src/cef_cookie_policy.cpp`).
+
+Session API: `BrowserSession::cef_cookie_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_cookie_policy_present` | `true` | Scaffold present |
+| `cef_cookie_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_cookie_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_cookie_handler_hook_wired` | `false` | Cookie manager callbacks not registered |
+| `cef_cookie_read_allowed` | `false` | No cookie reads |
+| `cef_cookie_write_allowed` | `false` | No cookie writes |
+| `cef_cookie_session_allowed` | `false` | No session cookies |
+| `cef_cookie_persistent_allowed` | `false` | No persistent cookies |
+| `cef_cookie_third_party_allowed` | `false` | No third-party cookies |
+| `cef_cookie_cross_site_allowed` | `false` | No cross-site cookies |
+| `cef_cookie_same_site_bypass_allowed` | `false` | No SameSite bypass |
+| `cef_cookie_secure_downgrade_allowed` | `false` | No secure-cookie downgrade |
+| `cef_cookie_delete_allowed` | `false` | No live cookie manager delete |
+| `cef_cookie_clear_allowed` | `false` | No live cookie manager clear |
+| `cef_cookie_persistence_allowed` | `false` | No cookie persistence |
+| `cef_cookie_manager_access_allowed` | `false` | No cookie manager access |
+| `cef_cookie_enumeration_allowed` | `false` | No cookie enumeration |
+| `cef_cookie_import_allowed` | `false` | No cookie import |
+| `cef_cookie_export_allowed` | `false` | No cookie export |
+| `cef_cookie_local_file_read_allowed` | `false` | No local file reads from cookie paths |
+| `cef_cookie_local_file_write_allowed` | `false` | No local file writes from cookie paths |
+| `cef_cookie_permission_allows_cookies` | `false` | All cookie access blocked by default |
+
+Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha_manual_override` exist. Complements storage policy; no cookie allowlists, no cookie persistence paths, and no network validation in normal CI.
+
+**Cookie reads, writes, persistence, third-party/cross-site cookies, manager access, enumeration, and import/export remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
