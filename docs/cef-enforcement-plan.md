@@ -292,6 +292,34 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Camera, microphone, capture, enumeration, and getUserMedia remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Printing Policy (`feature/cef-printing-policy`)
+
+C++ API: `ltor_cef::build_cef_printing_policy_summary()` (`apps/desktop/cef/src/cef_printing_policy.cpp`).
+
+Session API: `BrowserSession::cef_printing_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_printing_policy_present` | `true` | Scaffold present |
+| `cef_printing_permission_default` | `deny` | Default deny/suppress for private alpha |
+| `cef_printing_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_printing_handler_hook_wired` | `false` | Print callbacks not registered |
+| `cef_printing_dialog_allowed` | `false` | No print dialog |
+| `cef_printing_silent_print_allowed` | `false` | No silent printing |
+| `cef_printing_print_to_pdf_allowed` | `false` | No print-to-PDF |
+| `cef_printing_system_printer_allowed` | `false` | No system printer access |
+| `cef_printing_page_setup_allowed` | `false` | No page setup |
+| `cef_printing_print_preview_allowed` | `false` | No print preview |
+| `cef_printing_file_output_path_allowed` | `false` | No print file output paths |
+| `cef_printing_pdf_output_path_allowed` | `false` | No PDF output paths |
+| `cef_printing_native_prompt_allowed` | `false` | No native print dialogs |
+| `cef_printing_local_file_output_allowed` | `false` | No local file output from print paths |
+| `cef_printing_permission_allows_printing` | `false` | All print operations denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No printing allowlist, native print dialogs, system printer access, or local file/PDF output in normal CI.
+
+**Print dialog, preview, silent print, print-to-PDF, and system printer access remain denied/suppressed by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

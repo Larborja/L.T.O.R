@@ -163,6 +163,7 @@ Avoid:
 - [ ] `feature/cef-file-dialog-policy` — CEF file dialog policy scaffolding (default deny; no native file chooser/save/upload prompts)
 - [ ] `feature/cef-permission-request-policy` — CEF general permission request policy scaffolding (default deny; no native permission prompts)
 - [ ] `feature/cef-media-device-policy` — CEF media device policy scaffolding (default deny; no camera/mic/screen prompts; no macOS privacy permissions)
+- [ ] `feature/cef-printing-policy` — CEF printing policy scaffolding (default deny; no print dialog/preview/print-to-PDF; no system printer access)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

@@ -81,7 +81,14 @@ use ltor_core::{
     DEFAULT_CEF_POPUP_SECONDARY_WINDOW_ALLOWED, DEFAULT_CEF_POPUP_SYSTEM_BROWSER_ALLOWED,
     DEFAULT_CEF_POPUP_TARGET_BLANK_ALLOWED, DEFAULT_CEF_POPUP_WINDOW_PERMISSION_DEFAULT,
     DEFAULT_CEF_POPUP_WINDOW_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_POPUP_WINDOW_POLICY_PRESENT,
-    DEFAULT_CEF_RESOURCE_LOAD_POLICY,
+    DEFAULT_CEF_PRINTING_DIALOG_ALLOWED, DEFAULT_CEF_PRINTING_FILE_OUTPUT_PATH_ALLOWED,
+    DEFAULT_CEF_PRINTING_HANDLER_HOOK_WIRED, DEFAULT_CEF_PRINTING_LOCAL_FILE_OUTPUT_ALLOWED,
+    DEFAULT_CEF_PRINTING_NATIVE_PROMPT_ALLOWED, DEFAULT_CEF_PRINTING_PAGE_SETUP_ALLOWED,
+    DEFAULT_CEF_PRINTING_PDF_OUTPUT_PATH_ALLOWED, DEFAULT_CEF_PRINTING_PERMISSION_ALLOWS_PRINTING,
+    DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT, DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
+    DEFAULT_CEF_PRINTING_POLICY_PRESENT, DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
+    DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED, DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
+    DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED, DEFAULT_CEF_RESOURCE_LOAD_POLICY,
 };
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
@@ -659,6 +666,67 @@ impl CefMediaDevicePolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefPrintingPolicyDiagnostics {
+    pub cef_printing_policy_present: bool,
+    pub cef_printing_permission_default: &'static str,
+    pub cef_printing_permission_enforcement_mode: &'static str,
+    pub cef_printing_handler_hook_wired: bool,
+    pub cef_printing_dialog_allowed: bool,
+    pub cef_printing_silent_print_allowed: bool,
+    pub cef_printing_print_to_pdf_allowed: bool,
+    pub cef_printing_system_printer_allowed: bool,
+    pub cef_printing_page_setup_allowed: bool,
+    pub cef_printing_print_preview_allowed: bool,
+    pub cef_printing_file_output_path_allowed: bool,
+    pub cef_printing_pdf_output_path_allowed: bool,
+    pub cef_printing_native_prompt_allowed: bool,
+    pub cef_printing_local_file_output_allowed: bool,
+    pub cef_printing_permission_allows_printing: bool,
+}
+
+impl CefPrintingPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_printing_policy_present: DEFAULT_CEF_PRINTING_POLICY_PRESENT,
+            cef_printing_permission_default: DEFAULT_CEF_PRINTING_PERMISSION_DEFAULT,
+            cef_printing_permission_enforcement_mode:
+                DEFAULT_CEF_PRINTING_PERMISSION_ENFORCEMENT_MODE,
+            cef_printing_handler_hook_wired: DEFAULT_CEF_PRINTING_HANDLER_HOOK_WIRED,
+            cef_printing_dialog_allowed: DEFAULT_CEF_PRINTING_DIALOG_ALLOWED,
+            cef_printing_silent_print_allowed: DEFAULT_CEF_PRINTING_SILENT_PRINT_ALLOWED,
+            cef_printing_print_to_pdf_allowed: DEFAULT_CEF_PRINTING_PRINT_TO_PDF_ALLOWED,
+            cef_printing_system_printer_allowed: DEFAULT_CEF_PRINTING_SYSTEM_PRINTER_ALLOWED,
+            cef_printing_page_setup_allowed: DEFAULT_CEF_PRINTING_PAGE_SETUP_ALLOWED,
+            cef_printing_print_preview_allowed: DEFAULT_CEF_PRINTING_PRINT_PREVIEW_ALLOWED,
+            cef_printing_file_output_path_allowed: DEFAULT_CEF_PRINTING_FILE_OUTPUT_PATH_ALLOWED,
+            cef_printing_pdf_output_path_allowed: DEFAULT_CEF_PRINTING_PDF_OUTPUT_PATH_ALLOWED,
+            cef_printing_native_prompt_allowed: DEFAULT_CEF_PRINTING_NATIVE_PROMPT_ALLOWED,
+            cef_printing_local_file_output_allowed: DEFAULT_CEF_PRINTING_LOCAL_FILE_OUTPUT_ALLOWED,
+            cef_printing_permission_allows_printing:
+                DEFAULT_CEF_PRINTING_PERMISSION_ALLOWS_PRINTING,
+        }
+    }
+
+    pub fn denies_printing_by_default(&self) -> bool {
+        self.cef_printing_policy_present
+            && self.cef_printing_permission_default == "deny"
+            && self.cef_printing_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_printing_handler_hook_wired
+            && !self.cef_printing_dialog_allowed
+            && !self.cef_printing_silent_print_allowed
+            && !self.cef_printing_print_to_pdf_allowed
+            && !self.cef_printing_system_printer_allowed
+            && !self.cef_printing_page_setup_allowed
+            && !self.cef_printing_print_preview_allowed
+            && !self.cef_printing_file_output_path_allowed
+            && !self.cef_printing_pdf_output_path_allowed
+            && !self.cef_printing_native_prompt_allowed
+            && !self.cef_printing_local_file_output_allowed
+            && !self.cef_printing_permission_allows_printing
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -769,6 +837,10 @@ impl BrowserSession {
 
     pub fn cef_media_device_policy_diagnostics(&self) -> CefMediaDevicePolicyDiagnostics {
         CefMediaDevicePolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_printing_policy_diagnostics(&self) -> CefPrintingPolicyDiagnostics {
+        CefPrintingPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1138,6 +1210,9 @@ mod tests {
         assert!(session
             .cef_media_device_policy_diagnostics()
             .denies_media_devices_by_default());
+        assert!(session
+            .cef_printing_policy_diagnostics()
+            .denies_printing_by_default());
     }
 
     #[test]
