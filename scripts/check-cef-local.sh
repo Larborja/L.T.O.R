@@ -57,7 +57,12 @@ if ! grep -qi "ephemeral.*profile\|LTOR_CEF_EPHEMERAL" "$ROOT/$DOC"; then
 fi
 
 if ! grep -qi "private-alpha-validation-report" "$ROOT/docs/local-alpha-runtime-validation.md"; then
-  echo "error: $DOC must reference private-alpha validation report template." >&2
+  echo "error: local-alpha-runtime-validation.md must reference private-alpha validation report template." >&2
+  exit 1
+fi
+
+if ! grep -q "tor-runtime-supervision-plan.md" "$ROOT/docs/cef-local-build.md"; then
+  echo "error: $DOC must reference tor-runtime-supervision-plan.md." >&2
   exit 1
 fi
 

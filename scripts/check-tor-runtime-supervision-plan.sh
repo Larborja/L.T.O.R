@@ -1,0 +1,175 @@
+#!/bin/sh
+# CI-safe validator for Tor runtime supervision plan docs and scaffold.
+# No Tor spawn, network, signing, or bundled Tor binaries required.
+
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+DOC="$ROOT/docs/tor-runtime-supervision-plan.md"
+SUPERVISION_RS="$ROOT/crates/ltor-tor/src/supervision.rs"
+TOR_RUNTIME_DOC="$ROOT/docs/tor-runtime.md"
+CEF_ENFORCEMENT_DOC="$ROOT/docs/cef-enforcement-plan.md"
+CEF_PROXY_CPP="$ROOT/apps/desktop/cef/src/cef_proxy_settings.cpp"
+CEF_RUNTIME_HPP="$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"
+README="$ROOT/README.md"
+ROADMAP="$ROOT/docs/prototype-roadmap.md"
+
+usage() {
+  cat <<EOF
+Usage: $0 [--help]
+
+Validates Tor runtime supervision plan documentation and scaffold boundaries.
+CI-safe: no Tor, network, or spawn required.
+
+See $DOC
+EOF
+}
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  usage
+  exit 0
+fi
+
+require_file() {
+  path="$1"
+  label="$2"
+  if [ ! -f "$path" ]; then
+    echo "error: missing $label: $path" >&2
+    exit 1
+  fi
+}
+
+require_pattern_in() {
+  content="$1"
+  pattern="$2"
+  label="$3"
+  if ! printf '%s' "$content" | grep -F -e "$pattern" >/dev/null; then
+    echo "error: missing required content ($label): $pattern" >&2
+    exit 1
+  fi
+}
+
+require_file "$DOC" "supervision plan doc"
+require_file "$SUPERVISION_RS" "supervision rust module"
+require_file "$CEF_PROXY_CPP" "cef proxy settings"
+require_file "$CEF_RUNTIME_HPP" "cef browser runtime header"
+
+doc_content="$(cat "$DOC")"
+supervision_content="$(cat "$SUPERVISION_RS")"
+cef_proxy_content="$(cat "$CEF_PROXY_CPP")"
+cef_runtime_content="$(cat "$CEF_RUNTIME_HPP")"
+readme_content="$(cat "$README")"
+roadmap_content="$(cat "$ROADMAP")"
+all_content="$doc_content
+$supervision_content
+$cef_proxy_content
+$cef_runtime_content
+$readme_content
+$roadmap_content"
+
+echo "==> L.T.O.R Tor runtime supervision plan check"
+echo "Repository: $ROOT"
+echo
+
+for state in \
+  not_configured \
+  tor_binary_missing \
+  tor_config_detected \
+  launch_deferred \
+  launching \
+  bootstrap_in_progress \
+  bootstrap_complete \
+  failed \
+  stopped
+do
+  require_pattern_in "$doc_content" "$state" "supervision state $state"
+  require_pattern_in "$supervision_content" "$state" "rust state $state"
+done
+
+for field in \
+  "tor_supervision_enabled" \
+  "tor_launch_in_normal_validation" \
+  "tor_binary_bundled" \
+  "tor_bootstrap_verified" \
+  "browsing_locked_until_tor_ready" \
+  "clearnet_fallback_allowed"
+do
+  require_pattern_in "$doc_content" "$field" "doc diagnostic $field"
+  require_pattern_in "$supervision_content" "$field" "rust diagnostic $field"
+done
+
+require_pattern_in "$doc_content" "scaffold_only" "supervision enabled scaffold_only"
+require_pattern_in "$doc_content" "Tor browsing is not active yet" "tor not active yet"
+require_pattern_in "$doc_content" "does not guarantee anonymity" "anonymity boundary"
+require_pattern_in "$doc_content" "not production ready" "not production ready"
+require_pattern_in "$doc_content" "external browsing" "external browsing boundary"
+require_pattern_in "$doc_content" "No clearnet fallback" "no clearnet fallback"
+require_pattern_in "$doc_content" "check-tor-runtime-supervision-plan.sh" "checker self-reference"
+require_pattern_in "$doc_content" "feature/tor-runtime-supervision-plan" "doc roadmap branch"
+
+require_pattern_in "$supervision_content" "TorSupervisionState" "supervision enum"
+require_pattern_in "$supervision_content" "TorSupervisionDiagnostics" "diagnostics struct"
+require_pattern_in "$supervision_content" "TorBrowsingGateDecision" "browsing gate struct"
+require_pattern_in "$supervision_content" "does_not_claim_tor_browsing_active" "no tor browsing claim"
+
+require_pattern_in "$cef_proxy_content" "tor_supervision_enabled" "cef tor_supervision_enabled"
+require_pattern_in "$cef_proxy_content" "scaffold_only" "cef scaffold_only"
+require_pattern_in "$cef_proxy_content" "browsing_locked_until_tor_ready" "cef browsing lock"
+require_pattern_in "$cef_runtime_content" "tor_supervision_state" "cef runtime supervision state"
+
+require_pattern_in "$readme_content" "tor-runtime-supervision-plan" "README supervision doc"
+require_pattern_in "$roadmap_content" "feature/tor-runtime-supervision-plan" "roadmap branch"
+
+is_negated_context() {
+  line="$1"
+  normalized="$(printf '%s' "$line" | tr -d '*`[]')"
+  printf '%s' "$normalized" | grep -Eqi \
+    'does not guarantee|does not claim|does not provide|do not describe|do not claim|not active yet|not implemented|not wired|not production|not bundled|not launched|false|scaffold|placeholder|disabled|deferred|locked|planning only|no spawn|no clearnet|no external|assert!|Do \*\*not\*\*|must not|forbidden|avoid|without.*claim|does_not_claim|not contain|not enabled|not required'
+}
+
+is_prohibited_list_context() {
+  line="$1"
+  normalized="$(printf '%s' "$line" | tr -d '*`[]')"
+  printf '%s' "$normalized" | grep -Eqi \
+    'Do \*\*not\*\*|^- |must not|error: unsafe'
+}
+
+unsafe_found=0
+while IFS= read -r line || [ -n "$line" ]; do
+  trimmed="$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  if [ -z "$trimmed" ]; then
+    continue
+  fi
+  for phrase in \
+    'guaranteed anonymous' \
+    leak-free \
+    fingerprint-proof \
+    'production ready' \
+    'Tor browsing works' \
+    'Tor browsing enabled'
+  do
+    if printf '%s' "$trimmed" | grep -Eqi "$phrase"; then
+      if is_negated_context "$trimmed"; then
+        continue
+      fi
+      if is_prohibited_list_context "$trimmed"; then
+        continue
+      fi
+      echo "error: unsafe standalone claim detected ($phrase): $trimmed" >&2
+      unsafe_found=1
+    fi
+  done
+done <<EOF
+$all_content
+EOF
+
+if [ "$unsafe_found" -ne 0 ]; then
+  exit 1
+fi
+
+echo "OK: Tor runtime supervision plan validated."
+echo "  supervision states: documented in Rust and docs"
+echo "  scaffold diagnostics: present"
+echo "  browsing lock / no clearnet fallback: documented"
+echo "  Tor not launched in normal validation: documented"
+echo "  unsafe standalone claims: none detected"

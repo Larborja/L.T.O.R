@@ -155,6 +155,8 @@ done
 require_pattern_in "$doc_content" "feature/local-macos-alpha-package" "next phase branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Manual Private Alpha Bundled CEF Validation Pass" "private alpha manual pass" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "private-alpha-validation-report.md" "validation report template ref" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "tor-runtime-supervision-plan.md" "tor supervision plan ref" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "Tor not launched" "tor not launched boundary" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "not required in CI" "no GUI in CI" "local-alpha-runtime-validation.md"
 

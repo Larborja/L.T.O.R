@@ -288,10 +288,9 @@ If private release prep fails or is blocked:
 
 ## Recommended Next Phase
 
-After private alpha release prep is documented:
+After v0.1.1 private alpha release prep:
 
-- `feature/private-alpha-release-artifact` / `feature/private-alpha-standalone-artifact` — local artifact staging (`docs/private-alpha-artifact-build.md`)
-- Then maintainer completes one **manual private GitHub Release** upload (outside repo automation)
+- `feature/tor-runtime-supervision-plan` — Tor supervision lifecycle, browsing gates, scaffold diagnostics (`docs/tor-runtime-supervision-plan.md`; Tor not launched in normal CI)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 
@@ -303,6 +302,7 @@ Signing/notarization research remains a **separate future branch** — not signe
 - `assets/brand/README.md` — brand icon assets for README/docs/package
 - `docs/private-alpha-artifact-build.md` — local private alpha artifact staging workflow
 - `docs/local-alpha-runtime-validation.md` — validation before packaging
+- `docs/tor-runtime-supervision-plan.md` — Tor supervision lifecycle and browsing gate plan
 - `docs/prototype-release-prep.md` — general release prep boundaries
 - `docs/templates/private-alpha-release-notes.md` — release notes template
 - `docs/templates/private-alpha-artifact-checklist.md` — artifact checklist template

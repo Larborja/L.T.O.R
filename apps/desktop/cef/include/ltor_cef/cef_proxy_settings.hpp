@@ -32,6 +32,12 @@ struct CefTorProxySettingsSummary {
   bool browsing_locked = true;
   bool external_browsing_allowed = false;
   bool placeholder_only = true;
+  std::string tor_supervision_state = "not_configured";
+  std::string tor_supervision_enabled = "scaffold_only";
+  bool tor_launch_in_normal_validation = false;
+  bool tor_binary_bundled = false;
+  bool tor_bootstrap_verified = false;
+  bool browsing_locked_until_tor_ready = true;
   std::string reason_code = "proxy_not_configured";
   std::string intended_proxy_server_flag;
   std::string intended_host_resolver_rules;
@@ -48,6 +54,10 @@ struct CefTorProxyBuildInput {
 
 CefTorProxySettingsSummary build_tor_proxy_settings_summary(
     const CefTorProxyBuildInput& input);
+
+/// Default Tor supervision scaffold diagnostics (planning only; no Tor spawn).
+CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
+    CefTorProxySettingsSummary summary);
 
 void print_tor_proxy_settings_report(std::ostream& output,
                                      const CefTorProxySettingsSummary& summary);

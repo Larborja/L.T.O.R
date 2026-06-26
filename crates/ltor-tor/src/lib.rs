@@ -5,6 +5,7 @@ pub mod process;
 pub mod proxy;
 pub mod runtime;
 pub mod status;
+pub mod supervision;
 
 pub use bootstrap::TorBootstrapStatus;
 pub use circuit::{NewCircuitRequest, NewCircuitResult};
@@ -23,6 +24,11 @@ pub use runtime::{
 pub use status::{
     sanitize_user_message, TorBootstrapProgress, TorStatus, TorStatusError, TorStatusKind,
     TorStatusMessage,
+};
+pub use supervision::{
+    supervision_diagnostics_from_manager, supervision_state_from_manager,
+    supervision_state_from_tor_status, TorBrowsingGateDecision, TorSupervisionDiagnostics,
+    TorSupervisionState,
 };
 
 #[cfg(test)]

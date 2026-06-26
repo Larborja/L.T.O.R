@@ -8,7 +8,7 @@ L.T.O.R is a **Tor-first experimental privacy browser prototype**. This document
 
 **Claim boundaries:** Passing local validation **does not guarantee anonymity**. It **does not prove leak-free behavior**. It **does not prove fingerprint-proofing**. Storage cleanup remains **best-effort cleanup**. The browser is **not production ready** and is **not intended for high-risk browsing**.
 
-Normal CI remains **static/dry-run only** — no CEF SDK, Tor runtime, live DNS checks, live external network calls, or browser runtime execution in default checks.
+Normal CI remains **static/dry-run only** — no CEF SDK, Tor runtime, **Tor not launched**, live DNS checks, live external network calls, or browser runtime execution in default checks.
 
 Validated by `./scripts/check-local-alpha-runtime-validation.sh` (CI-safe).  
 Run locally via `./scripts/run-local-alpha-runtime-validation.sh` (default: `--check-only`).
@@ -104,6 +104,7 @@ Record: CEF SDK detected/not detected, window/start page result, limitations.
 Reference docs and scripts:
 
 - `docs/tor-runtime.md` — Tor runtime scaffold
+- `docs/tor-runtime-supervision-plan.md` — Tor supervision lifecycle and browsing gate plan
 - `docs/tor-proxy-settings.md` — Tor SOCKS proxy settings
 - `docs/runtime-leak-validation.md` — manual leak categories
 - `scripts/run-local-tor-demo.sh` — local Tor demo (`--check-only`, `--readiness`, `--plan`)
@@ -276,6 +277,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 1. Package an **unsigned local macOS build** with the **local CEF launcher path** (`feature/local-cef-app-launcher-package` — see `docs/local-macos-alpha-package.md#local-cef-launcher-path`).
 2. Complete manual bundled CEF validation using `docs/templates/private-alpha-validation-report.md`.
 3. Prepare v0.1.1 private alpha release (`feature/v0.1.1-private-alpha-release-prep` — `v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual GitHub pre-release upload only).
+4. Plan Tor runtime supervision (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`; Tor not launched in normal CI).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

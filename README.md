@@ -28,6 +28,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/templates/private-alpha-release-notes.md](docs/templates/private-alpha-release-notes.md) — private alpha release notes template
 - [docs/templates/private-alpha-artifact-checklist.md](docs/templates/private-alpha-artifact-checklist.md) — private alpha artifact checklist template
 - [docs/templates/private-alpha-validation-report.md](docs/templates/private-alpha-validation-report.md) — manual bundled CEF private-alpha validation report template
+- [docs/tor-runtime-supervision-plan.md](docs/tor-runtime-supervision-plan.md) — Tor supervision lifecycle, browsing gates, scaffold diagnostics (Tor not launched in normal CI)
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -38,6 +39,7 @@ Validate brand icon assets: `./scripts/check-brand-icon-assets.sh`
 Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies. Brand icons copy into package resources when present (`assets/brand/`).
 Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`  
 Validate private alpha artifact workflow: `./scripts/check-private-alpha-artifact.sh`  
+Validate Tor runtime supervision plan: `./scripts/check-tor-runtime-supervision-plan.sh`  
 Stage private alpha release artifacts locally: `./scripts/build-private-alpha-artifact.sh --build` → `build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip` (**manual private GitHub pre-release upload only** for `v0.1.1-private-alpha` — unsigned, not notarized, private testing).
 Stage opt-in standalone CEF private alpha artifact locally: `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` (requires local `LTOR_CEF_ROOT`; CEF runtime files are copied into generated `build/` output only; Tor is not bundled).
 

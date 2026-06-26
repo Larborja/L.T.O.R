@@ -75,6 +75,22 @@ CefTorProxySettingsSummary build_tor_proxy_settings_summary(
   summary.intended_proxy_server_flag = proxy_flag.str();
   summary.intended_host_resolver_rules = "MAP * ~NOTFOUND , EXCLUDE localhost";
 
+  return apply_tor_supervision_scaffold_defaults(std::move(summary));
+}
+
+CefTorProxySettingsSummary apply_tor_supervision_scaffold_defaults(
+    CefTorProxySettingsSummary summary) {
+  summary.tor_supervision_enabled = "scaffold_only";
+  summary.tor_launch_in_normal_validation = false;
+  summary.tor_binary_bundled = false;
+  summary.tor_bootstrap_verified = false;
+  summary.browsing_locked_until_tor_ready = true;
+  summary.clearnet_fallback_allowed = false;
+  summary.external_browsing_allowed = false;
+  summary.browsing_locked = true;
+  summary.tor_supervision_state = "not_configured";
+  summary.placeholder_only = true;
+  summary.intended_proxy_enforcement = "placeholder_only";
   return summary;
 }
 
@@ -98,6 +114,15 @@ void print_tor_proxy_settings_report(std::ostream& output,
   output << "  browsing_locked: " << (summary.browsing_locked ? "true" : "false") << '\n';
   output << "  external_browsing_allowed: "
          << (summary.external_browsing_allowed ? "true" : "false") << '\n';
+  output << "  tor_supervision_state: " << summary.tor_supervision_state << '\n';
+  output << "  tor_supervision_enabled: " << summary.tor_supervision_enabled << '\n';
+  output << "  tor_launch_in_normal_validation: "
+         << (summary.tor_launch_in_normal_validation ? "true" : "false") << '\n';
+  output << "  tor_binary_bundled: " << (summary.tor_binary_bundled ? "true" : "false") << '\n';
+  output << "  tor_bootstrap_verified: "
+         << (summary.tor_bootstrap_verified ? "true" : "false") << '\n';
+  output << "  browsing_locked_until_tor_ready: "
+         << (summary.browsing_locked_until_tor_ready ? "true" : "false") << '\n';
   output << "  intended_proxy_server_flag: " << summary.intended_proxy_server_flag << '\n';
   output << "  intended_host_resolver_rules: " << summary.intended_host_resolver_rules
          << '\n';
