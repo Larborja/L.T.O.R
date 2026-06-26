@@ -451,6 +451,42 @@ Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha
 
 **Persistent disk cache, localStorage, IndexedDB, Cache Storage API, filesystem API, origin storage, third-party storage, and storage enumeration remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Service-Worker Policy (`feature/cef-service-worker-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_service_worker_policy_summary()` (`apps/desktop/cef/src/cef_service_worker_policy.cpp`).
+
+Session API: `BrowserSession::cef_service_worker_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_service_worker_policy_present` | `true` | Scaffold present |
+| `cef_service_worker_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_service_worker_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_service_worker_handler_hook_wired` | `false` | Service-worker callbacks not registered |
+| `cef_service_worker_registration_allowed` | `false` | No service-worker registration |
+| `cef_service_worker_activation_allowed` | `false` | No service-worker activation |
+| `cef_service_worker_update_allowed` | `false` | No service-worker updates |
+| `cef_service_worker_fetch_interception_allowed` | `false` | No fetch interception |
+| `cef_service_worker_script_load_allowed` | `false` | No worker script loading |
+| `cef_service_worker_storage_allowed` | `false` | No service-worker storage |
+| `cef_offline_cache_allowed` | `false` | No offline cache via service workers |
+| `cef_background_sync_allowed` | `false` | No background sync |
+| `cef_periodic_background_sync_allowed` | `false` | No periodic background sync |
+| `cef_push_notification_allowed` | `false` | No push notifications |
+| `cef_notification_display_allowed` | `false` | No notification display |
+| `cef_third_party_service_worker_allowed` | `false` | No third-party service workers |
+| `cef_service_worker_enumeration_allowed` | `false` | No service-worker enumeration |
+| `cef_service_worker_unregister_allowed` | `false` | No live service-worker unregister |
+| `cef_service_worker_clear_allowed` | `false` | No live service-worker clear |
+| `cef_service_worker_persistence_allowed` | `false` | No service-worker persistence |
+| `cef_service_worker_local_file_read_allowed` | `false` | No local file reads from service-worker paths |
+| `cef_service_worker_local_file_write_allowed` | `false` | No local file writes from service-worker paths |
+| `cef_service_worker_permission_allows_service_workers` | `false` | All service-worker access blocked by default |
+
+Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha_manual_override` exist. Complements cache/storage policy; no service-worker allowlists, no service-worker persistence paths, and no network validation in normal CI.
+
+**Service-worker registration, fetch interception, script loading, offline cache, background sync, push notifications, and third-party service workers remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

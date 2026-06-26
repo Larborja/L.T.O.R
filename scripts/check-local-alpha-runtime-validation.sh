@@ -174,6 +174,7 @@ require_pattern_in "$doc_content" "cef-ssl-certificate-policy-scaffold" "SSL/cer
 require_pattern_in "$doc_content" "cef-request-resource-policy-scaffold" "request/resource policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-cookie-policy-scaffold" "cookie policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-cache-storage-policy-scaffold" "cache/storage policy branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "cef-service-worker-policy-scaffold" "service-worker policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "passive" "passive detection wording" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Tor not launched" "tor not launched boundary" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"

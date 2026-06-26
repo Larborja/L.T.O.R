@@ -156,6 +156,11 @@ if ! grep -q "cef-cache-storage-policy-scaffold" "$ROOT/docs/tor-runtime.md"; th
   exit 1
 fi
 
+if ! grep -q "cef-service-worker-policy-scaffold" "$ROOT/docs/tor-runtime.md"; then
+  echo "error: docs/tor-runtime.md must reference cef-service-worker-policy-scaffold." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

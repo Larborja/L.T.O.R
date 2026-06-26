@@ -107,6 +107,10 @@ Default-deny scaffold: `cef_cookie_permission_default: deny`, `cef_cookie_permis
 
 Default-deny scaffold: `cef_cache_storage_permission_default: deny`, `cef_cache_storage_permission_allows_storage: false`, no persistent disk cache/localStorage/IndexedDB/Cache Storage API/filesystem API persistence; no third-party storage or storage enumeration; no storage allowlists or storage persistence paths.
 
+### CEF service-worker policy (`feature/cef-service-worker-policy-scaffold`)
+
+Default-deny scaffold: `cef_service_worker_permission_default: deny`, `cef_service_worker_permission_allows_service_workers: false`, no service-worker registration/activation/update/fetch interception/script loading; no offline cache, background sync, or push notifications; no service-worker allowlists or persistence paths.
+
 Dry-run report:
 
 ```bash

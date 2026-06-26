@@ -41,6 +41,7 @@
 #include "ltor_cef/cef_request_resource_policy.hpp"
 #include "ltor_cef/cef_cookie_policy.hpp"
 #include "ltor_cef/cef_cache_storage_policy.hpp"
+#include "ltor_cef/cef_service_worker_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -441,6 +442,39 @@ void apply_cache_storage_policy_to_runtime_summary(
   summary.cef_storage_local_file_write_allowed = policy.cef_storage_local_file_write_allowed;
   summary.cef_cache_storage_permission_allows_storage =
       policy.cef_cache_storage_permission_allows_storage;
+}
+
+void apply_service_worker_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefServiceWorkerPolicySummary& policy) {
+  summary.cef_service_worker_policy_present = policy.cef_service_worker_policy_present;
+  summary.cef_service_worker_permission_default = policy.cef_service_worker_permission_default;
+  summary.cef_service_worker_permission_enforcement_mode =
+      policy.cef_service_worker_permission_enforcement_mode;
+  summary.cef_service_worker_handler_hook_wired = policy.cef_service_worker_handler_hook_wired;
+  summary.cef_service_worker_registration_allowed = policy.cef_service_worker_registration_allowed;
+  summary.cef_service_worker_activation_allowed = policy.cef_service_worker_activation_allowed;
+  summary.cef_service_worker_update_allowed = policy.cef_service_worker_update_allowed;
+  summary.cef_service_worker_fetch_interception_allowed =
+      policy.cef_service_worker_fetch_interception_allowed;
+  summary.cef_service_worker_script_load_allowed = policy.cef_service_worker_script_load_allowed;
+  summary.cef_service_worker_storage_allowed = policy.cef_service_worker_storage_allowed;
+  summary.cef_offline_cache_allowed = policy.cef_offline_cache_allowed;
+  summary.cef_background_sync_allowed = policy.cef_background_sync_allowed;
+  summary.cef_periodic_background_sync_allowed = policy.cef_periodic_background_sync_allowed;
+  summary.cef_push_notification_allowed = policy.cef_push_notification_allowed;
+  summary.cef_notification_display_allowed = policy.cef_notification_display_allowed;
+  summary.cef_third_party_service_worker_allowed = policy.cef_third_party_service_worker_allowed;
+  summary.cef_service_worker_enumeration_allowed = policy.cef_service_worker_enumeration_allowed;
+  summary.cef_service_worker_unregister_allowed = policy.cef_service_worker_unregister_allowed;
+  summary.cef_service_worker_clear_allowed = policy.cef_service_worker_clear_allowed;
+  summary.cef_service_worker_persistence_allowed = policy.cef_service_worker_persistence_allowed;
+  summary.cef_service_worker_local_file_read_allowed =
+      policy.cef_service_worker_local_file_read_allowed;
+  summary.cef_service_worker_local_file_write_allowed =
+      policy.cef_service_worker_local_file_write_allowed;
+  summary.cef_service_worker_permission_allows_service_workers =
+      policy.cef_service_worker_permission_allows_service_workers;
 }
 
 }  // namespace
@@ -927,6 +961,48 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_cache_storage_permission_decision_label(sample_storage_enumeration.decision)
             << " (" << sample_storage_enumeration.reason_code << ") — "
             << sample_storage_enumeration.user_safe_message << '\n';
+  const auto service_worker_policy_summary = build_cef_service_worker_policy_summary();
+  print_cef_service_worker_policy_report(std::cout, service_worker_policy_summary);
+  const auto sample_sw_registration =
+      CefServiceWorkerPolicyScaffold::evaluate_service_worker_registration_placeholder(
+          "packaged_start_page");
+  const auto sample_sw_script_load =
+      CefServiceWorkerPolicyScaffold::evaluate_service_worker_script_load_placeholder(
+          "packaged_start_page");
+  const auto sample_sw_fetch_interception =
+      CefServiceWorkerPolicyScaffold::evaluate_service_worker_fetch_interception_placeholder(
+          "packaged_start_page");
+  const auto sample_background_sync =
+      CefServiceWorkerPolicyScaffold::evaluate_background_sync_placeholder("packaged_start_page");
+  const auto sample_push_notification =
+      CefServiceWorkerPolicyScaffold::evaluate_push_notification_placeholder("external_probe");
+  const auto sample_sw_storage =
+      CefServiceWorkerPolicyScaffold::evaluate_service_worker_storage_placeholder(
+          "packaged_start_page");
+  std::cout << "Service-worker registration placeholder: "
+            << cef_service_worker_permission_decision_label(sample_sw_registration.decision) << " ("
+            << sample_sw_registration.reason_code << ") — "
+            << sample_sw_registration.user_safe_message << '\n';
+  std::cout << "Service-worker script load placeholder: "
+            << cef_service_worker_permission_decision_label(sample_sw_script_load.decision) << " ("
+            << sample_sw_script_load.reason_code << ") — " << sample_sw_script_load.user_safe_message
+            << '\n';
+  std::cout << "Service-worker fetch interception placeholder: "
+            << cef_service_worker_permission_decision_label(sample_sw_fetch_interception.decision)
+            << " (" << sample_sw_fetch_interception.reason_code << ") — "
+            << sample_sw_fetch_interception.user_safe_message << '\n';
+  std::cout << "Background sync placeholder: "
+            << cef_service_worker_permission_decision_label(sample_background_sync.decision) << " ("
+            << sample_background_sync.reason_code << ") — "
+            << sample_background_sync.user_safe_message << '\n';
+  std::cout << "Push notification placeholder: "
+            << cef_service_worker_permission_decision_label(sample_push_notification.decision)
+            << " (" << sample_push_notification.reason_code << ") — "
+            << sample_push_notification.user_safe_message << '\n';
+  std::cout << "Service-worker storage placeholder: "
+            << cef_service_worker_permission_decision_label(sample_sw_storage.decision) << " ("
+            << sample_sw_storage.reason_code << ") — " << sample_sw_storage.user_safe_message
+            << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1176,6 +1252,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefCookieManager / cookie read-write / persistence gates)\n";
   std::cout << "  - cache_storage_policy -> CefCacheStoragePolicyScaffold "
                "(future cache / localStorage / IndexedDB / Cache Storage API gates)\n";
+  std::cout << "  - service_worker_policy -> CefServiceWorkerPolicyScaffold "
+               "(future service-worker registration / fetch / background sync gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1207,6 +1285,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_cookie_policy_report(std::cout, cookie_policy_summary);
   const auto cache_storage_policy_summary = build_cef_cache_storage_policy_summary();
   print_cef_cache_storage_policy_report(std::cout, cache_storage_policy_summary);
+  const auto service_worker_policy_summary = build_cef_service_worker_policy_summary();
+  print_cef_service_worker_policy_report(std::cout, service_worker_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1418,6 +1498,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_cookie_policy_to_runtime_summary(summary, cookie_policy_summary);
   const auto cache_storage_policy_summary = build_cef_cache_storage_policy_summary();
   apply_cache_storage_policy_to_runtime_summary(summary, cache_storage_policy_summary);
+  const auto service_worker_policy_summary = build_cef_service_worker_policy_summary();
+  apply_service_worker_policy_to_runtime_summary(summary, service_worker_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -2043,6 +2125,53 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_storage_local_file_write_allowed ? "true" : "false") << '\n';
   output << "  cef_cache_storage_permission_allows_storage: "
          << (summary.cef_cache_storage_permission_allows_storage ? "true" : "false") << '\n';
+  output << "  cef_service_worker_policy_present: "
+         << (summary.cef_service_worker_policy_present ? "true" : "false") << '\n';
+  output << "  cef_service_worker_permission_default: "
+         << summary.cef_service_worker_permission_default << '\n';
+  output << "  cef_service_worker_permission_enforcement_mode: "
+         << summary.cef_service_worker_permission_enforcement_mode << '\n';
+  output << "  cef_service_worker_handler_hook_wired: "
+         << (summary.cef_service_worker_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_service_worker_registration_allowed: "
+         << (summary.cef_service_worker_registration_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_activation_allowed: "
+         << (summary.cef_service_worker_activation_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_update_allowed: "
+         << (summary.cef_service_worker_update_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_fetch_interception_allowed: "
+         << (summary.cef_service_worker_fetch_interception_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_script_load_allowed: "
+         << (summary.cef_service_worker_script_load_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_storage_allowed: "
+         << (summary.cef_service_worker_storage_allowed ? "true" : "false") << '\n';
+  output << "  cef_offline_cache_allowed: "
+         << (summary.cef_offline_cache_allowed ? "true" : "false") << '\n';
+  output << "  cef_background_sync_allowed: "
+         << (summary.cef_background_sync_allowed ? "true" : "false") << '\n';
+  output << "  cef_periodic_background_sync_allowed: "
+         << (summary.cef_periodic_background_sync_allowed ? "true" : "false") << '\n';
+  output << "  cef_push_notification_allowed: "
+         << (summary.cef_push_notification_allowed ? "true" : "false") << '\n';
+  output << "  cef_notification_display_allowed: "
+         << (summary.cef_notification_display_allowed ? "true" : "false") << '\n';
+  output << "  cef_third_party_service_worker_allowed: "
+         << (summary.cef_third_party_service_worker_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_enumeration_allowed: "
+         << (summary.cef_service_worker_enumeration_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_unregister_allowed: "
+         << (summary.cef_service_worker_unregister_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_clear_allowed: "
+         << (summary.cef_service_worker_clear_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_persistence_allowed: "
+         << (summary.cef_service_worker_persistence_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_local_file_read_allowed: "
+         << (summary.cef_service_worker_local_file_read_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_local_file_write_allowed: "
+         << (summary.cef_service_worker_local_file_write_allowed ? "true" : "false") << '\n';
+  output << "  cef_service_worker_permission_allows_service_workers: "
+         << (summary.cef_service_worker_permission_allows_service_workers ? "true" : "false")
+         << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

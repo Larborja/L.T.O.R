@@ -418,6 +418,27 @@ Session API: `BrowserSession::cef_cache_storage_policy_diagnostics()`.
 
 **Persistent disk cache, localStorage, IndexedDB, Cache Storage API, filesystem API, origin storage, third-party storage, and storage enumeration are denied/blocked by default** in the private alpha scaffold. No storage allowlists or storage persistence paths. Ephemeral profile/cache diagnostics may exist; persistence is not broadened. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF service-worker policy scaffold (`feature/cef-service-worker-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_service_worker_policy_summary()` (`apps/desktop/cef/src/cef_service_worker_policy.cpp`).
+
+Session API: `BrowserSession::cef_service_worker_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_service_worker_policy_present` | `true` | Scaffold present |
+| `cef_service_worker_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_service_worker_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_service_worker_permission_allows_service_workers` | `false` | All service-worker access blocked by default |
+| `cef_service_worker_registration_allowed` | `false` | No service-worker registration |
+| `cef_service_worker_fetch_interception_allowed` | `false` | No fetch interception |
+| `cef_service_worker_script_load_allowed` | `false` | No worker script loading |
+| `cef_background_sync_allowed` | `false` | No background sync |
+| `cef_push_notification_allowed` | `false` | No push notifications |
+| `cef_third_party_service_worker_allowed` | `false` | No third-party service workers |
+
+**Service-worker registration, fetch interception, script loading, offline cache, background sync, push notifications, and third-party service workers are denied/blocked by default** in the private alpha scaffold. No service-worker allowlists or persistence paths. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
