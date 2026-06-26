@@ -158,13 +158,7 @@ fn readiness_diagnostics_for_state(
 mod tests {
     use super::*;
     use crate::runtime::{BINARY_ENV_VAR, CONTROL_PORT_ENV_VAR};
-    use std::sync::{Mutex, MutexGuard};
-
-    fn env_test_lock() -> MutexGuard<'static, ()> {
-        static LOCK: Mutex<()> = Mutex::new(());
-        LOCK.lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
+    use crate::test_env_lock::env_test_lock;
 
     #[test]
     fn scaffold_defaults_do_not_connect_or_unlock() {

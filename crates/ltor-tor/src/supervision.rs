@@ -241,6 +241,8 @@ fn supervision_state_from_runtime_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::runtime::BINARY_ENV_VAR;
+    use crate::test_env_lock::env_test_lock;
     use crate::{TorLaunchMode, TorProcessConfig, TorProcessManager};
 
     #[test]
@@ -312,17 +314,31 @@ mod tests {
 
     #[test]
     fn system_daemon_manager_defaults_to_stopped_not_configured_path() {
+        let _lock = env_test_lock();
+        let prior_binary = std::env::var(BINARY_ENV_VAR).ok();
+        std::env::remove_var(BINARY_ENV_VAR);
         let manager = TorProcessManager::new(TorProcessConfig::system_default());
         let state = supervision_state_from_manager(&manager);
+        match prior_binary {
+            Some(value) => std::env::set_var(BINARY_ENV_VAR, value),
+            None => std::env::remove_var(BINARY_ENV_VAR),
+        }
         assert_eq!(state, TorSupervisionState::Stopped);
     }
 
     #[test]
     fn app_managed_without_binary_maps_to_not_configured() {
+        let _lock = env_test_lock();
+        let prior_binary = std::env::var(BINARY_ENV_VAR).ok();
+        std::env::remove_var(BINARY_ENV_VAR);
         let manager = TorProcessManager::new(TorProcessConfig::app_managed_without_binary(
             "configs/tor/torrc",
         ));
         let state = supervision_state_from_manager(&manager);
+        match prior_binary {
+            Some(value) => std::env::set_var(BINARY_ENV_VAR, value),
+            None => std::env::remove_var(BINARY_ENV_VAR),
+        }
         assert_eq!(state, TorSupervisionState::NotConfigured);
     }
 

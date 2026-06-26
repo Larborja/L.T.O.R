@@ -168,6 +168,16 @@ struct CefRuntimeConfigSummary {
   bool cef_context_menu_open_new_tab_window_allowed;
   bool cef_context_menu_system_browser_allowed;
   bool cef_context_menu_permission_allows_menus;
+  bool cef_devtools_policy_present;
+  std::string cef_devtools_permission_default;
+  std::string cef_devtools_permission_enforcement_mode;
+  bool cef_devtools_handler_hook_wired;
+  bool cef_devtools_show_allowed;
+  bool cef_devtools_inspect_element_allowed;
+  bool cef_devtools_remote_debugging_allowed;
+  bool cef_devtools_debug_ui_allowed;
+  bool cef_devtools_remote_debugging_port_exposed;
+  bool cef_devtools_permission_allows_devtools;
   std::string storage_mode;
   std::string storage_profile_path_label;
   std::string storage_cache_path_label;

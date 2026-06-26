@@ -119,13 +119,7 @@ pub fn tor_binary_file_detected_passively() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Mutex, MutexGuard};
-
-    fn env_test_lock() -> MutexGuard<'static, ()> {
-        static LOCK: Mutex<()> = Mutex::new(());
-        LOCK.lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
+    use crate::test_env_lock::env_test_lock;
 
     #[test]
     fn passive_defaults_do_not_launch_or_connect() {

@@ -31,6 +31,7 @@
 #include "ltor_cef/cef_popup_window_policy.hpp"
 #include "ltor_cef/cef_javascript_dialog_policy.hpp"
 #include "ltor_cef/cef_context_menu_policy.hpp"
+#include "ltor_cef/cef_devtools_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -165,6 +166,21 @@ void apply_context_menu_policy_to_runtime_summary(
       policy.cef_context_menu_open_new_tab_window_allowed;
   summary.cef_context_menu_system_browser_allowed = policy.cef_context_menu_system_browser_allowed;
   summary.cef_context_menu_permission_allows_menus = policy.cef_context_menu_permission_allows_menus;
+}
+
+void apply_devtools_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                              const CefDevtoolsPolicySummary& policy) {
+  summary.cef_devtools_policy_present = policy.cef_devtools_policy_present;
+  summary.cef_devtools_permission_default = policy.cef_devtools_permission_default;
+  summary.cef_devtools_permission_enforcement_mode = policy.cef_devtools_permission_enforcement_mode;
+  summary.cef_devtools_handler_hook_wired = policy.cef_devtools_handler_hook_wired;
+  summary.cef_devtools_show_allowed = policy.cef_devtools_show_allowed;
+  summary.cef_devtools_inspect_element_allowed = policy.cef_devtools_inspect_element_allowed;
+  summary.cef_devtools_remote_debugging_allowed = policy.cef_devtools_remote_debugging_allowed;
+  summary.cef_devtools_debug_ui_allowed = policy.cef_devtools_debug_ui_allowed;
+  summary.cef_devtools_remote_debugging_port_exposed =
+      policy.cef_devtools_remote_debugging_port_exposed;
+  summary.cef_devtools_permission_allows_devtools = policy.cef_devtools_permission_allows_devtools;
 }
 
 }  // namespace
@@ -377,6 +393,26 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_context_menu_permission_decision_label(sample_context_menu_command.decision)
             << " (" << sample_context_menu_command.reason_code << ") — "
             << sample_context_menu_command.user_safe_message << '\n';
+  const auto devtools_policy_summary = build_cef_devtools_policy_summary();
+  print_cef_devtools_policy_report(std::cout, devtools_policy_summary);
+  const auto sample_show_devtools =
+      CefDevtoolsPolicyScaffold::evaluate_show_devtools_placeholder("keyboard_shortcut");
+  const auto sample_inspect_element =
+      CefDevtoolsPolicyScaffold::evaluate_inspect_element_placeholder(120, 240);
+  const auto sample_remote_debugging =
+      CefDevtoolsPolicyScaffold::evaluate_remote_debugging_placeholder(9222);
+  std::cout << "DevTools placeholder (ShowDevTools scaffold): "
+            << cef_devtools_permission_decision_label(sample_show_devtools.decision) << " ("
+            << sample_show_devtools.reason_code << ") — " << sample_show_devtools.user_safe_message
+            << '\n';
+  std::cout << "Inspect element placeholder: "
+            << cef_devtools_permission_decision_label(sample_inspect_element.decision) << " ("
+            << sample_inspect_element.reason_code << ") — "
+            << sample_inspect_element.user_safe_message << '\n';
+  std::cout << "Remote debugging placeholder: "
+            << cef_devtools_permission_decision_label(sample_remote_debugging.decision) << " ("
+            << sample_remote_debugging.reason_code << ") — "
+            << sample_remote_debugging.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -606,6 +642,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefJSDialogHandler::OnJSDialog / OnBeforeUnloadDialog)\n";
   std::cout << "  - context_menu_policy -> CefContextMenuPolicyScaffold "
                "(future CefContextMenuHandler::OnBeforeContextMenu / OnContextMenuCommand)\n";
+  std::cout << "  - devtools_policy -> CefDevtoolsPolicyScaffold "
+               "(future CefDevTools / inspect element / remote debugging gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -617,6 +655,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_javascript_dialog_policy_report(std::cout, javascript_dialog_policy_summary);
   const auto context_menu_policy_summary = build_cef_context_menu_policy_summary();
   print_cef_context_menu_policy_report(std::cout, context_menu_policy_summary);
+  const auto devtools_policy_summary = build_cef_devtools_policy_summary();
+  print_cef_devtools_policy_report(std::cout, devtools_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -808,6 +848,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_javascript_dialog_policy_to_runtime_summary(summary, javascript_dialog_policy_summary);
   const auto context_menu_policy_summary = build_cef_context_menu_policy_summary();
   apply_context_menu_policy_to_runtime_summary(summary, context_menu_policy_summary);
+  const auto devtools_policy_summary = build_cef_devtools_policy_summary();
+  apply_devtools_policy_to_runtime_summary(summary, devtools_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1086,6 +1128,26 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_context_menu_system_browser_allowed ? "true" : "false") << '\n';
   output << "  cef_context_menu_permission_allows_menus: "
          << (summary.cef_context_menu_permission_allows_menus ? "true" : "false") << '\n';
+  output << "  cef_devtools_policy_present: "
+         << (summary.cef_devtools_policy_present ? "true" : "false") << '\n';
+  output << "  cef_devtools_permission_default: " << summary.cef_devtools_permission_default
+         << '\n';
+  output << "  cef_devtools_permission_enforcement_mode: "
+         << summary.cef_devtools_permission_enforcement_mode << '\n';
+  output << "  cef_devtools_handler_hook_wired: "
+         << (summary.cef_devtools_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_devtools_show_allowed: "
+         << (summary.cef_devtools_show_allowed ? "true" : "false") << '\n';
+  output << "  cef_devtools_inspect_element_allowed: "
+         << (summary.cef_devtools_inspect_element_allowed ? "true" : "false") << '\n';
+  output << "  cef_devtools_remote_debugging_allowed: "
+         << (summary.cef_devtools_remote_debugging_allowed ? "true" : "false") << '\n';
+  output << "  cef_devtools_debug_ui_allowed: "
+         << (summary.cef_devtools_debug_ui_allowed ? "true" : "false") << '\n';
+  output << "  cef_devtools_remote_debugging_port_exposed: "
+         << (summary.cef_devtools_remote_debugging_port_exposed ? "true" : "false") << '\n';
+  output << "  cef_devtools_permission_allows_devtools: "
+         << (summary.cef_devtools_permission_allows_devtools ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

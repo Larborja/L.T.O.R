@@ -10,9 +10,14 @@ use ltor_core::{
     DEFAULT_CEF_CONTEXT_MENU_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_CONTEXT_MENU_POLICY_PRESENT,
     DEFAULT_CEF_CONTEXT_MENU_PRINT_VIEW_SOURCE_ALLOWED,
     DEFAULT_CEF_CONTEXT_MENU_SAVE_DOWNLOAD_COMMANDS_ALLOWED,
-    DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS,
-    DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED, DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED,
-    DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
+    DEFAULT_CEF_CONTEXT_MENU_SYSTEM_BROWSER_ALLOWED, DEFAULT_CEF_DEVTOOLS_DEBUG_UI_ALLOWED,
+    DEFAULT_CEF_DEVTOOLS_HANDLER_HOOK_WIRED, DEFAULT_CEF_DEVTOOLS_INSPECT_ELEMENT_ALLOWED,
+    DEFAULT_CEF_DEVTOOLS_PERMISSION_ALLOWS_DEVTOOLS, DEFAULT_CEF_DEVTOOLS_PERMISSION_DEFAULT,
+    DEFAULT_CEF_DEVTOOLS_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_DEVTOOLS_POLICY_PRESENT,
+    DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_ALLOWED,
+    DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_PORT_EXPOSED, DEFAULT_CEF_DEVTOOLS_SHOW_ALLOWED,
+    DEFAULT_CEF_DOWNLOAD_ALLOWS_EXTERNAL_URLS, DEFAULT_CEF_DOWNLOAD_AUTO_OPEN_ALLOWED,
+    DEFAULT_CEF_DOWNLOAD_HANDLER_HOOK_WIRED, DEFAULT_CEF_DOWNLOAD_METADATA_PERSISTENCE_ALLOWED,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ALLOWS_DOWNLOADS, DEFAULT_CEF_DOWNLOAD_PERMISSION_DEFAULT,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_DOWNLOAD_PERMISSION_POLICY_PRESENT, DEFAULT_CEF_DOWNLOAD_POLICY,
@@ -306,6 +311,53 @@ impl CefContextMenuPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefDevtoolsPolicyDiagnostics {
+    pub cef_devtools_policy_present: bool,
+    pub cef_devtools_permission_default: &'static str,
+    pub cef_devtools_permission_enforcement_mode: &'static str,
+    pub cef_devtools_handler_hook_wired: bool,
+    pub cef_devtools_show_allowed: bool,
+    pub cef_devtools_inspect_element_allowed: bool,
+    pub cef_devtools_remote_debugging_allowed: bool,
+    pub cef_devtools_debug_ui_allowed: bool,
+    pub cef_devtools_remote_debugging_port_exposed: bool,
+    pub cef_devtools_permission_allows_devtools: bool,
+}
+
+impl CefDevtoolsPolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_devtools_policy_present: DEFAULT_CEF_DEVTOOLS_POLICY_PRESENT,
+            cef_devtools_permission_default: DEFAULT_CEF_DEVTOOLS_PERMISSION_DEFAULT,
+            cef_devtools_permission_enforcement_mode:
+                DEFAULT_CEF_DEVTOOLS_PERMISSION_ENFORCEMENT_MODE,
+            cef_devtools_handler_hook_wired: DEFAULT_CEF_DEVTOOLS_HANDLER_HOOK_WIRED,
+            cef_devtools_show_allowed: DEFAULT_CEF_DEVTOOLS_SHOW_ALLOWED,
+            cef_devtools_inspect_element_allowed: DEFAULT_CEF_DEVTOOLS_INSPECT_ELEMENT_ALLOWED,
+            cef_devtools_remote_debugging_allowed: DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_ALLOWED,
+            cef_devtools_debug_ui_allowed: DEFAULT_CEF_DEVTOOLS_DEBUG_UI_ALLOWED,
+            cef_devtools_remote_debugging_port_exposed:
+                DEFAULT_CEF_DEVTOOLS_REMOTE_DEBUGGING_PORT_EXPOSED,
+            cef_devtools_permission_allows_devtools:
+                DEFAULT_CEF_DEVTOOLS_PERMISSION_ALLOWS_DEVTOOLS,
+        }
+    }
+
+    pub fn denies_devtools_by_default(&self) -> bool {
+        self.cef_devtools_policy_present
+            && self.cef_devtools_permission_default == "deny"
+            && self.cef_devtools_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_devtools_handler_hook_wired
+            && !self.cef_devtools_show_allowed
+            && !self.cef_devtools_inspect_element_allowed
+            && !self.cef_devtools_remote_debugging_allowed
+            && !self.cef_devtools_debug_ui_allowed
+            && !self.cef_devtools_remote_debugging_port_exposed
+            && !self.cef_devtools_permission_allows_devtools
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -394,6 +446,10 @@ impl BrowserSession {
 
     pub fn cef_context_menu_policy_diagnostics(&self) -> CefContextMenuPolicyDiagnostics {
         CefContextMenuPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_devtools_policy_diagnostics(&self) -> CefDevtoolsPolicyDiagnostics {
+        CefDevtoolsPolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -748,6 +804,9 @@ mod tests {
         assert!(session
             .cef_context_menu_policy_diagnostics()
             .suppresses_context_menus_by_default());
+        assert!(session
+            .cef_devtools_policy_diagnostics()
+            .denies_devtools_by_default());
     }
 
     #[test]
