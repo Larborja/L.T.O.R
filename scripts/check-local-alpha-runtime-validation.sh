@@ -163,6 +163,7 @@ require_pattern_in "$doc_content" "cef-navigation-policy-hooks" "navigation poli
 require_pattern_in "$doc_content" "cef-download-permission-policy" "download permission policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-popup-window-policy" "popup window policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "cef-javascript-dialog-policy" "javascript dialog policy branch" "local-alpha-runtime-validation.md"
+require_pattern_in "$doc_content" "cef-context-menu-policy" "context menu policy branch" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "passive" "passive detection wording" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Tor not launched" "tor not launched boundary" "local-alpha-runtime-validation.md"
 require_pattern_in "$doc_content" "Chromium Safe Storage" "Safe Storage guidance" "local-alpha-runtime-validation.md"

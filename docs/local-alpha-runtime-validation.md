@@ -285,6 +285,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 9. CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; no save dialog; downloads blocked by policy).
 10. CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new tabs/target=_blank blocked by policy).
 11. CEF JavaScript dialog policy scaffold (`feature/cef-javascript-dialog-policy` — default auto-dismiss; alert/confirm/prompt/beforeunload blocked by policy).
+12. CEF context menu policy scaffold (`feature/cef-context-menu-policy` — default suppress; right-click menus and commands blocked by policy).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

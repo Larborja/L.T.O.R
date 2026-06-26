@@ -132,6 +132,32 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **JavaScript dialogs remain auto-dismissed by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Context Menu Policy (`feature/cef-context-menu-policy`)
+
+C++ API: `ltor_cef::build_cef_context_menu_policy_summary()` (`apps/desktop/cef/src/cef_context_menu_policy.cpp`).
+
+Session API: `BrowserSession::cef_context_menu_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_context_menu_policy_present` | `true` | Scaffold present |
+| `cef_context_menu_permission_default` | `suppress` | Default suppress for private alpha |
+| `cef_context_menu_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_context_menu_handler_hook_wired` | `false` | CefContextMenuHandler not registered |
+| `cef_context_menu_display_allowed` | `false` | No right-click menus |
+| `cef_context_menu_navigation_commands_allowed` | `false` | No open-link navigation |
+| `cef_context_menu_save_download_commands_allowed` | `false` | No save/download commands |
+| `cef_context_menu_copy_link_commands_allowed` | `false` | No copy-link commands |
+| `cef_context_menu_inspect_devtools_allowed` | `false` | No inspect/devtools |
+| `cef_context_menu_print_view_source_allowed` | `false` | No print/view-source |
+| `cef_context_menu_open_new_tab_window_allowed` | `false` | No open-in-new-tab/window |
+| `cef_context_menu_system_browser_allowed` | `false` | No system browser fallback |
+| `cef_context_menu_permission_allows_menus` | `false` | Menus suppressed by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No context-menu allowlist, native menus, or network validation in normal CI.
+
+**Context menus remain suppressed by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

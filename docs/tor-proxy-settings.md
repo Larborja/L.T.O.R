@@ -63,6 +63,10 @@ Default-deny scaffold: `cef_popup_window_permission_default: deny`, `cef_popup_p
 
 Default auto-dismiss scaffold: `cef_javascript_dialog_permission_default: auto_dismiss`, `cef_javascript_dialog_permission_allows_dialogs: false`, no native modal UI.
 
+### CEF context menu policy (`feature/cef-context-menu-policy`)
+
+Default suppress scaffold: `cef_context_menu_permission_default: suppress`, `cef_context_menu_permission_allows_menus: false`, no native context menus.
+
 Dry-run report:
 
 ```bash
