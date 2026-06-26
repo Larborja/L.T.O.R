@@ -154,6 +154,18 @@ Session diagnostics: `BrowserSession::cef_tor_opt_in_launch_command_diagnostics(
 
 Does not guarantee anonymity. Manual validation required later. Not production or high-risk browsing ready.
 
+### Tor runtime manual validation plan (private alpha)
+
+See [tor-runtime-manual-validation-plan.md](tor-runtime-manual-validation-plan.md) for the conservative local-only checklist covering env gates, expected diagnostics, CEF summary fields, blocked behaviors, and deferred work.
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-manual-validation-plan-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_manual_validation_plan_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.
@@ -203,6 +215,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - Tor-readiness gated runtime scaffold (`feature/tor-readiness-gated-runtime-scaffold` — CEF proxy apply and external browsing blocked until Tor readiness; Tor not launched)
 - Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold` — local Tor launch blocked by default; explicit opt-in required; no bundled Tor binary)
 - Opt-in Tor launch command scaffold (`feature/tor-runtime-opt-in-launch-command` — explicit command/planning path for private-alpha manual validation; disabled by default; no Tor spawn in CI/default runtime)
+- Tor runtime manual validation plan (`feature/tor-runtime-manual-validation-plan` — docs/diagnostics/check-only local validation checklist; no Tor spawn; no network tests)
 - CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled)
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; downloads blocked by policy)
 - CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new windows blocked by policy)

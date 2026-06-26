@@ -647,6 +647,34 @@ Reserved state enum values `disabled`, `not_configured`, `explicit_opt_in_requir
 
 **Tor launch command is scaffold/planning/check only, disabled by default, and requires explicit private-alpha manual opt-in later.** No Tor binary is bundled, Tor is not spawned in CI/default runtime, CEF proxy settings remain blocked, and external browsing remains locked. Does not guarantee anonymity. Not production or high-risk browsing ready.
 
+## Tor Runtime Manual Validation Plan (`feature/tor-runtime-manual-validation-plan`)
+
+Document: [tor-runtime-manual-validation-plan.md](tor-runtime-manual-validation-plan.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_manual_validation()` (`crates/ltor-tor/src/manual_validation_plan.rs`).
+
+Session API: `BrowserSession::tor_runtime_manual_validation_plan_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-validation-plan-check` (docs/diagnostics only; does not spawn Tor, connect, apply CEF proxy, or unlock browsing).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_manual_validation_plan_enabled` | `true` | Plan scaffold present |
+| `tor_manual_validation_plan_phase` | `documented_only` | Labels/docs only in default runtime |
+| `tor_manual_validation_required` | `true` | Manual private-alpha pass required later |
+| `tor_binary_bundled` | `false` | No bundled Tor |
+| `tor_spawn_in_default_runtime` | `false` | No Tor spawn in CI/default runtime |
+| `tor_connect_attempted` | `false` | No connection in normal validation |
+| `tor_control_port_used` | `false` | Control port not used |
+| `network_validation_performed` | `false` | No network tests in CI |
+| `dns_leak_validation_deferred` | `true` | DNS/leak checklist deferred |
+| `cef_proxy_live_apply_enabled` | `false` | CEF proxy not live-applied |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+| `direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass rules |
+
+**This branch is docs/diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
