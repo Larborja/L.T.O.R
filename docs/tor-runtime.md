@@ -180,6 +180,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — planning labels only; no control-port connection in normal validation)
 - CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line)
 - Tor-readiness gated runtime scaffold (`feature/tor-readiness-gated-runtime-scaffold` — CEF proxy apply and external browsing blocked until Tor readiness; Tor not launched)
+- Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold` — local Tor launch blocked by default; explicit opt-in required; no bundled Tor binary)
 - CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled)
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; downloads blocked by policy)
 - CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new windows blocked by policy)

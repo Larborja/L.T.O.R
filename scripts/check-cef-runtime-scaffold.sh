@@ -81,6 +81,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_proxy_settings.hpp
 apps/desktop/cef/src/cef_tor_proxy_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
+apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -979,6 +981,41 @@ fi
 
 if ! grep -q "feature/tor-readiness-gated-runtime-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-readiness-gated-runtime-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_opt_in_launch_present" "$ROOT/apps/desktop/cef/src/cef_tor_opt_in_launch.cpp"; then
+  echo "error: CEF opt-in local Tor launch missing cef_tor_opt_in_launch_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefTorOptInLaunchScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp"; then
+  echo "error: CEF opt-in local Tor launch missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "tor_local_launch_state" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing opt-in local Tor launch diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'tor_local_launch_state = "launch_blocked_by_default"' "$ROOT/apps/desktop/cef/src/cef_tor_opt_in_launch.cpp"; then
+  echo "error: CEF opt-in local Tor launch must remain blocked by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_opt_in_launch_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF opt-in local Tor launch diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_tor_opt_in_local_launch" "$ROOT/crates/ltor-tor/src/opt_in_launch.rs"; then
+  echo "error: ltor-tor must expose plan_tor_opt_in_local_launch." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/tor-runtime-opt-in-local-launch-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference tor-runtime-opt-in-local-launch-scaffold branch." >&2
   exit 1
 fi
 

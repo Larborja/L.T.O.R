@@ -586,6 +586,36 @@ Connects CEF Tor proxy settings diagnostics to Tor readiness gating without live
 
 **Tor is not launched, no connection to Tor is attempted, CEF proxy settings are not live-applied, and external browsing remains blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Opt-In Local Tor Launch (`feature/tor-runtime-opt-in-local-launch-scaffold`)
+
+Rust API: `ltor_tor::plan_tor_opt_in_local_launch()` (`crates/ltor-tor/src/opt_in_launch.rs`).
+
+Complements existing launch planning in `ltor_tor::runtime` (`build_launch_plan`, `LTOR_RUN_TOR_RUNTIME_TESTS=1`).
+
+C++ API: `ltor_cef::build_cef_tor_opt_in_launch_summary()` (`apps/desktop/cef/src/cef_tor_opt_in_launch.cpp`).
+
+Session API: `BrowserSession::cef_tor_opt_in_launch_diagnostics()`, `BrowserSession::tor_opt_in_local_launch_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_local_launch_scaffold_enabled` | `true` | Scaffold present |
+| `tor_local_launch_enabled_by_default` | `false` | No auto-launch |
+| `tor_local_launch_requires_explicit_opt_in` | `true` | Requires `LTOR_RUN_TOR_RUNTIME_TESTS=1` later |
+| `tor_local_launch_manual_validation_only` | `true` | Private-alpha manual validation only |
+| `tor_local_launch_state` | `launch_blocked_by_default` | Launch blocked in default runtime |
+| `tor_binary_bundled` | `false` | No bundled Tor binary |
+| `tor_binary_path_configured` | `false` | No binary path required by default |
+| `tor_spawn_attempted` | `false` | No Tor spawn in CI/default runtime |
+| `tor_process_supervision_live` | `false` | No live process supervision |
+| `tor_control_port_used` | `false` | Control port not used |
+| `tor_launch_network_validation_performed` | `false` | No DNS/network validation in CI |
+| `tor_launch_unlocks_external_browsing` | `false` | Launch does not unlock browsing |
+| `cef_proxy_apply_after_launch` | `false` | CEF proxy not applied after launch |
+
+Reserved state enum values `disabled`, `not_configured`, `opt_in_required`, `planned`, `manual_validation_only`, `launch_blocked_by_default`, and `unknown` exist. Reserved decision enum values `deny`, `block`, `allow_only_with_explicit_private_alpha_opt_in`, and inactive `allow_private_alpha_manual_override` exist.
+
+**Tor is not launched by default, no Tor binary is bundled, and no connection to Tor is attempted in normal validation.** CEF proxy settings remain blocked and external browsing remains locked. Manual validation required later.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

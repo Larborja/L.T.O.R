@@ -86,6 +86,11 @@ if ! grep -q "tor-readiness-gated-runtime-scaffold" "$ROOT/docs/tor-runtime.md";
   exit 1
 fi
 
+if ! grep -q "tor-runtime-opt-in-local-launch-scaffold" "$ROOT/docs/tor-runtime.md"; then
+  echo "error: docs/tor-runtime.md must reference tor-runtime-opt-in-local-launch-scaffold." >&2
+  exit 1
+fi
+
 if ! grep -q "cef-navigation-policy-hooks" "$ROOT/docs/tor-runtime.md"; then
   echo "error: docs/tor-runtime.md must reference cef-navigation-policy-hooks." >&2
   exit 1

@@ -46,6 +46,7 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_readiness_gate.hpp"
+#include "ltor_cef/cef_tor_opt_in_launch.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_storage_settings.hpp"
@@ -550,6 +551,29 @@ void apply_tor_readiness_gate_to_runtime_summary(CefRuntimeConfigSummary& summar
   summary.network_validation_performed = gate.network_validation_performed;
   summary.manual_validation_required = gate.manual_validation_required;
   summary.cef_tor_readiness_gate_handler_hook_wired = gate.cef_tor_readiness_gate_handler_hook_wired;
+}
+
+void apply_tor_opt_in_launch_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                                const CefTorOptInLaunchSummary& launch) {
+  summary.cef_tor_opt_in_launch_present = launch.cef_tor_opt_in_launch_present;
+  summary.cef_tor_opt_in_launch_enforcement_mode = launch.cef_tor_opt_in_launch_enforcement_mode;
+  summary.tor_local_launch_scaffold_enabled = launch.tor_local_launch_scaffold_enabled;
+  summary.tor_local_launch_enabled_by_default = launch.tor_local_launch_enabled_by_default;
+  summary.tor_local_launch_requires_explicit_opt_in =
+      launch.tor_local_launch_requires_explicit_opt_in;
+  summary.tor_local_launch_manual_validation_only = launch.tor_local_launch_manual_validation_only;
+  summary.tor_local_launch_state = launch.tor_local_launch_state;
+  summary.tor_binary_bundled = launch.tor_binary_bundled;
+  summary.tor_binary_path_configured = launch.tor_binary_path_configured;
+  summary.tor_spawn_attempted = launch.tor_spawn_attempted;
+  summary.tor_process_supervision_live = launch.tor_process_supervision_live;
+  summary.tor_control_port_used = launch.tor_control_port_used;
+  summary.tor_socks_port_label = launch.tor_socks_port_label;
+  summary.tor_control_port_label = launch.tor_control_port_label;
+  summary.tor_launch_network_validation_performed = launch.tor_launch_network_validation_performed;
+  summary.tor_launch_unlocks_external_browsing = launch.tor_launch_unlocks_external_browsing;
+  summary.cef_proxy_apply_after_launch = launch.cef_proxy_apply_after_launch;
+  summary.cef_tor_opt_in_launch_handler_hook_wired = launch.cef_tor_opt_in_launch_handler_hook_wired;
 }
 
 }  // namespace
@@ -1171,6 +1195,40 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_tor_readiness_gate_decision_label(sample_direct_clearnet_fallback.decision)
             << " (" << sample_direct_clearnet_fallback.reason_code << ") — "
             << sample_direct_clearnet_fallback.user_safe_message << '\n';
+  const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
+  print_cef_tor_opt_in_launch_report(std::cout, tor_opt_in_launch_summary);
+  const auto sample_tor_local_launch =
+      CefTorOptInLaunchScaffold::evaluate_tor_local_launch_placeholder("packaged_start_page");
+  const auto sample_tor_binary_path =
+      CefTorOptInLaunchScaffold::evaluate_tor_binary_path_placeholder("packaged_start_page");
+  const auto sample_tor_process_supervision =
+      CefTorOptInLaunchScaffold::evaluate_tor_process_supervision_placeholder("packaged_start_page");
+  const auto sample_tor_launch_network_validation =
+      CefTorOptInLaunchScaffold::evaluate_tor_launch_network_validation_placeholder(
+          "packaged_start_page");
+  const auto sample_external_browsing_after_launch =
+      CefTorOptInLaunchScaffold::evaluate_external_browsing_unlock_after_launch_placeholder(
+          "external_probe");
+  std::cout << "Opt-in local Tor launch placeholder: "
+            << cef_tor_opt_in_launch_state_label(sample_tor_local_launch.state) << " ("
+            << sample_tor_local_launch.reason_code << ") — "
+            << sample_tor_local_launch.user_safe_message << '\n';
+  std::cout << "Tor binary path placeholder: "
+            << cef_tor_opt_in_launch_state_label(sample_tor_binary_path.state) << " ("
+            << sample_tor_binary_path.reason_code << ") — "
+            << sample_tor_binary_path.user_safe_message << '\n';
+  std::cout << "Tor process supervision placeholder: "
+            << cef_tor_opt_in_launch_state_label(sample_tor_process_supervision.state) << " ("
+            << sample_tor_process_supervision.reason_code << ") — "
+            << sample_tor_process_supervision.user_safe_message << '\n';
+  std::cout << "Tor launch network validation placeholder: "
+            << cef_tor_opt_in_launch_state_label(sample_tor_launch_network_validation.state) << " ("
+            << sample_tor_launch_network_validation.reason_code << ") — "
+            << sample_tor_launch_network_validation.user_safe_message << '\n';
+  std::cout << "External browsing after launch placeholder: "
+            << cef_tor_opt_in_launch_decision_label(sample_external_browsing_after_launch.decision)
+            << " (" << sample_external_browsing_after_launch.reason_code << ") — "
+            << sample_external_browsing_after_launch.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1428,6 +1486,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefInitialize Tor SOCKS proxy flags when Tor ready)\n";
   std::cout << "  - tor_readiness_gate -> CefTorReadinessGateScaffold "
                "(future CEF proxy apply / external browsing unlock when Tor ready)\n";
+  std::cout << "  - tor_opt_in_launch -> CefTorOptInLaunchScaffold "
+               "(future explicit private-alpha local Tor launch; blocked by default)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1467,6 +1527,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_tor_proxy_settings_policy_report(std::cout, tor_proxy_settings_policy_summary);
   const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
   print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
+  const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
+  print_cef_tor_opt_in_launch_report(std::cout, tor_opt_in_launch_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1686,6 +1748,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_tor_proxy_settings_policy_to_runtime_summary(summary, tor_proxy_settings_policy_summary);
   const auto tor_readiness_gate_summary = build_cef_tor_readiness_gate_summary();
   apply_tor_readiness_gate_to_runtime_summary(summary, tor_readiness_gate_summary);
+  const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
+  apply_tor_opt_in_launch_to_runtime_summary(summary, tor_opt_in_launch_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -2460,6 +2524,37 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.manual_validation_required ? "true" : "false") << '\n';
   output << "  cef_tor_readiness_gate_handler_hook_wired: "
          << (summary.cef_tor_readiness_gate_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_tor_opt_in_launch_present: "
+         << (summary.cef_tor_opt_in_launch_present ? "true" : "false") << '\n';
+  output << "  cef_tor_opt_in_launch_enforcement_mode: "
+         << summary.cef_tor_opt_in_launch_enforcement_mode << '\n';
+  output << "  tor_local_launch_scaffold_enabled: "
+         << (summary.tor_local_launch_scaffold_enabled ? "true" : "false") << '\n';
+  output << "  tor_local_launch_enabled_by_default: "
+         << (summary.tor_local_launch_enabled_by_default ? "true" : "false") << '\n';
+  output << "  tor_local_launch_requires_explicit_opt_in: "
+         << (summary.tor_local_launch_requires_explicit_opt_in ? "true" : "false") << '\n';
+  output << "  tor_local_launch_manual_validation_only: "
+         << (summary.tor_local_launch_manual_validation_only ? "true" : "false") << '\n';
+  output << "  tor_local_launch_state: " << summary.tor_local_launch_state << '\n';
+  output << "  tor_binary_bundled: " << (summary.tor_binary_bundled ? "true" : "false") << '\n';
+  output << "  tor_binary_path_configured: "
+         << (summary.tor_binary_path_configured ? "true" : "false") << '\n';
+  output << "  tor_spawn_attempted: " << (summary.tor_spawn_attempted ? "true" : "false") << '\n';
+  output << "  tor_process_supervision_live: "
+         << (summary.tor_process_supervision_live ? "true" : "false") << '\n';
+  output << "  tor_control_port_used: " << (summary.tor_control_port_used ? "true" : "false")
+         << '\n';
+  output << "  tor_socks_port_label: " << summary.tor_socks_port_label << '\n';
+  output << "  tor_control_port_label: " << summary.tor_control_port_label << '\n';
+  output << "  tor_launch_network_validation_performed: "
+         << (summary.tor_launch_network_validation_performed ? "true" : "false") << '\n';
+  output << "  tor_launch_unlocks_external_browsing: "
+         << (summary.tor_launch_unlocks_external_browsing ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_after_launch: "
+         << (summary.cef_proxy_apply_after_launch ? "true" : "false") << '\n';
+  output << "  cef_tor_opt_in_launch_handler_hook_wired: "
+         << (summary.cef_tor_opt_in_launch_handler_hook_wired ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

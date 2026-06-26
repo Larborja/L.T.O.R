@@ -3,6 +3,7 @@ pub mod bootstrap_readiness;
 pub mod circuit;
 pub mod detection;
 pub mod error;
+pub mod opt_in_launch;
 pub mod process;
 pub mod proxy;
 pub mod readiness_gate;
@@ -25,6 +26,10 @@ pub use detection::{
     TorDetectionDiagnostics, DETECTION_MODE_PASSIVE_ONLY,
 };
 pub use error::{TorError, TorResult};
+pub use opt_in_launch::{
+    plan_tor_opt_in_local_launch, TorOptInLocalLaunchDecision, TorOptInLocalLaunchDiagnostics,
+    TorOptInLocalLaunchPlaceholderResult, TorOptInLocalLaunchScaffold, TorOptInLocalLaunchState,
+};
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
 pub use readiness_gate::{plan_tor_readiness_gated_runtime, TorReadinessGatedRuntimeDiagnostics};
