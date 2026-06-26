@@ -7,6 +7,7 @@ use crate::{
     NativeTorRuntimeSummary,
 };
 use ltor_core::{DEFAULT_TOR_SOCKS_HOST, DEFAULT_TOR_SOCKS_PORT};
+use ltor_tor::{plan_cef_tor_proxy_settings, SocksProxyConfig};
 
 pub const DEFAULT_CEF_TOR_PROXY_SUMMARY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/cef_tor_proxy_summary.json";
@@ -64,6 +65,17 @@ pub struct CefTorProxySettings {
     pub intended_proxy_server_flag: String,
     pub intended_host_resolver_rules: String,
     pub intended_proxy_enforcement: String,
+    pub cef_proxy_mode: String,
+    pub cef_proxy_scheme: String,
+    pub cef_proxy_host_label: String,
+    pub cef_proxy_port_label: String,
+    pub cef_proxy_dns_mode: String,
+    pub cef_proxy_bypass_list_policy: String,
+    pub cef_proxy_applied_to_command_line: bool,
+    pub cef_proxy_enforcement_enabled: bool,
+    pub cef_proxy_requires_tor_bootstrap: bool,
+    pub cef_proxy_waits_for_tor_ready: bool,
+    pub cef_external_browsing_unlocked: bool,
 }
 
 impl CefTorProxySettings {
@@ -96,6 +108,17 @@ pub struct CefTorProxySummary {
     pub intended_proxy_server_flag: String,
     pub intended_host_resolver_rules: String,
     pub intended_proxy_enforcement: String,
+    pub cef_proxy_mode: String,
+    pub cef_proxy_scheme: String,
+    pub cef_proxy_host_label: String,
+    pub cef_proxy_port_label: String,
+    pub cef_proxy_dns_mode: String,
+    pub cef_proxy_bypass_list_policy: String,
+    pub cef_proxy_applied_to_command_line: bool,
+    pub cef_proxy_enforcement_enabled: bool,
+    pub cef_proxy_requires_tor_bootstrap: bool,
+    pub cef_proxy_waits_for_tor_ready: bool,
+    pub cef_external_browsing_unlocked: bool,
 }
 
 /// Builds Tor SOCKS proxy settings for future local CEF runtime wiring.
@@ -152,15 +175,14 @@ impl CefTorProxyAdapter {
 
     pub fn build_settings(&self) -> CefTorProxySettings {
         let (proxy_mode, reason_code) = resolve_proxy_mode(&self.tor_readiness_state);
-        let socks_endpoint = format!("{}:{}", self.socks_host, self.socks_port);
-        let intended_proxy_server_flag = format!("--proxy-server=socks5://{socks_endpoint}");
-        let intended_host_resolver_rules = "MAP * ~NOTFOUND , EXCLUDE localhost".to_string();
+        let socks_config = SocksProxyConfig::new(self.socks_host.clone(), self.socks_port);
+        let planning = plan_cef_tor_proxy_settings(&socks_config);
 
         CefTorProxySettings {
             proxy_mode: proxy_mode.as_str().to_string(),
             socks_host: self.socks_host.clone(),
             socks_port: self.socks_port,
-            socks_endpoint: socks_endpoint.clone(),
+            socks_endpoint: socks_config.endpoint(),
             dns_over_socks: true,
             clearnet_fallback_allowed: false,
             proxy_bypass_list: Vec::new(),
@@ -170,9 +192,20 @@ impl CefTorProxyAdapter {
             external_browsing_allowed: false,
             placeholder_only: true,
             reason_code: reason_code.to_string(),
-            intended_proxy_server_flag,
-            intended_host_resolver_rules,
+            intended_proxy_server_flag: planning.intended_proxy_server_flag,
+            intended_host_resolver_rules: planning.intended_host_resolver_rules.to_string(),
             intended_proxy_enforcement: "placeholder_only".to_string(),
+            cef_proxy_mode: planning.cef_proxy_mode.to_string(),
+            cef_proxy_scheme: planning.cef_proxy_scheme.to_string(),
+            cef_proxy_host_label: planning.cef_proxy_host_label,
+            cef_proxy_port_label: planning.cef_proxy_port_label,
+            cef_proxy_dns_mode: planning.cef_proxy_dns_mode.to_string(),
+            cef_proxy_bypass_list_policy: planning.cef_proxy_bypass_list_policy.to_string(),
+            cef_proxy_applied_to_command_line: planning.cef_proxy_applied_to_command_line,
+            cef_proxy_enforcement_enabled: planning.cef_proxy_enforcement_enabled,
+            cef_proxy_requires_tor_bootstrap: planning.cef_proxy_requires_tor_bootstrap,
+            cef_proxy_waits_for_tor_ready: planning.cef_proxy_waits_for_tor_ready,
+            cef_external_browsing_unlocked: planning.cef_external_browsing_unlocked,
         }
     }
 
@@ -196,6 +229,17 @@ impl CefTorProxyAdapter {
             intended_proxy_server_flag: settings.intended_proxy_server_flag,
             intended_host_resolver_rules: settings.intended_host_resolver_rules,
             intended_proxy_enforcement: settings.intended_proxy_enforcement,
+            cef_proxy_mode: settings.cef_proxy_mode,
+            cef_proxy_scheme: settings.cef_proxy_scheme,
+            cef_proxy_host_label: settings.cef_proxy_host_label,
+            cef_proxy_port_label: settings.cef_proxy_port_label,
+            cef_proxy_dns_mode: settings.cef_proxy_dns_mode,
+            cef_proxy_bypass_list_policy: settings.cef_proxy_bypass_list_policy,
+            cef_proxy_applied_to_command_line: settings.cef_proxy_applied_to_command_line,
+            cef_proxy_enforcement_enabled: settings.cef_proxy_enforcement_enabled,
+            cef_proxy_requires_tor_bootstrap: settings.cef_proxy_requires_tor_bootstrap,
+            cef_proxy_waits_for_tor_ready: settings.cef_proxy_waits_for_tor_ready,
+            cef_external_browsing_unlocked: settings.cef_external_browsing_unlocked,
         }
     }
 
@@ -257,6 +301,33 @@ impl CefTorProxyAdapter {
             summary.intended_proxy_enforcement
         ));
 
+        output.push_str("\n== CEF proxy scaffold (not applied yet) ==\n");
+        output.push_str(&format!("  cef_proxy_mode: {}\n", summary.cef_proxy_mode));
+        output.push_str(&format!(
+            "  cef_proxy_scheme: {}\n",
+            summary.cef_proxy_scheme
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_dns_mode: {}\n",
+            summary.cef_proxy_dns_mode
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_bypass_list_policy: {}\n",
+            summary.cef_proxy_bypass_list_policy
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_applied_to_command_line: {}\n",
+            summary.cef_proxy_applied_to_command_line
+        ));
+        output.push_str(&format!(
+            "  cef_proxy_enforcement_enabled: {}\n",
+            summary.cef_proxy_enforcement_enabled
+        ));
+        output.push_str(&format!(
+            "  cef_external_browsing_unlocked: {}\n",
+            summary.cef_external_browsing_unlocked
+        ));
+
         output.push_str("\nPrivacy note: proxy scaffolding does not enforce Tor routing until runtime leak validation exists.\n");
         output.push_str(
             "External navigation and downloads remain gated by action-gate placeholders.\n",
@@ -313,6 +384,10 @@ mod tests {
             CefTorProxyAdapter::default_placeholder_summary().expect("summary should build");
 
         assert!(!summary.clearnet_fallback_allowed);
+        assert!(!summary.cef_proxy_applied_to_command_line);
+        assert!(!summary.cef_proxy_enforcement_enabled);
+        assert!(!summary.cef_external_browsing_unlocked);
+        assert_eq!(summary.cef_proxy_bypass_list_policy, "no_bypass_planned");
     }
 
     #[test]

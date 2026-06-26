@@ -152,6 +152,7 @@ Avoid:
 - [ ] `feature/tor-runtime-supervision-plan` — Tor runtime supervision states, browsing gates, scaffold diagnostics (Tor not launched in CI)
 - [ ] `feature/tor-binary-detection-scaffold` — passive Tor binary/config detection (no spawn, no network, no browsing unlock)
 - [ ] `feature/tor-bootstrap-readiness-scaffold` — Tor bootstrap readiness labels (no control port, no network, browsing remains locked)
+- [ ] `feature/cef-tor-proxy-settings-scaffold` — CEF Tor SOCKS proxy planning (no command-line apply, no browsing unlock)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

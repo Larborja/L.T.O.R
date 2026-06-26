@@ -22,7 +22,7 @@ pub use detection::{
 };
 pub use error::{TorError, TorResult};
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
-pub use proxy::SocksProxyConfig;
+pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
 pub use runtime::{
     attempt_runtime_launch_scaffold, build_launch_plan, detect_tor_binary_from_env,
     safe_tor_binary_path_label, skip_reason_for_disabled_tor_runtime_tests,

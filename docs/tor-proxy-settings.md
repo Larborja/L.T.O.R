@@ -33,6 +33,20 @@ Reason codes include `proxy_not_configured`, `tor_proxy_not_ready`, and `tor_soc
   - `--proxy-server=socks5://127.0.0.1:9050`
   - `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost`
 
+### CEF proxy scaffold diagnostics (`feature/cef-tor-proxy-settings-scaffold`)
+
+| Field | Default |
+|-------|---------|
+| `cef_proxy_mode` | `tor_socks_planned` |
+| `cef_proxy_scheme` | `socks5` |
+| `cef_proxy_dns_mode` | `socks5_remote_dns_required` |
+| `cef_proxy_bypass_list_policy` | `no_bypass_planned` |
+| `cef_proxy_applied_to_command_line` | `false` |
+| `cef_proxy_enforcement_enabled` | `false` |
+| `cef_external_browsing_unlocked` | `false` |
+
+DNS must be remote/proxied through SOCKS5 before browsing can be enabled. **CEF traffic is not routed through Tor yet.** Bootstrap verification and policy hooks are still required.
+
 Dry-run report:
 
 ```bash

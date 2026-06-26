@@ -221,6 +221,7 @@ impl RuntimeIntegrationSummary {
 
         let cef_tor_proxy =
             CefTorProxyAdapter::default_placeholder_summary().unwrap_or_else(|_| {
+                let planning = ltor_tor::CefTorProxyPlanningDiagnostics::scaffold_defaults();
                 crate::CefTorProxySummary {
                     proxy_mode: "tor_socks_planned".to_string(),
                     socks_host: ltor_core::DEFAULT_TOR_SOCKS_HOST.to_string(),
@@ -240,13 +241,20 @@ impl RuntimeIntegrationSummary {
                     external_browsing_allowed: false,
                     placeholder_only: true,
                     reason_code: "proxy_not_configured".to_string(),
-                    intended_proxy_server_flag: format!(
-                        "--proxy-server=socks5://{}:{}",
-                        ltor_core::DEFAULT_TOR_SOCKS_HOST,
-                        ltor_core::DEFAULT_TOR_SOCKS_PORT
-                    ),
-                    intended_host_resolver_rules: "MAP * ~NOTFOUND , EXCLUDE localhost".to_string(),
+                    intended_proxy_server_flag: planning.intended_proxy_server_flag,
+                    intended_host_resolver_rules: planning.intended_host_resolver_rules.to_string(),
                     intended_proxy_enforcement: "placeholder_only".to_string(),
+                    cef_proxy_mode: planning.cef_proxy_mode.to_string(),
+                    cef_proxy_scheme: planning.cef_proxy_scheme.to_string(),
+                    cef_proxy_host_label: planning.cef_proxy_host_label,
+                    cef_proxy_port_label: planning.cef_proxy_port_label,
+                    cef_proxy_dns_mode: planning.cef_proxy_dns_mode.to_string(),
+                    cef_proxy_bypass_list_policy: planning.cef_proxy_bypass_list_policy.to_string(),
+                    cef_proxy_applied_to_command_line: planning.cef_proxy_applied_to_command_line,
+                    cef_proxy_enforcement_enabled: planning.cef_proxy_enforcement_enabled,
+                    cef_proxy_requires_tor_bootstrap: planning.cef_proxy_requires_tor_bootstrap,
+                    cef_proxy_waits_for_tor_ready: planning.cef_proxy_waits_for_tor_ready,
+                    cef_external_browsing_unlocked: planning.cef_external_browsing_unlocked,
                 }
             });
 

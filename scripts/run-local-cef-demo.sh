@@ -293,7 +293,12 @@ run_proxy_check() {
     "browsing_locked: true" \
     "external_browsing_allowed: false" \
     "intended_proxy_server_flag: --proxy-server=socks5://127.0.0.1:9050" \
-    "intended_proxy_enforcement: placeholder_only"
+    "intended_proxy_enforcement: placeholder_only" \
+    "cef_proxy_mode: tor_socks_planned" \
+    "cef_proxy_applied_to_command_line: false" \
+    "cef_proxy_enforcement_enabled: false" \
+    "cef_external_browsing_unlocked: false" \
+    "cef_proxy_bypass_list_policy: no_bypass_planned"
   do
     if ! printf '%s' "$report" | grep -q "$pattern"; then
       echo "error: proxy report missing expected line: $pattern" >&2

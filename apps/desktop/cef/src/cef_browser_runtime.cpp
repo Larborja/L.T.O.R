@@ -569,6 +569,17 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.tor_bootstrap_percent_label = proxy_summary.tor_bootstrap_percent_label;
   summary.tor_bootstrap_status_label = proxy_summary.tor_bootstrap_status_label;
   summary.tor_browsing_unlocked_by_bootstrap = proxy_summary.tor_browsing_unlocked_by_bootstrap;
+  summary.cef_proxy_mode = proxy_summary.cef_proxy_mode;
+  summary.cef_proxy_scheme = proxy_summary.cef_proxy_scheme;
+  summary.cef_proxy_host_label = proxy_summary.cef_proxy_host_label;
+  summary.cef_proxy_port_label = proxy_summary.cef_proxy_port_label;
+  summary.cef_proxy_dns_mode = proxy_summary.cef_proxy_dns_mode;
+  summary.cef_proxy_bypass_list_policy = proxy_summary.cef_proxy_bypass_list_policy;
+  summary.cef_proxy_applied_to_command_line = proxy_summary.cef_proxy_applied_to_command_line;
+  summary.cef_proxy_enforcement_enabled = proxy_summary.cef_proxy_enforcement_enabled;
+  summary.cef_proxy_requires_tor_bootstrap = proxy_summary.cef_proxy_requires_tor_bootstrap;
+  summary.cef_proxy_waits_for_tor_ready = proxy_summary.cef_proxy_waits_for_tor_ready;
+  summary.cef_external_browsing_unlocked = proxy_summary.cef_external_browsing_unlocked;
 #else
   const CefTorProxyBuildInput proxy_input{
       config_.socks_host,
@@ -605,6 +616,17 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.tor_bootstrap_percent_label = proxy_summary.tor_bootstrap_percent_label;
   summary.tor_bootstrap_status_label = proxy_summary.tor_bootstrap_status_label;
   summary.tor_browsing_unlocked_by_bootstrap = proxy_summary.tor_browsing_unlocked_by_bootstrap;
+  summary.cef_proxy_mode = proxy_summary.cef_proxy_mode;
+  summary.cef_proxy_scheme = proxy_summary.cef_proxy_scheme;
+  summary.cef_proxy_host_label = proxy_summary.cef_proxy_host_label;
+  summary.cef_proxy_port_label = proxy_summary.cef_proxy_port_label;
+  summary.cef_proxy_dns_mode = proxy_summary.cef_proxy_dns_mode;
+  summary.cef_proxy_bypass_list_policy = proxy_summary.cef_proxy_bypass_list_policy;
+  summary.cef_proxy_applied_to_command_line = proxy_summary.cef_proxy_applied_to_command_line;
+  summary.cef_proxy_enforcement_enabled = proxy_summary.cef_proxy_enforcement_enabled;
+  summary.cef_proxy_requires_tor_bootstrap = proxy_summary.cef_proxy_requires_tor_bootstrap;
+  summary.cef_proxy_waits_for_tor_ready = proxy_summary.cef_proxy_waits_for_tor_ready;
+  summary.cef_external_browsing_unlocked = proxy_summary.cef_external_browsing_unlocked;
 #endif
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
@@ -765,6 +787,23 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
   output << "  tor_bootstrap_status_label: " << summary.tor_bootstrap_status_label << '\n';
   output << "  tor_browsing_unlocked_by_bootstrap: "
          << (summary.tor_browsing_unlocked_by_bootstrap ? "true" : "false") << '\n';
+  output << "  cef_proxy_mode: " << summary.cef_proxy_mode << '\n';
+  output << "  cef_proxy_scheme: " << summary.cef_proxy_scheme << '\n';
+  output << "  cef_proxy_host_label: " << summary.cef_proxy_host_label << '\n';
+  output << "  cef_proxy_port_label: " << summary.cef_proxy_port_label << '\n';
+  output << "  cef_proxy_dns_mode: " << summary.cef_proxy_dns_mode << '\n';
+  output << "  cef_proxy_bypass_list_policy: " << summary.cef_proxy_bypass_list_policy
+         << '\n';
+  output << "  cef_proxy_applied_to_command_line: "
+         << (summary.cef_proxy_applied_to_command_line ? "true" : "false") << '\n';
+  output << "  cef_proxy_enforcement_enabled: "
+         << (summary.cef_proxy_enforcement_enabled ? "true" : "false") << '\n';
+  output << "  cef_proxy_requires_tor_bootstrap: "
+         << (summary.cef_proxy_requires_tor_bootstrap ? "true" : "false") << '\n';
+  output << "  cef_proxy_waits_for_tor_ready: "
+         << (summary.cef_proxy_waits_for_tor_ready ? "true" : "false") << '\n';
+  output << "  cef_external_browsing_unlocked: "
+         << (summary.cef_external_browsing_unlocked ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

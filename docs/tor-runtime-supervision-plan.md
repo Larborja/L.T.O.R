@@ -132,6 +132,30 @@ Rust API: `ltor_tor::resolve_passive_bootstrap_readiness()` (`crates/ltor-tor/sr
 
 **Bootstrap readiness does not prove Tor bootstrap, anonymity, or public release readiness.** Control-port connection is **deferred**. CEF proxy enforcement is still required before real browsing. **Tor browsing is not active yet.**
 
+### CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold`)
+
+Rust API: `ltor_tor::plan_cef_tor_proxy_settings()` (`crates/ltor-tor/src/proxy.rs`).
+
+C++ API: `apply_cef_tor_proxy_settings_scaffold_defaults()` (`apps/desktop/cef/src/cef_proxy_settings.cpp`).
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_proxy_mode` | `tor_socks_planned` | SOCKS routing planned only |
+| `cef_proxy_scheme` | `socks5` | Intended Chromium proxy scheme |
+| `cef_proxy_host_label` | `127.0.0.1` | Loopback SOCKS host label |
+| `cef_proxy_port_label` | `9050` | Default Tor SOCKS port label |
+| `cef_proxy_dns_mode` | `socks5_remote_dns_required` | Remote DNS through SOCKS required before browsing |
+| `cef_proxy_bypass_list_policy` | `no_bypass_planned` | No proxy bypass in Tor mode |
+| `cef_proxy_applied_to_command_line` | `false` | Flags not passed to `CefInitialize` yet |
+| `cef_proxy_enforcement_enabled` | `false` | Runtime proxy enforcement disabled |
+| `cef_proxy_requires_tor_bootstrap` | `true` | Bootstrap verification required before unlock |
+| `cef_proxy_waits_for_tor_ready` | `true` | Browsing waits for Tor readiness |
+| `cef_external_browsing_unlocked` | `false` | External browsing disabled/deferred |
+
+**Intended future CEF flag shape (not applied yet):** `--proxy-server=socks5://127.0.0.1:9050` with `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost` for remote DNS through SOCKS5.
+
+**CEF traffic is not routed through Tor yet.** This does not prove anonymity or public release readiness. **No clearnet fallback.** **No proxy bypass** in Tor mode.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
@@ -157,6 +181,7 @@ See also: `docs/cef-enforcement-plan.md` (Tor / Network), `docs/tor-runtime.md` 
 | `ltor_tor::supervision` | Supervision states, browsing gates, scaffold diagnostics |
 | `ltor_tor::detection` | Passive Tor binary/config detection (no spawn/network) |
 | `ltor_tor::bootstrap_readiness` | Bootstrap readiness labels (no control port/network) |
+| `ltor_tor::proxy` | CEF Tor SOCKS proxy planning diagnostics (no CEF runtime/network) |
 | `ltor_tor::process::TorProcessManager` | Future spawn/supervise entry point (start not implemented) |
 | `ltor_tor::runtime` | Optional env-based launch **planning** only |
 | `ltor_tor::status` | User-facing Tor status mapping |
