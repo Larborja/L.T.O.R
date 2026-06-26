@@ -44,6 +44,7 @@
 #include "ltor_cef/cef_service_worker_policy.hpp"
 #include "ltor_cef/cef_extension_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
+#include "ltor_cef/cef_tor_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_storage_settings.hpp"
@@ -508,6 +509,27 @@ void apply_extension_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
   summary.cef_extension_local_file_write_allowed = policy.cef_extension_local_file_write_allowed;
   summary.cef_extension_permission_allows_extensions =
       policy.cef_extension_permission_allows_extensions;
+}
+
+void apply_tor_proxy_settings_policy_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefTorProxySettingsPolicySummary& policy) {
+  summary.cef_tor_proxy_settings_present = policy.cef_tor_proxy_settings_present;
+  summary.cef_tor_proxy_settings_state = policy.cef_tor_proxy_settings_state;
+  summary.cef_tor_proxy_settings_mode = policy.cef_tor_proxy_settings_mode;
+  summary.cef_tor_proxy_settings_enforcement_mode = policy.cef_tor_proxy_settings_enforcement_mode;
+  summary.cef_tor_proxy_settings_planned = policy.cef_tor_proxy_settings_planned;
+  summary.cef_tor_proxy_live_apply_enabled = policy.cef_tor_proxy_live_apply_enabled;
+  summary.cef_tor_proxy_requires_tor_readiness = policy.cef_tor_proxy_requires_tor_readiness;
+  summary.cef_tor_proxy_no_clearnet_fallback = policy.cef_tor_proxy_no_clearnet_fallback;
+  summary.cef_tor_proxy_external_browsing_blocked_until_ready =
+      policy.cef_tor_proxy_external_browsing_blocked_until_ready;
+  summary.cef_tor_proxy_bypass_list_empty = policy.cef_tor_proxy_bypass_list_empty;
+  summary.cef_tor_proxy_dns_leak_warning_present = policy.cef_tor_proxy_dns_leak_warning_present;
+  summary.cef_tor_proxy_socks_host = policy.cef_tor_proxy_socks_host;
+  summary.cef_tor_proxy_socks_port = policy.cef_tor_proxy_socks_port;
+  summary.cef_tor_proxy_scheme = policy.cef_tor_proxy_scheme;
+  summary.cef_tor_proxy_handler_hook_wired = policy.cef_tor_proxy_handler_hook_wired;
 }
 
 }  // namespace
@@ -1076,6 +1098,32 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_extension_permission_decision_label(sample_extension_storage.decision) << " ("
             << sample_extension_storage.reason_code << ") — "
             << sample_extension_storage.user_safe_message << '\n';
+  const auto tor_proxy_settings_policy_summary = build_cef_tor_proxy_settings_policy_summary();
+  print_cef_tor_proxy_settings_policy_report(std::cout, tor_proxy_settings_policy_summary);
+  const auto sample_tor_proxy_settings =
+      CefTorProxySettingsScaffold::evaluate_tor_proxy_settings_placeholder("packaged_start_page");
+  const auto sample_tor_readiness_gate =
+      CefTorProxySettingsScaffold::evaluate_tor_readiness_gate_placeholder("packaged_start_page");
+  const auto sample_no_clearnet_fallback =
+      CefTorProxySettingsScaffold::evaluate_no_clearnet_fallback_placeholder("external_probe");
+  const auto sample_proxy_bypass =
+      CefTorProxySettingsScaffold::evaluate_proxy_bypass_placeholder("external_probe");
+  std::cout << "Tor proxy settings placeholder: "
+            << cef_tor_proxy_settings_state_label(sample_tor_proxy_settings.state) << " ("
+            << sample_tor_proxy_settings.reason_code << ") — "
+            << sample_tor_proxy_settings.user_safe_message << '\n';
+  std::cout << "Tor readiness gate placeholder: "
+            << cef_tor_proxy_settings_state_label(sample_tor_readiness_gate.state) << " ("
+            << sample_tor_readiness_gate.reason_code << ") — "
+            << sample_tor_readiness_gate.user_safe_message << '\n';
+  std::cout << "No-clearnet-fallback placeholder: "
+            << cef_tor_proxy_settings_state_label(sample_no_clearnet_fallback.state) << " ("
+            << sample_no_clearnet_fallback.reason_code << ") — "
+            << sample_no_clearnet_fallback.user_safe_message << '\n';
+  std::cout << "Proxy bypass placeholder: "
+            << cef_tor_proxy_settings_state_label(sample_proxy_bypass.state) << " ("
+            << sample_proxy_bypass.reason_code << ") — " << sample_proxy_bypass.user_safe_message
+            << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -1329,6 +1377,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future service-worker registration / fetch / background sync gates)\n";
   std::cout << "  - extension_policy -> CefExtensionPolicyScaffold "
                "(future extension load / install / content-script / native-messaging gates)\n";
+  std::cout << "  - tor_proxy_settings_policy -> CefTorProxySettingsScaffold "
+               "(future CefInitialize Tor SOCKS proxy flags when Tor ready)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -1364,6 +1414,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_service_worker_policy_report(std::cout, service_worker_policy_summary);
   const auto extension_policy_summary = build_cef_extension_policy_summary();
   print_cef_extension_policy_report(std::cout, extension_policy_summary);
+  const auto tor_proxy_settings_policy_summary = build_cef_tor_proxy_settings_policy_summary();
+  print_cef_tor_proxy_settings_policy_report(std::cout, tor_proxy_settings_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1579,6 +1631,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_service_worker_policy_to_runtime_summary(summary, service_worker_policy_summary);
   const auto extension_policy_summary = build_cef_extension_policy_summary();
   apply_extension_policy_to_runtime_summary(summary, extension_policy_summary);
+  const auto tor_proxy_settings_policy_summary = build_cef_tor_proxy_settings_policy_summary();
+  apply_tor_proxy_settings_policy_to_runtime_summary(summary, tor_proxy_settings_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -2303,6 +2357,32 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_extension_local_file_write_allowed ? "true" : "false") << '\n';
   output << "  cef_extension_permission_allows_extensions: "
          << (summary.cef_extension_permission_allows_extensions ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_settings_present: "
+         << (summary.cef_tor_proxy_settings_present ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_settings_state: " << summary.cef_tor_proxy_settings_state << '\n';
+  output << "  cef_tor_proxy_settings_mode: " << summary.cef_tor_proxy_settings_mode << '\n';
+  output << "  cef_tor_proxy_settings_enforcement_mode: "
+         << summary.cef_tor_proxy_settings_enforcement_mode << '\n';
+  output << "  cef_tor_proxy_settings_planned: "
+         << (summary.cef_tor_proxy_settings_planned ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_live_apply_enabled: "
+         << (summary.cef_tor_proxy_live_apply_enabled ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_requires_tor_readiness: "
+         << (summary.cef_tor_proxy_requires_tor_readiness ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_no_clearnet_fallback: "
+         << (summary.cef_tor_proxy_no_clearnet_fallback ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_external_browsing_blocked_until_ready: "
+         << (summary.cef_tor_proxy_external_browsing_blocked_until_ready ? "true" : "false")
+         << '\n';
+  output << "  cef_tor_proxy_bypass_list_empty: "
+         << (summary.cef_tor_proxy_bypass_list_empty ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_dns_leak_warning_present: "
+         << (summary.cef_tor_proxy_dns_leak_warning_present ? "true" : "false") << '\n';
+  output << "  cef_tor_proxy_socks_host: " << summary.cef_tor_proxy_socks_host << '\n';
+  output << "  cef_tor_proxy_socks_port: " << summary.cef_tor_proxy_socks_port << '\n';
+  output << "  cef_tor_proxy_scheme: " << summary.cef_tor_proxy_scheme << '\n';
+  output << "  cef_tor_proxy_handler_hook_wired: "
+         << (summary.cef_tor_proxy_handler_hook_wired ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

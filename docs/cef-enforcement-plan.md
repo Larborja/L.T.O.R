@@ -526,6 +526,36 @@ Reserved decision enum values `deny`, `block`, and inactive `allow_private_alpha
 
 **Extension loading, install/update, permission requests, content scripts, background pages/workers, native messaging, storage, and network/file access remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Tor Proxy Settings Policy (`feature/cef-tor-proxy-settings-scaffold`)
+
+C++ API: `ltor_cef::build_cef_tor_proxy_settings_policy_summary()` (`apps/desktop/cef/src/cef_tor_proxy_settings.cpp`).
+
+Complements existing planning layer in `cef_proxy_settings.hpp` / `ltor_tor::plan_cef_tor_proxy_settings()`.
+
+Session API: `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_tor_proxy_settings_present` | `true` | Scaffold present |
+| `cef_tor_proxy_settings_state` | `blocked_until_tor_ready` | Live apply blocked until Tor readiness |
+| `cef_tor_proxy_settings_mode` | `localhost_socks5_planned` | Intended loopback SOCKS5 endpoint only |
+| `cef_tor_proxy_settings_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_tor_proxy_settings_planned` | `true` | Proxy settings planned but not applied |
+| `cef_tor_proxy_live_apply_enabled` | `false` | No live CefInitialize proxy flags |
+| `cef_tor_proxy_requires_tor_readiness` | `true` | Tor readiness required before apply |
+| `cef_tor_proxy_no_clearnet_fallback` | `true` | No direct clearnet fallback |
+| `cef_tor_proxy_external_browsing_blocked_until_ready` | `true` | External browsing remains blocked |
+| `cef_tor_proxy_bypass_list_empty` | `true` | No proxy bypass rules |
+| `cef_tor_proxy_dns_leak_warning_present` | `true` | DNS leak risk documented for manual validation |
+| `cef_tor_proxy_socks_host` | `127.0.0.1` | Inert loopback host label (not connected) |
+| `cef_tor_proxy_socks_port` | `9050` | Inert default Tor SOCKS port label |
+| `cef_tor_proxy_scheme` | `socks5` | Intended proxy scheme |
+| `cef_tor_proxy_handler_hook_wired` | `false` | CefInitialize proxy hook not registered |
+
+Reserved state enum values `not_configured`, `planned`, `blocked_until_tor_ready`, `apply_when_ready`, and inactive `allow_private_alpha_manual_override` exist. Reserved mode enum values `disabled`, `localhost_socks5_planned`, `localhost_socks5_apply_when_ready`, and `unknown` exist.
+
+**Tor is not launched, no connection to Tor is attempted, and CEF Tor proxy settings are not live-applied by default.** No clearnet fallback, no proxy bypass rules, and external browsing remains disabled/deferred. DNS leak risk must be manually validated later. This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

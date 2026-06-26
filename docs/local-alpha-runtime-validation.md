@@ -123,6 +123,7 @@ Record: Tor detected/not detected, readiness result, SOCKS endpoint observed.
 Align with `docs/runtime-leak-validation.md` and `docs/tor-proxy-settings.md`:
 
 - Confirm intended Tor SOCKS proxy settings via `./scripts/run-local-cef-demo.sh --proxy-check`
+- Confirm locked policy diagnostics via `BrowserSession::cef_tor_proxy_settings_policy_diagnostics()` (`cef_tor_proxy_live_apply_enabled: false`; Tor not launched)
 - Manually observe whether clearnet fallback is disabled in configuration summaries
 - Record pass/fail/not-run — does not prove leak-free behavior
 
@@ -280,7 +281,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 4. Plan Tor runtime supervision (`feature/tor-runtime-supervision-plan` — see `docs/tor-runtime-supervision-plan.md`; Tor not launched in normal CI).
 5. Passive Tor binary/config detection (`feature/tor-binary-detection-scaffold` — no spawn, no network; browsing remains locked).
 6. Tor bootstrap readiness scaffold (`feature/tor-bootstrap-readiness-scaffold` — no control port connection; bootstrap not verified; browsing remains locked).
-7. CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line; browsing remains locked).
+7. CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — `CefTorProxySettingsScaffold`; planned SOCKS5 flags only; `cef_tor_proxy_live_apply_enabled: false`; not applied to command line; no clearnet fallback; no proxy bypass; Tor not launched; browsing remains locked).
 8. CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled; packaged start page only).
 9. CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; no save dialog; downloads blocked by policy).
 10. CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new tabs/target=_blank blocked by policy).
