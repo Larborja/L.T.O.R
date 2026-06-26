@@ -288,6 +288,7 @@ After local alpha runtime validation is recorded on at least one developer machi
 12. CEF context menu policy scaffold (`feature/cef-context-menu-policy` — default suppress; right-click menus and commands blocked by policy).
 13. CEF DevTools/inspection policy scaffold (`feature/cef-devtools-policy` — default deny; DevTools, inspect element, and remote debugging blocked by policy; no remote debugging ports exposed).
 14. CEF clipboard policy scaffold (`feature/cef-clipboard-policy` — default deny; clipboard read/write/copy/cut/paste blocked by policy; no native clipboard permission prompts).
+15. CEF file dialog policy scaffold (`feature/cef-file-dialog-policy` — default deny; open/save/upload/directory file dialogs blocked by policy; no native file chooser prompts).
 
 The `.app` does **not** open Safari/default browser as primary behavior. Do not create signed, notarized, or DMG release artifacts in this phase.
 

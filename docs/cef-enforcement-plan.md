@@ -206,6 +206,30 @@ Reserved decision enum value `allow_private_alpha_manual_override` exists but is
 
 **Clipboard read/write and copy/cut/paste commands remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## File Dialog Policy (`feature/cef-file-dialog-policy`)
+
+C++ API: `ltor_cef::build_cef_file_dialog_policy_summary()` (`apps/desktop/cef/src/cef_file_dialog_policy.cpp`).
+
+Session API: `BrowserSession::cef_file_dialog_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_file_dialog_policy_present` | `true` | Scaffold present |
+| `cef_file_dialog_permission_default` | `deny` | Default deny for private alpha |
+| `cef_file_dialog_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_file_dialog_handler_hook_wired` | `false` | CefDialogHandler callbacks not registered |
+| `cef_file_dialog_open_file_allowed` | `false` | No open file chooser |
+| `cef_file_dialog_open_multiple_files_allowed` | `false` | No multi-file chooser |
+| `cef_file_dialog_open_directory_allowed` | `false` | No directory picker |
+| `cef_file_dialog_save_file_allowed` | `false` | No save dialog |
+| `cef_file_dialog_upload_file_allowed` | `false` | No file upload prompt |
+| `cef_file_dialog_native_chooser_allowed` | `false` | No native file chooser |
+| `cef_file_dialog_permission_allows_file_dialogs` | `false` | File dialogs denied by default |
+
+Reserved decision enum value `allow_private_alpha_manual_override` exists but is **inactive** under locked scaffold. No file-dialog allowlist, native choosers, or network validation in normal CI.
+
+**Open/save/upload/directory file dialogs remain denied by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

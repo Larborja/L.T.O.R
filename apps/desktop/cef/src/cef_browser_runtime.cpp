@@ -33,6 +33,7 @@
 #include "ltor_cef/cef_context_menu_policy.hpp"
 #include "ltor_cef/cef_devtools_policy.hpp"
 #include "ltor_cef/cef_clipboard_policy.hpp"
+#include "ltor_cef/cef_file_dialog_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -202,6 +203,24 @@ void apply_clipboard_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
       policy.cef_clipboard_native_permission_prompt_allowed;
   summary.cef_clipboard_permission_allows_clipboard =
       policy.cef_clipboard_permission_allows_clipboard;
+}
+
+void apply_file_dialog_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                                 const CefFileDialogPolicySummary& policy) {
+  summary.cef_file_dialog_policy_present = policy.cef_file_dialog_policy_present;
+  summary.cef_file_dialog_permission_default = policy.cef_file_dialog_permission_default;
+  summary.cef_file_dialog_permission_enforcement_mode =
+      policy.cef_file_dialog_permission_enforcement_mode;
+  summary.cef_file_dialog_handler_hook_wired = policy.cef_file_dialog_handler_hook_wired;
+  summary.cef_file_dialog_open_file_allowed = policy.cef_file_dialog_open_file_allowed;
+  summary.cef_file_dialog_open_multiple_files_allowed =
+      policy.cef_file_dialog_open_multiple_files_allowed;
+  summary.cef_file_dialog_open_directory_allowed = policy.cef_file_dialog_open_directory_allowed;
+  summary.cef_file_dialog_save_file_allowed = policy.cef_file_dialog_save_file_allowed;
+  summary.cef_file_dialog_upload_file_allowed = policy.cef_file_dialog_upload_file_allowed;
+  summary.cef_file_dialog_native_chooser_allowed = policy.cef_file_dialog_native_chooser_allowed;
+  summary.cef_file_dialog_permission_allows_file_dialogs =
+      policy.cef_file_dialog_permission_allows_file_dialogs;
 }
 
 }  // namespace
@@ -462,6 +481,27 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_clipboard_permission_decision_label(sample_paste_command.decision) << " ("
             << sample_paste_command.reason_code << ") — "
             << sample_paste_command.user_safe_message << '\n';
+  const auto file_dialog_policy_summary = build_cef_file_dialog_policy_summary();
+  print_cef_file_dialog_policy_report(std::cout, file_dialog_policy_summary);
+  const auto sample_open_file =
+      CefFileDialogPolicyScaffold::evaluate_file_dialog_placeholder(
+          CefFileDialogOperation::OpenFile);
+  const auto sample_file_upload =
+      CefFileDialogPolicyScaffold::evaluate_file_upload_placeholder("packaged_start_page");
+  const auto sample_save_dialog =
+      CefFileDialogPolicyScaffold::evaluate_save_dialog_placeholder("download.bin");
+  std::cout << "File dialog placeholder (open file): "
+            << cef_file_dialog_permission_decision_label(sample_open_file.decision) << " ("
+            << sample_open_file.reason_code << ") — " << sample_open_file.user_safe_message
+            << '\n';
+  std::cout << "File upload placeholder: "
+            << cef_file_dialog_permission_decision_label(sample_file_upload.decision) << " ("
+            << sample_file_upload.reason_code << ") — " << sample_file_upload.user_safe_message
+            << '\n';
+  std::cout << "Save dialog placeholder: "
+            << cef_file_dialog_permission_decision_label(sample_save_dialog.decision) << " ("
+            << sample_save_dialog.reason_code << ") — " << sample_save_dialog.user_safe_message
+            << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -695,6 +735,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefDevTools / inspect element / remote debugging gates)\n";
   std::cout << "  - clipboard_policy -> CefClipboardPolicyScaffold "
                "(future clipboard read/write and copy/cut/paste command gates)\n";
+  std::cout << "  - file_dialog_policy -> CefFileDialogPolicyScaffold "
+               "(future CefDialogHandler / file upload / save dialog gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -710,6 +752,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_devtools_policy_report(std::cout, devtools_policy_summary);
   const auto clipboard_policy_summary = build_cef_clipboard_policy_summary();
   print_cef_clipboard_policy_report(std::cout, clipboard_policy_summary);
+  const auto file_dialog_policy_summary = build_cef_file_dialog_policy_summary();
+  print_cef_file_dialog_policy_report(std::cout, file_dialog_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -905,6 +949,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_devtools_policy_to_runtime_summary(summary, devtools_policy_summary);
   const auto clipboard_policy_summary = build_cef_clipboard_policy_summary();
   apply_clipboard_policy_to_runtime_summary(summary, clipboard_policy_summary);
+  const auto file_dialog_policy_summary = build_cef_file_dialog_policy_summary();
+  apply_file_dialog_policy_to_runtime_summary(summary, file_dialog_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1228,6 +1274,28 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_clipboard_native_permission_prompt_allowed ? "true" : "false") << '\n';
   output << "  cef_clipboard_permission_allows_clipboard: "
          << (summary.cef_clipboard_permission_allows_clipboard ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_policy_present: "
+         << (summary.cef_file_dialog_policy_present ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_permission_default: " << summary.cef_file_dialog_permission_default
+         << '\n';
+  output << "  cef_file_dialog_permission_enforcement_mode: "
+         << summary.cef_file_dialog_permission_enforcement_mode << '\n';
+  output << "  cef_file_dialog_handler_hook_wired: "
+         << (summary.cef_file_dialog_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_open_file_allowed: "
+         << (summary.cef_file_dialog_open_file_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_open_multiple_files_allowed: "
+         << (summary.cef_file_dialog_open_multiple_files_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_open_directory_allowed: "
+         << (summary.cef_file_dialog_open_directory_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_save_file_allowed: "
+         << (summary.cef_file_dialog_save_file_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_upload_file_allowed: "
+         << (summary.cef_file_dialog_upload_file_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_native_chooser_allowed: "
+         << (summary.cef_file_dialog_native_chooser_allowed ? "true" : "false") << '\n';
+  output << "  cef_file_dialog_permission_allows_file_dialogs: "
+         << (summary.cef_file_dialog_permission_allows_file_dialogs ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';
