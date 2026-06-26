@@ -284,6 +284,21 @@ if ! grep -q "cef_initialize_called" "$ROOT/apps/desktop/cef/include/ltor_cef/ce
   exit 1
 fi
 
+if ! grep -q "cef_shutdown_called" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime_window.hpp"; then
+  echo "error: CEF window attempt header missing cef_shutdown_called reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "shutdown_clean" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing shutdown_clean reporting." >&2
+  exit 1
+fi
+
+if ! grep -q "SIGTERM" "$ROOT/scripts/run-local-cef-demo.sh"; then
+  echo "error: run-local-cef-demo.sh must send SIGTERM before kill on attempt-window timeout." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_stage_macos_cef_dev_app" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_stage_macos_cef_dev_app for macOS Helper staging." >&2
   exit 1

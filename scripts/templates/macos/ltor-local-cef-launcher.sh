@@ -73,6 +73,7 @@ ltor_print_diagnostics() {
   echo "bundled_helper_apps_detected: $bundled_helpers (count: $helper_count)"
   echo "bundled_start_page_detected: $bundled_start_page"
   echo "start_page_path: $start_page"
+  echo "shutdown_behavior: close window or Cmd+Q for clean CefShutdown; manual validation only (no automation permissions)"
   echo "Privacy note: experimental prototype — does not guarantee anonymity."
   echo "Runtime privacy enforcement remains incomplete."
   echo ""
@@ -97,6 +98,8 @@ ltor_launch_bundled_cef() {
   echo "Runtime binary: $runtime_path"
   echo "Framework: $framework_path"
   echo "Start page: $start_page"
+  echo "Close the window or use Cmd+Q to validate clean shutdown (cef_shutdown_called, shutdown_clean).
+If macOS prompts for Chromium Safe Storage or Keychain access, deny it for private-alpha testing."
   echo ""
 
   export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1

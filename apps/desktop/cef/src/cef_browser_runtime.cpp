@@ -150,7 +150,11 @@ CefBrowserRuntime::CefBrowserRuntime(CefBrowserRuntimeConfig config)
       start_page_load_mode_status_("placeholder_only"),
       first_window_attempt_requested_(false),
       cef_initialize_called_(false),
-      browser_window_created_(false) {}
+      browser_window_created_(false),
+      cef_message_loop_entered_(false),
+      close_requested_(false),
+      cef_shutdown_called_(false),
+      shutdown_clean_(false) {}
 
 int CefBrowserRuntime::run(int argc, char** argv) {
   print_scaffold_report(std::cout);
@@ -282,10 +286,19 @@ int CefBrowserRuntime::run(int argc, char** argv) {
     const auto attempt = maybe_attempt_first_browser_window(config_, argc, argv);
     cef_initialize_called_ = attempt.cef_initialize_called;
     browser_window_created_ = attempt.browser_window_created;
+    cef_message_loop_entered_ = attempt.cef_message_loop_entered;
+    close_requested_ = attempt.close_requested;
+    cef_shutdown_called_ = attempt.cef_shutdown_called;
+    shutdown_clean_ = attempt.shutdown_clean;
     std::cout << "cef_initialize_called: "
               << (cef_initialize_called_ ? "true" : "false") << '\n';
     std::cout << "browser_window_created: "
               << (browser_window_created_ ? "true" : "false") << '\n';
+    std::cout << "cef_message_loop_entered: "
+              << (cef_message_loop_entered_ ? "true" : "false") << '\n';
+    std::cout << "close_requested: " << (close_requested_ ? "true" : "false") << '\n';
+    std::cout << "cef_shutdown_called: " << (cef_shutdown_called_ ? "true" : "false") << '\n';
+    std::cout << "shutdown_clean: " << (shutdown_clean_ ? "true" : "false") << '\n';
     if (attempt.requested) {
       if (attempt.launch_status != nullptr) {
         browser_window_launch_status_ = attempt.launch_status;
@@ -494,6 +507,10 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   summary.first_window_attempt_requested = first_window_attempt_requested_;
   summary.cef_initialize_called = cef_initialize_called_;
   summary.browser_window_created = browser_window_created_;
+  summary.cef_message_loop_entered = cef_message_loop_entered_;
+  summary.close_requested = close_requested_;
+  summary.cef_shutdown_called = cef_shutdown_called_;
+  summary.shutdown_clean = shutdown_clean_;
   summary.action_gate_before_start_page = true;
   summary.libcef_linked = libcef_linked;
   summary.browser_window_launch = browser_window_launch_status_.empty()
@@ -613,6 +630,12 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_initialize_called ? "true" : "false") << '\n';
   output << "  browser_window_created: "
          << (summary.browser_window_created ? "true" : "false") << '\n';
+  output << "  cef_message_loop_entered: "
+         << (summary.cef_message_loop_entered ? "true" : "false") << '\n';
+  output << "  close_requested: " << (summary.close_requested ? "true" : "false") << '\n';
+  output << "  cef_shutdown_called: "
+         << (summary.cef_shutdown_called ? "true" : "false") << '\n';
+  output << "  shutdown_clean: " << (summary.shutdown_clean ? "true" : "false") << '\n';
   output << "  libcef_linked: " << (summary.libcef_linked ? "true" : "false") << '\n';
   output << "  browser_window_launch: " << summary.browser_window_launch << '\n';
   output << "  configured_start_page: " << summary.configured_start_page << '\n';

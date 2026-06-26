@@ -2,6 +2,7 @@
 
 #include "ltor_cef/cef_start_page.hpp"
 
+#include <csignal>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -27,12 +28,64 @@ FirstWindowAttemptResult unavailable_result(const char* detail) {
       false,
       false,
       false,
+      false,
+      false,
+      false,
+      false,
       "local_launch_unavailable",
       detail,
   };
 }
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
+struct FirstWindowLifecycleState {
+  enum class CloseReason { kNone, kUser, kSignal };
+
+  bool cef_message_loop_entered = false;
+  bool close_requested = false;
+  bool cef_shutdown_called = false;
+  bool shutdown_clean = false;
+  CloseReason close_reason = CloseReason::kNone;
+  CefRefPtr<CefBrowser> browser;
+};
+
+FirstWindowLifecycleState g_lifecycle;
+
+void print_first_window_lifecycle_diagnostics() {
+  std::cout << "cef_message_loop_entered: "
+            << (g_lifecycle.cef_message_loop_entered ? "true" : "false") << '\n';
+  std::cout << "close_requested: " << (g_lifecycle.close_requested ? "true" : "false")
+            << '\n';
+  std::cout << "cef_shutdown_called: "
+            << (g_lifecycle.cef_shutdown_called ? "true" : "false") << '\n';
+  std::cout << "shutdown_clean: " << (g_lifecycle.shutdown_clean ? "true" : "false")
+            << '\n';
+  std::cout.flush();
+}
+
+void finish_cef_shutdown_if_needed() {
+  if (g_lifecycle.cef_shutdown_called) {
+    return;
+  }
+  CefShutdown();
+  g_lifecycle.cef_shutdown_called = true;
+  g_lifecycle.shutdown_clean =
+      g_lifecycle.close_reason == FirstWindowLifecycleState::CloseReason::kUser;
+}
+
+void on_graceful_shutdown_signal(int signum) {
+  (void)signum;
+  if (g_lifecycle.close_reason == FirstWindowLifecycleState::CloseReason::kNone) {
+    g_lifecycle.close_reason = FirstWindowLifecycleState::CloseReason::kSignal;
+  }
+  if (!g_lifecycle.close_requested) {
+    std::cout << "close_requested: true (signal)\n";
+    std::cout.flush();
+    g_lifecycle.close_requested = true;
+  }
+  request_first_browser_window_close();
+}
+
 class LtorFirstWindowApp : public CefApp {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowApp);
@@ -48,13 +101,23 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
     browser_ = browser;
+    g_lifecycle.browser = browser;
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
+    if (g_lifecycle.close_reason != FirstWindowLifecycleState::CloseReason::kSignal) {
+      g_lifecycle.close_reason = FirstWindowLifecycleState::CloseReason::kUser;
+    }
+    if (!g_lifecycle.close_requested) {
+      std::cout << "close_requested: true\n";
+      std::cout.flush();
+      g_lifecycle.close_requested = true;
+    }
     if (browser_ && browser_->IsSame(browser)) {
       browser_ = nullptr;
-      CefQuitMessageLoop();
+      g_lifecycle.browser = nullptr;
     }
+    CefQuitMessageLoop();
   }
 
  private:
@@ -88,9 +151,38 @@ void apply_macos_bundle_cef_settings(CefSettings& settings,
     CefString(&settings.resources_dir_path).FromASCII(config.resources_path.c_str());
   }
 }
+
+FirstWindowAttemptResult build_attempt_result(bool succeeded, const char* launch_status,
+                                              const std::string& detail) {
+  return FirstWindowAttemptResult{
+      true,
+      true,
+      succeeded,
+      true,
+      true,
+      g_lifecycle.cef_message_loop_entered,
+      g_lifecycle.close_requested,
+      g_lifecycle.cef_shutdown_called,
+      g_lifecycle.shutdown_clean,
+      launch_status,
+      detail,
+  };
+}
 #endif
 
 }  // namespace
+
+void request_first_browser_window_close() {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  if (g_lifecycle.browser) {
+    g_lifecycle.browser->GetHost()->CloseBrowser(false);
+    return;
+  }
+  CefQuitMessageLoop();
+#else
+  (void)0;
+#endif
+}
 
 bool first_window_attempt_requested_from_environment() {
   const char* value = std::getenv("LTOR_CEF_ATTEMPT_FIRST_WINDOW");
@@ -170,6 +262,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
         false,
         false,
         false,
+        false,
+        false,
+        false,
+        false,
         nullptr,
         "",
     };
@@ -191,6 +287,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     return FirstWindowAttemptResult{
         true,
         true,
+        false,
+        false,
+        false,
+        false,
         false,
         false,
         false,
@@ -237,6 +337,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
         false,
         false,
         false,
+        false,
+        false,
+        false,
+        false,
         "local_launch_unavailable",
         "CefInitialize failed.",
     };
@@ -260,36 +364,52 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
       window_info, client, config.start_page_url, browser_settings, nullptr, nullptr);
   if (!browser_created) {
     CefShutdown();
+    g_lifecycle.cef_shutdown_called = true;
     std::cout << "browser_window_created: false\n";
+    std::cout << "cef_shutdown_called: true\n";
+    std::cout << "shutdown_clean: false\n";
     std::cout.flush();
-    FirstWindowAttemptResult failed{
+    return FirstWindowAttemptResult{
         true,
         true,
+        false,
+        true,
+        false,
+        false,
         false,
         true,
         false,
         "local_launch_unavailable",
         "CefBrowserHost::CreateBrowser failed.",
     };
-    return failed;
   }
 
   std::cout << "browser_window_created: true\n";
   std::cout << "Loading local start page: " << config.start_page_url << '\n';
   std::cout.flush();
 
-  CefRunMessageLoop();
-  CefShutdown();
+  std::signal(SIGTERM, on_graceful_shutdown_signal);
+  std::signal(SIGINT, on_graceful_shutdown_signal);
 
-  return FirstWindowAttemptResult{
-      true,
-      true,
-      true,
-      true,
-      true,
-      "local_launch_attempted",
-      "Minimal local CEF window attempt completed (safe local start page only).",
-  };
+  g_lifecycle.cef_message_loop_entered = true;
+  std::cout << "cef_message_loop_entered: true\n";
+  std::cout.flush();
+
+  CefRunMessageLoop();
+
+  finish_cef_shutdown_if_needed();
+  print_first_window_lifecycle_diagnostics();
+
+  const bool succeeded = g_lifecycle.cef_shutdown_called;
+  const std::string detail =
+      g_lifecycle.shutdown_clean
+          ? "Minimal local CEF window attempt completed with clean shutdown (safe local "
+            "start page only)."
+          : (g_lifecycle.cef_shutdown_called
+                 ? "CEF window attempt reached CefShutdown but shutdown was not user-initiated "
+                   "(script signal or abnormal path)."
+                 : "CEF window attempt ended without CefShutdown (timeout kill or crash).");
+  return build_attempt_result(succeeded, "local_launch_attempted", detail);
 #endif
 }
 

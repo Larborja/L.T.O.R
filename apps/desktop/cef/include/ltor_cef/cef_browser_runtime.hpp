@@ -65,6 +65,10 @@ struct CefRuntimeConfigSummary {
   bool first_window_attempt_requested;
   bool cef_initialize_called;
   bool browser_window_created;
+  bool cef_message_loop_entered;
+  bool close_requested;
+  bool cef_shutdown_called;
+  bool shutdown_clean;
   bool action_gate_before_start_page;
   bool libcef_linked;
   const char* browser_window_launch;
@@ -129,6 +133,10 @@ class CefBrowserRuntime {
   bool first_window_attempt_requested_;
   bool cef_initialize_called_;
   bool browser_window_created_;
+  bool cef_message_loop_entered_;
+  bool close_requested_;
+  bool cef_shutdown_called_;
+  bool shutdown_clean_;
 };
 
 CefBrowserRuntimeConfig default_runtime_config();
