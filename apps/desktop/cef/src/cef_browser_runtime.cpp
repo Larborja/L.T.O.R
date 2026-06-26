@@ -36,6 +36,7 @@
 #include "ltor_cef/cef_file_dialog_policy.hpp"
 #include "ltor_cef/cef_permission_request_policy.hpp"
 #include "ltor_cef/cef_media_device_policy.hpp"
+#include "ltor_cef/cef_printing_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -286,6 +287,26 @@ void apply_media_device_policy_to_runtime_summary(CefRuntimeConfigSummary& summa
       policy.cef_media_device_macos_privacy_permissions_requested;
   summary.cef_media_device_permission_allows_media_devices =
       policy.cef_media_device_permission_allows_media_devices;
+}
+
+void apply_printing_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                              const CefPrintingPolicySummary& policy) {
+  summary.cef_printing_policy_present = policy.cef_printing_policy_present;
+  summary.cef_printing_permission_default = policy.cef_printing_permission_default;
+  summary.cef_printing_permission_enforcement_mode =
+      policy.cef_printing_permission_enforcement_mode;
+  summary.cef_printing_handler_hook_wired = policy.cef_printing_handler_hook_wired;
+  summary.cef_printing_dialog_allowed = policy.cef_printing_dialog_allowed;
+  summary.cef_printing_silent_print_allowed = policy.cef_printing_silent_print_allowed;
+  summary.cef_printing_print_to_pdf_allowed = policy.cef_printing_print_to_pdf_allowed;
+  summary.cef_printing_system_printer_allowed = policy.cef_printing_system_printer_allowed;
+  summary.cef_printing_page_setup_allowed = policy.cef_printing_page_setup_allowed;
+  summary.cef_printing_print_preview_allowed = policy.cef_printing_print_preview_allowed;
+  summary.cef_printing_file_output_path_allowed = policy.cef_printing_file_output_path_allowed;
+  summary.cef_printing_pdf_output_path_allowed = policy.cef_printing_pdf_output_path_allowed;
+  summary.cef_printing_native_prompt_allowed = policy.cef_printing_native_prompt_allowed;
+  summary.cef_printing_local_file_output_allowed = policy.cef_printing_local_file_output_allowed;
+  summary.cef_printing_permission_allows_printing = policy.cef_printing_permission_allows_printing;
 }
 
 }  // namespace
@@ -615,6 +636,28 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_media_device_permission_decision_label(sample_screen_capture.decision) << " ("
             << sample_screen_capture.reason_code << ") — "
             << sample_screen_capture.user_safe_message << '\n';
+  const auto printing_policy_summary = build_cef_printing_policy_summary();
+  print_cef_printing_policy_report(std::cout, printing_policy_summary);
+  const auto sample_print_dialog =
+      CefPrintingPolicyScaffold::evaluate_print_dialog_placeholder("packaged_start_page");
+  const auto sample_print_to_pdf =
+      CefPrintingPolicyScaffold::evaluate_print_to_pdf_placeholder(
+          "packaged_start_page",
+          "build/local-cef-demo/output/print.pdf");
+  const auto sample_system_printer =
+      CefPrintingPolicyScaffold::evaluate_system_printer_placeholder("packaged_start_page");
+  std::cout << "Print dialog placeholder: "
+            << cef_printing_permission_decision_label(sample_print_dialog.decision) << " ("
+            << sample_print_dialog.reason_code << ") — " << sample_print_dialog.user_safe_message
+            << '\n';
+  std::cout << "Print-to-PDF placeholder: "
+            << cef_printing_permission_decision_label(sample_print_to_pdf.decision) << " ("
+            << sample_print_to_pdf.reason_code << ") — " << sample_print_to_pdf.user_safe_message
+            << '\n';
+  std::cout << "System printer placeholder: "
+            << cef_printing_permission_decision_label(sample_system_printer.decision) << " ("
+            << sample_system_printer.reason_code << ") — "
+            << sample_system_printer.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -854,6 +897,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefPermissionHandler::OnRequestPermission / media/device gates)\n";
   std::cout << "  - media_device_policy -> CefMediaDevicePolicyScaffold "
                "(future getUserMedia / enumerateDevices / screen capture gates)\n";
+  std::cout << "  - printing_policy -> CefPrintingPolicyScaffold "
+               "(future print dialog / print-to-PDF / system printer gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -875,6 +920,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_permission_request_policy_report(std::cout, permission_request_policy_summary);
   const auto media_device_policy_summary = build_cef_media_device_policy_summary();
   print_cef_media_device_policy_report(std::cout, media_device_policy_summary);
+  const auto printing_policy_summary = build_cef_printing_policy_summary();
+  print_cef_printing_policy_report(std::cout, printing_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1076,6 +1123,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_permission_request_policy_to_runtime_summary(summary, permission_request_policy_summary);
   const auto media_device_policy_summary = build_cef_media_device_policy_summary();
   apply_media_device_policy_to_runtime_summary(summary, media_device_policy_summary);
+  const auto printing_policy_summary = build_cef_printing_policy_summary();
+  apply_printing_policy_to_runtime_summary(summary, printing_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1494,6 +1543,36 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << '\n';
   output << "  cef_media_device_permission_allows_media_devices: "
          << (summary.cef_media_device_permission_allows_media_devices ? "true" : "false") << '\n';
+  output << "  cef_printing_policy_present: "
+         << (summary.cef_printing_policy_present ? "true" : "false") << '\n';
+  output << "  cef_printing_permission_default: " << summary.cef_printing_permission_default
+         << '\n';
+  output << "  cef_printing_permission_enforcement_mode: "
+         << summary.cef_printing_permission_enforcement_mode << '\n';
+  output << "  cef_printing_handler_hook_wired: "
+         << (summary.cef_printing_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_printing_dialog_allowed: "
+         << (summary.cef_printing_dialog_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_silent_print_allowed: "
+         << (summary.cef_printing_silent_print_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_print_to_pdf_allowed: "
+         << (summary.cef_printing_print_to_pdf_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_system_printer_allowed: "
+         << (summary.cef_printing_system_printer_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_page_setup_allowed: "
+         << (summary.cef_printing_page_setup_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_print_preview_allowed: "
+         << (summary.cef_printing_print_preview_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_file_output_path_allowed: "
+         << (summary.cef_printing_file_output_path_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_pdf_output_path_allowed: "
+         << (summary.cef_printing_pdf_output_path_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_native_prompt_allowed: "
+         << (summary.cef_printing_native_prompt_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_local_file_output_allowed: "
+         << (summary.cef_printing_local_file_output_allowed ? "true" : "false") << '\n';
+  output << "  cef_printing_permission_allows_printing: "
+         << (summary.cef_printing_permission_allows_printing ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

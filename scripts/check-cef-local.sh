@@ -131,6 +131,11 @@ if ! grep -q "cef-media-device-policy" "$ROOT/docs/tor-runtime.md"; then
   exit 1
 fi
 
+if ! grep -q "cef-printing-policy" "$ROOT/docs/tor-runtime.md"; then
+  echo "error: docs/tor-runtime.md must reference cef-printing-policy." >&2
+  exit 1
+fi
+
 if ! grep -q "ltor_build_linked_cef_runtime" "$ROOT/scripts/lib/cef-common.sh"; then
   echo "error: cef-common.sh must implement ltor_build_linked_cef_runtime." >&2
   exit 1

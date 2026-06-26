@@ -87,6 +87,10 @@ Default-deny scaffold: `cef_permission_request_default: deny`, `cef_permission_r
 
 Default-deny scaffold: `cef_media_device_permission_default: deny`, `cef_media_device_permission_allows_media_devices: false`, no camera/microphone/capture/enumeration/getUserMedia; no native prompts; no macOS privacy permissions requested.
 
+### CEF printing policy (`feature/cef-printing-policy`)
+
+Default-deny scaffold: `cef_printing_permission_default: deny`, `cef_printing_permission_allows_printing: false`, no print dialog/preview/silent print/print-to-PDF/system printer; no local file/PDF output paths.
+
 Dry-run report:
 
 ```bash

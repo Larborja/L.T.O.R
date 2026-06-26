@@ -321,6 +321,23 @@ Session API: `BrowserSession::cef_media_device_policy_diagnostics()`.
 
 **Camera, microphone, audio/video/screen/display capture, device enumeration, and getUserMedia are denied by default** in the private alpha scaffold. Complements general permission-request policy. No native prompts or macOS privacy permissions. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF printing policy scaffold (`feature/cef-printing-policy`)
+
+C++ API: `ltor_cef::build_cef_printing_policy_summary()` (`apps/desktop/cef/src/cef_printing_policy.cpp`).
+
+Session API: `BrowserSession::cef_printing_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_printing_policy_present` | `true` | Scaffold present |
+| `cef_printing_permission_default` | `deny` | Default deny/suppress for private alpha |
+| `cef_printing_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_printing_permission_allows_printing` | `false` | All print operations denied by default |
+| `cef_printing_native_prompt_allowed` | `false` | No native print dialogs |
+| `cef_printing_local_file_output_allowed` | `false` | No local file/PDF output from print paths |
+
+**Print dialog, preview, silent print, print-to-PDF, and system printer access are denied/suppressed by default** in the private alpha scaffold. No print file/PDF output paths are created. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |
