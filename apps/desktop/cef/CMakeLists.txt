@@ -72,6 +72,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_media_device_policy.cpp
     src/cef_printing_policy.cpp
     src/cef_ssl_certificate_policy.cpp
+    src/cef_request_resource_policy.cpp
     src/cef_storage_settings.cpp
     src/cef_ephemeral_storage.cpp
     src/cef_fingerprint_preferences.cpp

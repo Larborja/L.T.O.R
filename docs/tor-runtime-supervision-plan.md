@@ -356,6 +356,23 @@ Session API: `BrowserSession::cef_ssl_certificate_policy_diagnostics()`.
 
 **Certificate error bypass, exceptions, insecure TLS fallback, mixed-content bypass, and HSTS bypass are fail-closed by default** in the private alpha scaffold. No client certificate prompts or certificate viewer/export UI. No Keychain or trust-store automation. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF request/resource policy scaffold (`feature/cef-request-resource-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_request_resource_policy_summary()` (`apps/desktop/cef/src/cef_request_resource_policy.cpp`).
+
+Session API: `BrowserSession::cef_request_resource_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_request_resource_policy_present` | `true` | Scaffold present |
+| `cef_request_resource_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_request_resource_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_request_resource_permission_allows_external_resources` | `false` | All external/unknown resources blocked by default |
+| `cef_request_resource_packaged_local_start_page_only` | `true` | Only packaged local start-page main-frame path may be allowed |
+| `cef_request_resource_fetch_performed` | `false` | No resource fetching in scaffold |
+
+**External, clearnet, WebSocket, WebRTC, XHR/fetch, redirect, and subresource paths are denied/blocked by default** in the private alpha scaffold. No resource fetching or local file reads/writes from request paths. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

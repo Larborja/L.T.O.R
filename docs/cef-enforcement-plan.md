@@ -350,6 +350,35 @@ Reserved decision enum values `deny` and `allow_private_alpha_manual_override` e
 
 **Certificate error bypass, exceptions, insecure TLS fallback, mixed-content bypass, and HSTS bypass remain fail-closed by default.** This does not prove anonymity or public release readiness. Manual validation required.
 
+## Request/Resource Policy (`feature/cef-request-resource-policy-scaffold`)
+
+C++ API: `ltor_cef::build_cef_request_resource_policy_summary()` (`apps/desktop/cef/src/cef_request_resource_policy.cpp`).
+
+Session API: `BrowserSession::cef_request_resource_policy_diagnostics()`.
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_request_resource_policy_present` | `true` | Scaffold present |
+| `cef_request_resource_permission_default` | `deny` | Default deny/block for private alpha |
+| `cef_request_resource_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_request_resource_handler_hook_wired` | `false` | Request/resource callbacks not registered |
+| `cef_request_resource_external_requests_allowed` | `false` | No external resource loading |
+| `cef_request_resource_direct_clearnet_allowed` | `false` | No direct clearnet requests |
+| `cef_request_resource_websocket_allowed` | `false` | No WebSocket requests |
+| `cef_request_resource_webrtc_allowed` | `false` | No WebRTC/network-like requests |
+| `cef_request_resource_redirect_external_allowed` | `false` | No external redirects |
+| `cef_request_resource_subresource_allowed` | `false` | No subresource loading |
+| `cef_request_resource_xhr_fetch_allowed` | `false` | No XHR/fetch |
+| `cef_request_resource_packaged_local_start_page_only` | `true` | Only packaged local start-page main-frame path may be allowed |
+| `cef_request_resource_local_file_read_allowed` | `false` | No local file reads from request paths |
+| `cef_request_resource_local_file_write_allowed` | `false` | No local file writes from request paths |
+| `cef_request_resource_fetch_performed` | `false` | No resource fetching in scaffold |
+| `cef_request_resource_permission_allows_external_resources` | `false` | All external/unknown resources blocked by default |
+
+Reserved decision enum values `deny`, `block`, `allow_packaged_local_start_page_only`, and inactive `allow_private_alpha_manual_override` exist. Complements navigation policy hooks; no request allowlists beyond packaged local start page, no resource fetching, and no network validation in normal CI.
+
+**External, unknown, clearnet, WebSocket, WebRTC, and redirect resource paths remain denied/blocked by default.** This does not prove anonymity or public release readiness. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

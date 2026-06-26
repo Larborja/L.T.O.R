@@ -44,6 +44,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - CEF media device policy: `BrowserSession::cef_media_device_policy_diagnostics()` — default deny; camera/microphone/capture/enumeration/getUserMedia blocked in normal CI
 - CEF printing policy: `BrowserSession::cef_printing_policy_diagnostics()` — default deny; print dialog/preview/print-to-PDF/system printer blocked in normal CI
 - CEF SSL/certificate policy: `BrowserSession::cef_ssl_certificate_policy_diagnostics()` — default fail-closed; certificate bypass/exceptions/TLS fallback blocked in normal CI
+- CEF request/resource policy: `BrowserSession::cef_request_resource_policy_diagnostics()` — default deny; external/clearnet/WebSocket/WebRTC/subresource requests blocked in normal CI
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
@@ -108,6 +109,7 @@ Implemented now:
 - CEF media device policy scaffold (`CefMediaDevicePolicyScaffold`, `cef_media_device_policy.cpp`) for future getUserMedia / enumerateDevices / screen capture gating (CI-safe; `cef_media_device_permission_default: deny`; no native prompts; no macOS privacy permissions).
 - CEF printing policy scaffold (`CefPrintingPolicyScaffold`, `cef_printing_policy.cpp`) for future print dialog / print-to-PDF / system printer gating (CI-safe; `cef_printing_permission_default: deny`; no local file/PDF output paths).
 - CEF SSL/certificate policy scaffold (`CefSslCertificatePolicyScaffold`, `cef_ssl_certificate_policy.cpp`) for future certificate error / mixed content / HSTS / client cert gating (CI-safe; `cef_ssl_certificate_permission_default: fail_closed`; no Keychain/trust-store access).
+- CEF request/resource policy scaffold (`CefRequestResourcePolicyScaffold`, `cef_request_resource_policy.cpp`) for future main-frame / subresource / XHR / WebSocket request gating (CI-safe; `cef_request_resource_permission_default: deny`; packaged local start-page only; no resource fetching).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
