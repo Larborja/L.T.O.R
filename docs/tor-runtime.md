@@ -133,6 +133,27 @@ JSON summary fields are written by `ltor-tor-runtime-summary` to `apps/desktop/n
 
 Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch tests (`LTOR_RUN_TOR_RUNTIME_TESTS=1`) are separate opt-in paths.
 
+### Opt-in Tor launch command (private alpha)
+
+`ltor_tor::plan_tor_opt_in_launch_command()` documents an explicit command/planning path for future private-alpha manual Tor launch validation. It is **disabled by default** and does not spawn Tor, connect to Tor, or apply CEF proxy settings.
+
+Conservative env gates (documented only; not required by default):
+
+| Variable | Purpose |
+|----------|---------|
+| `LTOR_RUN_TOR_RUNTIME_TESTS=1` | Future explicit opt-in for runtime launch planning/tests |
+| `LTOR_TOR_BINARY=/path/to/tor` | Future explicit Tor binary path when manual validation is enabled |
+
+CI-safe check (no Tor spawn, no network):
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-opt-in-launch-command-check
+```
+
+Session diagnostics: `BrowserSession::cef_tor_opt_in_launch_command_diagnostics()`, `BrowserSession::tor_opt_in_launch_command_diagnostics()`.
+
+Does not guarantee anonymity. Manual validation required later. Not production or high-risk browsing ready.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.
@@ -181,6 +202,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - CEF Tor proxy settings scaffold (`feature/cef-tor-proxy-settings-scaffold` — planned SOCKS5 flags only; not applied to command line)
 - Tor-readiness gated runtime scaffold (`feature/tor-readiness-gated-runtime-scaffold` — CEF proxy apply and external browsing blocked until Tor readiness; Tor not launched)
 - Opt-in local Tor launch scaffold (`feature/tor-runtime-opt-in-local-launch-scaffold` — local Tor launch blocked by default; explicit opt-in required; no bundled Tor binary)
+- Opt-in Tor launch command scaffold (`feature/tor-runtime-opt-in-launch-command` — explicit command/planning path for private-alpha manual validation; disabled by default; no Tor spawn in CI/default runtime)
 - CEF navigation/policy hooks scaffold (`feature/cef-navigation-policy-hooks` — locked scaffold; external browsing disabled)
 - CEF download permission policy scaffold (`feature/cef-download-permission-policy` — default-deny; downloads blocked by policy)
 - CEF popup/new-window policy scaffold (`feature/cef-popup-window-policy` — default-deny; popups/new windows blocked by policy)

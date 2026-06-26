@@ -616,6 +616,37 @@ Reserved state enum values `disabled`, `not_configured`, `opt_in_required`, `pla
 
 **Tor is not launched by default, no Tor binary is bundled, and no connection to Tor is attempted in normal validation.** CEF proxy settings remain blocked and external browsing remains locked. Manual validation required later.
 
+## Opt-In Tor Launch Command (`feature/tor-runtime-opt-in-launch-command`)
+
+Rust API: `ltor_tor::plan_tor_opt_in_launch_command()` (`crates/ltor-tor/src/opt_in_launch_command.rs`).
+
+Complements opt-in local launch planning and existing runtime env gates (`LTOR_RUN_TOR_RUNTIME_TESTS=1`, `LTOR_TOR_BINARY=/path/to/tor`).
+
+C++ API: `ltor_cef::build_cef_tor_opt_in_launch_command_summary()` (`apps/desktop/cef/src/cef_tor_opt_in_launch_command.cpp`).
+
+Session API: `BrowserSession::cef_tor_opt_in_launch_command_diagnostics()`, `BrowserSession::tor_opt_in_launch_command_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-opt-in-launch-command-check` (diagnostics only; does not spawn Tor or make network calls).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_opt_in_launch_command_scaffold_enabled` | `true` | Command planning scaffold present |
+| `tor_opt_in_launch_command_enabled_by_default` | `false` | No auto-launch command |
+| `tor_opt_in_launch_requires_explicit_env` | `true` | Requires `LTOR_RUN_TOR_RUNTIME_TESTS=1` for future manual validation |
+| `tor_opt_in_launch_requires_binary_path` | `true` | Future manual validation expects `LTOR_TOR_BINARY` when enabled |
+| `tor_opt_in_launch_command_state` | `launch_blocked_by_default` | Command blocked in default runtime |
+| `tor_opt_in_launch_binary_bundled` | `false` | No bundled Tor binary |
+| `tor_opt_in_launch_spawn_attempted` | `false` | No Tor spawn in CI/default runtime |
+| `tor_opt_in_launch_connect_attempted` | `false` | No connection to Tor in normal validation |
+| `tor_opt_in_launch_control_port_used` | `false` | Control port not used |
+| `tor_opt_in_launch_network_validation_performed` | `false` | No DNS/network validation in CI |
+| `tor_opt_in_launch_unlocks_external_browsing` | `false` | Command does not unlock browsing |
+| `tor_opt_in_launch_applies_cef_proxy` | `false` | CEF proxy not applied by command scaffold |
+
+Reserved state enum values `disabled`, `not_configured`, `explicit_opt_in_required`, `manual_validation_only`, `command_planned`, `launch_blocked_by_default`, and `unknown` exist. Reserved decision enum values `deny`, `block`, `allow_only_with_explicit_private_alpha_opt_in`, and inactive `allow_private_alpha_manual_override` exist.
+
+**Tor launch command is scaffold/planning/check only, disabled by default, and requires explicit private-alpha manual opt-in later.** No Tor binary is bundled, Tor is not spawned in CI/default runtime, CEF proxy settings remain blocked, and external browsing remains locked. Does not guarantee anonymity. Not production or high-risk browsing ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

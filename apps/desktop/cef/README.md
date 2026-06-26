@@ -113,6 +113,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
+apps/desktop/cef/src/cef_tor_opt_in_launch_command.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp

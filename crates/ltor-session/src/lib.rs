@@ -172,7 +172,10 @@ use ltor_core::{
     DEFAULT_CEF_STORAGE_CLEAR_ALLOWED, DEFAULT_CEF_STORAGE_ENUMERATION_ALLOWED,
     DEFAULT_CEF_STORAGE_LOCAL_FILE_READ_ALLOWED, DEFAULT_CEF_STORAGE_LOCAL_FILE_WRITE_ALLOWED,
     DEFAULT_CEF_STORAGE_PERSISTENCE_ALLOWED, DEFAULT_CEF_THIRD_PARTY_SERVICE_WORKER_ALLOWED,
-    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED, DEFAULT_CEF_TOR_OPT_IN_LAUNCH_ENFORCEMENT_MODE,
+    DEFAULT_CEF_THIRD_PARTY_STORAGE_ALLOWED,
+    DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_ENFORCEMENT_MODE,
+    DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_PRESENT, DEFAULT_CEF_TOR_OPT_IN_LAUNCH_ENFORCEMENT_MODE,
     DEFAULT_CEF_TOR_OPT_IN_LAUNCH_HANDLER_HOOK_WIRED, DEFAULT_CEF_TOR_OPT_IN_LAUNCH_PRESENT,
     DEFAULT_CEF_TOR_PROXY_BYPASS_LIST_EMPTY, DEFAULT_CEF_TOR_PROXY_DNS_LEAK_WARNING_PRESENT,
     DEFAULT_CEF_TOR_PROXY_EXTERNAL_BROWSING_BLOCKED_UNTIL_READY,
@@ -192,7 +195,14 @@ use ltor_core::{
     DEFAULT_TOR_LAUNCH_UNLOCKS_EXTERNAL_BROWSING, DEFAULT_TOR_LOCAL_LAUNCH_ENABLED_BY_DEFAULT,
     DEFAULT_TOR_LOCAL_LAUNCH_MANUAL_VALIDATION_ONLY,
     DEFAULT_TOR_LOCAL_LAUNCH_REQUIRES_EXPLICIT_OPT_IN, DEFAULT_TOR_LOCAL_LAUNCH_SCAFFOLD_ENABLED,
-    DEFAULT_TOR_LOCAL_LAUNCH_STATE, DEFAULT_TOR_PROCESS_SUPERVISION_LIVE,
+    DEFAULT_TOR_LOCAL_LAUNCH_STATE, DEFAULT_TOR_OPT_IN_LAUNCH_APPLIES_CEF_PROXY,
+    DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_ENABLED_BY_DEFAULT,
+    DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_SCAFFOLD_ENABLED, DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_STATE,
+    DEFAULT_TOR_OPT_IN_LAUNCH_CONNECT_ATTEMPTED, DEFAULT_TOR_OPT_IN_LAUNCH_CONTROL_PORT_USED,
+    DEFAULT_TOR_OPT_IN_LAUNCH_MANUAL_VALIDATION_ONLY,
+    DEFAULT_TOR_OPT_IN_LAUNCH_NETWORK_VALIDATION_PERFORMED,
+    DEFAULT_TOR_OPT_IN_LAUNCH_REQUIRES_EXPLICIT_ENV, DEFAULT_TOR_OPT_IN_LAUNCH_SPAWN_ATTEMPTED,
+    DEFAULT_TOR_OPT_IN_LAUNCH_UNLOCKS_EXTERNAL_BROWSING, DEFAULT_TOR_PROCESS_SUPERVISION_LIVE,
     DEFAULT_TOR_READINESS_CURRENT_STATE, DEFAULT_TOR_READINESS_GATE_ENABLED,
     DEFAULT_TOR_READINESS_MANUAL_VALIDATION_REQUIRED, DEFAULT_TOR_READINESS_REQUIRED_FOR_CEF_PROXY,
     DEFAULT_TOR_READINESS_REQUIRED_FOR_EXTERNAL_BROWSING, DEFAULT_TOR_SPAWN_ATTEMPTED,
@@ -200,12 +210,12 @@ use ltor_core::{
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
-    detect_passive_tor_configuration, plan_tor_opt_in_local_launch,
+    detect_passive_tor_configuration, plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch,
     plan_tor_readiness_gated_runtime, resolve_passive_bootstrap_readiness,
     supervision_diagnostics_from_manager, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
     NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
-    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
-    TorReadinessGatedRuntimeDiagnostics, TorSupervisionDiagnostics,
+    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
+    TorProcessManager, TorReadinessGatedRuntimeDiagnostics, TorSupervisionDiagnostics,
 };
 
 pub mod new_identity;
@@ -1541,6 +1551,84 @@ impl CefTorOptInLaunchDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefTorOptInLaunchCommandDiagnostics {
+    pub cef_tor_opt_in_launch_command_present: bool,
+    pub cef_tor_opt_in_launch_command_enforcement_mode: &'static str,
+    pub tor_opt_in_launch_command_scaffold_enabled: bool,
+    pub tor_opt_in_launch_command_available_for_manual_validation: bool,
+    pub tor_opt_in_launch_command_enabled_by_default: bool,
+    pub tor_opt_in_launch_requires_explicit_env: bool,
+    pub tor_opt_in_launch_requires_binary_path: bool,
+    pub tor_opt_in_launch_command_state: &'static str,
+    pub tor_opt_in_launch_env_gate_label: &'static str,
+    pub tor_opt_in_launch_binary_env_label: &'static str,
+    pub tor_opt_in_launch_binary_bundled: bool,
+    pub tor_opt_in_launch_binary_path_configured: bool,
+    pub tor_opt_in_launch_spawn_attempted: bool,
+    pub tor_opt_in_launch_connect_attempted: bool,
+    pub tor_opt_in_launch_control_port_used: bool,
+    pub tor_opt_in_launch_network_validation_performed: bool,
+    pub tor_opt_in_launch_unlocks_external_browsing: bool,
+    pub tor_opt_in_launch_applies_cef_proxy: bool,
+    pub tor_opt_in_launch_manual_validation_only: bool,
+    pub cef_tor_opt_in_launch_command_handler_hook_wired: bool,
+}
+
+impl CefTorOptInLaunchCommandDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        let command = plan_tor_opt_in_launch_command();
+        Self {
+            cef_tor_opt_in_launch_command_present: DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_PRESENT,
+            cef_tor_opt_in_launch_command_enforcement_mode:
+                DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_ENFORCEMENT_MODE,
+            tor_opt_in_launch_command_scaffold_enabled:
+                DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_SCAFFOLD_ENABLED,
+            tor_opt_in_launch_command_available_for_manual_validation: command
+                .tor_opt_in_launch_command_available_for_manual_validation,
+            tor_opt_in_launch_command_enabled_by_default:
+                DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_ENABLED_BY_DEFAULT,
+            tor_opt_in_launch_requires_explicit_env:
+                DEFAULT_TOR_OPT_IN_LAUNCH_REQUIRES_EXPLICIT_ENV,
+            tor_opt_in_launch_requires_binary_path: command.tor_opt_in_launch_requires_binary_path,
+            tor_opt_in_launch_command_state: DEFAULT_TOR_OPT_IN_LAUNCH_COMMAND_STATE,
+            tor_opt_in_launch_env_gate_label: command.tor_opt_in_launch_env_gate_label,
+            tor_opt_in_launch_binary_env_label: command.tor_opt_in_launch_binary_env_label,
+            tor_opt_in_launch_binary_bundled: command.tor_opt_in_launch_binary_bundled,
+            tor_opt_in_launch_binary_path_configured: command
+                .tor_opt_in_launch_binary_path_configured,
+            tor_opt_in_launch_spawn_attempted: DEFAULT_TOR_OPT_IN_LAUNCH_SPAWN_ATTEMPTED,
+            tor_opt_in_launch_connect_attempted: DEFAULT_TOR_OPT_IN_LAUNCH_CONNECT_ATTEMPTED,
+            tor_opt_in_launch_control_port_used: DEFAULT_TOR_OPT_IN_LAUNCH_CONTROL_PORT_USED,
+            tor_opt_in_launch_network_validation_performed:
+                DEFAULT_TOR_OPT_IN_LAUNCH_NETWORK_VALIDATION_PERFORMED,
+            tor_opt_in_launch_unlocks_external_browsing:
+                DEFAULT_TOR_OPT_IN_LAUNCH_UNLOCKS_EXTERNAL_BROWSING,
+            tor_opt_in_launch_applies_cef_proxy: command.tor_opt_in_launch_applies_cef_proxy,
+            tor_opt_in_launch_manual_validation_only:
+                DEFAULT_TOR_OPT_IN_LAUNCH_MANUAL_VALIDATION_ONLY,
+            cef_tor_opt_in_launch_command_handler_hook_wired:
+                DEFAULT_CEF_TOR_OPT_IN_LAUNCH_COMMAND_HANDLER_HOOK_WIRED,
+        }
+    }
+
+    pub fn blocks_launch_command_by_default(&self) -> bool {
+        self.cef_tor_opt_in_launch_command_present
+            && self.cef_tor_opt_in_launch_command_enforcement_mode == "locked_scaffold"
+            && self.tor_opt_in_launch_command_scaffold_enabled
+            && !self.tor_opt_in_launch_command_enabled_by_default
+            && self.tor_opt_in_launch_requires_explicit_env
+            && !self.tor_opt_in_launch_spawn_attempted
+            && !self.tor_opt_in_launch_connect_attempted
+            && !self.tor_opt_in_launch_control_port_used
+            && !self.tor_opt_in_launch_network_validation_performed
+            && !self.tor_opt_in_launch_unlocks_external_browsing
+            && !self.tor_opt_in_launch_applies_cef_proxy
+            && self.tor_opt_in_launch_manual_validation_only
+            && !self.cef_tor_opt_in_launch_command_handler_hook_wired
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1705,6 +1793,14 @@ impl BrowserSession {
 
     pub fn tor_opt_in_local_launch_diagnostics(&self) -> TorOptInLocalLaunchDiagnostics {
         plan_tor_opt_in_local_launch()
+    }
+
+    pub fn cef_tor_opt_in_launch_command_diagnostics(&self) -> CefTorOptInLaunchCommandDiagnostics {
+        CefTorOptInLaunchCommandDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn tor_opt_in_launch_command_diagnostics(&self) -> TorOptInLaunchCommandDiagnostics {
+        plan_tor_opt_in_launch_command()
     }
 
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
@@ -2055,6 +2151,12 @@ mod tests {
         assert!(session
             .tor_opt_in_local_launch_diagnostics()
             .does_not_spawn_or_connect_by_default());
+        assert!(session
+            .cef_tor_opt_in_launch_command_diagnostics()
+            .blocks_launch_command_by_default());
+        assert!(session
+            .tor_opt_in_launch_command_diagnostics()
+            .is_planned_only_and_inert_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

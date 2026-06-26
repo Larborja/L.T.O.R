@@ -83,6 +83,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
+apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
+apps/desktop/cef/src/cef_tor_opt_in_launch_command.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -1016,6 +1018,36 @@ fi
 
 if ! grep -q "feature/tor-runtime-opt-in-local-launch-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference tor-runtime-opt-in-local-launch-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_opt_in_launch_command_present" "$ROOT/apps/desktop/cef/src/cef_tor_opt_in_launch_command.cpp"; then
+  echo "error: CEF opt-in Tor launch command missing cef_tor_opt_in_launch_command_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefTorOptInLaunchCommandScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp"; then
+  echo "error: CEF opt-in Tor launch command missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q 'tor_opt_in_launch_command_state = "launch_blocked_by_default"' "$ROOT/apps/desktop/cef/src/cef_tor_opt_in_launch_command.cpp"; then
+  echo "error: CEF opt-in Tor launch command must remain blocked by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_tor_opt_in_launch_command_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF opt-in Tor launch command diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_tor_opt_in_launch_command" "$ROOT/crates/ltor-tor/src/opt_in_launch_command.rs"; then
+  echo "error: ltor-tor must expose plan_tor_opt_in_launch_command." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/tor-runtime-opt-in-launch-command" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference tor-runtime-opt-in-launch-command branch." >&2
   exit 1
 fi
 
