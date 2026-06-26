@@ -169,6 +169,7 @@ Avoid:
 - [ ] `feature/cef-cookie-policy-scaffold` — CEF cookie policy scaffolding (default deny; no cookie reads/writes/persistence; no cookie manager access)
 - [ ] `feature/cef-cache-storage-policy-scaffold` — CEF cache/storage policy scaffolding (default deny; no persistent disk cache/localStorage/IndexedDB; no storage persistence)
 - [ ] `feature/cef-service-worker-policy-scaffold` — CEF service-worker policy scaffolding (default deny; no service-worker registration/fetch interception/background sync/push notifications)
+- [ ] `feature/cef-extension-policy-scaffold` — CEF extension policy scaffolding (default deny; no extension loading/install/permissions/content scripts/native messaging)
 - `feature/linux-alpha-package-scaffold` — Linux package research (future)
 - `feature/windows-alpha-package-scaffold` — Windows portable package research (future)
 - Real macOS `.app` / DMG packaging with signing and notarization research (separate branch; not this scaffold)

@@ -75,6 +75,8 @@ apps/desktop/cef/include/ltor_cef/cef_cache_storage_policy.hpp
 apps/desktop/cef/src/cef_cache_storage_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_service_worker_policy.hpp
 apps/desktop/cef/src/cef_service_worker_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_extension_policy.hpp
+apps/desktop/cef/src/cef_extension_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -878,6 +880,36 @@ fi
 
 if ! grep -q "feature/cef-service-worker-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-service-worker-policy-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_extension_policy_present" "$ROOT/apps/desktop/cef/src/cef_extension_policy.cpp"; then
+  echo "error: CEF extension policy missing cef_extension_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefExtensionPolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_extension_policy.hpp"; then
+  echo "error: CEF extension policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_extension_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing extension policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_extension_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_extension_policy.cpp"; then
+  echo "error: CEF extension policy must deny extension access by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_extension_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF extension policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-extension-policy-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-extension-policy-scaffold branch." >&2
   exit 1
 fi
 

@@ -76,6 +76,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_cookie_policy.cpp
     src/cef_cache_storage_policy.cpp
     src/cef_service_worker_policy.cpp
+    src/cef_extension_policy.cpp
     src/cef_storage_settings.cpp
     src/cef_ephemeral_storage.cpp
     src/cef_fingerprint_preferences.cpp

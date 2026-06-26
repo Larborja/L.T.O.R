@@ -66,6 +66,7 @@ Commands:
   cef-cookie-policy-check, --cef-cookie-policy-check  Validate CEF cookie policy scaffold (CI-safe)
   cef-cache-storage-policy-check, --cef-cache-storage-policy-check  Validate CEF cache/storage policy scaffold (CI-safe)
   cef-service-worker-policy-check, --cef-service-worker-policy-check  Validate CEF service-worker policy scaffold (CI-safe)
+  cef-extension-policy-check, --cef-extension-policy-check  Validate CEF extension policy scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -231,6 +232,9 @@ normalize_command() {
       ;;
     cef-service-worker-policy-check | --cef-service-worker-policy-check)
       printf '%s\n' cef-service-worker-policy-check
+      ;;
+    cef-extension-policy-check | --cef-extension-policy-check)
+      printf '%s\n' cef-extension-policy-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -496,6 +500,9 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   cef-service-worker-policy-check)
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
+    ;;
+  cef-extension-policy-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   integration)

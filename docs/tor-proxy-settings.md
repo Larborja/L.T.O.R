@@ -111,6 +111,10 @@ Default-deny scaffold: `cef_cache_storage_permission_default: deny`, `cef_cache_
 
 Default-deny scaffold: `cef_service_worker_permission_default: deny`, `cef_service_worker_permission_allows_service_workers: false`, no service-worker registration/activation/update/fetch interception/script loading; no offline cache, background sync, or push notifications; no service-worker allowlists or persistence paths.
 
+### CEF extension policy (`feature/cef-extension-policy-scaffold`)
+
+Default-deny scaffold: `cef_extension_permission_default: deny`, `cef_extension_permission_allows_extensions: false`, no extension loading/install/update/permission requests; no content scripts, background pages/workers, native messaging, storage, or network/file access; no extension allowlists or persistence paths.
+
 Dry-run report:
 
 ```bash
