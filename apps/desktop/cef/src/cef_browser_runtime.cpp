@@ -35,6 +35,7 @@
 #include "ltor_cef/cef_clipboard_policy.hpp"
 #include "ltor_cef/cef_file_dialog_policy.hpp"
 #include "ltor_cef/cef_permission_request_policy.hpp"
+#include "ltor_cef/cef_media_device_policy.hpp"
 #include "ltor_cef/cef_proxy_settings.hpp"
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
 #include "ltor_cef/cef_ephemeral_storage.hpp"
@@ -261,6 +262,30 @@ void apply_permission_request_policy_to_runtime_summary(
       policy.cef_permission_request_native_prompt_allowed;
   summary.cef_permission_request_allows_permissions =
       policy.cef_permission_request_allows_permissions;
+}
+
+void apply_media_device_policy_to_runtime_summary(CefRuntimeConfigSummary& summary,
+                                                  const CefMediaDevicePolicySummary& policy) {
+  summary.cef_media_device_policy_present = policy.cef_media_device_policy_present;
+  summary.cef_media_device_permission_default = policy.cef_media_device_permission_default;
+  summary.cef_media_device_permission_enforcement_mode =
+      policy.cef_media_device_permission_enforcement_mode;
+  summary.cef_media_device_handler_hook_wired = policy.cef_media_device_handler_hook_wired;
+  summary.cef_media_device_camera_allowed = policy.cef_media_device_camera_allowed;
+  summary.cef_media_device_microphone_allowed = policy.cef_media_device_microphone_allowed;
+  summary.cef_media_device_audio_capture_allowed = policy.cef_media_device_audio_capture_allowed;
+  summary.cef_media_device_video_capture_allowed = policy.cef_media_device_video_capture_allowed;
+  summary.cef_media_device_screen_capture_allowed = policy.cef_media_device_screen_capture_allowed;
+  summary.cef_media_device_display_capture_allowed =
+      policy.cef_media_device_display_capture_allowed;
+  summary.cef_media_device_enumeration_allowed = policy.cef_media_device_enumeration_allowed;
+  summary.cef_media_device_get_user_media_allowed =
+      policy.cef_media_device_get_user_media_allowed;
+  summary.cef_media_device_native_prompt_allowed = policy.cef_media_device_native_prompt_allowed;
+  summary.cef_media_device_macos_privacy_permissions_requested =
+      policy.cef_media_device_macos_privacy_permissions_requested;
+  summary.cef_media_device_permission_allows_media_devices =
+      policy.cef_media_device_permission_allows_media_devices;
 }
 
 }  // namespace
@@ -566,6 +591,30 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_permission_request_decision_label(sample_unknown_permission.decision) << " ("
             << sample_unknown_permission.reason_code << ") — "
             << sample_unknown_permission.user_safe_message << '\n';
+  const auto media_device_policy_summary = build_cef_media_device_policy_summary();
+  print_cef_media_device_policy_report(std::cout, media_device_policy_summary);
+  const auto sample_get_user_media =
+      CefMediaDevicePolicyScaffold::evaluate_get_user_media_placeholder(
+          "packaged_start_page",
+          true,
+          true);
+  const auto sample_device_enumeration =
+      CefMediaDevicePolicyScaffold::evaluate_device_enumeration_placeholder(
+          "packaged_start_page");
+  const auto sample_screen_capture =
+      CefMediaDevicePolicyScaffold::evaluate_screen_capture_placeholder("packaged_start_page");
+  std::cout << "getUserMedia placeholder: "
+            << cef_media_device_permission_decision_label(sample_get_user_media.decision) << " ("
+            << sample_get_user_media.reason_code << ") — "
+            << sample_get_user_media.user_safe_message << '\n';
+  std::cout << "Device enumeration placeholder: "
+            << cef_media_device_permission_decision_label(sample_device_enumeration.decision)
+            << " (" << sample_device_enumeration.reason_code << ") — "
+            << sample_device_enumeration.user_safe_message << '\n';
+  std::cout << "Screen capture placeholder: "
+            << cef_media_device_permission_decision_label(sample_screen_capture.decision) << " ("
+            << sample_screen_capture.reason_code << ") — "
+            << sample_screen_capture.user_safe_message << '\n';
 #endif
 #ifdef LTOR_CEF_PROTOCOL_GATE_WIRED
   const auto protocol_gate_summary = action_gate_summary_from_config(config_);
@@ -803,6 +852,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future CefDialogHandler / file upload / save dialog gates)\n";
   std::cout << "  - permission_request_policy -> CefPermissionRequestPolicyScaffold "
                "(future CefPermissionHandler::OnRequestPermission / media/device gates)\n";
+  std::cout << "  - media_device_policy -> CefMediaDevicePolicyScaffold "
+               "(future getUserMedia / enumerateDevices / screen capture gates)\n";
   std::cout << "Real CEF callbacks are not registered in this scaffold.\n";
   const auto policy_hooks_summary = build_cef_navigation_policy_hooks_summary();
   print_cef_navigation_policy_hooks_report(std::cout, policy_hooks_summary);
@@ -822,6 +873,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_file_dialog_policy_report(std::cout, file_dialog_policy_summary);
   const auto permission_request_policy_summary = build_cef_permission_request_policy_summary();
   print_cef_permission_request_policy_report(std::cout, permission_request_policy_summary);
+  const auto media_device_policy_summary = build_cef_media_device_policy_summary();
+  print_cef_media_device_policy_report(std::cout, media_device_policy_summary);
   hook_interface_connected_placeholder_ = true;
   return true;
 }
@@ -1021,6 +1074,8 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_file_dialog_policy_to_runtime_summary(summary, file_dialog_policy_summary);
   const auto permission_request_policy_summary = build_cef_permission_request_policy_summary();
   apply_permission_request_policy_to_runtime_summary(summary, permission_request_policy_summary);
+  const auto media_device_policy_summary = build_cef_media_device_policy_summary();
+  apply_media_device_policy_to_runtime_summary(summary, media_device_policy_summary);
 #ifdef LTOR_CEF_STORAGE_SETTINGS_WIRED
   const CefStorageBuildInput storage_input{
       "ltor-session-placeholder",
@@ -1408,6 +1463,37 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_permission_request_native_prompt_allowed ? "true" : "false") << '\n';
   output << "  cef_permission_request_allows_permissions: "
          << (summary.cef_permission_request_allows_permissions ? "true" : "false") << '\n';
+  output << "  cef_media_device_policy_present: "
+         << (summary.cef_media_device_policy_present ? "true" : "false") << '\n';
+  output << "  cef_media_device_permission_default: " << summary.cef_media_device_permission_default
+         << '\n';
+  output << "  cef_media_device_permission_enforcement_mode: "
+         << summary.cef_media_device_permission_enforcement_mode << '\n';
+  output << "  cef_media_device_handler_hook_wired: "
+         << (summary.cef_media_device_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_media_device_camera_allowed: "
+         << (summary.cef_media_device_camera_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_microphone_allowed: "
+         << (summary.cef_media_device_microphone_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_audio_capture_allowed: "
+         << (summary.cef_media_device_audio_capture_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_video_capture_allowed: "
+         << (summary.cef_media_device_video_capture_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_screen_capture_allowed: "
+         << (summary.cef_media_device_screen_capture_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_display_capture_allowed: "
+         << (summary.cef_media_device_display_capture_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_enumeration_allowed: "
+         << (summary.cef_media_device_enumeration_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_get_user_media_allowed: "
+         << (summary.cef_media_device_get_user_media_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_native_prompt_allowed: "
+         << (summary.cef_media_device_native_prompt_allowed ? "true" : "false") << '\n';
+  output << "  cef_media_device_macos_privacy_permissions_requested: "
+         << (summary.cef_media_device_macos_privacy_permissions_requested ? "true" : "false")
+         << '\n';
+  output << "  cef_media_device_permission_allows_media_devices: "
+         << (summary.cef_media_device_permission_allows_media_devices ? "true" : "false") << '\n';
   output << "  storage_mode: " << summary.storage_mode << '\n';
   output << "  storage_profile_path_label: " << summary.storage_profile_path_label << '\n';
   output << "  storage_cache_path_label: " << summary.storage_cache_path_label << '\n';

@@ -61,6 +61,8 @@ apps/desktop/cef/include/ltor_cef/cef_file_dialog_policy.hpp
 apps/desktop/cef/src/cef_file_dialog_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_permission_request_policy.hpp
 apps/desktop/cef/src/cef_permission_request_policy.cpp
+apps/desktop/cef/include/ltor_cef/cef_media_device_policy.hpp
+apps/desktop/cef/src/cef_media_device_policy.cpp
 apps/desktop/cef/include/ltor_cef/cef_storage_settings.hpp
 apps/desktop/cef/src/cef_storage_settings.cpp
 apps/desktop/cef/include/ltor_cef/cef_fingerprint_preferences.hpp
@@ -654,6 +656,36 @@ fi
 
 if ! grep -q "feature/cef-permission-request-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-permission-request-policy branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_media_device_policy_present" "$ROOT/apps/desktop/cef/src/cef_media_device_policy.cpp"; then
+  echo "error: CEF media device policy missing cef_media_device_policy_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefMediaDevicePolicyScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_media_device_policy.hpp"; then
+  echo "error: CEF media device policy missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_media_device_permission_default" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_browser_runtime.hpp"; then
+  echo "error: CEF runtime header missing media device policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_media_device_permission_default = "deny"' "$ROOT/apps/desktop/cef/src/cef_media_device_policy.cpp"; then
+  echo "error: CEF media device policy must deny media device access by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_media_device_policy_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF media device policy diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-media-device-policy" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-media-device-policy branch." >&2
   exit 1
 fi
 

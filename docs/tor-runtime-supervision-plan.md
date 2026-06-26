@@ -304,6 +304,23 @@ Session API: `BrowserSession::cef_permission_request_policy_diagnostics()`.
 
 **Geolocation, notifications, media capture, sensors, device, and unknown permission requests are denied by default** in the private alpha scaffold. No native permission prompts. Manual validation required. This does not prove anonymity or public release readiness.
 
+### CEF media device policy scaffold (`feature/cef-media-device-policy`)
+
+C++ API: `ltor_cef::build_cef_media_device_policy_summary()` (`apps/desktop/cef/src/cef_media_device_policy.cpp`).
+
+Session API: `BrowserSession::cef_media_device_policy_diagnostics()`.
+
+| Field | Default | Notes |
+|-------|---------|-------|
+| `cef_media_device_policy_present` | `true` | Scaffold present |
+| `cef_media_device_permission_default` | `deny` | Default deny for private alpha |
+| `cef_media_device_permission_enforcement_mode` | `locked_scaffold` | Not live enforcement |
+| `cef_media_device_permission_allows_media_devices` | `false` | All media-device access denied by default |
+| `cef_media_device_native_prompt_allowed` | `false` | No native camera/mic/screen prompts |
+| `cef_media_device_macos_privacy_permissions_requested` | `false` | No macOS privacy permissions requested |
+
+**Camera, microphone, audio/video/screen/display capture, device enumeration, and getUserMedia are denied by default** in the private alpha scaffold. Complements general permission-request policy. No native prompts or macOS privacy permissions. Manual validation required. This does not prove anonymity or public release readiness.
+
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `LTOR_TOR_BINARY` | unset | Tor binary path (passive file check only) |

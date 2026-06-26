@@ -59,6 +59,7 @@ Commands:
   cef-clipboard-policy-check, --cef-clipboard-policy-check  Validate CEF clipboard policy scaffold (CI-safe)
   cef-file-dialog-policy-check, --cef-file-dialog-policy-check  Validate CEF file dialog policy scaffold (CI-safe)
   cef-permission-request-policy-check, --cef-permission-request-policy-check  Validate CEF permission request policy scaffold (CI-safe)
+  cef-media-device-policy-check, --cef-media-device-policy-check  Validate CEF media device policy scaffold (CI-safe)
   integration, --integration  Print local runtime integration report
   native, --native       Run native placeholder status dashboard
   ui, --ui           Run React UI dashboard (starts Vite dev server)
@@ -203,6 +204,9 @@ normalize_command() {
       ;;
     cef-permission-request-policy-check | --cef-permission-request-policy-check)
       printf '%s\n' cef-permission-request-policy-check
+      ;;
+    cef-media-device-policy-check | --cef-media-device-policy-check)
+      printf '%s\n' cef-media-device-policy-check
       ;;
     integration | --integration)
       printf '%s\n' integration
@@ -447,6 +451,9 @@ case "$COMMAND" in
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   cef-permission-request-policy-check)
+    exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
+    ;;
+  cef-media-device-policy-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
     ;;
   integration)

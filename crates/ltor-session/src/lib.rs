@@ -46,7 +46,17 @@ use ltor_core::{
     DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_DEFAULT,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_PERMISSION_ENFORCEMENT_MODE,
     DEFAULT_CEF_JAVASCRIPT_DIALOG_POLICY_PRESENT, DEFAULT_CEF_JAVASCRIPT_DIALOG_PROMPT_ALLOWED,
-    DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
+    DEFAULT_CEF_LOCAL_FILE_POLICY, DEFAULT_CEF_MEDIA_DEVICE_AUDIO_CAPTURE_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_CAMERA_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_DISPLAY_CAPTURE_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_ENUMERATION_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_GET_USER_MEDIA_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_HANDLER_HOOK_WIRED,
+    DEFAULT_CEF_MEDIA_DEVICE_MACOS_PRIVACY_PERMISSIONS_REQUESTED,
+    DEFAULT_CEF_MEDIA_DEVICE_MICROPHONE_ALLOWED, DEFAULT_CEF_MEDIA_DEVICE_NATIVE_PROMPT_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ALLOWS_MEDIA_DEVICES,
+    DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_DEFAULT,
+    DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ENFORCEMENT_MODE, DEFAULT_CEF_MEDIA_DEVICE_POLICY_PRESENT,
+    DEFAULT_CEF_MEDIA_DEVICE_SCREEN_CAPTURE_ALLOWED,
+    DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED, DEFAULT_CEF_NAVIGATION_DEFAULT_ACTION,
     DEFAULT_CEF_NAVIGATION_POLICY_HOOKS_PRESENT, DEFAULT_CEF_PERMISSION_PROMPT_POLICY,
     DEFAULT_CEF_PERMISSION_REQUEST_ALLOWS_PERMISSIONS,
     DEFAULT_CEF_PERMISSION_REQUEST_BACKGROUND_SYNC_ALLOWED,
@@ -584,6 +594,71 @@ impl CefPermissionRequestPolicyDiagnostics {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CefMediaDevicePolicyDiagnostics {
+    pub cef_media_device_policy_present: bool,
+    pub cef_media_device_permission_default: &'static str,
+    pub cef_media_device_permission_enforcement_mode: &'static str,
+    pub cef_media_device_handler_hook_wired: bool,
+    pub cef_media_device_camera_allowed: bool,
+    pub cef_media_device_microphone_allowed: bool,
+    pub cef_media_device_audio_capture_allowed: bool,
+    pub cef_media_device_video_capture_allowed: bool,
+    pub cef_media_device_screen_capture_allowed: bool,
+    pub cef_media_device_display_capture_allowed: bool,
+    pub cef_media_device_enumeration_allowed: bool,
+    pub cef_media_device_get_user_media_allowed: bool,
+    pub cef_media_device_native_prompt_allowed: bool,
+    pub cef_media_device_macos_privacy_permissions_requested: bool,
+    pub cef_media_device_permission_allows_media_devices: bool,
+}
+
+impl CefMediaDevicePolicyDiagnostics {
+    pub fn locked_scaffold_defaults() -> Self {
+        Self {
+            cef_media_device_policy_present: DEFAULT_CEF_MEDIA_DEVICE_POLICY_PRESENT,
+            cef_media_device_permission_default: DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_DEFAULT,
+            cef_media_device_permission_enforcement_mode:
+                DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ENFORCEMENT_MODE,
+            cef_media_device_handler_hook_wired: DEFAULT_CEF_MEDIA_DEVICE_HANDLER_HOOK_WIRED,
+            cef_media_device_camera_allowed: DEFAULT_CEF_MEDIA_DEVICE_CAMERA_ALLOWED,
+            cef_media_device_microphone_allowed: DEFAULT_CEF_MEDIA_DEVICE_MICROPHONE_ALLOWED,
+            cef_media_device_audio_capture_allowed: DEFAULT_CEF_MEDIA_DEVICE_AUDIO_CAPTURE_ALLOWED,
+            cef_media_device_video_capture_allowed: DEFAULT_CEF_MEDIA_DEVICE_VIDEO_CAPTURE_ALLOWED,
+            cef_media_device_screen_capture_allowed:
+                DEFAULT_CEF_MEDIA_DEVICE_SCREEN_CAPTURE_ALLOWED,
+            cef_media_device_display_capture_allowed:
+                DEFAULT_CEF_MEDIA_DEVICE_DISPLAY_CAPTURE_ALLOWED,
+            cef_media_device_enumeration_allowed: DEFAULT_CEF_MEDIA_DEVICE_ENUMERATION_ALLOWED,
+            cef_media_device_get_user_media_allowed:
+                DEFAULT_CEF_MEDIA_DEVICE_GET_USER_MEDIA_ALLOWED,
+            cef_media_device_native_prompt_allowed: DEFAULT_CEF_MEDIA_DEVICE_NATIVE_PROMPT_ALLOWED,
+            cef_media_device_macos_privacy_permissions_requested:
+                DEFAULT_CEF_MEDIA_DEVICE_MACOS_PRIVACY_PERMISSIONS_REQUESTED,
+            cef_media_device_permission_allows_media_devices:
+                DEFAULT_CEF_MEDIA_DEVICE_PERMISSION_ALLOWS_MEDIA_DEVICES,
+        }
+    }
+
+    pub fn denies_media_devices_by_default(&self) -> bool {
+        self.cef_media_device_policy_present
+            && self.cef_media_device_permission_default == "deny"
+            && self.cef_media_device_permission_enforcement_mode == "locked_scaffold"
+            && !self.cef_media_device_handler_hook_wired
+            && !self.cef_media_device_camera_allowed
+            && !self.cef_media_device_microphone_allowed
+            && !self.cef_media_device_audio_capture_allowed
+            && !self.cef_media_device_video_capture_allowed
+            && !self.cef_media_device_screen_capture_allowed
+            && !self.cef_media_device_display_capture_allowed
+            && !self.cef_media_device_enumeration_allowed
+            && !self.cef_media_device_get_user_media_allowed
+            && !self.cef_media_device_native_prompt_allowed
+            && !self.cef_media_device_macos_privacy_permissions_requested
+            && !self.cef_media_device_permission_allows_media_devices
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -690,6 +765,10 @@ impl BrowserSession {
         &self,
     ) -> CefPermissionRequestPolicyDiagnostics {
         CefPermissionRequestPolicyDiagnostics::locked_scaffold_defaults()
+    }
+
+    pub fn cef_media_device_policy_diagnostics(&self) -> CefMediaDevicePolicyDiagnostics {
+        CefMediaDevicePolicyDiagnostics::locked_scaffold_defaults()
     }
 
     pub fn cef_tor_proxy_planning_diagnostics(&self) -> CefTorProxyPlanningDiagnostics {
@@ -1056,6 +1135,9 @@ mod tests {
         assert!(session
             .cef_permission_request_policy_diagnostics()
             .denies_permission_requests_by_default());
+        assert!(session
+            .cef_media_device_policy_diagnostics()
+            .denies_media_devices_by_default());
     }
 
     #[test]
