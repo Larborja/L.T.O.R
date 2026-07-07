@@ -55,6 +55,7 @@ Commands:
   tor-runtime-manual-launch-dry-run-report-check, --tor-runtime-manual-launch-dry-run-report-check  Validate Tor manual launch dry-run report (CI-safe)
   tor-runtime-manual-launch-opt-in-wire-up-check, --tor-runtime-manual-launch-opt-in-wire-up-check  Validate Tor manual launch opt-in wire-up (CI-safe)
   tor-runtime-private-alpha-launch-plan-review-check, --tor-runtime-private-alpha-launch-plan-review-check  Validate private-alpha Tor launch plan review (CI-safe)
+  tor-runtime-private-alpha-local-execution-design-check, --tor-runtime-private-alpha-local-execution-design-check  Validate private-alpha Tor local execution design (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -214,6 +215,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-launch-plan-review-check | --tor-runtime-private-alpha-launch-plan-review-check)
       printf '%s\n' tor-runtime-private-alpha-launch-plan-review-check
+      ;;
+    tor-runtime-private-alpha-local-execution-design-check | --tor-runtime-private-alpha-local-execution-design-check)
+      printf '%s\n' tor-runtime-private-alpha-local-execution-design-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -528,6 +532,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-launch-plan-review-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-launch-plan-review.sh"
+    ;;
+  tor-runtime-private-alpha-local-execution-design-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-local-execution-design.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"

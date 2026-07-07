@@ -947,6 +947,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-launch-p
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor launch on this branch.
 
+## Tor Runtime Private-Alpha Local Execution Design (`feature/tor-runtime-private-alpha-local-execution-design`)
+
+Document: [tor-runtime-private-alpha-local-execution-design.md](tor-runtime-private-alpha-local-execution-design.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_execution_design()` (`crates/ltor-tor/src/private_alpha_local_execution_design.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_execution_design_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-execution-design-check` (diagnostics only; documents local execution design; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_execution_design_enabled` | `true` | Design checkpoint present |
+| `tor_private_alpha_local_execution_design_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_execution_design_diagnostics_only` | `true` | Docs/check-only |
+| `tor_private_alpha_local_execution_design_prerequisites_documented` | `true` | Prerequisites documented |
+| `next_step_recommendation` | `manual_validation_review_required` | Conservative next-step label |
+| `tor_private_alpha_live_execution_performed` | `false` | No live execution |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor execution on this branch.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
