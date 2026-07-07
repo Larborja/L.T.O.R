@@ -3,6 +3,7 @@ pub mod bootstrap_readiness;
 pub mod circuit;
 pub mod detection;
 pub mod error;
+pub mod local_binary_detection;
 pub mod manual_validation_plan;
 pub mod opt_in_launch;
 pub mod opt_in_launch_command;
@@ -32,6 +33,11 @@ pub use detection::{
     TorDetectionDiagnostics, DETECTION_MODE_PASSIVE_ONLY,
 };
 pub use error::{TorError, TorResult};
+pub use local_binary_detection::{
+    plan_tor_runtime_local_binary_detection, TorRuntimeLocalBinaryDetectionDecision,
+    TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeLocalBinaryDetectionPlaceholderResult,
+    TorRuntimeLocalBinaryDetectionScaffold, TorRuntimeLocalBinaryDetectionState,
+};
 pub use manual_validation_plan::{
     plan_tor_runtime_manual_validation, TorRuntimeManualValidationPhase,
     TorRuntimeManualValidationPlanDiagnostics,

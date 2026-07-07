@@ -423,6 +423,16 @@ pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_DOC: &str =
 pub const DEFAULT_TOR_DETECTION_MODE: &str = "passive_only";
 pub const DEFAULT_TOR_DETECTION_LAUNCHES_PROCESS: bool = false;
 pub const DEFAULT_TOR_DETECTION_MAKES_NETWORK_CALLS: bool = false;
+pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_ENABLED: bool = true;
+pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_BINARY_PATH_REQUIRED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_BINARY_EXECUTED: bool = false;
+pub const DEFAULT_TOR_BINARY_VERSION_PROBED_BY_EXECUTION: bool = false;
+pub const DEFAULT_TOR_CONNECT_ATTEMPTED: bool = false;
+pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_CHECK_COMMAND: &str =
+    "tor-runtime-local-binary-detection-check";
+pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_DOC: &str =
+    "docs/tor-runtime-local-binary-detection.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;
