@@ -213,13 +213,14 @@ use ltor_tor::{
     detect_passive_tor_configuration, plan_cef_proxy_apply_dry_run_report,
     plan_cef_proxy_apply_opt_in_manual_path, plan_cef_proxy_apply_readiness_guard,
     plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
-    plan_tor_runtime_manual_validation, plan_tor_runtime_readiness_status,
-    resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
-    CefProxyApplyDryRunReportDiagnostics, CefProxyApplyOptInManualPathDiagnostics,
-    CefProxyApplyReadinessGuardDiagnostics, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
-    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
-    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
-    TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
+    plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_validation,
+    plan_tor_runtime_readiness_status, resolve_passive_bootstrap_readiness,
+    supervision_diagnostics_from_manager, CefProxyApplyDryRunReportDiagnostics,
+    CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
+    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
+    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
+    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
+    TorReadinessGatedRuntimeDiagnostics, TorRuntimeLocalBinaryDetectionDiagnostics,
     TorRuntimeManualValidationPlanDiagnostics, TorRuntimeReadinessStatusDiagnostics,
     TorSupervisionDiagnostics,
 };
@@ -1705,6 +1706,12 @@ impl BrowserSession {
         detect_passive_tor_configuration()
     }
 
+    pub fn tor_runtime_local_binary_detection_diagnostics(
+        &self,
+    ) -> TorRuntimeLocalBinaryDetectionDiagnostics {
+        plan_tor_runtime_local_binary_detection()
+    }
+
     pub fn cef_navigation_policy_diagnostics(&self) -> CefNavigationPolicyDiagnostics {
         CefNavigationPolicyDiagnostics::locked_scaffold_defaults()
     }
@@ -2161,6 +2168,9 @@ mod tests {
         assert!(session
             .tor_detection_diagnostics()
             .does_not_launch_or_connect());
+        assert!(session
+            .tor_runtime_local_binary_detection_diagnostics()
+            .is_diagnostics_only_and_inert());
         assert!(session
             .tor_bootstrap_readiness_diagnostics()
             .does_not_connect_or_verify());

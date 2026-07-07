@@ -178,6 +178,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_readiness_status_diagnostics()`.
 
+### Tor runtime local binary detection (private alpha)
+
+See [tor-runtime-local-binary-detection.md](tor-runtime-local-binary-detection.md) for diagnostics-only optional `LTOR_TOR_BINARY` path labeling.
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-local-binary-detection-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_local_binary_detection_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.

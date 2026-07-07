@@ -786,6 +786,30 @@ Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-opt-in-manual-path
 
 **Scaffold/check-only.** Opt-in/manual path is disabled by default. Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Local Binary Detection (`feature/tor-runtime-local-binary-detection`)
+
+Document: [tor-runtime-local-binary-detection.md](tor-runtime-local-binary-detection.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_local_binary_detection()` (`crates/ltor-tor/src/local_binary_detection.rs`).
+
+Session API: `BrowserSession::tor_runtime_local_binary_detection_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-local-binary-detection-check` (diagnostics only; labels optional `LTOR_TOR_BINARY` path; does not execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_local_binary_detection_enabled` | `true` | Detection scaffold present |
+| `tor_local_binary_detection_diagnostics_only` | `true` | Labels only; no execution |
+| `tor_binary_bundled` | `false` | No bundled Tor binary |
+| `tor_binary_path_required_by_default` | `false` | No path required in default runtime |
+| `tor_binary_executed` | `false` | Tor binary not executed |
+| `tor_spawn_attempted` | `false` | No Tor spawn |
+| `tor_connect_attempted` | `false` | No connection attempt |
+| `cef_proxy_apply_performed` | `false` | No CEF proxy apply |
+| `external_browsing_unlocked` | `false` | External browsing not unlocked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
