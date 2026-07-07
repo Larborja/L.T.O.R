@@ -833,6 +833,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-opt-in-process-supervi
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Readiness From Local Process (`feature/tor-runtime-readiness-from-local-process`)
+
+Document: [tor-runtime-readiness-from-local-process.md](tor-runtime-readiness-from-local-process.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_readiness_from_local_process()` (`crates/ltor-tor/src/readiness_from_local_process.rs`).
+
+Session API: `BrowserSession::tor_runtime_readiness_from_local_process_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-readiness-from-local-process-check` (diagnostics only; models future readiness-from-supervised-process; does not launch Tor, observe live process, parse output, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_readiness_from_local_process_enabled` | `true` | Readiness scaffold present |
+| `tor_readiness_from_local_process_enabled_by_default` | `false` | Disabled/not-live in default runtime |
+| `tor_readiness_from_local_process_diagnostics_only` | `true` | Labels only; no live readiness |
+| `tor_live_process_observed` | `false` | No live Tor process observed |
+| `tor_readiness_label` | `not_ready` | Readiness label (not live) |
+| `tor_readiness_derived_from_live_process` | `false` | Readiness not from live process |
+| `cef_proxy_apply_unlocked_by_readiness` | `false` | CEF proxy apply not unlocked |
+| `external_browsing_unlocked_by_readiness` | `false` | External browsing not unlocked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
