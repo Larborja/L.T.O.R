@@ -553,6 +553,23 @@ pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_DESIGN_CHECK_COMMAND: &str =
     "tor-runtime-private-alpha-local-execution-design-check";
 pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_DESIGN_DOC: &str =
     "docs/tor-runtime-private-alpha-local-execution-design.md";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_ENABLED: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_STATE: &str = "explicit_opt_in_required";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_DECISION: &str =
+    "require_explicit_private_alpha_opt_in";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_REQUIRES_DESIGN_REVIEW: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_REQUIRES_PROCESS_SUPERVISION: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_ALLOWED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_PERFORMED: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_CHECK_COMMAND: &str =
+    "tor-runtime-private-alpha-local-execution-gate-check";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_DOC: &str =
+    "docs/tor-runtime-private-alpha-local-execution-gate.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;
