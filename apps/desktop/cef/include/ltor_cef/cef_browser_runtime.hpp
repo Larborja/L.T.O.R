@@ -447,6 +447,14 @@ struct CefRuntimeConfigSummary {
   std::string cef_proxy_apply_dry_run_intended_proxy_server_flag;
   std::string cef_proxy_apply_dry_run_intended_host_resolver_rules;
   bool cef_proxy_apply_dry_run_report_handler_hook_wired;
+  bool cef_proxy_apply_opt_in_manual_path_present;
+  std::string cef_proxy_apply_opt_in_manual_path_enforcement_mode;
+  bool cef_proxy_apply_opt_in_manual_path_enabled;
+  bool cef_proxy_apply_opt_in_manual_path_enabled_by_default;
+  bool cef_proxy_apply_opt_in_required;
+  bool cef_proxy_apply_requires_dry_run_report;
+  bool cef_proxy_apply_live_mutation_api_called;
+  bool cef_proxy_apply_opt_in_manual_path_handler_hook_wired;
   bool cef_tor_opt_in_launch_present;
   std::string cef_tor_opt_in_launch_enforcement_mode;
   bool tor_local_launch_scaffold_enabled;

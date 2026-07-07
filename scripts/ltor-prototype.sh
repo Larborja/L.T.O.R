@@ -57,6 +57,7 @@ Commands:
   tor-runtime-readiness-status-check, --tor-runtime-readiness-status-check  Validate Tor runtime readiness status (CI-safe)
   cef-proxy-apply-readiness-guard-check, --cef-proxy-apply-readiness-guard-check  Validate CEF proxy-apply readiness guard (CI-safe)
   cef-proxy-apply-dry-run-report-check, --cef-proxy-apply-dry-run-report-check  Validate CEF proxy-apply dry-run report (CI-safe)
+  cef-proxy-apply-opt-in-manual-path-check, --cef-proxy-apply-opt-in-manual-path-check  Validate CEF proxy-apply opt-in/manual path (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -212,6 +213,9 @@ normalize_command() {
       ;;
     cef-proxy-apply-dry-run-report-check | --cef-proxy-apply-dry-run-report-check)
       printf '%s\n' cef-proxy-apply-dry-run-report-check
+      ;;
+    cef-proxy-apply-opt-in-manual-path-check | --cef-proxy-apply-opt-in-manual-path-check)
+      printf '%s\n' cef-proxy-apply-opt-in-manual-path-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -502,6 +506,9 @@ case "$COMMAND" in
     ;;
   cef-proxy-apply-dry-run-report-check)
     exec "$ROOT/scripts/check-cef-proxy-apply-dry-run-report.sh"
+    ;;
+  cef-proxy-apply-opt-in-manual-path-check)
+    exec "$ROOT/scripts/check-cef-proxy-apply-opt-in-manual-path.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

@@ -758,6 +758,34 @@ Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-dry-run-report-che
 
 **Scaffold/check-only.** Planned future CEF proxy settings are reported but not applied. Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## CEF Proxy-Apply Opt-In/Manual Path (`feature/cef-proxy-apply-opt-in-manual-path`)
+
+Document: [cef-proxy-apply-opt-in-manual-path.md](cef-proxy-apply-opt-in-manual-path.md)
+
+Rust API: `ltor_tor::plan_cef_proxy_apply_opt_in_manual_path()` (`crates/ltor-tor/src/proxy_apply_opt_in_manual_path.rs`).
+
+C++ API: `ltor_cef::build_cef_proxy_apply_opt_in_manual_path_summary()` (`apps/desktop/cef/src/cef_proxy_apply_opt_in_manual_path.cpp`).
+
+Session API: `BrowserSession::cef_proxy_apply_opt_in_manual_path_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-opt-in-manual-path-check` (scaffold/check only; models future opt-in/manual apply path; does not apply live CEF proxy, call mutation APIs, spawn Tor, connect, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_proxy_apply_opt_in_manual_path_enabled` | `true` | Opt-in/manual path scaffold present |
+| `cef_proxy_apply_opt_in_manual_path_enabled_by_default` | `false` | Disabled in default runtime |
+| `cef_proxy_apply_opt_in_required` | `true` | Explicit private-alpha opt-in required |
+| `cef_proxy_apply_requires_tor_readiness` | `true` | Tor readiness required before apply |
+| `cef_proxy_apply_requires_dry_run_report` | `true` | Dry-run report must be reviewed first |
+| `cef_proxy_apply_current_state` | `explicit_opt_in_required` | Opt-in/manual path state |
+| `cef_proxy_apply_performed` | `false` | No proxy apply performed |
+| `cef_proxy_apply_live_mutation_api_called` | `false` | No live CEF proxy mutation APIs called |
+| `cef_proxy_apply_unlocks_external_browsing` | `false` | Path does not unlock browsing |
+| `cef_proxy_apply_direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `cef_proxy_apply_proxy_bypass_allowed` | `false` | No proxy bypass rules |
+
+**Scaffold/check-only.** Opt-in/manual path is disabled by default. Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

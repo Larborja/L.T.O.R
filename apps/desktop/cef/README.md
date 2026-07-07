@@ -115,6 +115,8 @@ apps/desktop/cef/include/ltor_cef/cef_proxy_apply_readiness_guard.hpp
 apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp
 apps/desktop/cef/include/ltor_cef/cef_proxy_apply_dry_run_report.hpp
 apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp
+apps/desktop/cef/include/ltor_cef/cef_proxy_apply_opt_in_manual_path.hpp
+apps/desktop/cef/src/cef_proxy_apply_opt_in_manual_path.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
