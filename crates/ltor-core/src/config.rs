@@ -520,6 +520,19 @@ pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_CHECK_COMMAND: &str =
     "tor-runtime-manual-launch-opt-in-wire-up-check";
 pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_DOC: &str =
     "docs/tor-runtime-manual-launch-opt-in-wire-up.md";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_ENABLED: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_STATE: &str = "gates_reviewed";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_DECISION: &str = "review_only";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_NEXT_STEP_RECOMMENDATION: &str =
+    "manual_validation_review_required";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_READY_FOR_LIVE_EXECUTION_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LIVE_EXECUTION_PERFORMED: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_CHECK_COMMAND: &str =
+    "tor-runtime-private-alpha-launch-plan-review-check";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LAUNCH_PLAN_REVIEW_DOC: &str =
+    "docs/tor-runtime-private-alpha-launch-plan-review.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;

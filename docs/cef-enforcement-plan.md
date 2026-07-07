@@ -925,6 +925,28 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-launch-opt-in-w
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Private-Alpha Launch Plan Review (`feature/tor-runtime-private-alpha-launch-plan-review`)
+
+Document: [tor-runtime-private-alpha-launch-plan-review.md](tor-runtime-private-alpha-launch-plan-review.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_launch_plan_review()` (`crates/ltor-tor/src/private_alpha_launch_plan_review.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_launch_plan_review_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-launch-plan-review-check` (diagnostics only; reviews all launch gates; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_launch_plan_review_enabled` | `true` | Review checkpoint present |
+| `tor_private_alpha_launch_plan_review_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_all_launch_gates_present` | `true` | All manual launch gates reviewed |
+| `tor_private_alpha_next_step_recommendation` | `manual_validation_review_required` | Conservative next-step label |
+| `tor_private_alpha_live_execution_performed` | `false` | No live execution |
+| `cef_proxy_apply_locked_until_tor_ready` | `true` | CEF proxy apply remains locked |
+| `external_browsing_locked_until_tor_ready` | `true` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor launch on this branch.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
