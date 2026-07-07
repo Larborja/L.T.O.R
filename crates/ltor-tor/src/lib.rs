@@ -7,6 +7,7 @@ pub mod local_binary_detection;
 pub mod manual_validation_plan;
 pub mod opt_in_launch;
 pub mod opt_in_launch_command;
+pub mod opt_in_process_supervision;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -50,6 +51,12 @@ pub use opt_in_launch_command::{
     plan_tor_opt_in_launch_command, TorOptInLaunchCommandDecision,
     TorOptInLaunchCommandDiagnostics, TorOptInLaunchCommandPlaceholderResult,
     TorOptInLaunchCommandScaffold, TorOptInLaunchCommandState,
+};
+pub use opt_in_process_supervision::{
+    plan_tor_runtime_opt_in_process_supervision, TorRuntimeOptInProcessSupervisionDecision,
+    TorRuntimeOptInProcessSupervisionDiagnostics,
+    TorRuntimeOptInProcessSupervisionPlaceholderResult, TorRuntimeOptInProcessSupervisionScaffold,
+    TorRuntimeOptInProcessSupervisionState,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};

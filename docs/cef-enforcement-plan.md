@@ -810,6 +810,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-local-binary-detection
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Opt-In Process Supervision (`feature/tor-runtime-opt-in-process-supervision`)
+
+Document: [tor-runtime-opt-in-process-supervision.md](tor-runtime-opt-in-process-supervision.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_opt_in_process_supervision()` (`crates/ltor-tor/src/opt_in_process_supervision.rs`).
+
+Session API: `BrowserSession::tor_runtime_opt_in_process_supervision_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-opt-in-process-supervision-check` (diagnostics only; models future supervised lifecycle; does not spawn Tor, execute Tor, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_opt_in_process_supervision_enabled` | `true` | Supervision scaffold present |
+| `tor_opt_in_process_supervision_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_opt_in_process_supervision_diagnostics_only` | `true` | Labels only; no live supervision |
+| `tor_process_spawned` | `false` | No Tor process spawned |
+| `tor_process_id_assigned` | `false` | No PID assigned |
+| `tor_readiness_derived_from_live_process` | `false` | Readiness not from live process |
+| `cef_proxy_apply_performed` | `false` | No CEF proxy apply |
+| `external_browsing_unlocked` | `false` | External browsing not unlocked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

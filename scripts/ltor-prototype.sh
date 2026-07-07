@@ -49,6 +49,7 @@ Commands:
   tor-supervision-plan-check, --tor-supervision-plan-check  Validate Tor runtime supervision plan (CI-safe)
   tor-binary-detection-check, --tor-binary-detection-check  Validate passive Tor detection scaffold (CI-safe)
   tor-runtime-local-binary-detection-check, --tor-runtime-local-binary-detection-check  Validate local Tor binary detection (CI-safe)
+  tor-runtime-opt-in-process-supervision-check, --tor-runtime-opt-in-process-supervision-check  Validate opt-in Tor process supervision (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -190,6 +191,9 @@ normalize_command() {
       ;;
     tor-runtime-local-binary-detection-check | --tor-runtime-local-binary-detection-check)
       printf '%s\n' tor-runtime-local-binary-detection-check
+      ;;
+    tor-runtime-opt-in-process-supervision-check | --tor-runtime-opt-in-process-supervision-check)
+      printf '%s\n' tor-runtime-opt-in-process-supervision-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -486,6 +490,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-local-binary-detection-check)
     exec "$ROOT/scripts/check-tor-runtime-local-binary-detection.sh"
+    ;;
+  tor-runtime-opt-in-process-supervision-check)
+    exec "$ROOT/scripts/check-tor-runtime-opt-in-process-supervision.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"

@@ -433,6 +433,26 @@ pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_CHECK_COMMAND: &str =
     "tor-runtime-local-binary-detection-check";
 pub const DEFAULT_TOR_LOCAL_BINARY_DETECTION_DOC: &str =
     "docs/tor-runtime-local-binary-detection.md";
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_ENABLED: bool = true;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_STATE: &str = "explicit_opt_in_required";
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_DECISION: &str =
+    "require_explicit_private_alpha_opt_in";
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_PROCESS_SPAWNED: bool = false;
+pub const DEFAULT_TOR_PROCESS_ID_ASSIGNED: bool = false;
+pub const DEFAULT_TOR_PROCESS_STDOUT_STREAMED: bool = false;
+pub const DEFAULT_TOR_PROCESS_STDERR_STREAMED: bool = false;
+pub const DEFAULT_TOR_PROCESS_RESTART_POLICY_ACTIVE: bool = false;
+pub const DEFAULT_TOR_PROCESS_SHUTDOWN_SIGNAL_SENT: bool = false;
+pub const DEFAULT_TOR_READINESS_DERIVED_FROM_LIVE_PROCESS: bool = false;
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_CHECK_COMMAND: &str =
+    "tor-runtime-opt-in-process-supervision-check";
+pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_DOC: &str =
+    "docs/tor-runtime-opt-in-process-supervision.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;
