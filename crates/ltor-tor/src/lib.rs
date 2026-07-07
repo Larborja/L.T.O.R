@@ -8,6 +8,7 @@ pub mod opt_in_launch;
 pub mod opt_in_launch_command;
 pub mod process;
 pub mod proxy;
+pub mod proxy_apply_dry_run_report;
 pub mod proxy_apply_readiness_guard;
 pub mod readiness_gate;
 pub mod readiness_status;
@@ -45,6 +46,11 @@ pub use opt_in_launch_command::{
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
+pub use proxy_apply_dry_run_report::{
+    plan_cef_proxy_apply_dry_run_report, CefProxyApplyDryRunReportDecision,
+    CefProxyApplyDryRunReportDiagnostics, CefProxyApplyDryRunReportPlaceholderResult,
+    CefProxyApplyDryRunReportScaffold, CefProxyApplyDryRunReportState,
+};
 pub use proxy_apply_readiness_guard::{
     plan_cef_proxy_apply_readiness_guard, CefProxyApplyReadinessGuardDecision,
     CefProxyApplyReadinessGuardDiagnostics, CefProxyApplyReadinessGuardPlaceholderResult,

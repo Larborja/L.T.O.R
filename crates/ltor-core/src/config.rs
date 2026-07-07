@@ -389,6 +389,23 @@ pub const DEFAULT_CEF_PROXY_APPLY_GUARD_HANDLER_HOOK_WIRED: bool = false;
 pub const DEFAULT_CEF_PROXY_APPLY_GUARD_CHECK_COMMAND: &str =
     "cef-proxy-apply-readiness-guard-check";
 pub const DEFAULT_CEF_PROXY_APPLY_GUARD_DOC: &str = "docs/cef-proxy-apply-readiness-guard.md";
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_ENABLED: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_ONLY: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_PLANNED: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_CURRENT_STATE: &str = "dry_run_only";
+pub const DEFAULT_CEF_PROXY_APPLY_FUTURE_MODE: &str = "localhost_socks5_planned";
+pub const DEFAULT_CEF_PROXY_APPLY_FUTURE_SOCKS_HOST: &str = "127.0.0.1";
+pub const DEFAULT_CEF_PROXY_APPLY_FUTURE_SOCKS_PORT: u16 = 9050;
+pub const DEFAULT_CEF_PROXY_APPLY_FUTURE_SCHEME: &str = "socks5";
+pub const DEFAULT_CEF_PROXY_APPLY_FUTURE_BYPASS_LIST_EMPTY: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_DNS_LEAK_WARNING_PRESENT: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_PRESENT: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_ENFORCEMENT_MODE: &str = "locked_scaffold";
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_HANDLER_HOOK_WIRED: bool = false;
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_CHECK_COMMAND: &str =
+    "cef-proxy-apply-dry-run-report-check";
+pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_DOC: &str =
+    "docs/cef-proxy-apply-dry-run-report.md";
 pub const DEFAULT_TOR_DETECTION_MODE: &str = "passive_only";
 pub const DEFAULT_TOR_DETECTION_LAUNCHES_PROCESS: bool = false;
 pub const DEFAULT_TOR_DETECTION_MAKES_NETWORK_CALLS: bool = false;

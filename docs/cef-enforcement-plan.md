@@ -729,6 +729,35 @@ Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-readiness-guard-ch
 
 **Scaffold/check-only.** Live CEF proxy settings are not applied. Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## CEF Proxy-Apply Dry-Run Report (`feature/cef-proxy-apply-dry-run-report`)
+
+Document: [cef-proxy-apply-dry-run-report.md](cef-proxy-apply-dry-run-report.md)
+
+Rust API: `ltor_tor::plan_cef_proxy_apply_dry_run_report()` (`crates/ltor-tor/src/proxy_apply_dry_run_report.rs`).
+
+C++ API: `ltor_cef::build_cef_proxy_apply_dry_run_report_summary()` (`apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp`).
+
+Session API: `BrowserSession::cef_proxy_apply_dry_run_report_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh cef-proxy-apply-dry-run-report-check` (scaffold/check only; reports planned future CEF proxy settings; does not apply live CEF proxy, spawn Tor, connect, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `cef_proxy_apply_dry_run_report_enabled` | `true` | Dry-run report scaffold present |
+| `cef_proxy_apply_dry_run_only` | `true` | Report only; no live apply |
+| `cef_proxy_apply_planned` | `true` | Proxy apply planned (not performed) |
+| `cef_proxy_apply_performed` | `false` | No proxy apply performed |
+| `cef_proxy_apply_requires_tor_readiness` | `true` | Tor readiness required before apply |
+| `cef_proxy_apply_current_state` | `dry_run_only` | Dry-run report state |
+| `cef_proxy_apply_future_mode` | `localhost_socks5_planned` | Future proxy mode label |
+| `cef_proxy_apply_future_bypass_list_empty` | `true` | Bypass list empty |
+| `cef_proxy_apply_direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `cef_proxy_apply_unlocks_external_browsing` | `false` | Dry-run does not unlock browsing |
+| `cef_proxy_apply_dns_leak_warning_present` | `true` | DNS leak warning documented |
+| `cef_proxy_apply_network_validation_performed` | `false` | No network validation in CI |
+
+**Scaffold/check-only.** Planned future CEF proxy settings are reported but not applied. Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
