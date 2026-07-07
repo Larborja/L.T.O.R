@@ -879,6 +879,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-opt-in-launch-executio
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Manual Launch Dry-Run Report (`feature/tor-runtime-manual-launch-dry-run-report`)
+
+Document: [tor-runtime-manual-launch-dry-run-report.md](tor-runtime-manual-launch-dry-run-report.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_manual_launch_dry_run_report()` (`crates/ltor-tor/src/manual_launch_dry_run_report.rs`).
+
+Session API: `BrowserSession::tor_runtime_manual_launch_dry_run_report_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-launch-dry-run-report-check` (diagnostics only; consolidates launch planning labels; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_manual_launch_dry_run_report_enabled` | `true` | Dry-run report scaffold present |
+| `tor_manual_launch_dry_run_report_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_manual_launch_dry_run_report_diagnostics_only` | `true` | Labels only; no live execution |
+| `tor_manual_launch_dry_run_completed` | `true` | Dry-run labels generated |
+| `tor_manual_launch_execution_performed` | `false` | No live execution |
+| `cef_proxy_apply_locked_until_tor_ready` | `true` | CEF proxy apply remains locked |
+| `external_browsing_locked_until_tor_ready` | `true` | External browsing remains locked |
+| `dns_leak_warning_present` | `true` | DNS leak/manual validation warning |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
