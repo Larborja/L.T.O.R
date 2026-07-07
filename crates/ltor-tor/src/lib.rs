@@ -12,6 +12,7 @@ pub mod opt_in_launch_command;
 pub mod opt_in_launch_execution_gate;
 pub mod opt_in_process_supervision;
 pub mod private_alpha_launch_plan_review;
+pub mod private_alpha_local_execution_design;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -88,6 +89,15 @@ pub use private_alpha_launch_plan_review::{
     TorRuntimePrivateAlphaLaunchPlanReviewPlaceholderResult,
     TorRuntimePrivateAlphaLaunchPlanReviewScaffold, TorRuntimePrivateAlphaLaunchPlanReviewState,
     TorRuntimePrivateAlphaNextStepRecommendation,
+};
+pub use private_alpha_local_execution_design::{
+    plan_tor_runtime_private_alpha_local_execution_design,
+    TorRuntimePrivateAlphaLocalExecutionDesignDecision,
+    TorRuntimePrivateAlphaLocalExecutionDesignDiagnostics,
+    TorRuntimePrivateAlphaLocalExecutionDesignNextStep,
+    TorRuntimePrivateAlphaLocalExecutionDesignPlaceholderResult,
+    TorRuntimePrivateAlphaLocalExecutionDesignScaffold,
+    TorRuntimePrivateAlphaLocalExecutionDesignState,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
