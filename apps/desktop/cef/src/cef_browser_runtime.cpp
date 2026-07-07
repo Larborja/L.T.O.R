@@ -46,6 +46,7 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_readiness_gate.hpp"
+#include "ltor_cef/cef_proxy_apply_opt_in_manual_path.hpp"
 #include "ltor_cef/cef_proxy_apply_dry_run_report.hpp"
 #include "ltor_cef/cef_proxy_apply_readiness_guard.hpp"
 #include "ltor_cef/cef_tor_opt_in_launch.hpp"
@@ -598,6 +599,22 @@ void apply_cef_proxy_apply_dry_run_report_to_runtime_summary(
   summary.cef_proxy_apply_dry_run_intended_host_resolver_rules = report.intended_host_resolver_rules;
   summary.cef_proxy_apply_dry_run_report_handler_hook_wired =
       report.cef_proxy_apply_dry_run_report_handler_hook_wired;
+}
+
+void apply_cef_proxy_apply_opt_in_manual_path_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefProxyApplyOptInManualPathSummary& path) {
+  summary.cef_proxy_apply_opt_in_manual_path_present = path.cef_proxy_apply_opt_in_manual_path_present;
+  summary.cef_proxy_apply_opt_in_manual_path_enforcement_mode =
+      path.cef_proxy_apply_opt_in_manual_path_enforcement_mode;
+  summary.cef_proxy_apply_opt_in_manual_path_enabled = path.cef_proxy_apply_opt_in_manual_path_enabled;
+  summary.cef_proxy_apply_opt_in_manual_path_enabled_by_default =
+      path.cef_proxy_apply_opt_in_manual_path_enabled_by_default;
+  summary.cef_proxy_apply_opt_in_required = path.cef_proxy_apply_opt_in_required;
+  summary.cef_proxy_apply_requires_dry_run_report = path.cef_proxy_apply_requires_dry_run_report;
+  summary.cef_proxy_apply_live_mutation_api_called = path.cef_proxy_apply_live_mutation_api_called;
+  summary.cef_proxy_apply_opt_in_manual_path_handler_hook_wired =
+      path.cef_proxy_apply_opt_in_manual_path_handler_hook_wired;
 }
 
 void apply_tor_opt_in_launch_to_runtime_summary(CefRuntimeConfigSummary& summary,
@@ -1253,6 +1270,17 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
   const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
   print_cef_proxy_apply_dry_run_report(std::cout, cef_proxy_apply_dry_run_report_summary);
+  const auto cef_proxy_apply_opt_in_manual_path_summary =
+      build_cef_proxy_apply_opt_in_manual_path_summary();
+  print_cef_proxy_apply_opt_in_manual_path(std::cout, cef_proxy_apply_opt_in_manual_path_summary);
+  const auto sample_cef_proxy_apply_opt_in_manual_path =
+      CefProxyApplyOptInManualPathScaffold::evaluate_cef_proxy_apply_opt_in_manual_path_placeholder(
+          "packaged_start_page");
+  std::cout << "CEF proxy-apply opt-in/manual path placeholder: "
+            << cef_proxy_apply_opt_in_manual_path_state_label(
+                   sample_cef_proxy_apply_opt_in_manual_path.state)
+            << " (" << sample_cef_proxy_apply_opt_in_manual_path.reason_code << ") — "
+            << sample_cef_proxy_apply_opt_in_manual_path.user_safe_message << '\n';
   const auto sample_cef_proxy_apply_dry_run_report =
       CefProxyApplyDryRunReportScaffold::evaluate_cef_proxy_apply_dry_run_report_placeholder(
           "packaged_start_page");
@@ -1658,6 +1686,9 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
   const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
   print_cef_proxy_apply_dry_run_report(std::cout, cef_proxy_apply_dry_run_report_summary);
+  const auto cef_proxy_apply_opt_in_manual_path_summary =
+      build_cef_proxy_apply_opt_in_manual_path_summary();
+  print_cef_proxy_apply_opt_in_manual_path(std::cout, cef_proxy_apply_opt_in_manual_path_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   print_cef_tor_opt_in_launch_report(std::cout, tor_opt_in_launch_summary);
   hook_interface_connected_placeholder_ = true;
@@ -1884,6 +1915,10 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
   apply_cef_proxy_apply_dry_run_report_to_runtime_summary(summary,
                                                             cef_proxy_apply_dry_run_report_summary);
+  const auto cef_proxy_apply_opt_in_manual_path_summary =
+      build_cef_proxy_apply_opt_in_manual_path_summary();
+  apply_cef_proxy_apply_opt_in_manual_path_to_runtime_summary(
+      summary, cef_proxy_apply_opt_in_manual_path_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   apply_tor_opt_in_launch_to_runtime_summary(summary, tor_opt_in_launch_summary);
   const auto tor_opt_in_launch_command_summary = build_cef_tor_opt_in_launch_command_summary();
@@ -2701,6 +2736,22 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << summary.cef_proxy_apply_dry_run_intended_host_resolver_rules << '\n';
   output << "  cef_proxy_apply_dry_run_report_handler_hook_wired: "
          << (summary.cef_proxy_apply_dry_run_report_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_opt_in_manual_path_present: "
+         << (summary.cef_proxy_apply_opt_in_manual_path_present ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_opt_in_manual_path_enabled: "
+         << (summary.cef_proxy_apply_opt_in_manual_path_enabled ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_opt_in_manual_path_enabled_by_default: "
+         << (summary.cef_proxy_apply_opt_in_manual_path_enabled_by_default ? "true" : "false")
+         << '\n';
+  output << "  cef_proxy_apply_opt_in_required: "
+         << (summary.cef_proxy_apply_opt_in_required ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_requires_dry_run_report: "
+         << (summary.cef_proxy_apply_requires_dry_run_report ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_live_mutation_api_called: "
+         << (summary.cef_proxy_apply_live_mutation_api_called ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_opt_in_manual_path_handler_hook_wired: "
+         << (summary.cef_proxy_apply_opt_in_manual_path_handler_hook_wired ? "true" : "false")
+         << '\n';
   output << "  cef_tor_opt_in_launch_present: "
          << (summary.cef_tor_opt_in_launch_present ? "true" : "false") << '\n';
   output << "  cef_tor_opt_in_launch_enforcement_mode: "

@@ -85,6 +85,8 @@ apps/desktop/cef/include/ltor_cef/cef_proxy_apply_readiness_guard.hpp
 apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp
 apps/desktop/cef/include/ltor_cef/cef_proxy_apply_dry_run_report.hpp
 apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp
+apps/desktop/cef/include/ltor_cef/cef_proxy_apply_opt_in_manual_path.hpp
+apps/desktop/cef/src/cef_proxy_apply_opt_in_manual_path.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
@@ -1047,6 +1049,36 @@ fi
 
 if ! grep -q "feature/cef-proxy-apply-dry-run-report" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-proxy-apply-dry-run-report branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_opt_in_manual_path_present" "$ROOT/apps/desktop/cef/src/cef_proxy_apply_opt_in_manual_path.cpp"; then
+  echo "error: CEF proxy-apply opt-in/manual path missing cef_proxy_apply_opt_in_manual_path_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefProxyApplyOptInManualPathScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_apply_opt_in_manual_path.hpp"; then
+  echo "error: CEF proxy-apply opt-in/manual path missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_proxy_apply_opt_in_manual_path_enabled_by_default = false' "$ROOT/apps/desktop/cef/src/cef_proxy_apply_opt_in_manual_path.cpp"; then
+  echo "error: CEF proxy-apply opt-in/manual path must remain disabled by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_opt_in_manual_path_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF proxy-apply opt-in/manual path diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_cef_proxy_apply_opt_in_manual_path" "$ROOT/crates/ltor-tor/src/proxy_apply_opt_in_manual_path.rs"; then
+  echo "error: ltor-tor must expose plan_cef_proxy_apply_opt_in_manual_path." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-proxy-apply-opt-in-manual-path" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-proxy-apply-opt-in-manual-path branch." >&2
   exit 1
 fi
 

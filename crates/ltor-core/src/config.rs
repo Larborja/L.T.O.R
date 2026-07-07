@@ -406,6 +406,20 @@ pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_CHECK_COMMAND: &str =
     "cef-proxy-apply-dry-run-report-check";
 pub const DEFAULT_CEF_PROXY_APPLY_DRY_RUN_REPORT_DOC: &str =
     "docs/cef-proxy-apply-dry-run-report.md";
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_ENABLED: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_REQUIRED: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_REQUIRES_DRY_RUN_REPORT: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_CURRENT_STATE: &str =
+    "explicit_opt_in_required";
+pub const DEFAULT_CEF_PROXY_APPLY_LIVE_MUTATION_API_CALLED: bool = false;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_PRESENT: bool = true;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_ENFORCEMENT_MODE: &str = "locked_scaffold";
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_HANDLER_HOOK_WIRED: bool = false;
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_CHECK_COMMAND: &str =
+    "cef-proxy-apply-opt-in-manual-path-check";
+pub const DEFAULT_CEF_PROXY_APPLY_OPT_IN_MANUAL_PATH_DOC: &str =
+    "docs/cef-proxy-apply-opt-in-manual-path.md";
 pub const DEFAULT_TOR_DETECTION_MODE: &str = "passive_only";
 pub const DEFAULT_TOR_DETECTION_LAUNCHES_PROCESS: bool = false;
 pub const DEFAULT_TOR_DETECTION_MAKES_NETWORK_CALLS: bool = false;
