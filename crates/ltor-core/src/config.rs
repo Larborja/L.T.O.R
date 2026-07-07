@@ -570,6 +570,23 @@ pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_CHECK_COMMAND: &str =
     "tor-runtime-private-alpha-local-execution-gate-check";
 pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_EXECUTION_GATE_DOC: &str =
     "docs/tor-runtime-private-alpha-local-execution-gate.md";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_ENABLED: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_STATE: &str = "dry_run_only";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_DECISION: &str = "diagnostics_only";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_REQUIRES_EXECUTION_GATE: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_REQUIRES_PROCESS_SUPERVISION: bool = true;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_PLANNED_EXECUTABLE_LABEL: &str = "not_planned";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_PLANNED_ARGS_LABEL: &str = "not_planned";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_RAW_PATH_EXPOSED: bool = false;
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_CHECK_COMMAND: &str =
+    "tor-runtime-private-alpha-local-spawn-dry-run-check";
+pub const DEFAULT_TOR_PRIVATE_ALPHA_LOCAL_SPAWN_DRY_RUN_DOC: &str =
+    "docs/tor-runtime-private-alpha-local-spawn-dry-run.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;
