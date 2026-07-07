@@ -453,6 +453,28 @@ pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_CHECK_COMMAND: &str =
     "tor-runtime-opt-in-process-supervision-check";
 pub const DEFAULT_TOR_OPT_IN_PROCESS_SUPERVISION_DOC: &str =
     "docs/tor-runtime-opt-in-process-supervision.md";
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_ENABLED: bool = true;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_STATE: &str = "not_ready";
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_DECISION: &str =
+    "require_explicit_private_alpha_opt_in";
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_REQUIRES_PROCESS_SUPERVISION: bool = true;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_LIVE_PROCESS_OBSERVED: bool = false;
+pub const DEFAULT_TOR_PROCESS_OUTPUT_PARSED: bool = false;
+pub const DEFAULT_TOR_BOOTSTRAP_PROGRESS_PARSED: bool = false;
+pub const DEFAULT_TOR_CONTROL_PORT_QUERIED: bool = false;
+pub const DEFAULT_TOR_SOCKS_PORT_PROBED: bool = false;
+pub const DEFAULT_TOR_READINESS_LABEL: &str = "not_ready";
+pub const DEFAULT_CEF_PROXY_APPLY_UNLOCKED_BY_READINESS: bool = false;
+pub const DEFAULT_EXTERNAL_BROWSING_UNLOCKED_BY_READINESS: bool = false;
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_CHECK_COMMAND: &str =
+    "tor-runtime-readiness-from-local-process-check";
+pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_DOC: &str =
+    "docs/tor-runtime-readiness-from-local-process.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;

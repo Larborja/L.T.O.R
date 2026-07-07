@@ -13,6 +13,7 @@ pub mod proxy;
 pub mod proxy_apply_dry_run_report;
 pub mod proxy_apply_opt_in_manual_path;
 pub mod proxy_apply_readiness_guard;
+pub mod readiness_from_local_process;
 pub mod readiness_gate;
 pub mod readiness_status;
 pub mod runtime;
@@ -74,6 +75,12 @@ pub use proxy_apply_readiness_guard::{
     plan_cef_proxy_apply_readiness_guard, CefProxyApplyReadinessGuardDecision,
     CefProxyApplyReadinessGuardDiagnostics, CefProxyApplyReadinessGuardPlaceholderResult,
     CefProxyApplyReadinessGuardScaffold, CefProxyApplyReadinessGuardState,
+};
+pub use readiness_from_local_process::{
+    plan_tor_runtime_readiness_from_local_process, TorRuntimeReadinessFromLocalProcessDecision,
+    TorRuntimeReadinessFromLocalProcessDiagnostics,
+    TorRuntimeReadinessFromLocalProcessPlaceholderResult,
+    TorRuntimeReadinessFromLocalProcessScaffold, TorRuntimeReadinessFromLocalProcessState,
 };
 pub use readiness_gate::{plan_tor_readiness_gated_runtime, TorReadinessGatedRuntimeDiagnostics};
 pub use readiness_status::{
