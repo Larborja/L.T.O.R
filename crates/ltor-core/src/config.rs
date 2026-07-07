@@ -510,6 +510,16 @@ pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_CHECK_COMMAND: &str =
     "tor-runtime-manual-launch-dry-run-report-check";
 pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_DOC: &str =
     "docs/tor-runtime-manual-launch-dry-run-report.md";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_ENABLED: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_STATE: &str = "explicit_opt_in_required";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_DECISION: &str = "wire_up_only";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_EXPLICIT_OPT_IN_REQUIRED: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_CHECK_COMMAND: &str =
+    "tor-runtime-manual-launch-opt-in-wire-up-check";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_OPT_IN_WIRE_UP_DOC: &str =
+    "docs/tor-runtime-manual-launch-opt-in-wire-up.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;

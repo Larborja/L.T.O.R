@@ -902,6 +902,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-launch-dry-run-
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Manual Launch Opt-In Wire-Up (`feature/tor-runtime-manual-launch-opt-in-wire-up`)
+
+Document: [tor-runtime-manual-launch-opt-in-wire-up.md](tor-runtime-manual-launch-opt-in-wire-up.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_manual_launch_opt_in_wire_up()` (`crates/ltor-tor/src/manual_launch_opt_in_wire_up.rs`).
+
+Session API: `BrowserSession::tor_runtime_manual_launch_opt_in_wire_up_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-manual-launch-opt-in-wire-up-check` (diagnostics only; wires launch planning gates; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_manual_launch_opt_in_wire_up_enabled` | `true` | Wire-up scaffold present |
+| `tor_manual_launch_opt_in_wire_up_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_manual_launch_opt_in_wire_up_diagnostics_only` | `true` | Labels only; no live execution |
+| `tor_manual_launch_binary_detection_connected` | `true` | Binary detection wired |
+| `tor_manual_launch_dry_run_report_connected` | `true` | Dry-run report wired |
+| `tor_manual_launch_execution_performed` | `false` | No live execution |
+| `cef_proxy_apply_locked_until_tor_ready` | `true` | CEF proxy apply remains locked |
+| `external_browsing_locked_until_tor_ready` | `true` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

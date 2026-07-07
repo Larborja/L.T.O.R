@@ -5,6 +5,7 @@ pub mod detection;
 pub mod error;
 pub mod local_binary_detection;
 pub mod manual_launch_dry_run_report;
+pub mod manual_launch_opt_in_wire_up;
 pub mod manual_validation_plan;
 pub mod opt_in_launch;
 pub mod opt_in_launch_command;
@@ -47,6 +48,12 @@ pub use manual_launch_dry_run_report::{
     TorRuntimeManualLaunchDryRunReportDiagnostics,
     TorRuntimeManualLaunchDryRunReportPlaceholderResult,
     TorRuntimeManualLaunchDryRunReportScaffold, TorRuntimeManualLaunchDryRunReportState,
+};
+pub use manual_launch_opt_in_wire_up::{
+    plan_tor_runtime_manual_launch_opt_in_wire_up, TorRuntimeManualLaunchOptInWireUpDecision,
+    TorRuntimeManualLaunchOptInWireUpDiagnostics,
+    TorRuntimeManualLaunchOptInWireUpPlaceholderResult, TorRuntimeManualLaunchOptInWireUpScaffold,
+    TorRuntimeManualLaunchOptInWireUpState,
 };
 pub use manual_validation_plan::{
     plan_tor_runtime_manual_validation, TorRuntimeManualValidationPhase,
