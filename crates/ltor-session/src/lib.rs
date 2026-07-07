@@ -210,16 +210,17 @@ use ltor_core::{
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
-    detect_passive_tor_configuration, plan_cef_proxy_apply_readiness_guard,
-    plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
+    detect_passive_tor_configuration, plan_cef_proxy_apply_dry_run_report,
+    plan_cef_proxy_apply_readiness_guard, plan_tor_opt_in_launch_command,
+    plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
     plan_tor_runtime_manual_validation, plan_tor_runtime_readiness_status,
     resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
-    CefProxyApplyReadinessGuardDiagnostics, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
-    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
-    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
-    TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
-    TorRuntimeManualValidationPlanDiagnostics, TorRuntimeReadinessStatusDiagnostics,
-    TorSupervisionDiagnostics,
+    CefProxyApplyDryRunReportDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
+    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
+    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
+    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
+    TorReadinessGatedRuntimeDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
+    TorRuntimeReadinessStatusDiagnostics, TorSupervisionDiagnostics,
 };
 
 pub mod new_identity;
@@ -1823,6 +1824,12 @@ impl BrowserSession {
         plan_cef_proxy_apply_readiness_guard()
     }
 
+    pub fn cef_proxy_apply_dry_run_report_diagnostics(
+        &self,
+    ) -> CefProxyApplyDryRunReportDiagnostics {
+        plan_cef_proxy_apply_dry_run_report()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2186,6 +2193,9 @@ mod tests {
         assert!(session
             .cef_proxy_apply_readiness_guard_diagnostics()
             .is_guarded_and_inert_by_default());
+        assert!(session
+            .cef_proxy_apply_dry_run_report_diagnostics()
+            .is_dry_run_only_and_inert());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

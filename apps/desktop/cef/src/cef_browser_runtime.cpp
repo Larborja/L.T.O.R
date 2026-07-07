@@ -46,6 +46,7 @@
 #include "ltor_cef/cef_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_proxy_settings.hpp"
 #include "ltor_cef/cef_tor_readiness_gate.hpp"
+#include "ltor_cef/cef_proxy_apply_dry_run_report.hpp"
 #include "ltor_cef/cef_proxy_apply_readiness_guard.hpp"
 #include "ltor_cef/cef_tor_opt_in_launch.hpp"
 #include "ltor_cef/cef_tor_opt_in_launch_command.hpp"
@@ -576,6 +577,27 @@ void apply_cef_proxy_apply_readiness_guard_to_runtime_summary(
   summary.cef_proxy_apply_proxy_bypass_allowed = guard.cef_proxy_apply_proxy_bypass_allowed;
   summary.cef_proxy_apply_manual_validation_required = guard.cef_proxy_apply_manual_validation_required;
   summary.cef_proxy_apply_guard_handler_hook_wired = guard.cef_proxy_apply_guard_handler_hook_wired;
+}
+
+void apply_cef_proxy_apply_dry_run_report_to_runtime_summary(
+    CefRuntimeConfigSummary& summary,
+    const CefProxyApplyDryRunReportSummary& report) {
+  summary.cef_proxy_apply_dry_run_report_present = report.cef_proxy_apply_dry_run_report_present;
+  summary.cef_proxy_apply_dry_run_report_enforcement_mode =
+      report.cef_proxy_apply_dry_run_report_enforcement_mode;
+  summary.cef_proxy_apply_dry_run_report_enabled = report.cef_proxy_apply_dry_run_report_enabled;
+  summary.cef_proxy_apply_dry_run_only = report.cef_proxy_apply_dry_run_only;
+  summary.cef_proxy_apply_planned = report.cef_proxy_apply_planned;
+  summary.cef_proxy_apply_future_mode = report.cef_proxy_apply_future_mode;
+  summary.cef_proxy_apply_future_socks_host = report.cef_proxy_apply_future_socks_host;
+  summary.cef_proxy_apply_future_socks_port = report.cef_proxy_apply_future_socks_port;
+  summary.cef_proxy_apply_future_scheme = report.cef_proxy_apply_future_scheme;
+  summary.cef_proxy_apply_future_bypass_list_empty = report.cef_proxy_apply_future_bypass_list_empty;
+  summary.cef_proxy_apply_dns_leak_warning_present = report.cef_proxy_apply_dns_leak_warning_present;
+  summary.cef_proxy_apply_dry_run_intended_proxy_server_flag = report.intended_proxy_server_flag;
+  summary.cef_proxy_apply_dry_run_intended_host_resolver_rules = report.intended_host_resolver_rules;
+  summary.cef_proxy_apply_dry_run_report_handler_hook_wired =
+      report.cef_proxy_apply_dry_run_report_handler_hook_wired;
 }
 
 void apply_tor_opt_in_launch_to_runtime_summary(CefRuntimeConfigSummary& summary,
@@ -1229,6 +1251,15 @@ int CefBrowserRuntime::run(int argc, char** argv) {
   print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
   const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
   print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
+  const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
+  print_cef_proxy_apply_dry_run_report(std::cout, cef_proxy_apply_dry_run_report_summary);
+  const auto sample_cef_proxy_apply_dry_run_report =
+      CefProxyApplyDryRunReportScaffold::evaluate_cef_proxy_apply_dry_run_report_placeholder(
+          "packaged_start_page");
+  std::cout << "CEF proxy-apply dry-run report placeholder: "
+            << cef_proxy_apply_dry_run_report_state_label(sample_cef_proxy_apply_dry_run_report.state)
+            << " (" << sample_cef_proxy_apply_dry_run_report.reason_code << ") — "
+            << sample_cef_proxy_apply_dry_run_report.user_safe_message << '\n';
   const auto sample_cef_proxy_apply_guard =
       CefProxyApplyReadinessGuardScaffold::evaluate_cef_proxy_apply_guard_placeholder(
           "packaged_start_page");
@@ -1625,6 +1656,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_tor_readiness_gate_report(std::cout, tor_readiness_gate_summary);
   const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
   print_cef_proxy_apply_readiness_guard_report(std::cout, cef_proxy_apply_guard_summary);
+  const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
+  print_cef_proxy_apply_dry_run_report(std::cout, cef_proxy_apply_dry_run_report_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   print_cef_tor_opt_in_launch_report(std::cout, tor_opt_in_launch_summary);
   hook_interface_connected_placeholder_ = true;
@@ -1848,6 +1881,9 @@ CefRuntimeConfigSummary CefBrowserRuntime::build_config_summary() const {
   apply_tor_readiness_gate_to_runtime_summary(summary, tor_readiness_gate_summary);
   const auto cef_proxy_apply_guard_summary = build_cef_proxy_apply_readiness_guard_summary();
   apply_cef_proxy_apply_readiness_guard_to_runtime_summary(summary, cef_proxy_apply_guard_summary);
+  const auto cef_proxy_apply_dry_run_report_summary = build_cef_proxy_apply_dry_run_report_summary();
+  apply_cef_proxy_apply_dry_run_report_to_runtime_summary(summary,
+                                                            cef_proxy_apply_dry_run_report_summary);
   const auto tor_opt_in_launch_summary = build_cef_tor_opt_in_launch_summary();
   apply_tor_opt_in_launch_to_runtime_summary(summary, tor_opt_in_launch_summary);
   const auto tor_opt_in_launch_command_summary = build_cef_tor_opt_in_launch_command_summary();
@@ -2641,6 +2677,30 @@ void CefBrowserRuntime::print_config_summary(std::ostream& output) const {
          << (summary.cef_proxy_apply_unlocks_external_browsing ? "true" : "false") << '\n';
   output << "  cef_proxy_apply_guard_handler_hook_wired: "
          << (summary.cef_proxy_apply_guard_handler_hook_wired ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_dry_run_report_present: "
+         << (summary.cef_proxy_apply_dry_run_report_present ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_dry_run_report_enabled: "
+         << (summary.cef_proxy_apply_dry_run_report_enabled ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_dry_run_only: "
+         << (summary.cef_proxy_apply_dry_run_only ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_planned: "
+         << (summary.cef_proxy_apply_planned ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_future_mode: " << summary.cef_proxy_apply_future_mode << '\n';
+  output << "  cef_proxy_apply_future_socks_host: " << summary.cef_proxy_apply_future_socks_host
+         << '\n';
+  output << "  cef_proxy_apply_future_socks_port: " << summary.cef_proxy_apply_future_socks_port
+         << '\n';
+  output << "  cef_proxy_apply_future_scheme: " << summary.cef_proxy_apply_future_scheme << '\n';
+  output << "  cef_proxy_apply_future_bypass_list_empty: "
+         << (summary.cef_proxy_apply_future_bypass_list_empty ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_dns_leak_warning_present: "
+         << (summary.cef_proxy_apply_dns_leak_warning_present ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_dry_run_intended_proxy_server_flag: "
+         << summary.cef_proxy_apply_dry_run_intended_proxy_server_flag << '\n';
+  output << "  cef_proxy_apply_dry_run_intended_host_resolver_rules: "
+         << summary.cef_proxy_apply_dry_run_intended_host_resolver_rules << '\n';
+  output << "  cef_proxy_apply_dry_run_report_handler_hook_wired: "
+         << (summary.cef_proxy_apply_dry_run_report_handler_hook_wired ? "true" : "false") << '\n';
   output << "  cef_tor_opt_in_launch_present: "
          << (summary.cef_tor_opt_in_launch_present ? "true" : "false") << '\n';
   output << "  cef_tor_opt_in_launch_enforcement_mode: "

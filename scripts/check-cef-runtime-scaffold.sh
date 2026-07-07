@@ -83,6 +83,8 @@ apps/desktop/cef/include/ltor_cef/cef_tor_readiness_gate.hpp
 apps/desktop/cef/src/cef_tor_readiness_gate.cpp
 apps/desktop/cef/include/ltor_cef/cef_proxy_apply_readiness_guard.hpp
 apps/desktop/cef/src/cef_proxy_apply_readiness_guard.cpp
+apps/desktop/cef/include/ltor_cef/cef_proxy_apply_dry_run_report.hpp
+apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch.hpp
 apps/desktop/cef/src/cef_tor_opt_in_launch.cpp
 apps/desktop/cef/include/ltor_cef/cef_tor_opt_in_launch_command.hpp
@@ -1015,6 +1017,36 @@ fi
 
 if ! grep -q "feature/cef-proxy-apply-readiness-guard-scaffold" "$ROOT/docs/cef-enforcement-plan.md"; then
   echo "error: cef-enforcement-plan.md must reference cef-proxy-apply-readiness-guard-scaffold branch." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_dry_run_report_present" "$ROOT/apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp"; then
+  echo "error: CEF proxy-apply dry-run report missing cef_proxy_apply_dry_run_report_present." >&2
+  exit 1
+fi
+
+if ! grep -q "CefProxyApplyDryRunReportScaffold" "$ROOT/apps/desktop/cef/include/ltor_cef/cef_proxy_apply_dry_run_report.hpp"; then
+  echo "error: CEF proxy-apply dry-run report missing scaffold class." >&2
+  exit 1
+fi
+
+if ! grep -q 'cef_proxy_apply_current_state = "dry_run_only"' "$ROOT/apps/desktop/cef/src/cef_proxy_apply_dry_run_report.cpp"; then
+  echo "error: CEF proxy-apply dry-run report must remain dry-run only by default." >&2
+  exit 1
+fi
+
+if ! grep -q "cef_proxy_apply_dry_run_report_diagnostics" "$ROOT/crates/ltor-session/src/lib.rs"; then
+  echo "error: ltor-session must expose CEF proxy-apply dry-run report diagnostics." >&2
+  exit 1
+fi
+
+if ! grep -q "plan_cef_proxy_apply_dry_run_report" "$ROOT/crates/ltor-tor/src/proxy_apply_dry_run_report.rs"; then
+  echo "error: ltor-tor must expose plan_cef_proxy_apply_dry_run_report." >&2
+  exit 1
+fi
+
+if ! grep -q "feature/cef-proxy-apply-dry-run-report" "$ROOT/docs/cef-enforcement-plan.md"; then
+  echo "error: cef-enforcement-plan.md must reference cef-proxy-apply-dry-run-report branch." >&2
   exit 1
 fi
 
