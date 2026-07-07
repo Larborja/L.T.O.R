@@ -970,6 +970,28 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-ex
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor execution on this branch.
 
+## Tor Runtime Private-Alpha Local Execution Gate (`feature/tor-runtime-private-alpha-local-execution-gate`)
+
+Document: [tor-runtime-private-alpha-local-execution-gate.md](tor-runtime-private-alpha-local-execution-gate.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_execution_gate()` (`crates/ltor-tor/src/private_alpha_local_execution_gate.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_execution_gate_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-execution-gate-check` (diagnostics only; final gate before live local execution; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_execution_gate_enabled` | `true` | Gate checkpoint present |
+| `tor_private_alpha_local_execution_gate_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_execution_gate_requires_design_review` | `true` | Design must be reviewed first |
+| `tor_private_alpha_local_execution_allowed_by_default` | `false` | Execution blocked by default |
+| `tor_private_alpha_local_execution_performed` | `false` | No live execution |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor execution on this branch.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

@@ -477,9 +477,11 @@ mod tests {
 
     #[test]
     fn private_alpha_launch_plan_review_remains_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _lock = env_test_lock();
+        let original_tests = std::env::var("LTOR_RUN_TOR_RUNTIME_TESTS").ok();
+        let original_binary = std::env::var(BINARY_ENV_VAR).ok();
+        std::env::remove_var("LTOR_RUN_TOR_RUNTIME_TESTS");
+        std::env::remove_var(BINARY_ENV_VAR);
 
         let review = TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics::scaffold_defaults();
         assert!(review.is_review_only_and_inert());
@@ -526,6 +528,15 @@ mod tests {
         );
         assert!(!DEFAULT_TOR_BINARY_BUNDLED);
         assert!(!DEFAULT_TOR_CONNECT_ATTEMPTED);
+
+        match original_tests {
+            Some(value) => std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", value),
+            None => std::env::remove_var("LTOR_RUN_TOR_RUNTIME_TESTS"),
+        }
+        match original_binary {
+            Some(value) => std::env::set_var(BINARY_ENV_VAR, value),
+            None => std::env::remove_var(BINARY_ENV_VAR),
+        }
     }
 
     #[test]

@@ -396,13 +396,11 @@ pub fn plan_tor_runtime_manual_launch_opt_in_wire_up(
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::test_env_lock::env_test_lock;
+    use crate::test_env_lock::{env_test_lock, ClearedTorRuntimeTestEnv};
 
     #[test]
     fn manual_launch_opt_in_wire_up_remains_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let wire_up = TorRuntimeManualLaunchOptInWireUpDiagnostics::scaffold_defaults();
         assert!(wire_up.is_wire_up_only_and_inert());
