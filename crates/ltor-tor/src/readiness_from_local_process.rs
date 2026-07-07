@@ -324,11 +324,11 @@ mod tests {
     use crate::runtime::BINARY_ENV_VAR;
     use crate::test_env_lock::env_test_lock;
 
+    use crate::test_env_lock::ClearedTorRuntimeTestEnv;
+
     #[test]
     fn readiness_from_local_process_remains_not_live_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let readiness = TorRuntimeReadinessFromLocalProcessDiagnostics::scaffold_defaults();
         assert!(readiness.is_disabled_and_inert_by_default());

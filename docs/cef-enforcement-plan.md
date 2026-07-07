@@ -1014,6 +1014,28 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-sp
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn on this branch.
 
+## Tor Runtime Private-Alpha Local Spawn Opt-In Implementation (`feature/tor-runtime-private-alpha-local-spawn-opt-in-implementation`)
+
+Document: [tor-runtime-private-alpha-local-spawn-opt-in-implementation.md](tor-runtime-private-alpha-local-spawn-opt-in-implementation.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_spawn_opt_in_implementation()` (`crates/ltor-tor/src/private_alpha_local_spawn_opt_in_implementation.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_spawn_opt_in_implementation_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-spawn-opt-in-implementation-check` (diagnostics only; implementation boundary; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_spawn_opt_in_implementation_enabled` | `true` | Implementation boundary present |
+| `tor_private_alpha_local_spawn_opt_in_implementation_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_spawn_opt_in_inert_in_ci` | `true` | Inert in CI |
+| `tor_private_alpha_local_spawn_live_capability_reachable_by_default` | `false` | Live spawn unreachable by default |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
