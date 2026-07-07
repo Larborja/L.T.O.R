@@ -856,6 +856,29 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-readiness-from-local-p
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
 
+## Tor Runtime Opt-In Launch Execution Gate (`feature/tor-runtime-opt-in-launch-execution-gate`)
+
+Document: [tor-runtime-opt-in-launch-execution-gate.md](tor-runtime-opt-in-launch-execution-gate.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_opt_in_launch_execution_gate()` (`crates/ltor-tor/src/opt_in_launch_execution_gate.rs`).
+
+Session API: `BrowserSession::tor_runtime_opt_in_launch_execution_gate_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-opt-in-launch-execution-gate-check` (diagnostics only; models future execution gate; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_opt_in_launch_execution_gate_enabled` | `true` | Execution gate scaffold present |
+| `tor_opt_in_launch_execution_gate_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_opt_in_launch_execution_gate_diagnostics_only` | `true` | Labels only; no live execution |
+| `tor_launch_execution_allowed_by_default` | `false` | Execution blocked by default |
+| `tor_binary_executed` | `false` | Tor binary not executed |
+| `tor_process_spawned` | `false` | No Tor process spawned |
+| `cef_proxy_apply_performed` | `false` | No CEF proxy apply |
+| `external_browsing_unlocked` | `false` | External browsing not unlocked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

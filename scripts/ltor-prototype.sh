@@ -51,6 +51,7 @@ Commands:
   tor-runtime-local-binary-detection-check, --tor-runtime-local-binary-detection-check  Validate local Tor binary detection (CI-safe)
   tor-runtime-opt-in-process-supervision-check, --tor-runtime-opt-in-process-supervision-check  Validate opt-in Tor process supervision (CI-safe)
   tor-runtime-readiness-from-local-process-check, --tor-runtime-readiness-from-local-process-check  Validate Tor readiness-from-local-process (CI-safe)
+  tor-runtime-opt-in-launch-execution-gate-check, --tor-runtime-opt-in-launch-execution-gate-check  Validate opt-in Tor launch execution gate (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -198,6 +199,9 @@ normalize_command() {
       ;;
     tor-runtime-readiness-from-local-process-check | --tor-runtime-readiness-from-local-process-check)
       printf '%s\n' tor-runtime-readiness-from-local-process-check
+      ;;
+    tor-runtime-opt-in-launch-execution-gate-check | --tor-runtime-opt-in-launch-execution-gate-check)
+      printf '%s\n' tor-runtime-opt-in-launch-execution-gate-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -500,6 +504,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-readiness-from-local-process-check)
     exec "$ROOT/scripts/check-tor-runtime-readiness-from-local-process.sh"
+    ;;
+  tor-runtime-opt-in-launch-execution-gate-check)
+    exec "$ROOT/scripts/check-tor-runtime-opt-in-launch-execution-gate.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"

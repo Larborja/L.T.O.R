@@ -475,6 +475,22 @@ pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_CHECK_COMMAND: &str =
     "tor-runtime-readiness-from-local-process-check";
 pub const DEFAULT_TOR_READINESS_FROM_LOCAL_PROCESS_DOC: &str =
     "docs/tor-runtime-readiness-from-local-process.md";
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_ENABLED: bool = true;
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_STATE: &str = "explicit_opt_in_required";
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_DECISION: &str =
+    "require_explicit_private_alpha_opt_in";
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_REQUIRES_PROCESS_SUPERVISION: bool = true;
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_REQUIRES_MANUAL_VALIDATION: bool = true;
+pub const DEFAULT_TOR_LAUNCH_EXECUTION_ALLOWED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_CHECK_COMMAND: &str =
+    "tor-runtime-opt-in-launch-execution-gate-check";
+pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_DOC: &str =
+    "docs/tor-runtime-opt-in-launch-execution-gate.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;
