@@ -410,13 +410,11 @@ pub fn plan_tor_runtime_manual_launch_dry_run_report(
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::test_env_lock::env_test_lock;
+    use crate::test_env_lock::{env_test_lock, ClearedTorRuntimeTestEnv};
 
     #[test]
     fn manual_launch_dry_run_report_remains_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let report = TorRuntimeManualLaunchDryRunReportDiagnostics::scaffold_defaults();
         assert!(report.is_dry_run_only_and_inert());

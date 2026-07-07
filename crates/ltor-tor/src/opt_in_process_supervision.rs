@@ -316,13 +316,11 @@ pub fn plan_tor_runtime_opt_in_process_supervision() -> TorRuntimeOptInProcessSu
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::test_env_lock::env_test_lock;
+    use crate::test_env_lock::{env_test_lock, ClearedTorRuntimeTestEnv};
 
     #[test]
     fn opt_in_process_supervision_remains_disabled_and_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let supervision = TorRuntimeOptInProcessSupervisionDiagnostics::scaffold_defaults();
         assert!(supervision.is_disabled_and_inert_by_default());

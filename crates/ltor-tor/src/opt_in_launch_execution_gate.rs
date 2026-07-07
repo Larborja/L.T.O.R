@@ -387,13 +387,11 @@ pub fn plan_tor_runtime_opt_in_launch_execution_gate(
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::test_env_lock::env_test_lock;
+    use crate::test_env_lock::{env_test_lock, ClearedTorRuntimeTestEnv};
 
     #[test]
     fn opt_in_launch_execution_gate_remains_disabled_and_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let gate = TorRuntimeOptInLaunchExecutionGateDiagnostics::scaffold_defaults();
         assert!(gate.is_disabled_and_inert_by_default());

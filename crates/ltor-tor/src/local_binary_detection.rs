@@ -282,13 +282,11 @@ pub fn plan_tor_runtime_local_binary_detection() -> TorRuntimeLocalBinaryDetecti
 mod tests {
     use super::*;
     use crate::runtime::BINARY_ENV_VAR;
-    use crate::test_env_lock::env_test_lock;
+    use crate::test_env_lock::{env_test_lock, ClearedTorRuntimeTestEnv};
 
     #[test]
     fn local_binary_detection_remains_inert_by_default() {
-        if std::env::var(BINARY_ENV_VAR).is_ok() {
-            return;
-        }
+        let _env = ClearedTorRuntimeTestEnv::new();
 
         let detection = TorRuntimeLocalBinaryDetectionDiagnostics::scaffold_defaults();
         assert!(detection.is_diagnostics_only_and_inert());

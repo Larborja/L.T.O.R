@@ -237,9 +237,11 @@ pub fn plan_tor_opt_in_launch_command() -> TorOptInLaunchCommandDiagnostics {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_env_lock::ClearedTorRuntimeTestEnv;
 
     #[test]
     fn command_scaffold_defaults_remain_inert() {
+        let _env = ClearedTorRuntimeTestEnv::new();
         let command = TorOptInLaunchCommandDiagnostics::scaffold_defaults();
         assert!(command.is_planned_only_and_inert_by_default());
         assert!(command.keeps_command_blocked_by_default());
