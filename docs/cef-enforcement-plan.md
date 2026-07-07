@@ -992,6 +992,28 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-ex
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No live Tor execution on this branch.
 
+## Tor Runtime Private-Alpha Local Spawn Dry-Run (`feature/tor-runtime-private-alpha-local-spawn-dry-run`)
+
+Document: [tor-runtime-private-alpha-local-spawn-dry-run.md](tor-runtime-private-alpha-local-spawn-dry-run.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_spawn_dry_run()` (`crates/ltor-tor/src/private_alpha_local_spawn_dry_run.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_spawn_dry_run_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-spawn-dry-run-check` (diagnostics only; spawn dry-run labels; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_spawn_dry_run_enabled` | `true` | Dry-run checkpoint present |
+| `tor_private_alpha_local_spawn_dry_run_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_spawn_planned_executable_label` | `not_planned` | Label-only; no raw path |
+| `tor_private_alpha_local_spawn_raw_path_exposed` | `false` | No private paths in diagnostics |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn on this branch.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

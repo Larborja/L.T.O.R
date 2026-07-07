@@ -219,6 +219,7 @@ use ltor_tor::{
     plan_tor_runtime_private_alpha_launch_plan_review,
     plan_tor_runtime_private_alpha_local_execution_design,
     plan_tor_runtime_private_alpha_local_execution_gate,
+    plan_tor_runtime_private_alpha_local_spawn_dry_run,
     plan_tor_runtime_readiness_from_local_process, plan_tor_runtime_readiness_status,
     resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
     CefProxyApplyDryRunReportDiagnostics, CefProxyApplyOptInManualPathDiagnostics,
@@ -232,6 +233,7 @@ use ltor_tor::{
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
     TorRuntimePrivateAlphaLocalExecutionDesignDiagnostics,
     TorRuntimePrivateAlphaLocalExecutionGateDiagnostics,
+    TorRuntimePrivateAlphaLocalSpawnDryRunDiagnostics,
     TorRuntimeReadinessFromLocalProcessDiagnostics, TorRuntimeReadinessStatusDiagnostics,
     TorSupervisionDiagnostics,
 };
@@ -1771,6 +1773,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_local_execution_gate()
     }
 
+    pub fn tor_runtime_private_alpha_local_spawn_dry_run_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaLocalSpawnDryRunDiagnostics {
+        plan_tor_runtime_private_alpha_local_spawn_dry_run()
+    }
+
     pub fn cef_navigation_policy_diagnostics(&self) -> CefNavigationPolicyDiagnostics {
         CefNavigationPolicyDiagnostics::locked_scaffold_defaults()
     }
@@ -2254,6 +2262,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_local_execution_gate_diagnostics()
             .is_disabled_and_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_local_spawn_dry_run_diagnostics()
+            .is_dry_run_only_and_inert_by_default());
         assert!(session
             .tor_bootstrap_readiness_diagnostics()
             .does_not_connect_or_verify());
