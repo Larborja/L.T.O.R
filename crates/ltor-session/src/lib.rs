@@ -213,16 +213,17 @@ use ltor_tor::{
     detect_passive_tor_configuration, plan_cef_proxy_apply_dry_run_report,
     plan_cef_proxy_apply_opt_in_manual_path, plan_cef_proxy_apply_readiness_guard,
     plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
-    plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_validation,
-    plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
-    plan_tor_runtime_readiness_from_local_process, plan_tor_runtime_readiness_status,
-    resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
-    CefProxyApplyDryRunReportDiagnostics, CefProxyApplyOptInManualPathDiagnostics,
-    CefProxyApplyReadinessGuardDiagnostics, CefTorProxyPlanningDiagnostics, NewCircuitRequest,
-    NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
-    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
-    TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
-    TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
+    plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_launch_dry_run_report,
+    plan_tor_runtime_manual_validation, plan_tor_runtime_opt_in_launch_execution_gate,
+    plan_tor_runtime_opt_in_process_supervision, plan_tor_runtime_readiness_from_local_process,
+    plan_tor_runtime_readiness_status, resolve_passive_bootstrap_readiness,
+    supervision_diagnostics_from_manager, CefProxyApplyDryRunReportDiagnostics,
+    CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
+    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
+    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
+    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
+    TorReadinessGatedRuntimeDiagnostics, TorRuntimeLocalBinaryDetectionDiagnostics,
+    TorRuntimeManualLaunchDryRunReportDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
     TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimeReadinessFromLocalProcessDiagnostics, TorRuntimeReadinessStatusDiagnostics,
     TorSupervisionDiagnostics,
@@ -1733,6 +1734,12 @@ impl BrowserSession {
         plan_tor_runtime_opt_in_launch_execution_gate()
     }
 
+    pub fn tor_runtime_manual_launch_dry_run_report_diagnostics(
+        &self,
+    ) -> TorRuntimeManualLaunchDryRunReportDiagnostics {
+        plan_tor_runtime_manual_launch_dry_run_report()
+    }
+
     pub fn cef_navigation_policy_diagnostics(&self) -> CefNavigationPolicyDiagnostics {
         CefNavigationPolicyDiagnostics::locked_scaffold_defaults()
     }
@@ -2201,6 +2208,9 @@ mod tests {
         assert!(session
             .tor_runtime_opt_in_launch_execution_gate_diagnostics()
             .is_disabled_and_inert_by_default());
+        assert!(session
+            .tor_runtime_manual_launch_dry_run_report_diagnostics()
+            .is_dry_run_only_and_inert());
         assert!(session
             .tor_bootstrap_readiness_diagnostics()
             .does_not_connect_or_verify());

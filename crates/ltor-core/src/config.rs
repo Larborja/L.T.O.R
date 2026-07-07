@@ -491,6 +491,25 @@ pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_CHECK_COMMAND: &str =
     "tor-runtime-opt-in-launch-execution-gate-check";
 pub const DEFAULT_TOR_OPT_IN_LAUNCH_EXECUTION_GATE_DOC: &str =
     "docs/tor-runtime-opt-in-launch-execution-gate.md";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_ENABLED: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_DIAGNOSTICS_ONLY: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_ENABLED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_STATE: &str = "dry_run_only";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_DECISION: &str = "dry_run_report_only";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_EXPLICIT_OPT_IN: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_BINARY_DETECTION: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_LAUNCH_COMMAND: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_PROCESS_SUPERVISION: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_EXECUTION_GATE: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_REQUIRES_MANUAL_VALIDATION: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_ALLOWED_BY_DEFAULT: bool = false;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_COMPLETED: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_EXECUTION_PERFORMED: bool = false;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DNS_LEAK_WARNING_PRESENT: bool = true;
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_CHECK_COMMAND: &str =
+    "tor-runtime-manual-launch-dry-run-report-check";
+pub const DEFAULT_TOR_MANUAL_LAUNCH_DRY_RUN_REPORT_DOC: &str =
+    "docs/tor-runtime-manual-launch-dry-run-report.md";
 pub const DEFAULT_PERSIST_HISTORY: bool = false;
 pub const DEFAULT_PERSIST_COOKIES: bool = false;
 pub const DEFAULT_PERSIST_CACHE: bool = false;

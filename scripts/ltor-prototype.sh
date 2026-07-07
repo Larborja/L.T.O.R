@@ -52,6 +52,7 @@ Commands:
   tor-runtime-opt-in-process-supervision-check, --tor-runtime-opt-in-process-supervision-check  Validate opt-in Tor process supervision (CI-safe)
   tor-runtime-readiness-from-local-process-check, --tor-runtime-readiness-from-local-process-check  Validate Tor readiness-from-local-process (CI-safe)
   tor-runtime-opt-in-launch-execution-gate-check, --tor-runtime-opt-in-launch-execution-gate-check  Validate opt-in Tor launch execution gate (CI-safe)
+  tor-runtime-manual-launch-dry-run-report-check, --tor-runtime-manual-launch-dry-run-report-check  Validate Tor manual launch dry-run report (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -202,6 +203,9 @@ normalize_command() {
       ;;
     tor-runtime-opt-in-launch-execution-gate-check | --tor-runtime-opt-in-launch-execution-gate-check)
       printf '%s\n' tor-runtime-opt-in-launch-execution-gate-check
+      ;;
+    tor-runtime-manual-launch-dry-run-report-check | --tor-runtime-manual-launch-dry-run-report-check)
+      printf '%s\n' tor-runtime-manual-launch-dry-run-report-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -507,6 +511,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-opt-in-launch-execution-gate-check)
     exec "$ROOT/scripts/check-tor-runtime-opt-in-launch-execution-gate.sh"
+    ;;
+  tor-runtime-manual-launch-dry-run-report-check)
+    exec "$ROOT/scripts/check-tor-runtime-manual-launch-dry-run-report.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
