@@ -15,6 +15,7 @@ pub mod private_alpha_launch_plan_review;
 pub mod private_alpha_local_execution_design;
 pub mod private_alpha_local_execution_gate;
 pub mod private_alpha_local_spawn_dry_run;
+pub mod private_alpha_local_spawn_final_manual_review;
 pub mod private_alpha_local_spawn_live_guard_review;
 pub mod private_alpha_local_spawn_manual_command;
 pub mod private_alpha_local_spawn_manual_command_review;
@@ -120,6 +121,14 @@ pub use private_alpha_local_spawn_dry_run::{
     TorRuntimePrivateAlphaLocalSpawnDryRunDiagnostics,
     TorRuntimePrivateAlphaLocalSpawnDryRunPlaceholderResult,
     TorRuntimePrivateAlphaLocalSpawnDryRunScaffold, TorRuntimePrivateAlphaLocalSpawnDryRunState,
+};
+pub use private_alpha_local_spawn_final_manual_review::{
+    plan_tor_runtime_private_alpha_local_spawn_final_manual_review,
+    TorRuntimePrivateAlphaLocalSpawnFinalManualReviewDecision,
+    TorRuntimePrivateAlphaLocalSpawnFinalManualReviewDiagnostics,
+    TorRuntimePrivateAlphaLocalSpawnFinalManualReviewPlaceholderResult,
+    TorRuntimePrivateAlphaLocalSpawnFinalManualReviewScaffold,
+    TorRuntimePrivateAlphaLocalSpawnFinalManualReviewState,
 };
 pub use private_alpha_local_spawn_live_guard_review::{
     plan_tor_runtime_private_alpha_local_spawn_live_guard_review,
