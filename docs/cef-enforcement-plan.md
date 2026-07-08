@@ -1081,6 +1081,30 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-sp
 
 **Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Local Spawn Preflight Checks (`feature/tor-runtime-private-alpha-local-spawn-preflight-checks`)
+
+Document: [tor-runtime-private-alpha-local-spawn-preflight-checks.md](tor-runtime-private-alpha-local-spawn-preflight-checks.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_spawn_preflight_checks()` (`crates/ltor-tor/src/private_alpha_local_spawn_preflight_checks.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_spawn_preflight_checks_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-spawn-preflight-checks-check` (diagnostics only; preflight review of manual command + upstream prerequisites; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_spawn_preflight_checks_enabled` | `true` | Preflight checks present |
+| `tor_private_alpha_local_spawn_preflight_checks_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_spawn_preflight_checks_decision` | `not_ready_for_live_spawn` | Conservative decision |
+| `tor_private_alpha_local_spawn_future_branch_recommendation` | `manual_validation_required` | Future branch still requires review |
+| `tor_private_alpha_local_spawn_manual_command_blocked_by_default` | `true` | Command remains blocked |
+| `tor_private_alpha_local_spawn_live_capability_reachable_by_default` | `false` | Live spawn unreachable by default |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
