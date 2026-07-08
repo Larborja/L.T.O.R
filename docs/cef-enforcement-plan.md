@@ -1155,6 +1155,31 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-sp
 
 **Diagnostics/check-only.** Does not authorize live spawn. Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Local Spawn Actual Opt-In Scaffold (`feature/tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold`)
+
+Document: [tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold.md](tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold.md)
+
+Rust API: `ltor_tor::plan_tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold()` (`crates/ltor-tor/src/private_alpha_local_spawn_actual_opt_in_scaffold.rs`).
+
+Session API: `BrowserSession::tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold_diagnostics()`.
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold-check` (diagnostics only; actual opt-in scaffold boundary; does not authorize live spawn; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| `tor_private_alpha_local_spawn_actual_opt_in_scaffold_enabled` | `true` | Actual opt-in scaffold present |
+| `tor_private_alpha_local_spawn_actual_opt_in_scaffold_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_spawn_actual_opt_in_scaffold_decision` | `not_ready_for_live_spawn` | Conservative decision |
+| `tor_private_alpha_local_spawn_actual_opt_in_live_path_reachable_by_default` | `false` | Live path unreachable by default |
+| `tor_private_alpha_local_spawn_actual_opt_in_live_path_exercised_in_ci` | `false` | Live path not exercised in CI |
+| `tor_private_alpha_local_spawn_live_guard_blocks_spawn_by_default` | `true` | Live guard blocks spawn |
+| `tor_private_alpha_local_spawn_manual_command_blocked_by_default` | `true` | Command remains blocked |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Does not authorize live spawn. Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
