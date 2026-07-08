@@ -110,6 +110,7 @@ pub enum TorRuntimePrivateAlphaLocalSpawnFutureBranchRecommendation {
     ManualValidationRequired,
     NotReadyForLiveSpawn,
     FutureSpawnBranchRequiresExplicitReview,
+    FutureLiveCodeRequiresExplicitBranch,
     Blocked,
     Unknown,
 }
@@ -121,6 +122,9 @@ impl TorRuntimePrivateAlphaLocalSpawnFutureBranchRecommendation {
             Self::NotReadyForLiveSpawn => "not_ready_for_live_spawn",
             Self::FutureSpawnBranchRequiresExplicitReview => {
                 "future_spawn_branch_requires_explicit_review"
+            }
+            Self::FutureLiveCodeRequiresExplicitBranch => {
+                "future_live_code_requires_explicit_branch"
             }
             Self::Blocked => "blocked",
             Self::Unknown => "unknown",
