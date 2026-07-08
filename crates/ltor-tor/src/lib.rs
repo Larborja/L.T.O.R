@@ -18,6 +18,7 @@ pub mod private_alpha_local_spawn_dry_run;
 pub mod private_alpha_local_spawn_manual_command;
 pub mod private_alpha_local_spawn_manual_command_review;
 pub mod private_alpha_local_spawn_opt_in_implementation;
+pub mod private_alpha_local_spawn_preflight_checks;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -142,6 +143,15 @@ pub use private_alpha_local_spawn_opt_in_implementation::{
     TorRuntimePrivateAlphaLocalSpawnOptInImplementationPlaceholderResult,
     TorRuntimePrivateAlphaLocalSpawnOptInImplementationScaffold,
     TorRuntimePrivateAlphaLocalSpawnOptInImplementationState,
+};
+pub use private_alpha_local_spawn_preflight_checks::{
+    plan_tor_runtime_private_alpha_local_spawn_preflight_checks,
+    TorRuntimePrivateAlphaLocalSpawnFutureBranchRecommendation,
+    TorRuntimePrivateAlphaLocalSpawnPreflightChecksDecision,
+    TorRuntimePrivateAlphaLocalSpawnPreflightChecksDiagnostics,
+    TorRuntimePrivateAlphaLocalSpawnPreflightChecksPlaceholderResult,
+    TorRuntimePrivateAlphaLocalSpawnPreflightChecksScaffold,
+    TorRuntimePrivateAlphaLocalSpawnPreflightChecksState,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
