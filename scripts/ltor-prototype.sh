@@ -62,6 +62,7 @@ Commands:
   tor-runtime-private-alpha-local-spawn-manual-command-check, --tor-runtime-private-alpha-local-spawn-manual-command-check  Validate private-alpha Tor local spawn manual command (CI-safe)
   tor-runtime-private-alpha-local-spawn-manual-command-review-check, --tor-runtime-private-alpha-local-spawn-manual-command-review-check  Validate private-alpha Tor local spawn manual command review (CI-safe)
   tor-runtime-private-alpha-local-spawn-preflight-checks-check, --tor-runtime-private-alpha-local-spawn-preflight-checks-check  Validate private-alpha Tor local spawn preflight checks (CI-safe)
+  tor-runtime-private-alpha-local-spawn-live-guard-review-check, --tor-runtime-private-alpha-local-spawn-live-guard-review-check  Validate private-alpha Tor local spawn live-guard review (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -242,6 +243,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-local-spawn-preflight-checks-check | --tor-runtime-private-alpha-local-spawn-preflight-checks-check)
       printf '%s\n' tor-runtime-private-alpha-local-spawn-preflight-checks-check
+      ;;
+    tor-runtime-private-alpha-local-spawn-live-guard-review-check | --tor-runtime-private-alpha-local-spawn-live-guard-review-check)
+      printf '%s\n' tor-runtime-private-alpha-local-spawn-live-guard-review-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -577,6 +581,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-local-spawn-preflight-checks-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-local-spawn-preflight-checks.sh"
+    ;;
+  tor-runtime-private-alpha-local-spawn-live-guard-review-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-local-spawn-live-guard-review.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
