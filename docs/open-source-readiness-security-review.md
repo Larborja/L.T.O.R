@@ -99,7 +99,7 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 | Repository visibility | **private** — not changed by this branch |
 | Public GitHub release automation | **not added** |
 | Signed/notarized public download | **not ready** |
-| License/disclaimer polish | deferred to `feature/open-source-readiness-docs-cleanup` |
+| License/disclaimer polish | deferred to `feature/open-source-license-and-disclaimer` |
 
 ## Manual Notes Before Making the Repository Public
 
@@ -108,7 +108,7 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 3. Confirm no bundled Tor binaries or CEF SDK files in tracked paths.
 4. Confirm README, SECURITY.md, and governance docs use conservative wording only.
 5. Confirm CI workflows remain offline-safe.
-6. Complete license/disclaimer review in a follow-up branch.
+6. Complete license/disclaimer review in `feature/open-source-license-and-disclaimer`.
 7. Do **not** claim production readiness, anonymity guarantees, or public download readiness until explicitly reviewed.
 
-Likely next branch: `feature/open-source-readiness-docs-cleanup`
+Likely next branch: `feature/open-source-readiness-docs-cleanup` (docs cleanup) → `feature/open-source-license-and-disclaimer` (license/disclaimer).

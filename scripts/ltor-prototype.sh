@@ -28,6 +28,7 @@ Commands:
   package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
   governance, --governance  Validate open-source governance docs (CI-safe)
   open-source-readiness-security-review-check, --open-source-readiness-security-review-check  Validate open-source readiness security review (CI-safe)
+  open-source-readiness-docs-cleanup-check, --open-source-readiness-docs-cleanup-check  Validate open-source readiness docs cleanup (CI-safe)
   alpha-hardening, --alpha-hardening  Validate alpha hardening checklist (CI-safe)
   local-alpha-check, --local-alpha-check  Validate local alpha runtime validation docs (CI-safe)
   local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
@@ -145,6 +146,9 @@ normalize_command() {
       ;;
     open-source-readiness-security-review-check | --open-source-readiness-security-review-check)
       printf '%s\n' open-source-readiness-security-review-check
+      ;;
+    open-source-readiness-docs-cleanup-check | --open-source-readiness-docs-cleanup-check)
+      printf '%s\n' open-source-readiness-docs-cleanup-check
       ;;
     alpha-hardening | --alpha-hardening)
       printf '%s\n' alpha-hardening
@@ -412,6 +416,7 @@ run_check() {
   run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
   run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
   run_step "Open-source readiness security review" "$ROOT/scripts/check-open-source-readiness-security-review.sh"
+  run_step "Open-source readiness docs cleanup" "$ROOT/scripts/check-open-source-readiness-docs-cleanup.sh"
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
@@ -472,6 +477,9 @@ case "$COMMAND" in
     ;;
   open-source-readiness-security-review-check)
     exec "$ROOT/scripts/check-open-source-readiness-security-review.sh"
+    ;;
+  open-source-readiness-docs-cleanup-check)
+    exec "$ROOT/scripts/check-open-source-readiness-docs-cleanup.sh"
     ;;
   alpha-hardening)
     exec "$ROOT/scripts/check-alpha-hardening-checklist.sh"
