@@ -220,6 +220,7 @@ tracked_text=""
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
+    scripts/check-open-source-readiness-security-review.sh) continue ;;
     *.png|*.jpg|*.jpeg|*.gif|*.ico|*.zip|*.dmg) continue ;;
     *.app/*) continue ;;
   esac
