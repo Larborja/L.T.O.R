@@ -18,6 +18,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — community conduct expectations
 - [SECURITY.md](SECURITY.md) — responsible disclosure policy
 - [docs/open-source-governance.md](docs/open-source-governance.md) — governance overview, safe wording, and CI policy
+- [docs/open-source-readiness-security-review.md](docs/open-source-readiness-security-review.md) — open-source readiness security review checkpoint (does not make repo public)
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
 - [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
@@ -54,6 +55,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - Opt-in local Tor launch: `BrowserSession::cef_tor_opt_in_launch_diagnostics()` — local Tor launch blocked by default; no bundled Tor binary; explicit opt-in required for future manual validation
 
 Validate governance docs: `./scripts/check-open-source-governance.sh`  
+Validate open-source readiness security review: `./scripts/check-open-source-readiness-security-review.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
 Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
 Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
@@ -217,6 +219,7 @@ docs/
   local-demo.md
   macos-packaging-scaffold.md
   open-source-governance.md
+  open-source-readiness-security-review.md
   prototype-roadmap.md
   releases.md
   runtime-integration.md
@@ -278,6 +281,7 @@ Individual checks:
 ./scripts/check-prototype-release-prep.sh             # optional: prototype release prep validator (CI-safe)
 ./scripts/check-macos-packaging-scaffold.sh           # optional: macOS packaging scaffold validator (CI-safe)
 ./scripts/check-open-source-governance.sh           # optional: open-source governance validator (CI-safe)
+./scripts/check-open-source-readiness-security-review.sh  # optional: open-source readiness security review (CI-safe)
 ./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
 ./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)

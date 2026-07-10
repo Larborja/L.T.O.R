@@ -183,6 +183,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/prototype-roadmap.md` — milestone tracking
 - `docs/prototype-release-prep.md` — alpha release-readiness checklist and safe release wording
 - `docs/open-source-governance.md` — open-source governance and safe wording policy
+- `docs/open-source-readiness-security-review.md` — open-source readiness security review checkpoint
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package

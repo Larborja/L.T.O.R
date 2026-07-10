@@ -343,6 +343,7 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 - `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
 - `docs/templates/private-alpha-validation-report.md` — manual bundled CEF validation report template
 - `docs/open-source-governance.md` — governance and safe wording
+- `docs/open-source-readiness-security-review.md` — open-source readiness security review (does not make repo public)
 - `docs/local-demo.md` — prototype launcher commands
 - `docs/dev-environment.md` — developer setup and script index
 
