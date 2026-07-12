@@ -1390,6 +1390,33 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-readines
 
 **Diagnostics/check-only.** Models fake bootstrap readiness only. No live readiness. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Shutdown Cleanup (`feature/tor-runtime-private-alpha-shutdown-cleanup`)
+
+Document: [tor-runtime-private-alpha-shutdown-cleanup.md](tor-runtime-private-alpha-shutdown-cleanup.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_shutdown_cleanup()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_shutdown_cleanup_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-shutdown-cleanup-check` (diagnostics only; cleanup planned only; does not launch Tor, execute Tor, spawn, kill, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_shutdown_cleanup_enabled` | `true` | Shutdown cleanup scaffold present |
+| `tor_private_alpha_shutdown_cleanup_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_shutdown_cleanup_planned_only` | `true` | Cleanup planned only |
+| `tor_private_alpha_shutdown_cleanup_shutdown_path_active_by_default` | `false` | Shutdown path inactive |
+| `tor_private_alpha_shutdown_cleanup_kill_path_active_by_default` | `false` | Kill path inactive |
+| `tor_private_alpha_shutdown_cleanup_signal_sent` | `false` | No signal sent |
+| `tor_private_alpha_shutdown_cleanup_kill_attempted` | `false` | No kill attempted |
+| `tor_private_alpha_shutdown_cleanup_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_private_alpha_shutdown_cleanup_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models shutdown cleanup planning only. No live shutdown. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
