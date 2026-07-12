@@ -478,6 +478,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_private_alpha_readiness_from_bootstrap_diagnostics()`.
 
+### Tor runtime private-alpha shutdown cleanup (private alpha)
+
+See [tor-runtime-private-alpha-shutdown-cleanup.md](tor-runtime-private-alpha-shutdown-cleanup.md) for shutdown cleanup scaffold (inert in CI/default; cleanup planned only; shutdown/kill paths inactive; does not authorize browsing or CEF proxy apply).
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-private-alpha-shutdown-cleanup-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_private_alpha_shutdown_cleanup_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.

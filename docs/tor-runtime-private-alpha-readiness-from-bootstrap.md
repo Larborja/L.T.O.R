@@ -71,7 +71,7 @@ Default state: `readiness_from_bootstrap_scaffold_only`
 
 Default decision: `readiness_from_bootstrap_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-shutdown-cleanup`
+Likely next branch: `feature/tor-runtime-private-alpha-live-launch-manual-validation` (complete on branch `feature/tor-runtime-private-alpha-shutdown-cleanup`)
 
 ## Manual Validation Plan (Private Alpha)
 
