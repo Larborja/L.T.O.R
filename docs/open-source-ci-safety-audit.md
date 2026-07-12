@@ -89,4 +89,4 @@ GitHub Actions workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml
 4. Maintainer secret scan and legal/disclaimer review as needed.
 5. Only then perform a deliberate manual visibility change.
 
-Likely next branch: `feature/open-source-public-repo-final-review`
+Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-planning`
