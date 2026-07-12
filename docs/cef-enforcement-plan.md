@@ -1606,6 +1606,31 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-shu
 
 **Planner is diagnostics/check-only.** Gated shutdown cleanup exists but is compiled out of test builds and blocked without captured process handle. Placeholder cleanup only on this branch. Does not prove anonymity. Not production ready.
 
+## CEF Tor Proxy-Apply Gated Live Readiness (`feature/cef-tor-proxy-apply-gated-live-readiness`)
+
+Document: [cef-tor-proxy-apply-gated-live-readiness.md](cef-tor-proxy-apply-gated-live-readiness.md)
+
+Rust: `ltor_tor::plan_cef_tor_proxy_apply_gated_live_readiness()` (planner, diagnostics/check-only) and `ltor_tor::attempt_cef_tor_proxy_apply_gated_live_readiness(...)` (explicit, gated; compiled out of test builds).
+
+Session: `BrowserSession::cef_tor_proxy_apply_gated_live_readiness_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh cef-tor-proxy-apply-gated-live-readiness-check` (diagnostics only; planner never applies CEF proxy or unlocks browsing; gated function blocked without live Tor readiness).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `cef_tor_proxy_apply_gated_live_readiness_enabled` | `true` | Gate layer present |
+| `cef_tor_proxy_apply_gated_live_readiness_enabled_by_default` | `false` | Disabled in default runtime |
+| `cef_tor_proxy_apply_gated_live_readiness_diagnostics_only` | `true` | Planner never applies proxy |
+| `private_alpha_live_tor_readiness_required` | `true` | Live Tor readiness required |
+| `private_alpha_live_tor_readiness_present` | `false` | Not present in CI/default |
+| `cef_proxy_apply_performed` | `false` | No live CEF proxy apply |
+| `cef_proxy_mutation_api_called` | `false` | No mutation APIs called |
+| `external_browsing_unlocked` | `false` | Browsing remains locked |
+| `external_browsing_locked_until_proxy_ready` | `true` | Browsing locked until later branch |
+| `next_step_recommendation` | `manual_validation_review_required` | Conservative next step |
+
+**Planner is diagnostics/check-only.** Gated proxy-apply readiness exists but is compiled out of test builds and blocked without live Tor readiness. Does not unlock browsing. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

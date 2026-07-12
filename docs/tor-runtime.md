@@ -516,6 +516,8 @@ See [tor-runtime-private-alpha-live-bootstrap-readiness.md](tor-runtime-private-
 
 See [tor-runtime-private-alpha-live-shutdown-cleanup.md](tor-runtime-private-alpha-live-shutdown-cleanup.md) for placeholder shutdown cleanup after captured handle (planner diagnostics/check-only; gated cleanup compiled out of test builds; no signal/kill/wait/delete on this branch; captured handle required; arbitrary PID denied). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-shutdown-cleanup-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_shutdown_cleanup_diagnostics()`.
 
+See [cef-tor-proxy-apply-gated-live-readiness.md](cef-tor-proxy-apply-gated-live-readiness.md) for CEF proxy-apply gate after private-alpha live Tor readiness (planner diagnostics/check-only; gated function compiled out of test builds; no live CEF proxy apply or browsing unlock). CI-safe check: `./scripts/ltor-prototype.sh cef-tor-proxy-apply-gated-live-readiness-check`. Session diagnostics: `BrowserSession::cef_tor_proxy_apply_gated_live_readiness_diagnostics()`.
+
 CI-safe check:
 
 ```sh
