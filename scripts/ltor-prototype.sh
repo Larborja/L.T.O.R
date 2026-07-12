@@ -74,6 +74,7 @@ Commands:
   tor-runtime-private-alpha-live-spawn-planning-check, --tor-runtime-private-alpha-live-spawn-planning-check  Validate private-alpha live Tor spawn planning (CI-safe)
   tor-runtime-private-alpha-live-spawn-implementation-gate-check, --tor-runtime-private-alpha-live-spawn-implementation-gate-check  Validate private-alpha live Tor spawn implementation gate (CI-safe)
   tor-runtime-private-alpha-local-process-spawn-opt-in-check, --tor-runtime-private-alpha-local-process-spawn-opt-in-check  Validate private-alpha local Tor process spawn opt-in scaffold (CI-safe)
+  tor-runtime-private-alpha-process-handle-lifecycle-check, --tor-runtime-private-alpha-process-handle-lifecycle-check  Validate private-alpha Tor process handle lifecycle scaffold (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -290,6 +291,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-local-process-spawn-opt-in-check | --tor-runtime-private-alpha-local-process-spawn-opt-in-check)
       printf '%s\n' tor-runtime-private-alpha-local-process-spawn-opt-in-check
+      ;;
+    tor-runtime-private-alpha-process-handle-lifecycle-check | --tor-runtime-private-alpha-process-handle-lifecycle-check)
+      printf '%s\n' tor-runtime-private-alpha-process-handle-lifecycle-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -666,6 +670,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-local-process-spawn-opt-in-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-local-process-spawn-opt-in.sh"
+    ;;
+  tor-runtime-private-alpha-process-handle-lifecycle-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-process-handle-lifecycle.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"

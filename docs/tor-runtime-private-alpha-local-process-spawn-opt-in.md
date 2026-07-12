@@ -65,7 +65,7 @@ Default state: `local_process_spawn_opt_in_scaffold_only`
 
 Default decision: `local_process_spawn_opt_in_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-process-handle-lifecycle`
+Likely next branch: `feature/tor-runtime-private-alpha-stdout-stderr-capture` (complete on branch `feature/tor-runtime-private-alpha-process-handle-lifecycle`)
 
 ## Manual Validation Plan (Private Alpha)
 
