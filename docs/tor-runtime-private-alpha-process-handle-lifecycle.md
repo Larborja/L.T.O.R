@@ -58,7 +58,7 @@ Default state: `process_handle_lifecycle_scaffold_only`
 
 Default decision: `process_handle_lifecycle_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-stdout-stderr-capture`
+Likely next branch: `feature/tor-runtime-private-alpha-bootstrap-progress-parser` (complete on branch `feature/tor-runtime-private-alpha-stdout-stderr-capture`)
 
 ## Manual Validation Plan (Private Alpha)
 

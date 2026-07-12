@@ -442,6 +442,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_private_alpha_process_handle_lifecycle_diagnostics()`.
 
+### Tor runtime private-alpha stdout/stderr capture (private alpha)
+
+See [tor-runtime-private-alpha-stdout-stderr-capture.md](tor-runtime-private-alpha-stdout-stderr-capture.md) for stdout/stderr capture and redaction scaffold (inert in CI/default; capture inactive; sanitized summaries only; does not authorize browsing or readiness from live output).
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-private-alpha-stdout-stderr-capture-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_private_alpha_stdout_stderr_capture_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.

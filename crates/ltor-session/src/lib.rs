@@ -232,6 +232,7 @@ use ltor_tor::{
     plan_tor_runtime_private_alpha_local_spawn_opt_in_implementation,
     plan_tor_runtime_private_alpha_local_spawn_preflight_checks,
     plan_tor_runtime_private_alpha_process_handle_lifecycle,
+    plan_tor_runtime_private_alpha_stdout_stderr_capture,
     plan_tor_runtime_readiness_from_local_process, plan_tor_runtime_readiness_status,
     resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
     CefProxyApplyDryRunReportDiagnostics, CefProxyApplyOptInManualPathDiagnostics,
@@ -258,6 +259,7 @@ use ltor_tor::{
     TorRuntimePrivateAlphaLocalSpawnOptInImplementationDiagnostics,
     TorRuntimePrivateAlphaLocalSpawnPreflightChecksDiagnostics,
     TorRuntimePrivateAlphaProcessHandleLifecycleDiagnostics,
+    TorRuntimePrivateAlphaStdoutStderrCaptureDiagnostics,
     TorRuntimeReadinessFromLocalProcessDiagnostics, TorRuntimeReadinessStatusDiagnostics,
     TorSupervisionDiagnostics,
 };
@@ -1869,6 +1871,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_process_handle_lifecycle()
     }
 
+    pub fn tor_runtime_private_alpha_stdout_stderr_capture_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaStdoutStderrCaptureDiagnostics {
+        plan_tor_runtime_private_alpha_stdout_stderr_capture()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2394,6 +2402,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_process_handle_lifecycle_diagnostics()
             .is_process_handle_lifecycle_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_stdout_stderr_capture_diagnostics()
+            .is_stdout_stderr_capture_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());
