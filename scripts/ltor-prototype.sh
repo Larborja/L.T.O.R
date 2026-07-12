@@ -104,6 +104,7 @@ Commands:
   macos-private-alpha-tor-enabled-package-check, --macos-private-alpha-tor-enabled-package-check  Validate macOS private-alpha Tor-enabled package planning (CI-safe)
   private-alpha-local-package-manual-validation-check, --private-alpha-local-package-manual-validation-check  Validate private-alpha local package manual validation (CI-safe)
   private-alpha-usage-docs-check, --private-alpha-usage-docs-check  Validate private-alpha usage documentation (CI-safe)
+  private-alpha-release-readiness-review-check, --private-alpha-release-readiness-review-check  Validate private-alpha release-readiness review (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -400,6 +401,9 @@ normalize_command() {
       ;;
     private-alpha-usage-docs-check | --private-alpha-usage-docs-check)
       printf '%s\n' private-alpha-usage-docs-check
+      ;;
+    private-alpha-release-readiness-review-check | --private-alpha-release-readiness-review-check)
+      printf '%s\n' private-alpha-release-readiness-review-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -836,6 +840,9 @@ case "$COMMAND" in
     ;;
   private-alpha-usage-docs-check)
     exec "$ROOT/scripts/check-private-alpha-usage-docs.sh"
+    ;;
+  private-alpha-release-readiness-review-check)
+    exec "$ROOT/scripts/check-private-alpha-release-readiness-review.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

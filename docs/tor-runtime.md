@@ -532,6 +532,8 @@ See [private-alpha-local-package-manual-validation.md](private-alpha-local-packa
 
 See [private-alpha-usage.md](private-alpha-usage.md) for private-alpha usage guidance for developers and testers (doc-check only; experimental prototype; manual validation required; developer-supplied Tor and external CEF SDK; not a public release). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-usage-docs-check`.
 
+See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) for the private-alpha release-readiness review after the documentation chain (doc-check only; public release not ready by default; release blockers documented). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check`.
+
 CI-safe check:
 
 ```sh

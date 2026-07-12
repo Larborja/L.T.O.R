@@ -15,6 +15,8 @@ Run locally via `./scripts/run-local-alpha-runtime-validation.sh` (default: `--c
 
 See also [private-alpha-usage.md](private-alpha-usage.md) for consolidated private-alpha usage guidance (doc-check only; not a public release).
 
+See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) for the private-alpha release-readiness review checkpoint (doc-check only; public release not ready by default).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:
