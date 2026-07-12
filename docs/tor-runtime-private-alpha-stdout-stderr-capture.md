@@ -68,7 +68,7 @@ Default state: `stdout_stderr_capture_scaffold_only`
 
 Default decision: `stdout_stderr_capture_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-bootstrap-progress-parser`
+Likely next branch: `feature/tor-runtime-private-alpha-readiness-from-bootstrap` (complete on branch `feature/tor-runtime-private-alpha-bootstrap-progress-parser`)
 
 ## Manual Validation Plan (Private Alpha)
 
