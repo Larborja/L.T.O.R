@@ -1,5 +1,6 @@
 pub mod bootstrap;
 pub mod bootstrap_readiness;
+pub mod cef_tor_proxy_apply_gated_live_readiness;
 pub mod circuit;
 pub mod detection;
 pub mod error;
@@ -58,6 +59,14 @@ pub use bootstrap_readiness::{
     readiness_state_from_bootstrap_status, readiness_state_from_supervision_bootstrap_label,
     resolve_passive_bootstrap_readiness, TorBootstrapReadinessDiagnostics,
     TorBootstrapReadinessState, BOOTSTRAP_CHECK_MODE_SCAFFOLD_ONLY,
+};
+pub use cef_tor_proxy_apply_gated_live_readiness::{
+    attempt_cef_tor_proxy_apply_gated_live_readiness,
+    plan_cef_tor_proxy_apply_gated_live_readiness, CefTorProxyApplyGatedLiveReadinessAttemptResult,
+    CefTorProxyApplyGatedLiveReadinessDecision, CefTorProxyApplyGatedLiveReadinessDiagnostics,
+    CefTorProxyApplyGatedLiveReadinessGateSummary,
+    CefTorProxyApplyGatedLiveReadinessPlaceholderResult, CefTorProxyApplyGatedLiveReadinessRequest,
+    CefTorProxyApplyGatedLiveReadinessScaffold, CefTorProxyApplyGatedLiveReadinessState,
 };
 pub use circuit::{NewCircuitRequest, NewCircuitResult};
 pub use detection::{
