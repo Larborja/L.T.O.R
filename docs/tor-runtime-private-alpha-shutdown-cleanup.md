@@ -70,7 +70,7 @@ Default state: `shutdown_cleanup_scaffold_only`
 
 Default decision: `shutdown_cleanup_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-live-launch-manual-validation`
+Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-execution-opt-in` (complete on branch `feature/tor-runtime-private-alpha-live-launch-manual-validation`)
 
 ## Manual Validation Plan (Private Alpha)
 

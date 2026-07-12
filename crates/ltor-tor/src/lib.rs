@@ -13,6 +13,7 @@ pub mod opt_in_launch_execution_gate;
 pub mod opt_in_process_supervision;
 pub mod private_alpha_bootstrap_progress_parser;
 pub mod private_alpha_launch_plan_review;
+pub mod private_alpha_live_launch_manual_validation;
 pub mod private_alpha_live_spawn_implementation_gate;
 pub mod private_alpha_live_spawn_planning;
 pub mod private_alpha_local_execution_design;
@@ -118,6 +119,14 @@ pub use private_alpha_launch_plan_review::{
     TorRuntimePrivateAlphaLaunchPlanReviewPlaceholderResult,
     TorRuntimePrivateAlphaLaunchPlanReviewScaffold, TorRuntimePrivateAlphaLaunchPlanReviewState,
     TorRuntimePrivateAlphaNextStepRecommendation,
+};
+pub use private_alpha_live_launch_manual_validation::{
+    plan_tor_runtime_private_alpha_live_launch_manual_validation,
+    TorRuntimePrivateAlphaLiveLaunchManualValidationDecision,
+    TorRuntimePrivateAlphaLiveLaunchManualValidationDiagnostics,
+    TorRuntimePrivateAlphaLiveLaunchManualValidationPlaceholderResult,
+    TorRuntimePrivateAlphaLiveLaunchManualValidationScaffold,
+    TorRuntimePrivateAlphaLiveLaunchManualValidationState,
 };
 pub use private_alpha_live_spawn_implementation_gate::{
     plan_tor_runtime_private_alpha_live_spawn_implementation_gate,
