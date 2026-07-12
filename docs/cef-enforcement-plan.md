@@ -1797,6 +1797,40 @@ Prototype check: `./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-pa
 
 Likely next branch: `feature/private-alpha-local-package-manual-validation`
 
+## Private-Alpha Local Package Manual Validation (`feature/private-alpha-local-package-manual-validation`)
+
+Document: [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md)
+
+Rust: `ltor_tor::plan_private_alpha_local_package_manual_validation()` (planner, diagnostics/check-only).
+
+Session: `BrowserSession::private_alpha_local_package_manual_validation_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check` (diagnostics only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, or live execution).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `private_alpha_local_package_manual_validation_enabled` | `true` | Manual-validation scaffold present |
+| `private_alpha_local_package_manual_validation_diagnostics_only` | `true` | Planner never performs live actions |
+| `manual_private_alpha_only` | `true` | Private-alpha manual validation only |
+| `macos_package_planning_present` | `true` | Upstream package planning conservative |
+| `safety_review_green` | `true` | Upstream safety review conservative |
+| `signing_added` | `false` | No signing added |
+| `notarization_added` | `false` | No notarization added |
+| `github_release_automation_added` | `false` | No release automation added |
+| `tor_binary_bundled` | `false` | Tor not bundled |
+| `cef_sdk_bundled` | `false` | CEF SDK not bundled |
+| `ci_network_free` | `true` | No network activity in CI/default |
+| `ci_signing_free` | `true` | No signing/notarization in CI/default |
+| `external_browsing_blocked_by_default` | `true` | Browsing remains blocked |
+| `not_production_ready` | `true` | Not production ready |
+| `not_for_high_risk_browsing` | `true` | Not for high-risk browsing |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** Private-alpha local package manual validation only. Manual validation still required before local package use. Not production ready.
+
+Likely next branch: `feature/private-alpha-usage-docs`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
