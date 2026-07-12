@@ -213,6 +213,7 @@ use ltor_tor::{
     detect_passive_tor_configuration, plan_cef_external_browsing_tor_gated_unlock,
     plan_cef_proxy_apply_dry_run_report, plan_cef_proxy_apply_opt_in_manual_path,
     plan_cef_proxy_apply_readiness_guard, plan_cef_tor_proxy_apply_gated_live_readiness,
+    plan_macos_private_alpha_tor_enabled_package,
     plan_private_alpha_network_leak_manual_validation, plan_private_alpha_tor_browsing_smoke_test,
     plan_private_alpha_tor_runtime_safety_review, plan_tor_opt_in_launch_command,
     plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
@@ -251,7 +252,8 @@ use ltor_tor::{
     CefExternalBrowsingTorGatedUnlockDiagnostics, CefProxyApplyDryRunReportDiagnostics,
     CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
     CefTorProxyApplyGatedLiveReadinessDiagnostics, CefTorProxyPlanningDiagnostics,
-    NewCircuitRequest, NewCircuitResult, PrivateAlphaNetworkLeakManualValidationDiagnostics,
+    MacosPrivateAlphaTorEnabledPackageDiagnostics, NewCircuitRequest, NewCircuitResult,
+    PrivateAlphaNetworkLeakManualValidationDiagnostics,
     PrivateAlphaTorBrowsingSmokeTestDiagnostics, PrivateAlphaTorRuntimeSafetyReviewDiagnostics,
     TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
     TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
@@ -2131,6 +2133,12 @@ impl BrowserSession {
         plan_private_alpha_tor_runtime_safety_review()
     }
 
+    pub fn macos_private_alpha_tor_enabled_package_diagnostics(
+        &self,
+    ) -> MacosPrivateAlphaTorEnabledPackageDiagnostics {
+        plan_macos_private_alpha_tor_enabled_package()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2614,6 +2622,9 @@ mod tests {
         assert!(session
             .private_alpha_tor_runtime_safety_review_diagnostics()
             .is_safety_review_conservative_and_inert_by_default());
+        assert!(session
+            .macos_private_alpha_tor_enabled_package_diagnostics()
+            .is_macos_private_alpha_tor_enabled_package_conservative_and_inert_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

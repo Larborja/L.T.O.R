@@ -1764,6 +1764,39 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-r
 
 Likely next branch: `feature/macos-private-alpha-tor-enabled-package`
 
+## macOS Private-Alpha Tor-Enabled Package Planning (`feature/macos-private-alpha-tor-enabled-package`)
+
+Document: [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md)
+
+Rust: `ltor_tor::plan_macos_private_alpha_tor_enabled_package()` (planner, diagnostics/check-only).
+
+Session: `BrowserSession::macos_private_alpha_tor_enabled_package_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check` (diagnostics only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, or live execution).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `macos_private_alpha_tor_enabled_package_enabled` | `true` | Package planning scaffold present |
+| `macos_private_alpha_tor_enabled_package_diagnostics_only` | `true` | Planner never performs live actions |
+| `private_alpha_package_only` | `true` | Private-alpha packaging only |
+| `safety_review_green` | `true` | Upstream safety review conservative |
+| `signing_added` | `false` | No signing added |
+| `notarization_added` | `false` | No notarization added |
+| `github_release_automation_added` | `false` | No release automation added |
+| `tor_binary_bundled` | `false` | Tor not bundled |
+| `cef_sdk_bundled` | `false` | CEF SDK not bundled |
+| `ci_network_free` | `true` | No network activity in CI/default |
+| `ci_signing_free` | `true` | No signing/notarization in CI/default |
+| `external_browsing_blocked_by_default` | `true` | Browsing remains blocked |
+| `not_production_ready` | `true` | Not production ready |
+| `not_for_high_risk_browsing` | `true` | Not for high-risk browsing |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** Private-alpha packaging planning only. Manual validation still required before local package use. Not production ready.
+
+Likely next branch: `feature/private-alpha-local-package-manual-validation`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

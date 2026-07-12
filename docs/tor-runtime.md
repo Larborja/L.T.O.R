@@ -526,6 +526,8 @@ See [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak
 
 See [private-alpha-tor-runtime-safety-review.md](private-alpha-tor-runtime-safety-review.md) for the diagnostics/check-only safety review of the full private-alpha Tor runtime chain before packaging (summarizes upstream manual/fail-closed state; CI network-free; no live Tor launch, proxy apply, browsing unlock, network/leak automation, signing, or release automation; DNS/proxy/WebRTC warnings preserved). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check`. Session diagnostics: `BrowserSession::private_alpha_tor_runtime_safety_review_diagnostics()`.
 
+See [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) for macOS private-alpha Tor-enabled package planning after the safety review (diagnostics/check-only; private-alpha packaging planning only; no signing, notarization, release automation, Tor/CEF bundling, or live execution; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check`. Session diagnostics: `BrowserSession::macos_private_alpha_tor_enabled_package_diagnostics()`.
+
 CI-safe check:
 
 ```sh
