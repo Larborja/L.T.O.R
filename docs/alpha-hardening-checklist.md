@@ -42,6 +42,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/tor-runtime-private-alpha-bootstrap-progress-parser` | Private-alpha Tor bootstrap progress parser scaffold (fake samples only; informational) |
 | `feature/tor-runtime-private-alpha-readiness-from-bootstrap` | Private-alpha Tor readiness-from-bootstrap scaffold (fake readiness only; no live readiness) |
 | `feature/tor-runtime-private-alpha-shutdown-cleanup` | Private-alpha Tor shutdown cleanup scaffold (planned only; shutdown/kill inactive) |
+| `feature/tor-runtime-private-alpha-live-launch-manual-validation` | Private-alpha Tor live launch manual validation checkpoint (diagnostics/check-only; no live spawn) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

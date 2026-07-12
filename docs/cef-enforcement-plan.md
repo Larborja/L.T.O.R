@@ -1417,6 +1417,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-shutdown
 
 **Diagnostics/check-only.** Models shutdown cleanup planning only. No live shutdown. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Live Launch Manual Validation (`feature/tor-runtime-private-alpha-live-launch-manual-validation`)
+
+Document: [tor-runtime-private-alpha-live-launch-manual-validation.md](tor-runtime-private-alpha-live-launch-manual-validation.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_launch_manual_validation()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_launch_manual_validation_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-launch-manual-validation-check` (diagnostics only; checkpoint only; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_launch_manual_validation_enabled` | `true` | Manual validation checkpoint present |
+| `tor_private_alpha_live_launch_manual_validation_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_launch_manual_validation_diagnostics_only` | `true` | Diagnostics/check-only |
+| `tor_private_alpha_live_launch_manual_validation_manual_validation_required_before_live_spawn` | `true` | Manual validation required before live spawn |
+| `tor_private_alpha_live_launch_manual_validation_authorizes_live_spawn` | `false` | Does not authorize live spawn |
+| `tor_private_alpha_live_launch_manual_validation_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_private_alpha_live_launch_manual_validation_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `tor_private_alpha_live_launch_manual_validation_bundled_tor_binary_allowed` | `false` | Bundled Tor binary not allowed |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Consolidates live-spawn scaffold chain. No live launch. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
