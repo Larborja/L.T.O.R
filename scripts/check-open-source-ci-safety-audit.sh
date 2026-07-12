@@ -153,7 +153,7 @@ for phrase in \
   "signing-free" \
   "not ready" \
   "open-source-ci-safety-audit-check" \
-  "feature/open-source-public-repo-final-review"
+  "feature/tor-runtime-private-alpha-live-spawn-planning"
 do
   require_pattern_in "$audit_content" "$phrase" "audit doc: $phrase"
 done

@@ -31,6 +31,7 @@ Commands:
   open-source-readiness-docs-cleanup-check, --open-source-readiness-docs-cleanup-check  Validate open-source readiness docs cleanup (CI-safe)
   open-source-license-and-disclaimer-check, --open-source-license-and-disclaimer-check  Validate open-source license and disclaimer readiness (CI-safe)
   open-source-ci-safety-audit-check, --open-source-ci-safety-audit-check  Validate open-source CI safety audit (CI-safe)
+  open-source-public-repo-final-review-check, --open-source-public-repo-final-review-check  Validate final open-source public repo readiness (CI-safe)
   alpha-hardening, --alpha-hardening  Validate alpha hardening checklist (CI-safe)
   local-alpha-check, --local-alpha-check  Validate local alpha runtime validation docs (CI-safe)
   local-alpha-plan, --local-alpha-plan  Print local alpha runtime validation manual plan
@@ -157,6 +158,9 @@ normalize_command() {
       ;;
     open-source-ci-safety-audit-check | --open-source-ci-safety-audit-check)
       printf '%s\n' open-source-ci-safety-audit-check
+      ;;
+    open-source-public-repo-final-review-check | --open-source-public-repo-final-review-check)
+      printf '%s\n' open-source-public-repo-final-review-check
       ;;
     alpha-hardening | --alpha-hardening)
       printf '%s\n' alpha-hardening
@@ -427,6 +431,7 @@ run_check() {
   run_step "Open-source readiness docs cleanup" "$ROOT/scripts/check-open-source-readiness-docs-cleanup.sh"
   run_step "Open-source license and disclaimer" "$ROOT/scripts/check-open-source-license-and-disclaimer.sh"
   run_step "Open-source CI safety audit" "$ROOT/scripts/check-open-source-ci-safety-audit.sh"
+  run_step "Open-source public repo final review" "$ROOT/scripts/check-open-source-public-repo-final-review.sh"
   run_step "Alpha hardening checklist" "$ROOT/scripts/check-alpha-hardening-checklist.sh"
   run_step "Local alpha runtime validation" "$ROOT/scripts/run-local-alpha-runtime-validation.sh" --check-only
   run_step "Local macOS alpha package" "$ROOT/scripts/build-local-macos-alpha-package.sh" --check-only
@@ -496,6 +501,9 @@ case "$COMMAND" in
     ;;
   open-source-ci-safety-audit-check)
     exec "$ROOT/scripts/check-open-source-ci-safety-audit.sh"
+    ;;
+  open-source-public-repo-final-review-check)
+    exec "$ROOT/scripts/check-open-source-public-repo-final-review.sh"
     ;;
   alpha-hardening)
     exec "$ROOT/scripts/check-alpha-hardening-checklist.sh"

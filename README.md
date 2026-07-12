@@ -30,6 +30,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/open-source-readiness-docs-cleanup.md](docs/open-source-readiness-docs-cleanup.md) — open-source readiness docs cleanup checkpoint (does not make repo public)
 - [docs/open-source-license-and-disclaimer.md](docs/open-source-license-and-disclaimer.md) — open-source license and disclaimer readiness (does not make repo public)
 - [docs/open-source-ci-safety-audit.md](docs/open-source-ci-safety-audit.md) — open-source CI safety audit checkpoint (does not make repo public)
+- [docs/open-source-public-repo-final-review.md](docs/open-source-public-repo-final-review.md) — **final** open-source public repo readiness review (does not make repo public)
 - [docs/alpha-hardening-checklist.md](docs/alpha-hardening-checklist.md) — final serious-alpha docs/scaffold checklist
 - [docs/local-alpha-runtime-validation.md](docs/local-alpha-runtime-validation.md) — local alpha runtime validation workflow
 - [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
@@ -70,6 +71,7 @@ Validate open-source readiness security review: `./scripts/check-open-source-rea
 Validate open-source readiness docs cleanup: `./scripts/check-open-source-readiness-docs-cleanup.sh`  
 Validate open-source license and disclaimer: `./scripts/check-open-source-license-and-disclaimer.sh`  
 Validate open-source CI safety audit: `./scripts/check-open-source-ci-safety-audit.sh`  
+Validate final open-source public repo readiness: `./scripts/check-open-source-public-repo-final-review.sh`  
 Validate alpha hardening checklist: `./scripts/check-alpha-hardening-checklist.sh`  
 Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-validation.sh`  
 Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
@@ -240,6 +242,7 @@ docs/
   open-source-disclaimer.md
   open-source-license-and-disclaimer.md
   open-source-ci-safety-audit.md
+  open-source-public-repo-final-review.md
   prototype-roadmap.md
   releases.md
   runtime-integration.md
@@ -305,6 +308,7 @@ Individual checks:
 ./scripts/check-open-source-readiness-docs-cleanup.sh  # optional: open-source readiness docs cleanup (CI-safe)
 ./scripts/check-open-source-license-and-disclaimer.sh  # optional: open-source license/disclaimer readiness (CI-safe)
 ./scripts/check-open-source-ci-safety-audit.sh  # optional: open-source CI safety audit (CI-safe)
+./scripts/check-open-source-public-repo-final-review.sh  # optional: final open-source public repo readiness (CI-safe)
 ./scripts/check-alpha-hardening-checklist.sh        # optional: alpha hardening checklist validator (CI-safe)
 ./scripts/check-local-alpha-runtime-validation.sh # optional: local alpha runtime validation validator (CI-safe)
 ./scripts/run-local-alpha-runtime-validation.sh --manual-plan  # local manual validation plan (no live tests)

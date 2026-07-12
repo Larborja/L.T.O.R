@@ -108,4 +108,4 @@ Rejected standalone claims (must appear only in negated or rejected-list context
 4. Run `./scripts/check-open-source-license-and-disclaimer.sh` and confirm copyright holder on `LICENSE`.
 5. Only then consider a deliberate, manual visibility change — not from automation in this repo.
 
-Likely next branch: `feature/open-source-public-repo-final-review`
+Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-planning`

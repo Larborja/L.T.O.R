@@ -167,7 +167,7 @@ require_pattern_in "$readme_content" "not ready\|manual pre-release\|private tes
 require_pattern_in "$readme_content" "open-source-license-and-disclaimer" "README readiness doc link"
 require_pattern_in "$prototype_content" "open-source-license-and-disclaimer-check" "prototype command"
 require_pattern_in "$readiness_content" "open-source-license-and-disclaimer-check" "readiness prototype command"
-require_pattern_in "$readiness_content" "feature/open-source-public-repo-final-review" "next branch reference"
+require_pattern_in "$readiness_content" "feature/tor-runtime-private-alpha-live-spawn-planning" "next branch reference"
 
 for forbidden_ci in \
   "notarytool" \

@@ -111,4 +111,4 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 6. Run `./scripts/check-open-source-license-and-disclaimer.sh` and confirm copyright holder on `LICENSE`.
 7. Do **not** claim production readiness, anonymity guarantees, or public download readiness until explicitly reviewed.
 
-Likely next branch: `feature/open-source-public-repo-final-review`
+Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-planning` (runtime planning; open-source readiness chain complete)

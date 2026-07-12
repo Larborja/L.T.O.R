@@ -188,6 +188,7 @@ Planned work beyond the alpha threat model baseline:
 - `docs/open-source-disclaimer.md` — open-source disclaimer
 - `docs/open-source-license-and-disclaimer.md` — license/disclaimer readiness checkpoint
 - `docs/open-source-ci-safety-audit.md` — CI safety audit checkpoint
+- `docs/open-source-public-repo-final-review.md` — final open-source public repo readiness review
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package
