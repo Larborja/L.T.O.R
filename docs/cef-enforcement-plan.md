@@ -1443,6 +1443,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-lau
 
 **Diagnostics/check-only.** Consolidates live-spawn scaffold chain. No live launch. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Live Spawn Execution Opt-In (`feature/tor-runtime-private-alpha-live-spawn-execution-opt-in`)
+
+Document: [tor-runtime-private-alpha-live-spawn-execution-opt-in.md](tor-runtime-private-alpha-live-spawn-execution-opt-in.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_spawn_execution_opt_in()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_spawn_execution_opt_in_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spawn-execution-opt-in-check` (diagnostics only; execution boundary blocked by default; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_spawn_execution_opt_in_enabled` | `true` | Execution opt-in gate present |
+| `tor_private_alpha_live_spawn_execution_opt_in_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_spawn_execution_opt_in_blocked_by_default` | `true` | Execution boundary blocked |
+| `tor_private_alpha_live_spawn_execution_opt_in_boundary_added` | `true` | Boundary structure exists |
+| `tor_private_alpha_live_spawn_execution_opt_in_boundary_called_by_default` | `false` | Not called from default runtime |
+| `tor_private_alpha_live_spawn_execution_opt_in_boundary_called_in_ci` | `false` | Not called in CI |
+| `tor_private_alpha_live_spawn_execution_opt_in_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_private_alpha_live_spawn_execution_opt_in_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models execution opt-in boundary only. No live spawn. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

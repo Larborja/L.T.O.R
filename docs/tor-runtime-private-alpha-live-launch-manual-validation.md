@@ -81,7 +81,7 @@ Default state: `live_launch_manual_validation_checkpoint_only`
 
 Default decision: `live_launch_manual_validation_checkpoint_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-execution-opt-in`
+Likely next branch: `feature/tor-runtime-private-alpha-live-spawn-execution-implementation` (complete on branch `feature/tor-runtime-private-alpha-live-spawn-execution-opt-in`)
 
 ## Manual Validation Plan (Private Alpha)
 

@@ -219,6 +219,7 @@ use ltor_tor::{
     plan_tor_runtime_private_alpha_bootstrap_progress_parser,
     plan_tor_runtime_private_alpha_launch_plan_review,
     plan_tor_runtime_private_alpha_live_launch_manual_validation,
+    plan_tor_runtime_private_alpha_live_spawn_execution_opt_in,
     plan_tor_runtime_private_alpha_live_spawn_implementation_gate,
     plan_tor_runtime_private_alpha_live_spawn_planning,
     plan_tor_runtime_private_alpha_local_execution_design,
@@ -250,6 +251,7 @@ use ltor_tor::{
     TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
     TorRuntimePrivateAlphaLiveLaunchManualValidationDiagnostics,
+    TorRuntimePrivateAlphaLiveSpawnExecutionOptInDiagnostics,
     TorRuntimePrivateAlphaLiveSpawnImplementationGateDiagnostics,
     TorRuntimePrivateAlphaLiveSpawnPlanningDiagnostics,
     TorRuntimePrivateAlphaLocalExecutionDesignDiagnostics,
@@ -1909,6 +1911,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_live_launch_manual_validation()
     }
 
+    pub fn tor_runtime_private_alpha_live_spawn_execution_opt_in_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaLiveSpawnExecutionOptInDiagnostics {
+        plan_tor_runtime_private_alpha_live_spawn_execution_opt_in()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2449,6 +2457,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_live_launch_manual_validation_diagnostics()
             .is_live_launch_manual_validation_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_live_spawn_execution_opt_in_diagnostics()
+            .is_live_spawn_execution_opt_in_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());
