@@ -65,4 +65,4 @@ Prototype command: `./scripts/ltor-prototype.sh open-source-license-and-disclaim
 5. Confirm CI remains CEF-free, Tor-free, network-free, signing-free.
 6. Only then perform a deliberate manual visibility change — not from automation in this repo.
 
-Likely next branch: `feature/open-source-ci-safety-audit`
+Likely next branch: `feature/open-source-public-repo-final-review`

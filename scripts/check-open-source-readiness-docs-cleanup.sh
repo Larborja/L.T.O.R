@@ -167,7 +167,7 @@ for phrase in \
   "external browsing" \
   "live CEF proxy" \
   "open-source-readiness-docs-cleanup-check" \
-  "feature/open-source-ci-safety-audit"
+  "feature/open-source-public-repo-final-review"
 do
   require_pattern_in "$cleanup_content" "$phrase" "cleanup doc: $phrase"
 done
