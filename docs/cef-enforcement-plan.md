@@ -1729,6 +1729,41 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-network-leak-manual-
 
 Likely next branch: `feature/private-alpha-tor-runtime-safety-review`
 
+## Private-Alpha Tor Runtime Safety Review (`feature/private-alpha-tor-runtime-safety-review`)
+
+Document: [private-alpha-tor-runtime-safety-review.md](private-alpha-tor-runtime-safety-review.md)
+
+Rust: `ltor_tor::plan_private_alpha_tor_runtime_safety_review()` (planner, diagnostics/check-only).
+
+Session: `BrowserSession::private_alpha_tor_runtime_safety_review_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check` (diagnostics only; CI network-free; reviews full upstream chain; no live Tor launch, proxy apply, browsing unlock, network/leak automation, signing, or release automation).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `private_alpha_tor_runtime_safety_review_enabled` | `true` | Safety-review scaffold present |
+| `private_alpha_tor_runtime_safety_review_diagnostics_only` | `true` | Planner never performs live actions |
+| `ci_default_runtime_inert` | `true` | Upstream chain inert in CI/default |
+| `ci_network_free` | `true` | No network activity in CI/default |
+| `external_browsing_blocked_by_default` | `true` | Browsing remains blocked |
+| `cef_proxy_apply_gate_label_only` | `true` | Proxy apply not live by default |
+| `tor_spawn_manual_only` | `true` | Tor spawn manual/private-alpha only |
+| `signing_or_notarization_added` | `false` | No signing/notarization added |
+| `release_automation_added` | `false` | No release automation added |
+| `tor_binary_bundled` | `false` | Tor not bundled |
+| `cef_sdk_bundled` | `false` | CEF SDK not bundled |
+| `dns_leak_warning_present` | `true` | DNS leak warning documented |
+| `proxy_failure_warning_present` | `true` | Proxy failure warning documented |
+| `webrtc_warning_present` | `true` | WebRTC warning documented |
+| `not_production_ready` | `true` | Not production ready |
+| `not_for_high_risk_browsing` | `true` | Not for high-risk browsing |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** Reviews the full private-alpha Tor runtime chain and confirms it remains manual, fail-closed, and conservative. Manual validation still required before packaging. Not production ready.
+
+Likely next branch: `feature/macos-private-alpha-tor-enabled-package`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
