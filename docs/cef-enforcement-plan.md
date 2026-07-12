@@ -1205,6 +1205,31 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-sp
 
 **Diagnostics/check-only.** Does not authorize live spawn. Does not add live spawn code. Does not guarantee anonymity. Manual validation required. Not production ready. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Live Spawn Planning (`feature/tor-runtime-private-alpha-live-spawn-planning`)
+
+Document: [tor-runtime-private-alpha-live-spawn-planning.md](tor-runtime-private-alpha-live-spawn-planning.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_spawn_planning()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_spawn_planning_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spawn-planning-check` (diagnostics only; live spawn planning of requirements/failure/rollback; does not authorize live spawn; does not add live code; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_spawn_planning_enabled` | `true` | Planning checkpoint present |
+| `tor_private_alpha_live_spawn_planning_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_spawn_planning_decision` | `live_spawn_planning_only` | Planning-only decision |
+| `tor_private_alpha_live_spawn_planning_authorizes_live_spawn` | `false` | Does not authorize live spawn |
+| `tor_private_alpha_live_spawn_planning_live_code_added` | `false` | No live spawn code added |
+| `tor_private_alpha_local_spawn_live_guard_blocks_spawn_by_default` | `true` | Live guard blocks spawn |
+| `tor_private_alpha_local_spawn_manual_command_blocked_by_default` | `true` | Command remains blocked |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Plans live spawn only. Does not authorize live spawn. Does not add live spawn code. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
