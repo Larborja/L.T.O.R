@@ -406,6 +406,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_spawn_planning_diagnostics()`.
 
+### Tor runtime private-alpha live spawn implementation gate (private alpha)
+
+See [tor-runtime-private-alpha-live-spawn-implementation-gate.md](tor-runtime-private-alpha-live-spawn-implementation-gate.md) for final diagnostics-only implementation gate before any future live Tor process spawn branch (inert in CI/default; blocks spawn by default; does not authorize live spawn; no live code added).
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spawn-implementation-gate-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_spawn_implementation_gate_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.
