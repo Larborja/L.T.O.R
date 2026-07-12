@@ -514,6 +514,8 @@ See [tor-runtime-private-alpha-live-output-capture.md](tor-runtime-private-alpha
 
 See [tor-runtime-private-alpha-live-bootstrap-readiness.md](tor-runtime-private-alpha-live-bootstrap-readiness.md) for diagnostic bootstrap readiness from sanitized output capture only (planner diagnostics/check-only; gated readiness compiled out of test builds; requires `Bootstrapped 100%` in sanitized lines; does not authorize CEF proxy or browsing). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-bootstrap-readiness-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_bootstrap_readiness_diagnostics()`.
 
+See [tor-runtime-private-alpha-live-shutdown-cleanup.md](tor-runtime-private-alpha-live-shutdown-cleanup.md) for placeholder shutdown cleanup after captured handle (planner diagnostics/check-only; gated cleanup compiled out of test builds; no signal/kill/wait/delete on this branch; captured handle required; arbitrary PID denied). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-shutdown-cleanup-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_shutdown_cleanup_diagnostics()`.
+
 CI-safe check:
 
 ```sh

@@ -17,6 +17,7 @@ pub mod private_alpha_live_bootstrap_readiness;
 pub mod private_alpha_live_launch_manual_validation;
 pub mod private_alpha_live_output_capture;
 pub mod private_alpha_live_process_handle_capture;
+pub mod private_alpha_live_shutdown_cleanup;
 pub mod private_alpha_live_spawn_execution_implementation;
 pub mod private_alpha_live_spawn_execution_opt_in;
 pub mod private_alpha_live_spawn_implementation_gate;
@@ -165,6 +166,17 @@ pub use private_alpha_live_process_handle_capture::{
     TorRuntimePrivateAlphaLiveProcessHandleCapturePlaceholderResult,
     TorRuntimePrivateAlphaLiveProcessHandleCaptureScaffold,
     TorRuntimePrivateAlphaLiveProcessHandleCaptureState,
+};
+pub use private_alpha_live_shutdown_cleanup::{
+    attempt_private_alpha_live_shutdown_cleanup,
+    plan_tor_runtime_private_alpha_live_shutdown_cleanup, PrivateAlphaLiveShutdownCleanupRequest,
+    TorRuntimePrivateAlphaLiveShutdownCleanupAttemptResult,
+    TorRuntimePrivateAlphaLiveShutdownCleanupDecision,
+    TorRuntimePrivateAlphaLiveShutdownCleanupDiagnostics,
+    TorRuntimePrivateAlphaLiveShutdownCleanupPlaceholderResult,
+    TorRuntimePrivateAlphaLiveShutdownCleanupPlaceholderSummary,
+    TorRuntimePrivateAlphaLiveShutdownCleanupScaffold,
+    TorRuntimePrivateAlphaLiveShutdownCleanupState,
 };
 pub use private_alpha_live_spawn_execution_implementation::{
     attempt_private_alpha_live_spawn_execution_implementation,
