@@ -1525,6 +1525,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-pro
 
 **Planner is diagnostics/check-only.** Gated handle capture exists but is compiled out of test builds and blocked without successful live spawn. Manual validation required. Not production ready.
 
+## Tor Runtime Private-Alpha Live Output Capture (`feature/tor-runtime-private-alpha-live-output-capture`)
+
+Document: [tor-runtime-private-alpha-live-output-capture.md](tor-runtime-private-alpha-live-output-capture.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_output_capture()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_live_output_capture(...)` (explicit, gated; capture compiled out of test builds).
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_output_capture_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-output-capture-check` (diagnostics only; planner never captures; gated capture blocked without captured handle and does not parse bootstrap readiness, wait/kill, connect, query control port, probe SOCKS, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_output_capture_enabled` | `true` | Output capture layer present |
+| `tor_private_alpha_live_output_capture_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_output_capture_planner_diagnostics_only` | `true` | Planner never captures |
+| `tor_private_alpha_live_output_capture_function_added` | `true` | Gated capture function exists |
+| `tor_private_alpha_live_output_capture_blocked_without_captured_handle` | `true` | Blocked without captured handle |
+| `tor_private_alpha_live_output_capture_raw_output_exposed` | `false` | No raw output in diagnostics |
+| `tor_private_alpha_live_output_capture_authorizes_readiness` | `false` | Does not authorize readiness |
+| `tor_private_alpha_live_output_capture_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_process_output_parsed_in_ci_or_default` | `false` | No parse in CI/default |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Planner is diagnostics/check-only.** Gated output capture exists but is compiled out of test builds and blocked without captured handle. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

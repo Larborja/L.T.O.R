@@ -46,6 +46,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/tor-runtime-private-alpha-live-spawn-execution-opt-in` | Private-alpha Tor live spawn execution opt-in gate (execution boundary blocked by default) |
 | `feature/tor-runtime-private-alpha-live-spawn-execution-implementation` | Private-alpha Tor live spawn execution implementation (gated spawn; planner diagnostics-only; blocked in CI/default) |
 | `feature/tor-runtime-private-alpha-live-process-handle-capture` | Private-alpha Tor live process handle capture (gated capture; sanitized metadata only; blocked in CI/default) |
+| `feature/tor-runtime-private-alpha-live-output-capture` | Private-alpha Tor live output capture (gated sanitized summaries; blocked in CI/default; no readiness parse) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
