@@ -16,6 +16,7 @@ pub mod private_alpha_live_spawn_implementation_gate;
 pub mod private_alpha_live_spawn_planning;
 pub mod private_alpha_local_execution_design;
 pub mod private_alpha_local_execution_gate;
+pub mod private_alpha_local_process_spawn_opt_in;
 pub mod private_alpha_local_spawn_actual_opt_in_scaffold;
 pub mod private_alpha_local_spawn_dry_run;
 pub mod private_alpha_local_spawn_final_manual_review;
@@ -133,6 +134,17 @@ pub use private_alpha_local_execution_gate::{
     TorRuntimePrivateAlphaLocalExecutionGatePlaceholderResult,
     TorRuntimePrivateAlphaLocalExecutionGateScaffold,
     TorRuntimePrivateAlphaLocalExecutionGateState,
+};
+pub use private_alpha_local_process_spawn_opt_in::{
+    attempt_tor_private_alpha_local_process_spawn_opt_in,
+    plan_tor_runtime_private_alpha_local_process_spawn_opt_in,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInAttemptRequest,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInAttemptResult,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInDecision,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInDiagnostics,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInPlaceholderResult,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInScaffold,
+    TorRuntimePrivateAlphaLocalProcessSpawnOptInState,
 };
 pub use private_alpha_local_spawn_actual_opt_in_scaffold::{
     plan_tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold,

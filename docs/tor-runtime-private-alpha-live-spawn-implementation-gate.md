@@ -71,7 +71,7 @@ Default: `manual_validation_required`
 
 When upstream prerequisites pass with explicit opt-in but spawn remains blocked, recommendation may advance to `future_live_spawn_requires_explicit_branch` — still **not** authorization for live spawn.
 
-Likely next branch: `feature/tor-runtime-private-alpha-local-process-spawn-opt-in`
+Likely next branch: `feature/tor-runtime-private-alpha-process-handle-lifecycle` (complete on branch `feature/tor-runtime-private-alpha-local-process-spawn-opt-in`)
 
 ## Manual Validation Plan (Private Alpha)
 
