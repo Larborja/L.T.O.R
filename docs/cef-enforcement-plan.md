@@ -1551,6 +1551,33 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-out
 
 **Planner is diagnostics/check-only.** Gated output capture exists but is compiled out of test builds and blocked without captured handle. Manual validation required. Not production ready.
 
+## Tor Runtime Private-Alpha Live Bootstrap Readiness (`feature/tor-runtime-private-alpha-live-bootstrap-readiness`)
+
+Document: [tor-runtime-private-alpha-live-bootstrap-readiness.md](tor-runtime-private-alpha-live-bootstrap-readiness.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_bootstrap_readiness()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_live_bootstrap_readiness(...)` (explicit, gated; readiness compiled out of test builds).
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_bootstrap_readiness_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-bootstrap-readiness-check` (diagnostics only; planner never parses live output; gated readiness blocked without sanitized output capture and does not authorize CEF proxy, browsing, or anonymity).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_bootstrap_readiness_enabled` | `true` | Readiness layer present |
+| `tor_private_alpha_live_bootstrap_readiness_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_bootstrap_readiness_planner_diagnostics_only` | `true` | Planner never parses live output |
+| `tor_private_alpha_live_bootstrap_readiness_function_added` | `true` | Gated readiness function exists |
+| `tor_private_alpha_live_bootstrap_readiness_blocked_without_live_output_capture` | `true` | Blocked without output capture |
+| `tor_private_alpha_live_bootstrap_readiness_from_sanitized_output_only` | `true` | Sanitized capture input only |
+| `tor_private_alpha_live_bootstrap_readiness_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `tor_private_alpha_live_bootstrap_readiness_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_bootstrap_progress_parsed_from_live_output_in_ci_or_default` | `false` | No live parse in CI/default |
+| `tor_readiness_derived_from_live_output_in_ci_or_default` | `false` | No live readiness in CI/default |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Planner is diagnostics/check-only.** Gated bootstrap readiness exists but is compiled out of test builds and blocked without sanitized output capture. Diagnostic readiness only. Does not prove anonymity. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

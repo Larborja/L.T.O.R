@@ -512,6 +512,8 @@ See [tor-runtime-private-alpha-live-process-handle-capture.md](tor-runtime-priva
 
 See [tor-runtime-private-alpha-live-output-capture.md](tor-runtime-private-alpha-live-output-capture.md) for sanitized bounded stdout/stderr summaries after captured handle (planner diagnostics/check-only; gated capture compiled out of test builds; no bootstrap readiness parse; no raw output in diagnostics). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-output-capture-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_output_capture_diagnostics()`.
 
+See [tor-runtime-private-alpha-live-bootstrap-readiness.md](tor-runtime-private-alpha-live-bootstrap-readiness.md) for diagnostic bootstrap readiness from sanitized output capture only (planner diagnostics/check-only; gated readiness compiled out of test builds; requires `Bootstrapped 100%` in sanitized lines; does not authorize CEF proxy or browsing). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-bootstrap-readiness-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_bootstrap_readiness_diagnostics()`.
+
 CI-safe check:
 
 ```sh
