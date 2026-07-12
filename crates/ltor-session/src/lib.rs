@@ -214,6 +214,7 @@ use ltor_tor::{
     plan_cef_proxy_apply_dry_run_report, plan_cef_proxy_apply_opt_in_manual_path,
     plan_cef_proxy_apply_readiness_guard, plan_cef_tor_proxy_apply_gated_live_readiness,
     plan_macos_private_alpha_tor_enabled_package,
+    plan_private_alpha_local_package_manual_validation,
     plan_private_alpha_network_leak_manual_validation, plan_private_alpha_tor_browsing_smoke_test,
     plan_private_alpha_tor_runtime_safety_review, plan_tor_opt_in_launch_command,
     plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
@@ -253,6 +254,7 @@ use ltor_tor::{
     CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
     CefTorProxyApplyGatedLiveReadinessDiagnostics, CefTorProxyPlanningDiagnostics,
     MacosPrivateAlphaTorEnabledPackageDiagnostics, NewCircuitRequest, NewCircuitResult,
+    PrivateAlphaLocalPackageManualValidationDiagnostics,
     PrivateAlphaNetworkLeakManualValidationDiagnostics,
     PrivateAlphaTorBrowsingSmokeTestDiagnostics, PrivateAlphaTorRuntimeSafetyReviewDiagnostics,
     TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
@@ -2139,6 +2141,12 @@ impl BrowserSession {
         plan_macos_private_alpha_tor_enabled_package()
     }
 
+    pub fn private_alpha_local_package_manual_validation_diagnostics(
+        &self,
+    ) -> PrivateAlphaLocalPackageManualValidationDiagnostics {
+        plan_private_alpha_local_package_manual_validation()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2625,6 +2633,9 @@ mod tests {
         assert!(session
             .macos_private_alpha_tor_enabled_package_diagnostics()
             .is_macos_private_alpha_tor_enabled_package_conservative_and_inert_by_default());
+        assert!(session
+            .private_alpha_local_package_manual_validation_diagnostics()
+            .is_local_package_manual_validation_conservative_and_inert_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

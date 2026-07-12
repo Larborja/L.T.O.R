@@ -102,6 +102,7 @@ Commands:
   private-alpha-network-leak-manual-validation-check, --private-alpha-network-leak-manual-validation-check  Validate private-alpha network leak manual validation (CI-safe)
   private-alpha-tor-runtime-safety-review-check, --private-alpha-tor-runtime-safety-review-check  Validate private-alpha Tor runtime safety review (CI-safe)
   macos-private-alpha-tor-enabled-package-check, --macos-private-alpha-tor-enabled-package-check  Validate macOS private-alpha Tor-enabled package planning (CI-safe)
+  private-alpha-local-package-manual-validation-check, --private-alpha-local-package-manual-validation-check  Validate private-alpha local package manual validation (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -392,6 +393,9 @@ normalize_command() {
       ;;
     macos-private-alpha-tor-enabled-package-check | --macos-private-alpha-tor-enabled-package-check)
       printf '%s\n' macos-private-alpha-tor-enabled-package-check
+      ;;
+    private-alpha-local-package-manual-validation-check | --private-alpha-local-package-manual-validation-check)
+      printf '%s\n' private-alpha-local-package-manual-validation-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -822,6 +826,9 @@ case "$COMMAND" in
     ;;
   macos-private-alpha-tor-enabled-package-check)
     exec "$ROOT/scripts/check-macos-private-alpha-tor-enabled-package.sh"
+    ;;
+  private-alpha-local-package-manual-validation-check)
+    exec "$ROOT/scripts/check-private-alpha-local-package-manual-validation.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
