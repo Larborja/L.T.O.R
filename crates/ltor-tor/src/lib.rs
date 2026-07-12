@@ -27,6 +27,7 @@ pub mod private_alpha_local_spawn_manual_command_review;
 pub mod private_alpha_local_spawn_opt_in_implementation;
 pub mod private_alpha_local_spawn_preflight_checks;
 pub mod private_alpha_process_handle_lifecycle;
+pub mod private_alpha_stdout_stderr_capture;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -229,6 +230,16 @@ pub use private_alpha_process_handle_lifecycle::{
     TorRuntimePrivateAlphaProcessHandleLifecyclePlannedPhase,
     TorRuntimePrivateAlphaProcessHandleLifecycleScaffold,
     TorRuntimePrivateAlphaProcessHandleLifecycleState,
+};
+pub use private_alpha_stdout_stderr_capture::{
+    plan_tor_runtime_private_alpha_stdout_stderr_capture,
+    sanitized_fake_non_live_tor_output_summary, TorRuntimePrivateAlphaStdoutStderrCaptureDecision,
+    TorRuntimePrivateAlphaStdoutStderrCaptureDiagnostics,
+    TorRuntimePrivateAlphaStdoutStderrCapturePlaceholderResult,
+    TorRuntimePrivateAlphaStdoutStderrCaptureSanitizedSummary,
+    TorRuntimePrivateAlphaStdoutStderrCaptureScaffold,
+    TorRuntimePrivateAlphaStdoutStderrCaptureState, FAKE_NON_LIVE_TOR_STDERR_SAMPLE,
+    FAKE_NON_LIVE_TOR_STDOUT_SAMPLE,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};

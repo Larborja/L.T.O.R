@@ -1309,6 +1309,34 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-process-
 
 **Diagnostics/check-only.** Models lifecycle only. No real handle. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Stdout/Stderr Capture (`feature/tor-runtime-private-alpha-stdout-stderr-capture`)
+
+Document: [tor-runtime-private-alpha-stdout-stderr-capture.md](tor-runtime-private-alpha-stdout-stderr-capture.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_stdout_stderr_capture()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_stdout_stderr_capture_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-stdout-stderr-capture-check` (diagnostics only; models output capture/redaction; does not stream live output; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_stdout_stderr_capture_enabled` | `true` | Capture scaffold present |
+| `tor_private_alpha_stdout_stderr_capture_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_stdout_capture_active_by_default` | `false` | Stdout capture inactive |
+| `tor_private_alpha_stderr_capture_active_by_default` | `false` | Stderr capture inactive |
+| `tor_private_alpha_output_capture_live_stream_attached` | `false` | No live stream |
+| `tor_private_alpha_output_capture_raw_output_exposed` | `false` | No raw output exposed |
+| `tor_private_alpha_output_capture_sanitized_summary_only` | `true` | Sanitized summaries only |
+| `tor_private_alpha_output_capture_authorizes_readiness` | `false` | Does not authorize readiness |
+| `tor_private_alpha_output_capture_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_readiness_derived_from_live_output` | `false` | No readiness from output |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models output capture and redaction only. No live streaming. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
