@@ -524,6 +524,8 @@ See [private-alpha-tor-browsing-smoke-test.md](private-alpha-tor-browsing-smoke-
 
 See [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak-manual-validation.md) for the manual/private-alpha network leak validation checklist readiness path after Tor browsing smoke-test readiness (planner diagnostics/check-only; manual function compiled out of test builds; fails closed without smoke-test readiness; CI network-free; no automated network/DNS/IP/WebRTC/leak/SOCKS/control-port tests; DNS/proxy/WebRTC warnings preserved). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-network-leak-manual-validation-check`. Session diagnostics: `BrowserSession::private_alpha_network_leak_manual_validation_diagnostics()`.
 
+See [private-alpha-tor-runtime-safety-review.md](private-alpha-tor-runtime-safety-review.md) for the diagnostics/check-only safety review of the full private-alpha Tor runtime chain before packaging (summarizes upstream manual/fail-closed state; CI network-free; no live Tor launch, proxy apply, browsing unlock, network/leak automation, signing, or release automation; DNS/proxy/WebRTC warnings preserved). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check`. Session diagnostics: `BrowserSession::private_alpha_tor_runtime_safety_review_diagnostics()`.
+
 CI-safe check:
 
 ```sh
