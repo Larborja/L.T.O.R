@@ -1364,6 +1364,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-bootstra
 
 **Diagnostics/check-only.** Models bootstrap progress parsing from fake samples only. No live parsing. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Readiness From Bootstrap (`feature/tor-runtime-private-alpha-readiness-from-bootstrap`)
+
+Document: [tor-runtime-private-alpha-readiness-from-bootstrap.md](tor-runtime-private-alpha-readiness-from-bootstrap.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_readiness_from_bootstrap()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_readiness_from_bootstrap_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-readiness-from-bootstrap-check` (diagnostics only; fake bootstrap readiness only; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_readiness_from_bootstrap_enabled` | `true` | Readiness scaffold present |
+| `tor_private_alpha_readiness_from_bootstrap_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_readiness_from_bootstrap_uses_fake_non_live_samples_only` | `true` | Fake samples only |
+| `tor_private_alpha_readiness_from_bootstrap_live_readiness_available` | `false` | No live readiness |
+| `tor_private_alpha_readiness_from_bootstrap_fake_readiness_informational_only` | `true` | Fake readiness informational |
+| `tor_private_alpha_readiness_from_bootstrap_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_private_alpha_readiness_from_bootstrap_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `tor_readiness_derived_from_live_output` | `false` | No readiness from live output |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models fake bootstrap readiness only. No live readiness. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
