@@ -13,6 +13,8 @@ Normal CI remains **static/dry-run only** — no CEF SDK, Tor runtime, **Tor not
 Validated by `./scripts/check-local-alpha-runtime-validation.sh` (CI-safe).  
 Run locally via `./scripts/run-local-alpha-runtime-validation.sh` (default: `--check-only`).
 
+See also [private-alpha-usage.md](private-alpha-usage.md) for consolidated private-alpha usage guidance (doc-check only; not a public release).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:

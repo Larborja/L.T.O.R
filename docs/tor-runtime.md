@@ -530,6 +530,8 @@ See [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled
 
 See [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) for private-alpha local package manual validation after macOS package planning (diagnostics/check-only; private-alpha local package manual validation only; no signing, notarization, release automation, Tor/CEF bundling, or live execution; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check`. Session diagnostics: `BrowserSession::private_alpha_local_package_manual_validation_diagnostics()`.
 
+See [private-alpha-usage.md](private-alpha-usage.md) for private-alpha usage guidance for developers and testers (doc-check only; experimental prototype; manual validation required; developer-supplied Tor and external CEF SDK; not a public release). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-usage-docs-check`.
+
 CI-safe check:
 
 ```sh

@@ -60,6 +60,7 @@ This planning checkpoint builds on:
 - [local-macos-alpha-package.md](local-macos-alpha-package.md) — local unsigned `.app` workflow for developer testing
 - [private-alpha-tor-runtime-safety-review.md](private-alpha-tor-runtime-safety-review.md) — upstream safety review
 - [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) — downstream manual validation checkpoint
+- [private-alpha-usage.md](private-alpha-usage.md) — private-alpha usage guidance for developers/testers
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

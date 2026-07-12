@@ -11,7 +11,7 @@ The macOS packaging scaffold:
 - Documents the **target** `.app` bundle layout for future packaging work.
 - Provides a **CI-safe checker** (`./scripts/check-macos-packaging-scaffold.sh`) that validates documentation and claim boundaries without requiring macOS, Xcode, CEF, or Tor.
 - Provides a **local-only generator** (`./scripts/package-macos-scaffold.sh`) that creates placeholder files under `build/macos-scaffold/` — not a runnable or release-ready application.
-- Links packaging expectations to the alpha threat model, release prep checklist, runtime leak validation plan, [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) (private-alpha Tor-enabled package planning checkpoint), and [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) (private-alpha local package manual validation checkpoint).
+- Links packaging expectations to the alpha threat model, release prep checklist, runtime leak validation plan, [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) (private-alpha Tor-enabled package planning checkpoint), [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) (private-alpha local package manual validation checkpoint), and [private-alpha-usage.md](private-alpha-usage.md) (private-alpha usage guidance).
 
 This scaffold does **not** replace manual runtime validation, signing research, or notarization work on a future packaging branch.
 
