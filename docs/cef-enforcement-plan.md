@@ -1337,6 +1337,33 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-stdout-s
 
 **Diagnostics/check-only.** Models output capture and redaction only. No live streaming. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Bootstrap Progress Parser (`feature/tor-runtime-private-alpha-bootstrap-progress-parser`)
+
+Document: [tor-runtime-private-alpha-bootstrap-progress-parser.md](tor-runtime-private-alpha-bootstrap-progress-parser.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_bootstrap_progress_parser()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_bootstrap_progress_parser_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-bootstrap-progress-parser-check` (diagnostics only; parses fake non-live samples only; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_bootstrap_progress_parser_enabled` | `true` | Parser scaffold present |
+| `tor_private_alpha_bootstrap_progress_parser_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_bootstrap_progress_parser_uses_fake_non_live_samples_only` | `true` | Fake samples only |
+| `tor_private_alpha_bootstrap_progress_parser_live_output_stream_attached` | `false` | No live stream |
+| `tor_private_alpha_bootstrap_progress_parser_raw_output_exposed` | `false` | No raw output exposed |
+| `tor_private_alpha_bootstrap_progress_parser_progress_informational_only` | `true` | Progress informational only |
+| `tor_private_alpha_bootstrap_progress_parser_authorizes_readiness` | `false` | Does not authorize readiness |
+| `tor_private_alpha_bootstrap_progress_parser_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_bootstrap_progress_parsed_from_live_output` | `false` | No live parsing |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models bootstrap progress parsing from fake samples only. No live parsing. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

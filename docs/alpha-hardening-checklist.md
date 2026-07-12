@@ -39,6 +39,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/tor-runtime-private-alpha-local-process-spawn-opt-in` | Private-alpha local Tor process spawn opt-in scaffold (spawn blocked by default) |
 | `feature/tor-runtime-private-alpha-process-handle-lifecycle` | Private-alpha Tor process handle lifecycle scaffold (no real handle; ownership blocked) |
 | `feature/tor-runtime-private-alpha-stdout-stderr-capture` | Private-alpha Tor stdout/stderr capture scaffold (capture inactive; redaction modeled) |
+| `feature/tor-runtime-private-alpha-bootstrap-progress-parser` | Private-alpha Tor bootstrap progress parser scaffold (fake samples only; informational) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

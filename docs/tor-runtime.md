@@ -454,6 +454,18 @@ CI-safe check:
 
 Session diagnostics: `BrowserSession::tor_runtime_private_alpha_stdout_stderr_capture_diagnostics()`.
 
+### Tor runtime private-alpha bootstrap progress parser (private alpha)
+
+See [tor-runtime-private-alpha-bootstrap-progress-parser.md](tor-runtime-private-alpha-bootstrap-progress-parser.md) for bootstrap progress parser scaffold (inert in CI/default; fake non-live samples only; progress informational only; does not authorize browsing or readiness from live output).
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh tor-runtime-private-alpha-bootstrap-progress-parser-check
+```
+
+Session diagnostics: `BrowserSession::tor_runtime_private_alpha_bootstrap_progress_parser_diagnostics()`.
+
 ## Native Shell
 
 The native runtime scaffold (`NativeRuntimeShell`) prints a **prototype status dashboard** at startup. Tor lifecycle remains locked by default (`can_browse: false`). Local readiness wiring can advance action-gate and start-page reporting when an explicit status file opt-in reports ready — still without spawning Tor or enabling unrestricted browsing.

@@ -11,6 +11,7 @@ pub mod opt_in_launch;
 pub mod opt_in_launch_command;
 pub mod opt_in_launch_execution_gate;
 pub mod opt_in_process_supervision;
+pub mod private_alpha_bootstrap_progress_parser;
 pub mod private_alpha_launch_plan_review;
 pub mod private_alpha_live_spawn_implementation_gate;
 pub mod private_alpha_live_spawn_planning;
@@ -96,6 +97,17 @@ pub use opt_in_process_supervision::{
     TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimeOptInProcessSupervisionPlaceholderResult, TorRuntimeOptInProcessSupervisionScaffold,
     TorRuntimeOptInProcessSupervisionState,
+};
+pub use private_alpha_bootstrap_progress_parser::{
+    parse_fake_non_live_tor_bootstrap_progress_line,
+    plan_tor_runtime_private_alpha_bootstrap_progress_parser,
+    TorRuntimePrivateAlphaBootstrapProgressParserDecision,
+    TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
+    TorRuntimePrivateAlphaBootstrapProgressParserPlaceholderResult,
+    TorRuntimePrivateAlphaBootstrapProgressParserScaffold,
+    TorRuntimePrivateAlphaBootstrapProgressParserState,
+    FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_COMPLETE_SAMPLE,
+    FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_SAMPLE, FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_ZERO_SAMPLE,
 };
 pub use private_alpha_launch_plan_review::{
     plan_tor_runtime_private_alpha_launch_plan_review,

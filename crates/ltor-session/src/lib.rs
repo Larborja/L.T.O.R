@@ -216,6 +216,7 @@ use ltor_tor::{
     plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_launch_dry_run_report,
     plan_tor_runtime_manual_launch_opt_in_wire_up, plan_tor_runtime_manual_validation,
     plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
+    plan_tor_runtime_private_alpha_bootstrap_progress_parser,
     plan_tor_runtime_private_alpha_launch_plan_review,
     plan_tor_runtime_private_alpha_live_spawn_implementation_gate,
     plan_tor_runtime_private_alpha_live_spawn_planning,
@@ -243,6 +244,7 @@ use ltor_tor::{
     TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeManualLaunchDryRunReportDiagnostics,
     TorRuntimeManualLaunchOptInWireUpDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
     TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
+    TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
     TorRuntimePrivateAlphaLiveSpawnImplementationGateDiagnostics,
     TorRuntimePrivateAlphaLiveSpawnPlanningDiagnostics,
@@ -1877,6 +1879,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_stdout_stderr_capture()
     }
 
+    pub fn tor_runtime_private_alpha_bootstrap_progress_parser_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics {
+        plan_tor_runtime_private_alpha_bootstrap_progress_parser()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2405,6 +2413,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_stdout_stderr_capture_diagnostics()
             .is_stdout_stderr_capture_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_bootstrap_progress_parser_diagnostics()
+            .is_bootstrap_progress_parser_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());
