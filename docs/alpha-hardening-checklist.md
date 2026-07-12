@@ -34,6 +34,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/open-source-license-and-disclaimer` | Open-source license and disclaimer readiness (does not make repo public) |
 | `feature/open-source-ci-safety-audit` | Open-source CI safety audit checkpoint (does not make repo public) |
 | `feature/open-source-public-repo-final-review` | Final open-source public repo readiness review (does not make repo public) |
+| `feature/tor-runtime-private-alpha-live-spawn-planning` | Private-alpha live Tor spawn planning checkpoint (diagnostics only) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

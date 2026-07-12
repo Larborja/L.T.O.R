@@ -217,6 +217,7 @@ use ltor_tor::{
     plan_tor_runtime_manual_launch_opt_in_wire_up, plan_tor_runtime_manual_validation,
     plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
     plan_tor_runtime_private_alpha_launch_plan_review,
+    plan_tor_runtime_private_alpha_live_spawn_planning,
     plan_tor_runtime_private_alpha_local_execution_design,
     plan_tor_runtime_private_alpha_local_execution_gate,
     plan_tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold,
@@ -239,6 +240,7 @@ use ltor_tor::{
     TorRuntimeManualLaunchOptInWireUpDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
     TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
+    TorRuntimePrivateAlphaLiveSpawnPlanningDiagnostics,
     TorRuntimePrivateAlphaLocalExecutionDesignDiagnostics,
     TorRuntimePrivateAlphaLocalExecutionGateDiagnostics,
     TorRuntimePrivateAlphaLocalSpawnActualOptInScaffoldDiagnostics,
@@ -1837,6 +1839,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold()
     }
 
+    pub fn tor_runtime_private_alpha_live_spawn_planning_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaLiveSpawnPlanningDiagnostics {
+        plan_tor_runtime_private_alpha_live_spawn_planning()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2350,6 +2358,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_local_spawn_actual_opt_in_scaffold_diagnostics()
             .is_actual_opt_in_scaffold_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_live_spawn_planning_diagnostics()
+            .is_live_spawn_planning_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());
