@@ -33,7 +33,7 @@ After local alpha runtime validation, developers may want a **local unsigned `.a
 - Optional local `.zip` for private handoff to another folder on the same machine
 - No signing, notarization, DMG public release, tags, uploads, or network calls
 
-This workflow builds on `docs/macos-packaging-scaffold.md`, `docs/local-alpha-runtime-validation.md`, [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) (private-alpha Tor-enabled package planning checkpoint; diagnostics/check-only; not a public release), [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) (private-alpha local package manual validation checkpoint; diagnostics/check-only; not a public release), and [private-alpha-usage.md](private-alpha-usage.md) (private-alpha usage guidance; doc-check only; not a public release).
+This workflow builds on `docs/macos-packaging-scaffold.md`, `docs/local-alpha-runtime-validation.md`, [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) (private-alpha Tor-enabled package planning checkpoint; diagnostics/check-only; not a public release), [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) (private-alpha local package manual validation checkpoint; diagnostics/check-only; not a public release), [private-alpha-usage.md](private-alpha-usage.md) (private-alpha usage guidance; doc-check only; not a public release), and [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) (release-readiness review; doc-check only; public release not ready by default).
 
 ## What This Package Is and Is Not
 

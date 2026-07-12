@@ -61,6 +61,7 @@ This planning checkpoint builds on:
 - [private-alpha-tor-runtime-safety-review.md](private-alpha-tor-runtime-safety-review.md) — upstream safety review
 - [private-alpha-local-package-manual-validation.md](private-alpha-local-package-manual-validation.md) — downstream manual validation checkpoint
 - [private-alpha-usage.md](private-alpha-usage.md) — private-alpha usage guidance for developers/testers
+- [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) — release-readiness review checkpoint
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

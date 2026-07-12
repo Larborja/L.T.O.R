@@ -55,6 +55,7 @@ Run CI-safe checks first (no Tor, no CEF, no network):
 ./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check
 ./scripts/ltor-prototype.sh private-alpha-usage-docs-check
+./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check
 ```
 
 Then follow the broader local alpha validation workflow:
@@ -117,6 +118,7 @@ Useful CI-safe prototype checks for private-alpha testers:
 | Command | Purpose |
 |---------|---------|
 | `./scripts/ltor-prototype.sh private-alpha-usage-docs-check` | Validate this usage guide |
+| `./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check` | Release-readiness review checkpoint |
 | `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check` | Upstream safety review |
 | `./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check` | Package planning checkpoint |
 | `./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check` | Local package manual validation |
@@ -223,15 +225,16 @@ See also [private-alpha-release-prep.md](private-alpha-release-prep.md) for rele
 
 ## Next Steps
 
-Likely next branch: `feature/private-alpha-release-readiness-review`
+Likely next branch: `feature/private-alpha-distribution-blockers`
 
 Before broader release consideration (still not public release):
 
 1. Keep safety review, package planning, and local package manual validation green
-2. Complete out-of-band leak manual validation
+2. Complete and record out-of-band leak manual validation
 3. Record local alpha runtime validation results
-4. Revisit signing/notarization, release automation, and bundling only on future dedicated branches
-5. Do not weaken CEF hardening scaffolds or default-deny behavior
+4. Review release-readiness blockers in [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
+5. Revisit signing/notarization, release automation, and bundling only on future dedicated branches
+6. Do not weaken CEF hardening scaffolds or default-deny behavior
 
 ## CI-Safe Doc Check
 
