@@ -508,6 +508,8 @@ See [tor-runtime-private-alpha-live-spawn-execution-opt-in.md](tor-runtime-priva
 
 See [tor-runtime-private-alpha-live-spawn-execution-implementation.md](tor-runtime-private-alpha-live-spawn-execution-implementation.md) for the first narrowly gated local Tor spawn implementation (planner diagnostics/check-only; gated `Command::spawn` compiled out of test builds and blocked without explicit private-alpha opt-in; does not connect, apply CEF proxy, or unlock browsing). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spawn-execution-implementation-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_spawn_execution_implementation_diagnostics()`.
 
+See [tor-runtime-private-alpha-live-process-handle-capture.md](tor-runtime-private-alpha-live-process-handle-capture.md) for safe modeling of the process handle after gated live spawn (planner diagnostics/check-only; gated capture compiled out of test builds and blocked without live spawn; sanitized metadata only). CI-safe check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-process-handle-capture-check`. Session diagnostics: `BrowserSession::tor_runtime_private_alpha_live_process_handle_capture_diagnostics()`.
+
 CI-safe check:
 
 ```sh

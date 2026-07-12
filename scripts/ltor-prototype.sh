@@ -82,6 +82,7 @@ Commands:
   tor-runtime-private-alpha-live-launch-manual-validation-check, --tor-runtime-private-alpha-live-launch-manual-validation-check  Validate private-alpha Tor live launch manual validation checkpoint (CI-safe)
   tor-runtime-private-alpha-live-spawn-execution-opt-in-check, --tor-runtime-private-alpha-live-spawn-execution-opt-in-check  Validate private-alpha Tor live spawn execution opt-in gate (CI-safe)
   tor-runtime-private-alpha-live-spawn-execution-implementation-check, --tor-runtime-private-alpha-live-spawn-execution-implementation-check  Validate private-alpha Tor live spawn execution implementation (CI-safe)
+  tor-runtime-private-alpha-live-process-handle-capture-check, --tor-runtime-private-alpha-live-process-handle-capture-check  Validate private-alpha Tor live process handle capture (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -322,6 +323,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-live-spawn-execution-implementation-check | --tor-runtime-private-alpha-live-spawn-execution-implementation-check)
       printf '%s\n' tor-runtime-private-alpha-live-spawn-execution-implementation-check
+      ;;
+    tor-runtime-private-alpha-live-process-handle-capture-check | --tor-runtime-private-alpha-live-process-handle-capture-check)
+      printf '%s\n' tor-runtime-private-alpha-live-process-handle-capture-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -722,6 +726,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-live-spawn-execution-implementation-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-spawn-execution-implementation.sh"
+    ;;
+  tor-runtime-private-alpha-live-process-handle-capture-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-process-handle-capture.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
