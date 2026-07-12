@@ -1256,6 +1256,32 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spa
 
 **Diagnostics/check-only.** Gates future live spawn implementation only. Does not authorize live spawn. Does not add live spawn code. Manual validation required. No Tor spawn in default runtime or CI.
 
+## Tor Runtime Private-Alpha Local Process Spawn Opt-In (`feature/tor-runtime-private-alpha-local-process-spawn-opt-in`)
+
+Document: [tor-runtime-private-alpha-local-process-spawn-opt-in.md](tor-runtime-private-alpha-local-process-spawn-opt-in.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_local_process_spawn_opt_in()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_local_process_spawn_opt_in_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-process-spawn-opt-in-check` (diagnostics only; first guarded local process spawn opt-in scaffold; does not authorize browsing; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_local_process_spawn_opt_in_enabled` | `true` | Opt-in scaffold present |
+| `tor_private_alpha_local_process_spawn_opt_in_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_local_process_spawn_opt_in_decision` | `local_process_spawn_opt_in_scaffold_only` | Scaffold-only decision |
+| `tor_private_alpha_local_process_spawn_opt_in_blocked_by_default` | `true` | Spawn blocked by default |
+| `tor_private_alpha_local_process_spawn_opt_in_spawn_function_added` | `true` | Structural boundary exists |
+| `tor_private_alpha_local_process_spawn_opt_in_spawn_function_called_in_default` | `false` | Not called in default runtime |
+| `tor_private_alpha_local_process_spawn_opt_in_spawn_function_called_in_ci` | `false` | Not called in CI |
+| `tor_private_alpha_local_process_spawn_opt_in_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics-first.** Structural spawn boundary only. Does not perform spawn in default runtime or CI. Manual validation required.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
