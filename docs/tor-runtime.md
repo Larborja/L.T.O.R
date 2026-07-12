@@ -520,6 +520,8 @@ See [cef-tor-proxy-apply-gated-live-readiness.md](cef-tor-proxy-apply-gated-live
 
 See [cef-external-browsing-tor-gated-unlock.md](cef-external-browsing-tor-gated-unlock.md) for external browsing unlock eligibility gated on both private-alpha live Tor readiness and the CEF proxy-apply gate (planner diagnostics/check-only; gated function compiled out of test builds; fails closed without prerequisites; no browsing unlock, CEF proxy apply, or mutation APIs). CI-safe check: `./scripts/ltor-prototype.sh cef-external-browsing-tor-gated-unlock-check`. Session diagnostics: `BrowserSession::cef_external_browsing_tor_gated_unlock_diagnostics()`.
 
+See [private-alpha-tor-browsing-smoke-test.md](private-alpha-tor-browsing-smoke-test.md) for the manual/private-alpha Tor browsing smoke-test readiness path after live Tor readiness, the CEF proxy-apply gate, and external browsing Tor-gated unlock eligibility (planner diagnostics/check-only; manual function compiled out of test builds; fails closed without prerequisites; CI network-free; no automated network/DNS/leak/SOCKS/control-port tests). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-tor-browsing-smoke-test-check`. Session diagnostics: `BrowserSession::private_alpha_tor_browsing_smoke_test_diagnostics()`.
+
 CI-safe check:
 
 ```sh

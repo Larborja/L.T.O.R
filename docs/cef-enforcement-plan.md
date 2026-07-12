@@ -1658,6 +1658,39 @@ Prototype check: `./scripts/ltor-prototype.sh cef-external-browsing-tor-gated-un
 
 Likely next branch: `feature/private-alpha-tor-browsing-smoke-test`
 
+## Private-Alpha Tor Browsing Smoke Test (`feature/private-alpha-tor-browsing-smoke-test`)
+
+Document: [private-alpha-tor-browsing-smoke-test.md](private-alpha-tor-browsing-smoke-test.md)
+
+Rust: `ltor_tor::plan_private_alpha_tor_browsing_smoke_test()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_tor_browsing_smoke_test(...)` (explicit, manual/private-alpha; compiled out of test builds).
+
+Session: `BrowserSession::private_alpha_tor_browsing_smoke_test_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-tor-browsing-smoke-test-check` (diagnostics only; CI network-free; no smoke test, network, resource fetch, DNS/leak, SOCKS, or control-port tests; fails closed without live Tor readiness, the CEF proxy-apply gate, and external browsing Tor-gated unlock eligibility).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `private_alpha_tor_browsing_smoke_test_enabled` | `true` | Smoke-test scaffold present |
+| `private_alpha_tor_browsing_smoke_test_diagnostics_only` | `true` | Planner never performs a smoke test |
+| `manual_private_alpha_only` | `true` | Manual/private-alpha only |
+| `smoke_test_performed` | `false` | No live smoke test in CI/default |
+| `smoke_test_called_in_ci_or_default` | `false` | Manual function not called in CI/default |
+| `network_request_performed` | `false` | No network requests |
+| `resource_fetch_performed` | `false` | No resource fetching |
+| `dns_leak_test_performed` | `false` | No DNS/leak tests |
+| `automated_network_validation_performed` | `false` | No automated network validation |
+| `tor_socks_port_probed` | `false` | No SOCKS probing |
+| `tor_control_port_queried` | `false` | No control-port query |
+| `direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass |
+| `dns_leak_warning_present` | `true` | DNS leak warning documented |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** Smoke testing is manual/private-alpha only, requires live Tor readiness, the CEF proxy-apply gate, and external browsing Tor-gated unlock eligibility, and fails closed without them. CI remains network-free. Not production ready.
+
+Likely next branch: `feature/private-alpha-network-leak-manual-validation`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
