@@ -51,6 +51,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/tor-runtime-private-alpha-live-shutdown-cleanup` | Private-alpha Tor live shutdown cleanup (placeholder cleanup after captured handle; blocked in CI/default; no signal/kill/wait/delete) |
 | `feature/cef-tor-proxy-apply-gated-live-readiness` | CEF Tor proxy-apply gated live readiness (proxy apply gated behind live Tor readiness; no browsing unlock) |
 | `feature/cef-external-browsing-tor-gated-unlock` | CEF external browsing Tor-gated unlock (unlock eligibility gated behind live Tor readiness + CEF proxy-apply gate; fails closed; no browsing unlock) |
+| `feature/private-alpha-tor-browsing-smoke-test` | Private-alpha Tor browsing smoke test (manual/private-alpha smoke validation readiness scaffold; fails closed without upstream gates; CI network-free; no automated network/DNS/leak/SOCKS/control-port tests) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

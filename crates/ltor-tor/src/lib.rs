@@ -40,6 +40,7 @@ pub mod private_alpha_process_handle_lifecycle;
 pub mod private_alpha_readiness_from_bootstrap;
 pub mod private_alpha_shutdown_cleanup;
 pub mod private_alpha_stdout_stderr_capture;
+pub mod private_alpha_tor_browsing_smoke_test;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -368,6 +369,11 @@ pub use private_alpha_stdout_stderr_capture::{
     TorRuntimePrivateAlphaStdoutStderrCaptureScaffold,
     TorRuntimePrivateAlphaStdoutStderrCaptureState, FAKE_NON_LIVE_TOR_STDERR_SAMPLE,
     FAKE_NON_LIVE_TOR_STDOUT_SAMPLE,
+};
+pub use private_alpha_tor_browsing_smoke_test::{
+    attempt_private_alpha_tor_browsing_smoke_test, plan_private_alpha_tor_browsing_smoke_test,
+    PrivateAlphaTorBrowsingSmokeTestAttemptResult, PrivateAlphaTorBrowsingSmokeTestDiagnostics,
+    PrivateAlphaTorBrowsingSmokeTestRequest,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
