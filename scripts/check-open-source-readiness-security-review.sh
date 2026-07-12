@@ -84,7 +84,7 @@ review_content="$(cat "$REVIEW_DOC")"
 readme_content="$(cat "$README")"
 ci_content="$(cat "$CI_WORKFLOW")"
 prototype_content="$(cat "$PROTOTYPE")"
-scripts_content="$(find "$ROOT/scripts" -type f ! -name 'check-open-source-readiness-security-review.sh' 2>/dev/null | while read -r f; do cat "$f"; done)"
+scripts_content="$(find "$ROOT/scripts" -type f ! -name 'check-open-source-readiness-security-review.sh' ! -name 'check-open-source-ci-safety-audit.sh' 2>/dev/null | while read -r f; do cat "$f"; done)"
 
 echo "==> L.T.O.R open-source readiness security review check"
 echo "Repository: $ROOT"
@@ -130,7 +130,7 @@ do
 done
 
 require_pattern_in "$review_content" "open-source-readiness-security-review-check" "prototype check command"
-require_pattern_in "$review_content" "feature/open-source-ci-safety-audit" "next branch reference"
+require_pattern_in "$review_content" "feature/open-source-public-repo-final-review" "next branch reference"
 require_pattern_in "$review_content" "tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold" "actual opt-in scaffold reference"
 require_pattern_in "$readme_content" "open-source-governance.md" "README governance reference"
 require_pattern_in "$prototype_content" "open-source-readiness-security-review-check" "prototype command"

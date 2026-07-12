@@ -99,7 +99,7 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 | Repository visibility | **private** — not changed by this branch |
 | Public GitHub release automation | **not added** |
 | Signed/notarized public download | **not ready** |
-| License/disclaimer polish | **present** — deferred CI audit to `feature/open-source-ci-safety-audit` |
+| License/disclaimer polish | **present** — CI audit deferred to `feature/open-source-ci-safety-audit` (complete) |
 
 ## Manual Notes Before Making the Repository Public
 
@@ -111,4 +111,4 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 6. Run `./scripts/check-open-source-license-and-disclaimer.sh` and confirm copyright holder on `LICENSE`.
 7. Do **not** claim production readiness, anonymity guarantees, or public download readiness until explicitly reviewed.
 
-Likely next branch: `feature/open-source-ci-safety-audit`
+Likely next branch: `feature/open-source-public-repo-final-review`
