@@ -1496,6 +1496,35 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-spa
 
 **Planner is diagnostics/check-only.** A gated `std::process::Command` spawn path exists but is compiled out of test builds and blocked in CI/default runtime. Manual validation required. Not production ready.
 
+## Tor Runtime Private-Alpha Live Process Handle Capture (`feature/tor-runtime-private-alpha-live-process-handle-capture`)
+
+Document: [tor-runtime-private-alpha-live-process-handle-capture.md](tor-runtime-private-alpha-live-process-handle-capture.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_process_handle_capture()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_live_process_handle_capture(...)` (explicit, gated; capture compiled out of test builds).
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_process_handle_capture_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-process-handle-capture-check` (diagnostics only; planner never captures; gated capture blocked without live spawn and does not stream/parse output, wait/kill, connect, query control port, probe SOCKS, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_process_handle_capture_enabled` | `true` | Capture layer present |
+| `tor_private_alpha_live_process_handle_capture_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_process_handle_capture_planner_diagnostics_only` | `true` | Planner never captures |
+| `tor_private_alpha_live_process_handle_capture_function_added` | `true` | Gated capture function exists |
+| `tor_private_alpha_live_process_handle_capture_function_called_by_default` | `false` | Not called from default runtime |
+| `tor_private_alpha_live_process_handle_capture_function_called_in_ci` | `false` | Not called in CI |
+| `tor_private_alpha_live_process_handle_capture_blocked_without_live_spawn` | `true` | Blocked without live spawn |
+| `tor_private_alpha_live_process_handle_capture_raw_pid_exposed` | `false` | No raw PID in diagnostics |
+| `tor_private_alpha_live_process_handle_capture_raw_binary_path_exposed` | `false` | No raw binary path in diagnostics |
+| `tor_private_alpha_live_process_handle_capture_real_handle_captured_in_ci_or_default` | `false` | No capture in CI/default |
+| `tor_private_alpha_live_process_handle_capture_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_private_alpha_live_process_handle_capture_authorizes_cef_proxy_apply` | `false` | Does not authorize CEF proxy |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Planner is diagnostics/check-only.** Gated handle capture exists but is compiled out of test builds and blocked without successful live spawn. Manual validation required. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
