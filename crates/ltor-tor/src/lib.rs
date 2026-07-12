@@ -36,6 +36,7 @@ pub mod private_alpha_local_spawn_manual_command;
 pub mod private_alpha_local_spawn_manual_command_review;
 pub mod private_alpha_local_spawn_opt_in_implementation;
 pub mod private_alpha_local_spawn_preflight_checks;
+pub mod private_alpha_network_leak_manual_validation;
 pub mod private_alpha_process_handle_lifecycle;
 pub mod private_alpha_readiness_from_bootstrap;
 pub mod private_alpha_shutdown_cleanup;
@@ -329,6 +330,13 @@ pub use private_alpha_local_spawn_preflight_checks::{
     TorRuntimePrivateAlphaLocalSpawnPreflightChecksPlaceholderResult,
     TorRuntimePrivateAlphaLocalSpawnPreflightChecksScaffold,
     TorRuntimePrivateAlphaLocalSpawnPreflightChecksState,
+};
+pub use private_alpha_network_leak_manual_validation::{
+    attempt_private_alpha_network_leak_manual_validation,
+    plan_private_alpha_network_leak_manual_validation,
+    PrivateAlphaNetworkLeakManualValidationAttemptResult,
+    PrivateAlphaNetworkLeakManualValidationDiagnostics,
+    PrivateAlphaNetworkLeakManualValidationRequest,
 };
 pub use private_alpha_process_handle_lifecycle::{
     placeholder_tor_private_alpha_process_handle_lifecycle_handle,
