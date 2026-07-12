@@ -1282,6 +1282,33 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-local-pr
 
 **Diagnostics-first.** Structural spawn boundary only. Does not perform spawn in default runtime or CI. Manual validation required.
 
+## Tor Runtime Private-Alpha Process Handle Lifecycle (`feature/tor-runtime-private-alpha-process-handle-lifecycle`)
+
+Document: [tor-runtime-private-alpha-process-handle-lifecycle.md](tor-runtime-private-alpha-process-handle-lifecycle.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_process_handle_lifecycle()`
+
+Session: `BrowserSession::tor_runtime_private_alpha_process_handle_lifecycle_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-process-handle-lifecycle-check` (diagnostics only; models future process handle lifecycle; does not create real handle; does not launch Tor, execute Tor, spawn, connect, apply CEF proxy, unlock browsing, or run DNS/leak tests).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_process_handle_lifecycle_enabled` | `true` | Lifecycle scaffold present |
+| `tor_private_alpha_process_handle_lifecycle_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_process_handle_lifecycle_decision` | `process_handle_lifecycle_scaffold_only` | Scaffold-only decision |
+| `tor_private_alpha_process_handle_lifecycle_blocks_process_ownership_by_default` | `true` | Ownership blocked |
+| `tor_private_alpha_process_handle_lifecycle_real_handle_created` | `false` | No real handle |
+| `tor_private_alpha_process_handle_lifecycle_restart_path_active` | `false` | No restart path |
+| `tor_private_alpha_process_handle_lifecycle_shutdown_path_active` | `false` | No shutdown path |
+| `tor_private_alpha_process_handle_lifecycle_kill_path_active` | `false` | No kill path |
+| `tor_private_alpha_process_handle_lifecycle_authorizes_browsing` | `false` | Does not authorize browsing |
+| `tor_process_spawned` | `false` | No spawn |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Diagnostics/check-only.** Models lifecycle only. No real handle. Manual validation required. No Tor spawn in default runtime or CI.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
