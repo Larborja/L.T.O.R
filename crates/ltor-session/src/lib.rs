@@ -213,8 +213,8 @@ use ltor_tor::{
     detect_passive_tor_configuration, plan_cef_external_browsing_tor_gated_unlock,
     plan_cef_proxy_apply_dry_run_report, plan_cef_proxy_apply_opt_in_manual_path,
     plan_cef_proxy_apply_readiness_guard, plan_cef_tor_proxy_apply_gated_live_readiness,
-    plan_private_alpha_tor_browsing_smoke_test, plan_tor_opt_in_launch_command,
-    plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
+    plan_private_alpha_network_leak_manual_validation, plan_private_alpha_tor_browsing_smoke_test,
+    plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
     plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_launch_dry_run_report,
     plan_tor_runtime_manual_launch_opt_in_wire_up, plan_tor_runtime_manual_validation,
     plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
@@ -250,13 +250,13 @@ use ltor_tor::{
     CefExternalBrowsingTorGatedUnlockDiagnostics, CefProxyApplyDryRunReportDiagnostics,
     CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
     CefTorProxyApplyGatedLiveReadinessDiagnostics, CefTorProxyPlanningDiagnostics,
-    NewCircuitRequest, NewCircuitResult, PrivateAlphaTorBrowsingSmokeTestDiagnostics,
-    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
-    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
-    TorReadinessGatedRuntimeDiagnostics, TorRuntimeLocalBinaryDetectionDiagnostics,
-    TorRuntimeManualLaunchDryRunReportDiagnostics, TorRuntimeManualLaunchOptInWireUpDiagnostics,
-    TorRuntimeManualValidationPlanDiagnostics, TorRuntimeOptInLaunchExecutionGateDiagnostics,
-    TorRuntimeOptInProcessSupervisionDiagnostics,
+    NewCircuitRequest, NewCircuitResult, PrivateAlphaNetworkLeakManualValidationDiagnostics,
+    PrivateAlphaTorBrowsingSmokeTestDiagnostics, TorBootstrapReadinessDiagnostics,
+    TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics,
+    TorProcessConfig, TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
+    TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeManualLaunchDryRunReportDiagnostics,
+    TorRuntimeManualLaunchOptInWireUpDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
+    TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
     TorRuntimePrivateAlphaLiveBootstrapReadinessDiagnostics,
@@ -2117,6 +2117,12 @@ impl BrowserSession {
         plan_private_alpha_tor_browsing_smoke_test()
     }
 
+    pub fn private_alpha_network_leak_manual_validation_diagnostics(
+        &self,
+    ) -> PrivateAlphaNetworkLeakManualValidationDiagnostics {
+        plan_private_alpha_network_leak_manual_validation()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2594,6 +2600,9 @@ mod tests {
         assert!(session
             .private_alpha_tor_browsing_smoke_test_diagnostics()
             .is_smoke_test_inert_by_default());
+        assert!(session
+            .private_alpha_network_leak_manual_validation_diagnostics()
+            .is_leak_validation_inert_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

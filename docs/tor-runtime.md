@@ -522,6 +522,8 @@ See [cef-external-browsing-tor-gated-unlock.md](cef-external-browsing-tor-gated-
 
 See [private-alpha-tor-browsing-smoke-test.md](private-alpha-tor-browsing-smoke-test.md) for the manual/private-alpha Tor browsing smoke-test readiness path after live Tor readiness, the CEF proxy-apply gate, and external browsing Tor-gated unlock eligibility (planner diagnostics/check-only; manual function compiled out of test builds; fails closed without prerequisites; CI network-free; no automated network/DNS/leak/SOCKS/control-port tests). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-tor-browsing-smoke-test-check`. Session diagnostics: `BrowserSession::private_alpha_tor_browsing_smoke_test_diagnostics()`.
 
+See [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak-manual-validation.md) for the manual/private-alpha network leak validation checklist readiness path after Tor browsing smoke-test readiness (planner diagnostics/check-only; manual function compiled out of test builds; fails closed without smoke-test readiness; CI network-free; no automated network/DNS/IP/WebRTC/leak/SOCKS/control-port tests; DNS/proxy/WebRTC warnings preserved). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-network-leak-manual-validation-check`. Session diagnostics: `BrowserSession::private_alpha_network_leak_manual_validation_diagnostics()`.
+
 CI-safe check:
 
 ```sh

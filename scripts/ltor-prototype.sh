@@ -99,6 +99,7 @@ Commands:
   cef-tor-proxy-apply-gated-live-readiness-check, --cef-tor-proxy-apply-gated-live-readiness-check  Validate CEF Tor proxy-apply gated live readiness (CI-safe)
   cef-external-browsing-tor-gated-unlock-check, --cef-external-browsing-tor-gated-unlock-check  Validate CEF external browsing Tor-gated unlock (CI-safe)
   private-alpha-tor-browsing-smoke-test-check, --private-alpha-tor-browsing-smoke-test-check  Validate private-alpha Tor browsing smoke test (CI-safe)
+  private-alpha-network-leak-manual-validation-check, --private-alpha-network-leak-manual-validation-check  Validate private-alpha network leak manual validation (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -380,6 +381,9 @@ normalize_command() {
       ;;
     private-alpha-tor-browsing-smoke-test-check | --private-alpha-tor-browsing-smoke-test-check)
       printf '%s\n' private-alpha-tor-browsing-smoke-test-check
+      ;;
+    private-alpha-network-leak-manual-validation-check | --private-alpha-network-leak-manual-validation-check)
+      printf '%s\n' private-alpha-network-leak-manual-validation-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -801,6 +805,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-browsing-smoke-test-check)
     exec "$ROOT/scripts/check-private-alpha-tor-browsing-smoke-test.sh"
+    ;;
+  private-alpha-network-leak-manual-validation-check)
+    exec "$ROOT/scripts/check-private-alpha-network-leak-manual-validation.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

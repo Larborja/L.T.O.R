@@ -1691,6 +1691,44 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-tor-browsing-smoke-t
 
 Likely next branch: `feature/private-alpha-network-leak-manual-validation`
 
+## Private-Alpha Network Leak Manual Validation (`feature/private-alpha-network-leak-manual-validation`)
+
+Document: [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak-manual-validation.md)
+
+Rust: `ltor_tor::plan_private_alpha_network_leak_manual_validation()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_network_leak_manual_validation(...)` (explicit, manual/private-alpha; compiled out of test builds).
+
+Session: `BrowserSession::private_alpha_network_leak_manual_validation_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-network-leak-manual-validation-check` (diagnostics only; CI network-free; no leak validation, network, resource fetch, DNS/IP/WebRTC/leak, SOCKS, or control-port tests; fails closed without smoke-test readiness).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `private_alpha_network_leak_manual_validation_enabled` | `true` | Leak-validation scaffold present |
+| `private_alpha_network_leak_manual_validation_diagnostics_only` | `true` | Planner never performs leak validation |
+| `manual_private_alpha_only` | `true` | Manual/private-alpha only |
+| `private_alpha_tor_browsing_smoke_test_required` | `true` | Smoke-test readiness required |
+| `manual_validation_performed` | `false` | No live leak validation in CI/default |
+| `manual_validation_called_in_ci_or_default` | `false` | Manual function not called in CI/default |
+| `network_request_performed` | `false` | No network requests |
+| `resource_fetch_performed` | `false` | No resource fetching |
+| `dns_leak_test_performed` | `false` | No DNS/leak tests |
+| `ip_leak_test_performed` | `false` | No IP leak tests |
+| `webrtc_leak_test_performed` | `false` | No WebRTC leak tests |
+| `automated_network_validation_performed` | `false` | No automated network validation |
+| `tor_socks_port_probed` | `false` | No SOCKS probing |
+| `tor_control_port_queried` | `false` | No control-port query |
+| `direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass |
+| `dns_leak_warning_present` | `true` | DNS leak warning documented |
+| `proxy_failure_warning_present` | `true` | Proxy failure warning documented |
+| `webrtc_warning_present` | `true` | WebRTC warning documented |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** Leak validation is manual/private-alpha only, requires private-alpha Tor browsing smoke-test readiness, and fails closed without it. CI remains network-free. Not production ready.
+
+Likely next branch: `feature/private-alpha-tor-runtime-safety-review`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
