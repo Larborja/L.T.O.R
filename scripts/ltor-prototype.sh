@@ -80,6 +80,7 @@ Commands:
   tor-runtime-private-alpha-readiness-from-bootstrap-check, --tor-runtime-private-alpha-readiness-from-bootstrap-check  Validate private-alpha Tor readiness-from-bootstrap scaffold (CI-safe)
   tor-runtime-private-alpha-shutdown-cleanup-check, --tor-runtime-private-alpha-shutdown-cleanup-check  Validate private-alpha Tor shutdown cleanup scaffold (CI-safe)
   tor-runtime-private-alpha-live-launch-manual-validation-check, --tor-runtime-private-alpha-live-launch-manual-validation-check  Validate private-alpha Tor live launch manual validation checkpoint (CI-safe)
+  tor-runtime-private-alpha-live-spawn-execution-opt-in-check, --tor-runtime-private-alpha-live-spawn-execution-opt-in-check  Validate private-alpha Tor live spawn execution opt-in gate (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -314,6 +315,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-live-launch-manual-validation-check | --tor-runtime-private-alpha-live-launch-manual-validation-check)
       printf '%s\n' tor-runtime-private-alpha-live-launch-manual-validation-check
+      ;;
+    tor-runtime-private-alpha-live-spawn-execution-opt-in-check | --tor-runtime-private-alpha-live-spawn-execution-opt-in-check)
+      printf '%s\n' tor-runtime-private-alpha-live-spawn-execution-opt-in-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -708,6 +712,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-live-launch-manual-validation-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-launch-manual-validation.sh"
+    ;;
+  tor-runtime-private-alpha-live-spawn-execution-opt-in-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-spawn-execution-opt-in.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
