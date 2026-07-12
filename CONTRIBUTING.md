@@ -10,7 +10,7 @@ L.T.O.R is early-stage research scaffolding:
 - CEF runtime enforcement, Tor supervision, and packaging remain incomplete.
 - **Manual validation required** for local CEF/Tor runtime privacy behavior — separate from normal CI.
 
-Please read `docs/open-source-governance.md`, `docs/security-threat-model-alpha.md`, and `CONTRIBUTING.md` (this file) before opening a pull request.
+Please read `LICENSE`, `docs/open-source-disclaimer.md`, `docs/open-source-governance.md`, `docs/security-threat-model-alpha.md`, and `CONTRIBUTING.md` (this file) before opening a pull request.
 
 ## How to contribute
 

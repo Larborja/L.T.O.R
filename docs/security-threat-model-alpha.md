@@ -185,6 +185,8 @@ Planned work beyond the alpha threat model baseline:
 - `docs/open-source-governance.md` — open-source governance and safe wording policy
 - `docs/open-source-readiness-security-review.md` — open-source readiness security review checkpoint
 - `docs/open-source-readiness-docs-cleanup.md` — open-source readiness docs cleanup checkpoint
+- `docs/open-source-disclaimer.md` — open-source disclaimer
+- `docs/open-source-license-and-disclaimer.md` — license/disclaimer readiness checkpoint
 - `docs/alpha-hardening-checklist.md` — final serious-alpha docs/scaffold checklist
 - `docs/local-alpha-runtime-validation.md` — local alpha runtime validation workflow
 - `docs/local-macos-alpha-package.md` — local unsigned macOS alpha package

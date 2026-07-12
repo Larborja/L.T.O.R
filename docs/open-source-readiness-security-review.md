@@ -75,7 +75,7 @@ Prototype command: `./scripts/ltor-prototype.sh open-source-readiness-security-r
 | CEF hardening scaffolds remain default-deny | yes |
 | CI remains CEF-free, Tor-free, network-free, signing-free | yes |
 | Public downloadable release ready | **no** |
-| License/disclaimer finalization | later branch |
+| License/disclaimer finalization | **present** — see `LICENSE` and `docs/open-source-disclaimer.md` |
 
 ## Tor Runtime Private-Alpha Chain Reviewed
 
@@ -99,7 +99,7 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 | Repository visibility | **private** — not changed by this branch |
 | Public GitHub release automation | **not added** |
 | Signed/notarized public download | **not ready** |
-| License/disclaimer polish | deferred to `feature/open-source-license-and-disclaimer` |
+| License/disclaimer polish | **present** — deferred CI audit to `feature/open-source-ci-safety-audit` |
 
 ## Manual Notes Before Making the Repository Public
 
@@ -108,7 +108,7 @@ Normal CI (`.github/workflows/ci.yml`) runs UI, Rust fmt/tests, and native place
 3. Confirm no bundled Tor binaries or CEF SDK files in tracked paths.
 4. Confirm README, SECURITY.md, and governance docs use conservative wording only.
 5. Confirm CI workflows remain offline-safe.
-6. Complete license/disclaimer review in `feature/open-source-license-and-disclaimer`.
+6. Run `./scripts/check-open-source-license-and-disclaimer.sh` and confirm copyright holder on `LICENSE`.
 7. Do **not** claim production readiness, anonymity guarantees, or public download readiness until explicitly reviewed.
 
-Likely next branch: `feature/open-source-readiness-docs-cleanup` (docs cleanup) → `feature/open-source-license-and-disclaimer` (license/disclaimer).
+Likely next branch: `feature/open-source-ci-safety-audit`
