@@ -210,10 +210,10 @@ use ltor_core::{
 use ltor_isolation_policy::{IsolationPolicy, NewIdentityIsolationPlan};
 use ltor_storage_policy::{StoragePolicy, StorageScope, WipePlan, WipeResult};
 use ltor_tor::{
-    detect_passive_tor_configuration, plan_cef_proxy_apply_dry_run_report,
-    plan_cef_proxy_apply_opt_in_manual_path, plan_cef_proxy_apply_readiness_guard,
-    plan_cef_tor_proxy_apply_gated_live_readiness, plan_tor_opt_in_launch_command,
-    plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
+    detect_passive_tor_configuration, plan_cef_external_browsing_tor_gated_unlock,
+    plan_cef_proxy_apply_dry_run_report, plan_cef_proxy_apply_opt_in_manual_path,
+    plan_cef_proxy_apply_readiness_guard, plan_cef_tor_proxy_apply_gated_live_readiness,
+    plan_tor_opt_in_launch_command, plan_tor_opt_in_local_launch, plan_tor_readiness_gated_runtime,
     plan_tor_runtime_local_binary_detection, plan_tor_runtime_manual_launch_dry_run_report,
     plan_tor_runtime_manual_launch_opt_in_wire_up, plan_tor_runtime_manual_validation,
     plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
@@ -246,15 +246,15 @@ use ltor_tor::{
     plan_tor_runtime_private_alpha_stdout_stderr_capture,
     plan_tor_runtime_readiness_from_local_process, plan_tor_runtime_readiness_status,
     resolve_passive_bootstrap_readiness, supervision_diagnostics_from_manager,
-    CefProxyApplyDryRunReportDiagnostics, CefProxyApplyOptInManualPathDiagnostics,
-    CefProxyApplyReadinessGuardDiagnostics, CefTorProxyApplyGatedLiveReadinessDiagnostics,
-    CefTorProxyPlanningDiagnostics, NewCircuitRequest, NewCircuitResult,
-    TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics, TorOptInLaunchCommandDiagnostics,
-    TorOptInLocalLaunchDiagnostics, TorProcessConfig, TorProcessManager,
-    TorReadinessGatedRuntimeDiagnostics, TorRuntimeLocalBinaryDetectionDiagnostics,
-    TorRuntimeManualLaunchDryRunReportDiagnostics, TorRuntimeManualLaunchOptInWireUpDiagnostics,
-    TorRuntimeManualValidationPlanDiagnostics, TorRuntimeOptInLaunchExecutionGateDiagnostics,
-    TorRuntimeOptInProcessSupervisionDiagnostics,
+    CefExternalBrowsingTorGatedUnlockDiagnostics, CefProxyApplyDryRunReportDiagnostics,
+    CefProxyApplyOptInManualPathDiagnostics, CefProxyApplyReadinessGuardDiagnostics,
+    CefTorProxyApplyGatedLiveReadinessDiagnostics, CefTorProxyPlanningDiagnostics,
+    NewCircuitRequest, NewCircuitResult, TorBootstrapReadinessDiagnostics, TorDetectionDiagnostics,
+    TorOptInLaunchCommandDiagnostics, TorOptInLocalLaunchDiagnostics, TorProcessConfig,
+    TorProcessManager, TorReadinessGatedRuntimeDiagnostics,
+    TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeManualLaunchDryRunReportDiagnostics,
+    TorRuntimeManualLaunchOptInWireUpDiagnostics, TorRuntimeManualValidationPlanDiagnostics,
+    TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
     TorRuntimePrivateAlphaLiveBootstrapReadinessDiagnostics,
@@ -2103,6 +2103,12 @@ impl BrowserSession {
         plan_cef_tor_proxy_apply_gated_live_readiness()
     }
 
+    pub fn cef_external_browsing_tor_gated_unlock_diagnostics(
+        &self,
+    ) -> CefExternalBrowsingTorGatedUnlockDiagnostics {
+        plan_cef_external_browsing_tor_gated_unlock()
+    }
+
     pub fn tor_bootstrap_readiness_diagnostics(&self) -> TorBootstrapReadinessDiagnostics {
         resolve_passive_bootstrap_readiness(&self.tor_detection_diagnostics())
     }
@@ -2574,6 +2580,9 @@ mod tests {
         assert!(session
             .cef_tor_proxy_apply_gated_live_readiness_diagnostics()
             .is_gated_live_readiness_inert_by_default());
+        assert!(session
+            .cef_external_browsing_tor_gated_unlock_diagnostics()
+            .is_external_browsing_unlock_inert_by_default());
         assert!(session
             .cef_navigation_policy_diagnostics()
             .keeps_external_browsing_locked());

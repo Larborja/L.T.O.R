@@ -518,6 +518,8 @@ See [tor-runtime-private-alpha-live-shutdown-cleanup.md](tor-runtime-private-alp
 
 See [cef-tor-proxy-apply-gated-live-readiness.md](cef-tor-proxy-apply-gated-live-readiness.md) for CEF proxy-apply gate after private-alpha live Tor readiness (planner diagnostics/check-only; gated function compiled out of test builds; no live CEF proxy apply or browsing unlock). CI-safe check: `./scripts/ltor-prototype.sh cef-tor-proxy-apply-gated-live-readiness-check`. Session diagnostics: `BrowserSession::cef_tor_proxy_apply_gated_live_readiness_diagnostics()`.
 
+See [cef-external-browsing-tor-gated-unlock.md](cef-external-browsing-tor-gated-unlock.md) for external browsing unlock eligibility gated on both private-alpha live Tor readiness and the CEF proxy-apply gate (planner diagnostics/check-only; gated function compiled out of test builds; fails closed without prerequisites; no browsing unlock, CEF proxy apply, or mutation APIs). CI-safe check: `./scripts/ltor-prototype.sh cef-external-browsing-tor-gated-unlock-check`. Session diagnostics: `BrowserSession::cef_external_browsing_tor_gated_unlock_diagnostics()`.
+
 CI-safe check:
 
 ```sh

@@ -1,5 +1,6 @@
 pub mod bootstrap;
 pub mod bootstrap_readiness;
+pub mod cef_external_browsing_tor_gated_unlock;
 pub mod cef_tor_proxy_apply_gated_live_readiness;
 pub mod circuit;
 pub mod detection;
@@ -59,6 +60,11 @@ pub use bootstrap_readiness::{
     readiness_state_from_bootstrap_status, readiness_state_from_supervision_bootstrap_label,
     resolve_passive_bootstrap_readiness, TorBootstrapReadinessDiagnostics,
     TorBootstrapReadinessState, BOOTSTRAP_CHECK_MODE_SCAFFOLD_ONLY,
+};
+pub use cef_external_browsing_tor_gated_unlock::{
+    attempt_cef_external_browsing_tor_gated_unlock, plan_cef_external_browsing_tor_gated_unlock,
+    CefExternalBrowsingTorGatedUnlockAttemptResult, CefExternalBrowsingTorGatedUnlockDiagnostics,
+    CefExternalBrowsingTorGatedUnlockRequest,
 };
 pub use cef_tor_proxy_apply_gated_live_readiness::{
     attempt_cef_tor_proxy_apply_gated_live_readiness,

@@ -1631,6 +1631,33 @@ Prototype check: `./scripts/ltor-prototype.sh cef-tor-proxy-apply-gated-live-rea
 
 **Planner is diagnostics/check-only.** Gated proxy-apply readiness exists but is compiled out of test builds and blocked without live Tor readiness. Does not unlock browsing. Not production ready.
 
+## CEF External Browsing Tor-Gated Unlock (`feature/cef-external-browsing-tor-gated-unlock`)
+
+Document: [cef-external-browsing-tor-gated-unlock.md](cef-external-browsing-tor-gated-unlock.md)
+
+Rust: `ltor_tor::plan_cef_external_browsing_tor_gated_unlock()` (planner, diagnostics/check-only) and `ltor_tor::attempt_cef_external_browsing_tor_gated_unlock(...)` (explicit, gated; compiled out of test builds).
+
+Session: `BrowserSession::cef_external_browsing_tor_gated_unlock_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh cef-external-browsing-tor-gated-unlock-check` (diagnostics only; CI network-free; no browsing unlock, CEF proxy apply, or mutation APIs; fails closed without both the private-alpha live Tor readiness and CEF proxy-apply gate prerequisites).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `cef_external_browsing_tor_gated_unlock_enabled` | `true` | Unlock scaffold present |
+| `cef_external_browsing_tor_gated_unlock_diagnostics_only` | `true` | Planner never unlocks browsing |
+| `external_browsing_unlocked_by_default` | `false` | Browsing remains blocked by default |
+| `external_browsing_unlock_performed_in_ci_or_default` | `false` | No unlock in CI/default |
+| `cef_proxy_apply_performed` | `false` | No live CEF proxy apply |
+| `cef_proxy_mutation_api_called` | `false` | No mutation APIs called |
+| `direct_clearnet_fallback_allowed` | `false` | No clearnet fallback |
+| `proxy_bypass_allowed` | `false` | No proxy bypass |
+| `does_not_prove_anonymity` | `true` | No anonymity guarantee |
+| `public_release_ready` | `false` | Not ready for public release |
+
+**Planner is diagnostics/check-only.** External browsing unlock is manual/private-alpha only, requires both the private-alpha live Tor readiness and CEF proxy-apply gate, and fails closed without them. CI remains network-free. Not production ready.
+
+Likely next branch: `feature/private-alpha-tor-browsing-smoke-test`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
