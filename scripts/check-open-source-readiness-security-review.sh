@@ -130,7 +130,7 @@ do
 done
 
 require_pattern_in "$review_content" "open-source-readiness-security-review-check" "prototype check command"
-require_pattern_in "$review_content" "feature/open-source-readiness-docs-cleanup" "next branch reference"
+require_pattern_in "$review_content" "feature/open-source-ci-safety-audit" "next branch reference"
 require_pattern_in "$review_content" "tor-runtime-private-alpha-local-spawn-actual-opt-in-scaffold" "actual opt-in scaffold reference"
 require_pattern_in "$readme_content" "open-source-governance.md" "README governance reference"
 require_pattern_in "$prototype_content" "open-source-readiness-security-review-check" "prototype command"

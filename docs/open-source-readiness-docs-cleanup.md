@@ -26,7 +26,7 @@ Prototype command: `./scripts/ltor-prototype.sh open-source-readiness-docs-clean
 - change Tor runtime, CEF proxy, or external browsing behavior
 - spawn or execute Tor in CI/default runtime
 - apply live CEF proxy settings or unlock external browsing
-- add license/disclaimer finalization (deferred to a follow-up branch)
+- add license/disclaimer finalization (completed in `feature/open-source-license-and-disclaimer`)
 
 ## Public-Facing Docs Reviewed
 
@@ -98,14 +98,14 @@ Rejected standalone claims (must appear only in negated or rejected-list context
 | Repository visibility | **private** — not changed by this branch |
 | Public GitHub release automation | **not added** |
 | Signed/notarized public download | **not ready** |
-| License/disclaimer finalization | deferred to `feature/open-source-license-and-disclaimer` |
+| License/disclaimer finalization | **present** — see `LICENSE` and `docs/open-source-disclaimer.md` |
 
 ## Manual Notes Before Making the Repository Public
 
 1. Run `./scripts/check-open-source-readiness-docs-cleanup.sh`, `./scripts/check-open-source-readiness-security-review.sh`, and `./scripts/check-open-source-governance.sh`.
 2. Maintainer manual review of README, SECURITY.md, CONTRIBUTING.md, and templates for stale or overclaiming copy.
 3. Confirm private-alpha release artifacts are described as manual/unsigned/not public-download ready.
-4. Complete license and disclaimer review in the follow-up branch.
+4. Run `./scripts/check-open-source-license-and-disclaimer.sh` and confirm copyright holder on `LICENSE`.
 5. Only then consider a deliberate, manual visibility change — not from automation in this repo.
 
-Likely next branch: `feature/open-source-license-and-disclaimer`
+Likely next branch: `feature/open-source-ci-safety-audit`

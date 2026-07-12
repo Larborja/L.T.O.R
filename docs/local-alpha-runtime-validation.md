@@ -346,6 +346,8 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 - `docs/open-source-governance.md` — governance and safe wording
 - `docs/open-source-readiness-security-review.md` — open-source readiness security review (does not make repo public)
 - `docs/open-source-readiness-docs-cleanup.md` — open-source readiness docs cleanup (does not make repo public)
+- `docs/open-source-disclaimer.md` — open-source disclaimer
+- `docs/open-source-license-and-disclaimer.md` — license/disclaimer readiness (does not make repo public)
 - `docs/local-demo.md` — prototype launcher commands
 - `docs/dev-environment.md` — developer setup and script index
 

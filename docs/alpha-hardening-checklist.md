@@ -31,6 +31,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/open-source-governance-docs` | CONTRIBUTING, conduct, security policy, governance overview |
 | `feature/open-source-readiness-security-review` | Open-source readiness security review checkpoint (does not make repo public) |
 | `feature/open-source-readiness-docs-cleanup` | Open-source readiness docs cleanup checkpoint (does not make repo public) |
+| `feature/open-source-license-and-disclaimer` | Open-source license and disclaimer readiness (does not make repo public) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
