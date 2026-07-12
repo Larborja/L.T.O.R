@@ -56,6 +56,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-tor-runtime-safety-review` | Private-alpha Tor runtime safety review (diagnostics/check-only chain review before packaging; CI network-free; no live execution, signing, or release automation) |
 | `feature/macos-private-alpha-tor-enabled-package` | macOS private-alpha Tor-enabled package planning (diagnostics/check-only packaging readiness after safety review; CI network-free and signing-free; no signing, notarization, release automation, or Tor/CEF bundling) |
 | `feature/private-alpha-local-package-manual-validation` | Private-alpha local package manual validation (diagnostics/check-only manual validation after package planning; CI network-free and signing-free; no signing, notarization, release automation, or Tor/CEF bundling) |
+| `feature/private-alpha-usage-docs` | Private-alpha usage documentation (doc-check only; conservative developer/tester guidance; no signing, notarization, release automation, Tor/CEF bundling, or public release claims) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

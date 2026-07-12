@@ -94,7 +94,7 @@ Default decision: `private_alpha_local_package_manual_validation_scaffold_only`
 
 Default recommendation: `manual_validation_review_required`
 
-Likely next branch: `feature/private-alpha-usage-docs`
+Likely next branch: `feature/private-alpha-release-readiness-review`
 
 ## Manual Validation Plan (Private Alpha)
 
@@ -108,7 +108,8 @@ Likely next branch: `feature/private-alpha-usage-docs`
 8. Confirm `external_browsing_blocked_by_default: true`, `direct_clearnet_fallback_allowed: false`, `proxy_bypass_allowed: false`
 9. Complete out-of-band leak manual validation per [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak-manual-validation.md)
 10. If building a local package, follow [local-macos-alpha-package.md](local-macos-alpha-package.md) — still unsigned, experimental, developer-supplied Tor and external CEF required
-11. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
+11. Review consolidated usage guidance in [private-alpha-usage.md](private-alpha-usage.md)
+12. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
 
 ## Default Diagnostics Summary
 

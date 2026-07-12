@@ -1831,6 +1831,30 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-manual
 
 Likely next branch: `feature/private-alpha-usage-docs`
 
+## Private-Alpha Usage Documentation (`feature/private-alpha-usage-docs`)
+
+Document: [private-alpha-usage.md](private-alpha-usage.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-usage-docs-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, or public release claims).
+
+| Topic | Guidance |
+|-------|----------|
+| Status | Private alpha only — not public release |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Documentation/checking only.** No Rust runtime behavior added on this branch. Not production ready.
+
+Likely next branch: `feature/private-alpha-release-readiness-review`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

@@ -36,6 +36,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/local-macos-alpha-package.md](docs/local-macos-alpha-package.md) — local unsigned macOS alpha package (targets local CEF launcher path, not Safari)
 - [docs/macos-private-alpha-tor-enabled-package.md](docs/macos-private-alpha-tor-enabled-package.md) — macOS private-alpha Tor-enabled package planning (diagnostics/check-only; not a public release)
 - [docs/private-alpha-local-package-manual-validation.md](docs/private-alpha-local-package-manual-validation.md) — private-alpha local package manual validation (diagnostics/check-only; not a public release)
+- [docs/private-alpha-usage.md](docs/private-alpha-usage.md) — private-alpha usage guide for developers/testers (doc-check only; not a public release)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -190,6 +191,7 @@ Implemented now:
 - Private-alpha Tor runtime safety review (`ltor_tor::plan_private_alpha_tor_runtime_safety_review()`, [docs/private-alpha-tor-runtime-safety-review.md](docs/private-alpha-tor-runtime-safety-review.md)) for a diagnostics/check-only safety checkpoint reviewing the full private-alpha Tor runtime chain before packaging (CI-safe; summarizes upstream manual/fail-closed state; no live execution, proxy apply, browsing unlock, network/leak automation, signing, or release automation; public release not ready).
 - macOS private-alpha Tor-enabled package planning (`ltor_tor::plan_macos_private_alpha_tor_enabled_package()`, [docs/macos-private-alpha-tor-enabled-package.md](docs/macos-private-alpha-tor-enabled-package.md)) for a diagnostics/check-only packaging readiness checkpoint after the Tor runtime safety review (CI-safe; private-alpha only; no signing, notarization, release automation, Tor/CEF bundling, or live execution; public release not ready).
 - Private-alpha local package manual validation (`ltor_tor::plan_private_alpha_local_package_manual_validation()`, [docs/private-alpha-local-package-manual-validation.md](docs/private-alpha-local-package-manual-validation.md)) for a diagnostics/check-only manual validation checkpoint after macOS package planning (CI-safe; private-alpha only; no signing, notarization, release automation, Tor/CEF bundling, or live execution; public release not ready).
+- Private-alpha usage guide ([docs/private-alpha-usage.md](docs/private-alpha-usage.md)) for conservative developer/tester usage documentation after safety review, package planning, and local package manual validation (doc-check only; not a public release; manual validation required).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -339,6 +341,7 @@ Individual checks:
 ./scripts/check-local-macos-alpha-package.sh        # optional: local macOS alpha package validator (CI-safe)
 ./scripts/check-macos-private-alpha-tor-enabled-package.sh  # optional: macOS private-alpha Tor-enabled package planning validator (CI-safe)
 ./scripts/check-private-alpha-local-package-manual-validation.sh  # optional: private-alpha local package manual validation validator (CI-safe)
+./scripts/check-private-alpha-usage-docs.sh  # optional: private-alpha usage documentation validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
