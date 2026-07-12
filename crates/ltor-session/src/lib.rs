@@ -218,6 +218,7 @@ use ltor_tor::{
     plan_tor_runtime_opt_in_launch_execution_gate, plan_tor_runtime_opt_in_process_supervision,
     plan_tor_runtime_private_alpha_bootstrap_progress_parser,
     plan_tor_runtime_private_alpha_launch_plan_review,
+    plan_tor_runtime_private_alpha_live_bootstrap_readiness,
     plan_tor_runtime_private_alpha_live_launch_manual_validation,
     plan_tor_runtime_private_alpha_live_output_capture,
     plan_tor_runtime_private_alpha_live_process_handle_capture,
@@ -253,6 +254,7 @@ use ltor_tor::{
     TorRuntimeOptInLaunchExecutionGateDiagnostics, TorRuntimeOptInProcessSupervisionDiagnostics,
     TorRuntimePrivateAlphaBootstrapProgressParserDiagnostics,
     TorRuntimePrivateAlphaLaunchPlanReviewDiagnostics,
+    TorRuntimePrivateAlphaLiveBootstrapReadinessDiagnostics,
     TorRuntimePrivateAlphaLiveLaunchManualValidationDiagnostics,
     TorRuntimePrivateAlphaLiveOutputCaptureDiagnostics,
     TorRuntimePrivateAlphaLiveProcessHandleCaptureDiagnostics,
@@ -1941,6 +1943,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_live_output_capture()
     }
 
+    pub fn tor_runtime_private_alpha_live_bootstrap_readiness_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaLiveBootstrapReadinessDiagnostics {
+        plan_tor_runtime_private_alpha_live_bootstrap_readiness()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2493,6 +2501,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_live_output_capture_diagnostics()
             .is_live_output_capture_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_live_bootstrap_readiness_diagnostics()
+            .is_live_bootstrap_readiness_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());

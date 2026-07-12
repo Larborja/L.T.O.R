@@ -84,6 +84,7 @@ Commands:
   tor-runtime-private-alpha-live-spawn-execution-implementation-check, --tor-runtime-private-alpha-live-spawn-execution-implementation-check  Validate private-alpha Tor live spawn execution implementation (CI-safe)
   tor-runtime-private-alpha-live-process-handle-capture-check, --tor-runtime-private-alpha-live-process-handle-capture-check  Validate private-alpha Tor live process handle capture (CI-safe)
   tor-runtime-private-alpha-live-output-capture-check, --tor-runtime-private-alpha-live-output-capture-check  Validate private-alpha Tor live output capture (CI-safe)
+  tor-runtime-private-alpha-live-bootstrap-readiness-check, --tor-runtime-private-alpha-live-bootstrap-readiness-check  Validate private-alpha Tor live bootstrap readiness (CI-safe)
   tor-bootstrap-readiness-check, --tor-bootstrap-readiness-check  Validate Tor bootstrap readiness scaffold (CI-safe)
   cef-tor-proxy-settings-check, --cef-tor-proxy-settings-check  Validate CEF Tor proxy settings scaffold (CI-safe)
   tor-readiness-gated-runtime-check, --tor-readiness-gated-runtime-check  Validate Tor-readiness gated runtime scaffold (CI-safe)
@@ -330,6 +331,9 @@ normalize_command() {
       ;;
     tor-runtime-private-alpha-live-output-capture-check | --tor-runtime-private-alpha-live-output-capture-check)
       printf '%s\n' tor-runtime-private-alpha-live-output-capture-check
+      ;;
+    tor-runtime-private-alpha-live-bootstrap-readiness-check | --tor-runtime-private-alpha-live-bootstrap-readiness-check)
+      printf '%s\n' tor-runtime-private-alpha-live-bootstrap-readiness-check
       ;;
     tor-bootstrap-readiness-check | --tor-bootstrap-readiness-check)
       printf '%s\n' tor-bootstrap-readiness-check
@@ -736,6 +740,9 @@ case "$COMMAND" in
     ;;
   tor-runtime-private-alpha-live-output-capture-check)
     exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-output-capture.sh"
+    ;;
+  tor-runtime-private-alpha-live-bootstrap-readiness-check)
+    exec "$ROOT/scripts/check-tor-runtime-private-alpha-live-bootstrap-readiness.sh"
     ;;
   tor-bootstrap-readiness-check)
     exec "$ROOT/scripts/check-tor-runtime-supervision-plan.sh"
