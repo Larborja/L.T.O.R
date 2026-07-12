@@ -28,6 +28,7 @@ pub mod private_alpha_local_spawn_manual_command_review;
 pub mod private_alpha_local_spawn_opt_in_implementation;
 pub mod private_alpha_local_spawn_preflight_checks;
 pub mod private_alpha_process_handle_lifecycle;
+pub mod private_alpha_readiness_from_bootstrap;
 pub mod private_alpha_stdout_stderr_capture;
 pub mod process;
 pub mod proxy;
@@ -242,6 +243,17 @@ pub use private_alpha_process_handle_lifecycle::{
     TorRuntimePrivateAlphaProcessHandleLifecyclePlannedPhase,
     TorRuntimePrivateAlphaProcessHandleLifecycleScaffold,
     TorRuntimePrivateAlphaProcessHandleLifecycleState,
+};
+pub use private_alpha_readiness_from_bootstrap::{
+    evaluate_fake_non_live_bootstrap_readiness,
+    evaluate_fake_non_live_bootstrap_readiness_from_sample_line,
+    plan_tor_runtime_private_alpha_readiness_from_bootstrap,
+    FakeNonLiveBootstrapReadinessEvaluation, FakeNonLiveBootstrapReadinessLabel,
+    TorRuntimePrivateAlphaReadinessFromBootstrapDecision,
+    TorRuntimePrivateAlphaReadinessFromBootstrapDiagnostics,
+    TorRuntimePrivateAlphaReadinessFromBootstrapPlaceholderResult,
+    TorRuntimePrivateAlphaReadinessFromBootstrapScaffold,
+    TorRuntimePrivateAlphaReadinessFromBootstrapState,
 };
 pub use private_alpha_stdout_stderr_capture::{
     plan_tor_runtime_private_alpha_stdout_stderr_capture,

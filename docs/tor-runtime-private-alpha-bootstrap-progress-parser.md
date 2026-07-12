@@ -77,7 +77,7 @@ Default state: `bootstrap_progress_parser_scaffold_only`
 
 Default decision: `bootstrap_progress_parser_scaffold_only`
 
-Likely next branch: `feature/tor-runtime-private-alpha-readiness-from-bootstrap`
+Likely next branch: `feature/tor-runtime-private-alpha-shutdown-cleanup` (complete on branch `feature/tor-runtime-private-alpha-readiness-from-bootstrap`)
 
 ## Manual Validation Plan (Private Alpha)
 
