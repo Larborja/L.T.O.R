@@ -33,7 +33,7 @@ After local alpha runtime validation, developers may want a **local unsigned `.a
 - Optional local `.zip` for private handoff to another folder on the same machine
 - No signing, notarization, DMG public release, tags, uploads, or network calls
 
-This workflow builds on `docs/macos-packaging-scaffold.md` and `docs/local-alpha-runtime-validation.md`.
+This workflow builds on `docs/macos-packaging-scaffold.md`, `docs/local-alpha-runtime-validation.md`, and [macos-private-alpha-tor-enabled-package.md](macos-private-alpha-tor-enabled-package.md) (private-alpha Tor-enabled package planning checkpoint; diagnostics/check-only; not a public release).
 
 ## What This Package Is and Is Not
 

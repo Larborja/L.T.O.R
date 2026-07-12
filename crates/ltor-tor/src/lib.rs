@@ -6,6 +6,7 @@ pub mod circuit;
 pub mod detection;
 pub mod error;
 pub mod local_binary_detection;
+pub mod macos_private_alpha_tor_enabled_package;
 pub mod manual_launch_dry_run_report;
 pub mod manual_launch_opt_in_wire_up;
 pub mod manual_validation_plan;
@@ -87,6 +88,9 @@ pub use local_binary_detection::{
     plan_tor_runtime_local_binary_detection, TorRuntimeLocalBinaryDetectionDecision,
     TorRuntimeLocalBinaryDetectionDiagnostics, TorRuntimeLocalBinaryDetectionPlaceholderResult,
     TorRuntimeLocalBinaryDetectionScaffold, TorRuntimeLocalBinaryDetectionState,
+};
+pub use macos_private_alpha_tor_enabled_package::{
+    plan_macos_private_alpha_tor_enabled_package, MacosPrivateAlphaTorEnabledPackageDiagnostics,
 };
 pub use manual_launch_dry_run_report::{
     plan_tor_runtime_manual_launch_dry_run_report, TorRuntimeManualLaunchDryRunReportDecision,
