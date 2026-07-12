@@ -1578,6 +1578,34 @@ Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-boo
 
 **Planner is diagnostics/check-only.** Gated bootstrap readiness exists but is compiled out of test builds and blocked without sanitized output capture. Diagnostic readiness only. Does not prove anonymity. Not production ready.
 
+## Tor Runtime Private-Alpha Live Shutdown Cleanup (`feature/tor-runtime-private-alpha-live-shutdown-cleanup`)
+
+Document: [tor-runtime-private-alpha-live-shutdown-cleanup.md](tor-runtime-private-alpha-live-shutdown-cleanup.md)
+
+Rust: `ltor_tor::plan_tor_runtime_private_alpha_live_shutdown_cleanup()` (planner, diagnostics/check-only) and `ltor_tor::attempt_private_alpha_live_shutdown_cleanup(...)` (explicit, gated; cleanup compiled out of test builds).
+
+Session: `BrowserSession::tor_runtime_private_alpha_live_shutdown_cleanup_diagnostics()`
+
+Prototype check: `./scripts/ltor-prototype.sh tor-runtime-private-alpha-live-shutdown-cleanup-check` (diagnostics only; planner never sends signals/kills/waits/deletes; gated cleanup blocked without captured handle and does not authorize CEF proxy, browsing, or anonymity).
+
+| Diagnostic | Default | Meaning |
+|------------|---------|---------|
+| `tor_private_alpha_live_shutdown_cleanup_scaffold_enabled` | `true` | Cleanup layer present |
+| `tor_private_alpha_live_shutdown_cleanup_enabled_by_default` | `false` | Disabled in default runtime |
+| `tor_private_alpha_live_shutdown_cleanup_diagnostics_only` | `true` | Planner never performs live shutdown |
+| `tor_private_alpha_captured_process_handle_required` | `true` | Captured handle required |
+| `tor_private_alpha_arbitrary_pid_shutdown_allowed` | `false` | Arbitrary PID shutdown denied |
+| `tor_private_alpha_shutdown_signal_sent` | `false` | No shutdown signal in CI/default |
+| `tor_private_alpha_process_kill_attempted` | `false` | No kill in CI/default |
+| `tor_private_alpha_process_wait_attempted` | `false` | No wait in CI/default |
+| `tor_private_alpha_runtime_directory_delete_attempted` | `false` | No directory delete in CI/default |
+| `tor_private_alpha_live_shutdown_cleanup_performed` | `false` | No live cleanup in CI/default |
+| `tor_private_alpha_next_step_recommendation` | `manual_validation_review_required` | Conservative next step |
+| `cef_proxy_apply_performed` | `false` | CEF proxy apply not performed |
+| `external_browsing_unlocked` | `false` | External browsing remains locked |
+
+**Planner is diagnostics/check-only.** Gated shutdown cleanup exists but is compiled out of test builds and blocked without captured process handle. Placeholder cleanup only on this branch. Does not prove anonymity. Not production ready.
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
