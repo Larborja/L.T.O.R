@@ -233,15 +233,17 @@ do
 done
 
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-final-blocked-summary" "next branch name prereq-manual-action-checklist"
+require_pattern_in "$doc_content" "Pause app-run work" "next branch name prereq-manual-action-checklist"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-local-setup-guide-check" "prototype check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-setup-status-record-check" "prototype setup-status-record check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-manual-action-checklist-check" "prototype manual-action-checklist check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-action-status-record-check" "prototype action-status-record check command"
+require_pattern_in "$prototype_content" "private-alpha-local-prereq-final-blocked-summary-check" "prototype final-blocked-summary check command"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-local-setup-guide.md" "blocked record cross-reference"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-setup-status-record.md" "blocked record cross-reference to setup status record"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-manual-action-checklist.md" "blocked record cross-reference to manual action checklist record"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-action-status-record.md" "blocked record cross-reference to action status record record"
+require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-final-blocked-summary.md" "blocked record cross-reference to final blocked summary record"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-local-setup-guide.md" "install notes cross-reference"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-local-setup-guide.md" "blocker follow-up cross-reference"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-local-setup-guide.md" "blocker plan cross-reference"

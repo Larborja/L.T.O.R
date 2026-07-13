@@ -238,6 +238,7 @@ Prerequisite local setup guide: [private-alpha-local-prereq-local-setup-guide.md
 
 Prerequisite setup status record: [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
 Prerequisite action status record: [private-alpha-local-prereq-action-status-record.md](private-alpha-local-prereq-action-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+Prerequisite final blocked summary: [private-alpha-local-prereq-final-blocked-summary.md](private-alpha-local-prereq-final-blocked-summary.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked; pause app-run work).
 Prerequisite manual action checklist: [private-alpha-local-prereq-manual-action-checklist.md](private-alpha-local-prereq-manual-action-checklist.md) (doc-check only; manual Tor/CEF actions outside repo; public release not ready).
 
 
@@ -249,7 +250,7 @@ Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
 If prerequisites remain blocked and additional manual action guidance is needed:
 
-Likely next branch: `feature/private-alpha-local-prereq-final-blocked-summary`
+Pause app-run work and continue non-runtime scaffolding (or `feature/private-alpha-local-prereq-recheck` if prerequisites configured)
 
 Both branches must remain private-alpha only and must not claim public release readiness, anonymity guarantees, or production readiness.
 
