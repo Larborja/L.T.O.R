@@ -2082,7 +2082,11 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-c
 
 **Manual run attempt/doc-check only.** No Rust runtime behavior added. No fabricated PASS/CONFIRMED results. Public release not ready.
 
-Likely next branch: `feature/private-alpha-manual-run-results`
+See [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) for honest manual run results (app NOT CONFIRMED; public release not ready).
+
+See [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) for the local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-setup-guide-check`.
+
+Likely next branch: `feature/private-alpha-local-env-validation-results`
 
 ## Storage
 

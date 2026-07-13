@@ -179,6 +179,8 @@ Upstream scaffolds updated to reflect these honest results:
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 
+Next step after recording blockers: [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) (local environment setup guide; doc-check only; setup default NOT RUN/PENDING; public release not ready).
+
 ## CI-Safe Doc Check
 
 ```sh
