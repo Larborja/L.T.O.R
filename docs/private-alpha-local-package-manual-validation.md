@@ -94,7 +94,7 @@ Default decision: `private_alpha_local_package_manual_validation_scaffold_only`
 
 Default recommendation: `manual_validation_review_required`
 
-Likely next branch: `feature/private-alpha-local-package-validation-results`
+Likely next branch: `feature/private-alpha-local-package-first-run-notes`
 
 ## Manual Validation Plan (Private Alpha)
 
@@ -113,7 +113,8 @@ Likely next branch: `feature/private-alpha-local-package-validation-results`
 13. Review distribution blockers in [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
 14. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
 15. Follow local package runbook in [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md)
-16. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
+16. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
+17. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
 
 ## Default Diagnostics Summary
 

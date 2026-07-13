@@ -56,6 +56,7 @@ cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
 ./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
 ./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check
+./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
 ```
 
 Passing these checks means the **documentation and diagnostics chain is present and conservative**. It does **not** mean the project is ready for public release.
@@ -283,7 +284,7 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
 - [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
 
-Passing this runbook's doc check does **not** change the public release decision.
+Passing this runbook's doc check does **not** change the public release decision. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md).
 
 ## Next Recommended Branch
 

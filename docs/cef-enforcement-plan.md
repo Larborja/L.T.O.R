@@ -1964,6 +1964,36 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-runboo
 
 Likely next branch: `feature/private-alpha-local-package-validation-results`
 
+## Private-Alpha Local Package Validation Results (`feature/private-alpha-local-package-validation-results`)
+
+Document: [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging distribution, fabricated results, or public release claims).
+
+| Topic | Validation-results finding |
+|-------|---------------------------|
+| Status | Local package validation-results scaffold — not public release |
+| Public release decision | Not ready |
+| Purpose | Record honest first local package validation results |
+| Default results | NOT RUN / PENDING until manual work performed |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Clearnet fallback | Denied |
+| Proxy bypass | Denied |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Validation-results/doc-check only.** No Rust runtime behavior added. No fabricated PASS results. Public release not ready.
+
+Likely next branch: `feature/private-alpha-local-package-first-run-notes`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
