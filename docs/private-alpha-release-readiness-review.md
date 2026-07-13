@@ -49,6 +49,7 @@ CI-safe review checks (no Tor, no CEF, no network):
 ./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check
 ./scripts/ltor-prototype.sh private-alpha-usage-docs-check
 ./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check
+./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
 ```
 
 Passing scaffold/doc checks means the **documentation and diagnostics chain is present and conservative**. It does **not** mean the project is ready for public release.
@@ -157,20 +158,23 @@ This review branch does **not** change the default decision to ready.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-distribution-blockers`
+Likely next branch: `feature/private-alpha-final-review-notes`
 
 Recommended maintainer actions (still private alpha):
 
 1. Keep all upstream private-alpha checks green
 2. Complete and record out-of-band leak manual validation
 3. Record local alpha runtime validation results
-4. Revisit distribution blockers on a future dedicated branch
+4. Review distribution blockers in [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
 5. Do not treat passing doc checks as permission for public release
 
 ## CI-Safe Doc Check
 
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check
+./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
 ```
 
 Validated by `./scripts/check-private-alpha-release-readiness-review.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).
+
+Downstream checklist: [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md).

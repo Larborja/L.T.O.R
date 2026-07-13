@@ -534,6 +534,8 @@ See [private-alpha-usage.md](private-alpha-usage.md) for private-alpha usage gui
 
 See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) for the private-alpha release-readiness review after the documentation chain (doc-check only; public release not ready by default; release blockers documented). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check`.
 
+See [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md) for the private-alpha distribution blockers checklist after the release-readiness review (doc-check only; public release blocked). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check`.
+
 CI-safe check:
 
 ```sh

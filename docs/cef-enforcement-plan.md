@@ -1881,6 +1881,32 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-release-readiness-re
 
 Likely next branch: `feature/private-alpha-distribution-blockers`
 
+## Private-Alpha Distribution Blockers (`feature/private-alpha-distribution-blockers`)
+
+Document: [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging execution, or public release claims).
+
+| Topic | Blocker status |
+|-------|----------------|
+| Status | Private alpha only — not public release |
+| Public release decision | Blocked / not ready |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Blocked / not ready |
+
+**Checklist/doc-check only.** No Rust runtime behavior added. Public release remains blocked.
+
+Likely next branch: `feature/private-alpha-final-review-notes`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
