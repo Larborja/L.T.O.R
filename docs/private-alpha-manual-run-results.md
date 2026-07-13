@@ -187,6 +187,8 @@ CEF env wire-up: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-ce
 
 Tor env wire-up: [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) (2026-07-13 — `tor`/`LTOR_TOR_BINARY` still BLOCKED; app NOT CONFIRMED; public release not ready).
 
+Local env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready).
+
 ## CI-Safe Doc Check
 
 ```sh

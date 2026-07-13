@@ -316,6 +316,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) — local environment validation results (honest recording; Tor/CEF BLOCKED; public release not ready)
 - [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) — local CEF environment wire-up (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready)
 - [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) — local Tor environment wire-up (doc-check only; `tor`/`LTOR_TOR_BINARY` default BLOCKED; public release not ready)
+- [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) — combined local environment recheck (honest recording; Tor/CEF BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready)
 
 ## Commands
 
