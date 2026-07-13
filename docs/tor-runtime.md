@@ -564,6 +564,8 @@ See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env
 
 See [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) for local environment blocker follow-up (honest recording; no blockers resolved; app-run retry blocked; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-blocker-follow-up-check`.
 
+See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-prereq-install-notes-check`.
+
 CI-safe check:
 
 ```sh

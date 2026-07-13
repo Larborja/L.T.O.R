@@ -206,8 +206,9 @@ do
 done
 
 require_pattern_in "$doc_content" "private-alpha-local-env-blocker-follow-up.md" "blocker plan cross-reference to follow-up"
-require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name app-run-retry"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-install-notes" "next branch name prereq-install-notes"
+require_pattern_in "$doc_content" "private-alpha-local-prereq-install-notes.md" "blocker plan cross-reference to prereq notes"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-blocked-record" "next branch name prereq-blocked-record"
 require_pattern_in "$prototype_content" "private-alpha-local-env-blocker-resolution-plan-check" "prototype check command"
 require_pattern_in "$env_recheck_content" "private-alpha-local-env-blocker-resolution-plan.md" "env recheck cross-reference"
 require_pattern_in "$tor_wire_up_content" "private-alpha-local-env-blocker-resolution-plan.md" "tor wire-up cross-reference"

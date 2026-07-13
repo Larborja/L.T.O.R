@@ -244,19 +244,21 @@ Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](pr
 
 Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked).
 
+Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo).
+
 ## Public Release Remains Blocked
 
 Public release remains **not ready**. Distribution blockers still apply. CEF environment wire-up documentation does **not** change the public release decision.
 
 ## Next Recommended Branch
 
-If blockers are resolved locally:
+If prerequisites are configured locally:
 
-Likely next branch: `feature/private-alpha-app-run-retry`
+Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
-If blockers remain unresolved:
+If prerequisites are still not configured:
 
-Likely next branch: `feature/private-alpha-local-prereq-install-notes`
+Likely next branch: `feature/private-alpha-local-prereq-blocked-record`
 
 ## CI-Safe Doc Check
 
