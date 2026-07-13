@@ -170,7 +170,7 @@ do
 done
 
 require_pattern_in "$doc_content" "Stop / Fail-Closed Findings" "stop/fail-closed findings section"
-require_pattern_in "$doc_content" "feature/private-alpha-local-env-setup-guide" "next branch name"
+require_pattern_in "$doc_content" "feature/private-alpha-local-env-validation-results" "next branch name"
 require_pattern_in "$prototype_content" "private-alpha-local-package-first-run-notes-check" "prototype check command"
 require_pattern_in "$cef_enforcement_content" "private-alpha-local-package-first-run-notes.md" "cef enforcement cross-reference"
 require_pattern_in "$validation_results_content" "private-alpha-local-package-first-run-notes.md" "validation results cross-reference"

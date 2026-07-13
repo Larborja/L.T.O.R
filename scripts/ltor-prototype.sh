@@ -114,6 +114,7 @@ Commands:
   private-alpha-manual-run-attempt-check, --private-alpha-manual-run-attempt-check  Validate private-alpha manual run attempt checkpoint (CI-safe)
   private-alpha-manual-run-results-check, --private-alpha-manual-run-results-check  Validate private-alpha manual run results (CI-safe)
   private-alpha-local-env-setup-guide-check, --private-alpha-local-env-setup-guide-check  Validate private-alpha local env setup guide (CI-safe)
+  private-alpha-local-env-validation-results-check, --private-alpha-local-env-validation-results-check  Validate private-alpha local env validation results (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -440,6 +441,9 @@ normalize_command() {
       ;;
     private-alpha-local-env-setup-guide-check | --private-alpha-local-env-setup-guide-check)
       printf '%s\n' private-alpha-local-env-setup-guide-check
+      ;;
+    private-alpha-local-env-validation-results-check | --private-alpha-local-env-validation-results-check)
+      printf '%s\n' private-alpha-local-env-validation-results-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -906,6 +910,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-env-setup-guide-check)
     exec "$ROOT/scripts/check-private-alpha-local-env-setup-guide.sh"
+    ;;
+  private-alpha-local-env-validation-results-check)
+    exec "$ROOT/scripts/check-private-alpha-local-env-validation-results.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

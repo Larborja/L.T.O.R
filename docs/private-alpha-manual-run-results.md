@@ -181,6 +181,8 @@ Upstream scaffolds updated to reflect these honest results:
 
 Next step after recording blockers: [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) (local environment setup guide; doc-check only; setup default NOT RUN/PENDING; public release not ready).
 
+Recorded env validation: [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) (2026-07-13 — Tor/CEF still BLOCKED; app NOT CONFIRMED; public release not ready).
+
 ## CI-Safe Doc Check
 
 ```sh
