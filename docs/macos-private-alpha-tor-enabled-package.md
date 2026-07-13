@@ -66,6 +66,7 @@ This planning checkpoint builds on:
 - [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) — final private-alpha review notes
 - [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) — local private-alpha package runbook
 - [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) — local package validation-results scaffold
+- [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) — local package first-run notes scaffold
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

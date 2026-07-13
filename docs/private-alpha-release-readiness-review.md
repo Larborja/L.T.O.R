@@ -158,17 +158,18 @@ This review branch does **not** change the default decision to ready.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-local-package-first-run-notes`
+Likely next branch: `feature/private-alpha-local-app-confirmation`
 
 Recommended maintainer actions (still private alpha):
 
 1. Keep all upstream private-alpha checks green
 2. Follow [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for first local package validation
 3. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
-4. Complete and record out-of-band leak manual validation
-5. Record local alpha runtime validation results
-6. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
-7. Do not treat passing doc checks as permission for public release
+4. Record first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
+5. Complete and record out-of-band leak manual validation
+6. Record local alpha runtime validation results
+7. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
+8. Do not treat passing doc checks as permission for public release
 
 ## CI-Safe Doc Check
 
@@ -178,6 +179,7 @@ Recommended maintainer actions (still private alpha):
 ./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
+./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check
 ```
 
 Validated by `./scripts/check-private-alpha-release-readiness-review.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).
@@ -189,3 +191,5 @@ Final notes: [private-alpha-final-review-notes.md](private-alpha-final-review-no
 Local runbook: [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md).
 
 Validation results: [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md).
+
+First-run notes: [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md).

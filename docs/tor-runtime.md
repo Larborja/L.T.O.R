@@ -542,6 +542,8 @@ See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook
 
 See [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) for the local package validation-results scaffold (doc-check only; results default NOT RUN; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check`.
 
+See [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) for the local package first-run notes scaffold (doc-check only; first run default NOT RUN; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check`.
+
 CI-safe check:
 
 ```sh
