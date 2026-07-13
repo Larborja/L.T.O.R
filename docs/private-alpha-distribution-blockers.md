@@ -185,9 +185,9 @@ Until then, **public release remains blocked / not ready**.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-local-app-confirmation`
+Likely next branch: `feature/private-alpha-manual-run-attempt`
 
-See also [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for the final private-alpha checkpoint, [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local package validation runbook, [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) for the validation-results scaffold, and [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) for first-run notes.
+See also [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for the final private-alpha checkpoint, [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local package validation runbook, [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) for the validation-results scaffold, [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) for first-run notes, and [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md) for local app confirmation.
 
 Recommended maintainer actions (still private alpha):
 
@@ -205,6 +205,7 @@ Recommended maintainer actions (still private alpha):
 ./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check
+./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check
 ```
 
 Validated by `./scripts/check-private-alpha-distribution-blockers.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).

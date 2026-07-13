@@ -2024,6 +2024,36 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-first-
 
 Likely next branch: `feature/private-alpha-local-app-confirmation`
 
+## Private-Alpha Local App Confirmation (`feature/private-alpha-local-app-confirmation`)
+
+Document: [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging distribution, fabricated confirmation, or public release claims).
+
+| Topic | Confirmation finding |
+|-------|----------------------|
+| Status | Local app confirmation checkpoint — not public release |
+| Public release decision | Not ready |
+| Purpose | State whether usable local private-alpha app exists for developer testing |
+| Default confirmation | NOT CONFIRMED / PENDING |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Clearnet fallback | Denied |
+| Proxy bypass | Denied |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Confirmation/doc-check only.** No Rust runtime behavior added. No fabricated CONFIRMED results. Public release not ready.
+
+Likely next branch: `feature/private-alpha-manual-run-attempt`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

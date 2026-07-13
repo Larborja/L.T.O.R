@@ -27,6 +27,8 @@ See [private-alpha-local-package-validation-results.md](private-alpha-local-pack
 
 See [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) for the local package first-run notes scaffold (doc-check only; first run default NOT RUN; public release not ready).
 
+See [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md) for the local app confirmation checkpoint (doc-check only; default NOT CONFIRMED; public release not ready).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:
