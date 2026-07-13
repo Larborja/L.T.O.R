@@ -1935,6 +1935,35 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-final-review-notes-c
 
 Likely next branch: `feature/private-alpha-local-package-runbook`
 
+## Private-Alpha Local Package Runbook (`feature/private-alpha-local-package-runbook`)
+
+Document: [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging distribution, or public release claims).
+
+| Topic | Runbook finding |
+|-------|-----------------|
+| Status | Local private-alpha package runbook — not public release |
+| Public release decision | Not ready |
+| Purpose | Practical local package validation checklist after review/checkpoint chain |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Clearnet fallback | Denied |
+| Proxy bypass | Denied |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Runbook/doc-check only.** No Rust runtime behavior added. Manual local validation required. Public release not ready.
+
+Likely next branch: `feature/private-alpha-local-package-validation-results`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

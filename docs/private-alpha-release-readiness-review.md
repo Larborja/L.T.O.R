@@ -158,15 +158,16 @@ This review branch does **not** change the default decision to ready.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-local-package-runbook`
+Likely next branch: `feature/private-alpha-local-package-validation-results`
 
 Recommended maintainer actions (still private alpha):
 
 1. Keep all upstream private-alpha checks green
-2. Complete and record out-of-band leak manual validation
-3. Record local alpha runtime validation results
-4. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
-5. Do not treat passing doc checks as permission for public release
+2. Follow [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for first local package validation
+3. Complete and record out-of-band leak manual validation
+4. Record local alpha runtime validation results
+5. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
+6. Do not treat passing doc checks as permission for public release
 
 ## CI-Safe Doc Check
 
@@ -174,6 +175,7 @@ Recommended maintainer actions (still private alpha):
 ./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check
 ./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
 ./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
+./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check
 ```
 
 Validated by `./scripts/check-private-alpha-release-readiness-review.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).
@@ -181,3 +183,5 @@ Validated by `./scripts/check-private-alpha-release-readiness-review.sh` (doc-ch
 Downstream checklist: [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md).
 
 Final notes: [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md).
+
+Local runbook: [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md).
