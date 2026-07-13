@@ -1907,6 +1907,34 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-distribution-blocker
 
 Likely next branch: `feature/private-alpha-final-review-notes`
 
+## Private-Alpha Final Review Notes (`feature/private-alpha-final-review-notes`)
+
+Document: [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-final-review-notes-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging execution, or public release claims).
+
+| Topic | Final review finding |
+|-------|----------------------|
+| Status | Final private-alpha review notes — not public release |
+| Public release decision | Not ready |
+| Local runbook planning | Ready for local package/runbook planning only |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Distribution blockers | Still apply |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Review notes/doc-check only.** No Rust runtime behavior added. Ready for local runbook planning only. Public release not ready.
+
+Likely next branch: `feature/private-alpha-local-package-runbook`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

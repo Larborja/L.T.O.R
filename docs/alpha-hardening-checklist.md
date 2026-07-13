@@ -59,6 +59,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-usage-docs` | Private-alpha usage documentation (doc-check only; conservative developer/tester guidance; no signing, notarization, release automation, Tor/CEF bundling, or public release claims) |
 | `feature/private-alpha-release-readiness-review` | Private-alpha release-readiness review (doc-check only; public release not ready by default; release blockers documented; no signing, notarization, release automation, or Tor/CEF bundling) |
 | `feature/private-alpha-distribution-blockers` | Private-alpha distribution blockers checklist (doc-check only; public release blocked; no signing, notarization, release automation, or Tor/CEF bundling) |
+| `feature/private-alpha-final-review-notes` | Private-alpha final review notes (doc-check only; ready for local runbook planning; public release not ready) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

@@ -106,6 +106,7 @@ Commands:
   private-alpha-usage-docs-check, --private-alpha-usage-docs-check  Validate private-alpha usage documentation (CI-safe)
   private-alpha-release-readiness-review-check, --private-alpha-release-readiness-review-check  Validate private-alpha release-readiness review (CI-safe)
   private-alpha-distribution-blockers-check, --private-alpha-distribution-blockers-check  Validate private-alpha distribution blockers checklist (CI-safe)
+  private-alpha-final-review-notes-check, --private-alpha-final-review-notes-check  Validate private-alpha final review notes (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -408,6 +409,9 @@ normalize_command() {
       ;;
     private-alpha-distribution-blockers-check | --private-alpha-distribution-blockers-check)
       printf '%s\n' private-alpha-distribution-blockers-check
+      ;;
+    private-alpha-final-review-notes-check | --private-alpha-final-review-notes-check)
+      printf '%s\n' private-alpha-final-review-notes-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -850,6 +854,9 @@ case "$COMMAND" in
     ;;
   private-alpha-distribution-blockers-check)
     exec "$ROOT/scripts/check-private-alpha-distribution-blockers.sh"
+    ;;
+  private-alpha-final-review-notes-check)
+    exec "$ROOT/scripts/check-private-alpha-final-review-notes.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
