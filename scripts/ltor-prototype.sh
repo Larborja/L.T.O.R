@@ -127,6 +127,7 @@ Commands:
   private-alpha-local-prereq-manual-action-checklist-check, --private-alpha-local-prereq-manual-action-checklist-check  Validate private-alpha local prereq manual action checklist (CI-safe)
   private-alpha-local-prereq-action-status-record-check, --private-alpha-local-prereq-action-status-record-check  Validate private-alpha local prereq action status record (CI-safe)
   private-alpha-local-prereq-final-blocked-summary-check, --private-alpha-local-prereq-final-blocked-summary-check  Validate private-alpha local prereq final blocked summary (CI-safe)
+  private-alpha-local-prereq-recheck-check, --private-alpha-local-prereq-recheck-check  Validate private-alpha local prereq recheck (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -492,6 +493,9 @@ normalize_command() {
       ;;
     private-alpha-local-prereq-final-blocked-summary-check | --private-alpha-local-prereq-final-blocked-summary-check)
       printf '%s\n' private-alpha-local-prereq-final-blocked-summary-check
+      ;;
+    private-alpha-local-prereq-recheck-check | --private-alpha-local-prereq-recheck-check)
+      printf '%s\n' private-alpha-local-prereq-recheck-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -997,6 +1001,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-prereq-final-blocked-summary-check)
     exec "$ROOT/scripts/check-private-alpha-local-prereq-final-blocked-summary.sh"
+    ;;
+  private-alpha-local-prereq-recheck-check)
+    exec "$ROOT/scripts/check-private-alpha-local-prereq-recheck.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

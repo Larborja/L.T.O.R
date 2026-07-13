@@ -247,11 +247,13 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
+require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name prereq-recheck"
 require_pattern_in "$doc_content" "Pause app-run work" "pause app-run work decision"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-final-blocked-summary-check" "prototype check command"
+require_pattern_in "$prototype_content" "private-alpha-local-prereq-recheck-check" "prototype prereq-recheck check command"
 
 require_pattern_in "$action_status_content" "private-alpha-local-prereq-final-blocked-summary.md" "action status record cross-reference"
+require_pattern_in "$action_status_content" "private-alpha-local-prereq-recheck.md" "action status record cross-reference"
 require_pattern_in "$manual_action_checklist_content" "private-alpha-local-prereq-final-blocked-summary.md" "manual action checklist cross-reference"
 require_pattern_in "$setup_status_content" "private-alpha-local-prereq-final-blocked-summary.md" "setup status record cross-reference"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-final-blocked-summary.md" "setup guide cross-reference"

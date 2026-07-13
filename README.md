@@ -60,6 +60,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-local-prereq-manual-action-checklist.md](docs/private-alpha-local-prereq-manual-action-checklist.md) — private-alpha local prerequisite manual action checklist (manual Tor/CEF actions outside repo; app-run retry blocked; public release not ready)
 - [docs/private-alpha-local-prereq-action-status-record.md](docs/private-alpha-local-prereq-action-status-record.md) — private-alpha local prerequisite action status record (prerequisites still BLOCKED; app-run retry blocked; public release not ready)
 - [docs/private-alpha-local-prereq-final-blocked-summary.md](docs/private-alpha-local-prereq-final-blocked-summary.md) — private-alpha local prerequisite final blocked summary (pause app-run work; prerequisites still BLOCKED; public release not ready)
+- [docs/private-alpha-local-prereq-recheck.md](docs/private-alpha-local-prereq-recheck.md) — private-alpha local prerequisite recheck (Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -238,6 +239,7 @@ Implemented now:
 - Private-alpha local prerequisite manual action checklist ([docs/private-alpha-local-prereq-manual-action-checklist.md](docs/private-alpha-local-prereq-manual-action-checklist.md)) for ordered manual Tor/CEF actions outside the repo before prerequisite recheck (doc-check only; app-run retry blocked; public release not ready).
 - Private-alpha local prerequisite action status record ([docs/private-alpha-local-prereq-action-status-record.md](docs/private-alpha-local-prereq-action-status-record.md)) for honest recording of whether manual prerequisite actions changed status (doc-check only; app-run retry blocked; public release not ready).
 - Private-alpha local prerequisite final blocked summary ([docs/private-alpha-local-prereq-final-blocked-summary.md](docs/private-alpha-local-prereq-final-blocked-summary.md)) for consolidated prerequisite blocker checkpoint and pause-app-run decision (doc-check only; public release not ready).
+- Private-alpha local prerequisite recheck ([docs/private-alpha-local-prereq-recheck.md](docs/private-alpha-local-prereq-recheck.md)) for recording Tor/CEF prerequisite PASS after manual local diagnostics (doc-check only; app NOT CONFIRMED; public release not ready).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -411,6 +413,7 @@ Individual checks:
 ./scripts/check-private-alpha-local-prereq-manual-action-checklist.sh  # optional: private-alpha local prereq manual action checklist validator (CI-safe)
 ./scripts/check-private-alpha-local-prereq-action-status-record.sh  # optional: private-alpha local prereq action status record validator (CI-safe)
 ./scripts/check-private-alpha-local-prereq-final-blocked-summary.sh  # optional: private-alpha local prereq final blocked summary validator (CI-safe)
+./scripts/check-private-alpha-local-prereq-recheck.sh  # optional: private-alpha local prereq recheck validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)

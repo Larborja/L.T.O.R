@@ -217,6 +217,7 @@ Prerequisite local setup guide: [private-alpha-local-prereq-local-setup-guide.md
 
 Prerequisite setup status record: [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
 Prerequisite action status record: [private-alpha-local-prereq-action-status-record.md](private-alpha-local-prereq-action-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+Prerequisite recheck record: [private-alpha-local-prereq-recheck.md](private-alpha-local-prereq-recheck.md) (2026-07-13 — Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready).
 Prerequisite final blocked summary: [private-alpha-local-prereq-final-blocked-summary.md](private-alpha-local-prereq-final-blocked-summary.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked; pause app-run work).
 Prerequisite manual action checklist: [private-alpha-local-prereq-manual-action-checklist.md](private-alpha-local-prereq-manual-action-checklist.md) (doc-check only; manual Tor/CEF actions outside repo; public release not ready).
 
@@ -225,7 +226,7 @@ Prerequisite manual action checklist: [private-alpha-local-prereq-manual-action-
 
 If prerequisites are configured locally with honest manual evidence:
 
-Likely next branch: `feature/private-alpha-local-prereq-recheck`
+Likely next branch: `feature/private-alpha-app-run-retry`
 
 If prerequisites remain blocked and additional manual action guidance is needed:
 
