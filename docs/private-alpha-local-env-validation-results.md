@@ -210,6 +210,8 @@ Tor env wire-up checkpoint: [private-alpha-local-tor-env-wire-up.md](private-alp
 
 Local env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready).
 
+Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; ordered CEF/Tor prerequisite resolution; public release not ready).
+
 ## Next Recommended Branch
 
 Likely next branch: `feature/private-alpha-local-tor-env-wire-up`

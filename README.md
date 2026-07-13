@@ -51,6 +51,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-local-cef-env-wire-up.md](docs/private-alpha-local-cef-env-wire-up.md) — private-alpha local CEF environment wire-up (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready)
 - [docs/private-alpha-local-tor-env-wire-up.md](docs/private-alpha-local-tor-env-wire-up.md) — private-alpha local Tor environment wire-up (doc-check only; `tor`/`LTOR_TOR_BINARY` default BLOCKED; public release not ready)
 - [docs/private-alpha-local-env-recheck.md](docs/private-alpha-local-env-recheck.md) — private-alpha local environment recheck (honest combined Tor/CEF/env recording; env NOT READY; app NOT CONFIRMED; public release not ready)
+- [docs/private-alpha-local-env-blocker-resolution-plan.md](docs/private-alpha-local-env-blocker-resolution-plan.md) — private-alpha local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -220,6 +221,7 @@ Implemented now:
 - Private-alpha local CEF environment wire-up ([docs/private-alpha-local-cef-env-wire-up.md](docs/private-alpha-local-cef-env-wire-up.md)) for documenting and CI-safe-checking `LTOR_CEF_ROOT` wiring for developer-supplied external CEF SDK (`LTOR_CEF_ROOT` default BLOCKED; app NOT CONFIRMED; public release not ready).
 - Private-alpha local Tor environment wire-up ([docs/private-alpha-local-tor-env-wire-up.md](docs/private-alpha-local-tor-env-wire-up.md)) for documenting and CI-safe-checking Tor `PATH` / `LTOR_TOR_BINARY` wiring for developer-supplied Tor (`tor`/`LTOR_TOR_BINARY` default BLOCKED; app NOT CONFIRMED; public release not ready).
 - Private-alpha local environment recheck ([docs/private-alpha-local-env-recheck.md](docs/private-alpha-local-env-recheck.md)) for honest combined local Tor/CEF/environment recheck after wire-up checkpoints (Tor/CEF BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready).
+- Private-alpha local environment blocker-resolution plan ([docs/private-alpha-local-env-blocker-resolution-plan.md](docs/private-alpha-local-env-blocker-resolution-plan.md)) for ordered developer checklist to resolve Tor/CEF prerequisites before app-run retry (doc-check only; public release not ready).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -384,6 +386,7 @@ Individual checks:
 ./scripts/check-private-alpha-local-cef-env-wire-up.sh  # optional: private-alpha local CEF env wire-up validator (CI-safe)
 ./scripts/check-private-alpha-local-tor-env-wire-up.sh  # optional: private-alpha local Tor env wire-up validator (CI-safe)
 ./scripts/check-private-alpha-local-env-recheck.sh  # optional: private-alpha local env recheck validator (CI-safe)
+./scripts/check-private-alpha-local-env-blocker-resolution-plan.sh  # optional: private-alpha local env blocker-resolution plan validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)

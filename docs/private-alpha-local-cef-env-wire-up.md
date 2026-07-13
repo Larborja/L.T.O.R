@@ -240,13 +240,21 @@ Recorded Tor wire-up: [private-alpha-local-tor-env-wire-up.md](private-alpha-loc
 
 Local env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready).
 
+Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; ordered CEF/Tor prerequisite resolution; public release not ready).
+
 ## Public Release Remains Blocked
 
 Public release remains **not ready**. Distribution blockers still apply. CEF environment wire-up documentation does **not** change the public release decision.
 
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-env-blocker-resolution-plan`
+If blockers are resolved locally:
+
+Likely next branch: `feature/private-alpha-app-run-retry`
+
+If blockers remain unresolved:
+
+Likely next branch: `feature/private-alpha-local-env-blocker-follow-up`
 
 ## CI-Safe Doc Check
 
