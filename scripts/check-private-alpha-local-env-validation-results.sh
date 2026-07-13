@@ -188,6 +188,7 @@ require_pattern_in "$cef_enforcement_content" "private-alpha-local-env-validatio
 require_pattern_in "$tor_runtime_content" "private-alpha-local-env-validation-results.md" "tor runtime cross-reference"
 require_pattern_in "$local_package_content" "private-alpha-local-env-validation-results.md" "local macos alpha package cross-reference"
 require_pattern_in "$local_alpha_content" "private-alpha-local-env-validation-results.md" "local alpha runtime validation cross-reference"
+require_pattern_in "$doc_content" "private-alpha-local-cef-env-wire-up.md" "env validation cross-reference to CEF wire-up"
 
 for forbidden in \
   "guaranteed anonymous" \
