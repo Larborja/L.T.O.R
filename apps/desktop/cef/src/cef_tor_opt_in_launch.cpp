@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_tor_opt_in_launch.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_tor_opt_in_launch_state_label(CefTorOptInLaunchState state) {

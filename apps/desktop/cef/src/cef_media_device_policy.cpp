@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_media_device_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_media_device_permission_decision_label(CefMediaDevicePermissionDecision decision) {

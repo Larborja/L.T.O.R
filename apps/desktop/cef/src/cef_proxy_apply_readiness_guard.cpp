@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_proxy_apply_readiness_guard.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_proxy_apply_readiness_guard_state_label(CefProxyApplyReadinessGuardState state) {

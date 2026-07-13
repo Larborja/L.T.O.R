@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_cache_storage_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_cache_storage_permission_decision_label(

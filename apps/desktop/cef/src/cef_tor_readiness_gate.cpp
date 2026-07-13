@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_tor_readiness_gate.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_tor_readiness_gate_state_label(CefTorReadinessGateState state) {

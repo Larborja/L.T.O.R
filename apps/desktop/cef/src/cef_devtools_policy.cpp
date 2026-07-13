@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_devtools_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_devtools_permission_decision_label(CefDevtoolsPermissionDecision decision) {

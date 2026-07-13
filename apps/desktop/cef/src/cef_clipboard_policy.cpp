@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_clipboard_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_clipboard_permission_decision_label(CefClipboardPermissionDecision decision) {
