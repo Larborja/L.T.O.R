@@ -1994,6 +1994,36 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-valida
 
 Likely next branch: `feature/private-alpha-local-package-first-run-notes`
 
+## Private-Alpha Local Package First-Run Notes (`feature/private-alpha-local-package-first-run-notes`)
+
+Document: [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging distribution, fabricated first-run results, or public release claims).
+
+| Topic | First-run finding |
+|-------|-------------------|
+| Status | Local package first-run notes scaffold — not public release |
+| Public release decision | Not ready |
+| Purpose | Record honest first real local package run notes |
+| Default results | NOT RUN / PENDING until manual first-run work performed |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Clearnet fallback | Denied |
+| Proxy bypass | Denied |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**First-run notes/doc-check only.** No Rust runtime behavior added. No fabricated PASS results. Public release not ready.
+
+Likely next branch: `feature/private-alpha-local-app-confirmation`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |
