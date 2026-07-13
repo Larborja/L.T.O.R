@@ -213,13 +213,14 @@ do
 done
 
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-final-blocked-summary" "next branch name prereq-manual-action-checklist"
+require_pattern_in "$doc_content" "Pause app-run work" "next branch name prereq-manual-action-checklist"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-install-notes-check" "prototype check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-blocked-record-check" "prototype blocked-record check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-local-setup-guide-check" "prototype setup-guide check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-setup-status-record-check" "prototype setup-status-record check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-manual-action-checklist-check" "prototype manual-action-checklist check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-action-status-record-check" "prototype action-status-record check command"
+require_pattern_in "$prototype_content" "private-alpha-local-prereq-final-blocked-summary-check" "prototype final-blocked-summary check command"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-install-notes.md" "blocker follow-up cross-reference"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-install-notes.md" "blocker plan cross-reference"
 require_pattern_in "$env_recheck_content" "private-alpha-local-prereq-install-notes.md" "env recheck cross-reference"
@@ -259,6 +260,7 @@ require_pattern_in "$macos_tor_package_content" "private-alpha-local-prereq-loca
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-setup-status-record.md" "blocker follow-up cross-reference to setup status record"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-manual-action-checklist.md" "blocker follow-up cross-reference to manual action checklist record"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-action-status-record.md" "blocker follow-up cross-reference to action status record record"
+require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-final-blocked-summary.md" "blocker follow-up cross-reference to final blocked summary record"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-setup-status-record.md" "blocker plan cross-reference to setup status record"
 require_pattern_in "$env_recheck_content" "private-alpha-local-prereq-setup-status-record.md" "env recheck cross-reference to setup status record"
 require_pattern_in "$tor_wire_up_content" "private-alpha-local-prereq-setup-status-record.md" "tor wire-up cross-reference to setup status record"
