@@ -47,7 +47,7 @@ See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env
 
 See [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) for local environment blocker follow-up (no blockers resolved; app-run retry blocked; public release not ready).
 
-See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready). See [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) for prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked). See [private-alpha-local-prereq-local-setup-guide.md](private-alpha-local-prereq-local-setup-guide.md) for local prerequisite setup guide (manual Tor/CEF configuration outside repo).
+See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready). See [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) for prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked). See [private-alpha-local-prereq-local-setup-guide.md](private-alpha-local-prereq-local-setup-guide.md) for local prerequisite setup guide. See [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) for prerequisite setup status record.
 
 ## Purpose
 
