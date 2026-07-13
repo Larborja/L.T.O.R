@@ -234,7 +234,9 @@ After configuring `LTOR_CEF_ROOT` on your machine (outside repository automation
 5. Review `./scripts/build-local-macos-alpha-package.sh --plan` before opt-in `--build-app`
 6. Only then attempt opt-in local build/open — do not fabricate PASS or CONFIRMED
 
-Tor wire-up remains a separate blocker — see likely next branch `feature/private-alpha-local-tor-env-wire-up`.
+Tor wire-up remains a separate blocker — see [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md).
+
+Recorded Tor wire-up: [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) (2026-07-13 — `tor`/`LTOR_TOR_BINARY` still BLOCKED; public release not ready).
 
 ## Public Release Remains Blocked
 
@@ -242,7 +244,7 @@ Public release remains **not ready**. Distribution blockers still apply. CEF env
 
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
+Likely next branch: `feature/private-alpha-local-env-recheck`
 
 ## CI-Safe Doc Check
 

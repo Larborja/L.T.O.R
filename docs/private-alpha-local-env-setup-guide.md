@@ -271,9 +271,11 @@ Recorded env validation: [private-alpha-local-env-validation-results.md](private
 
 CEF env wire-up: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) (2026-07-13 — `LTOR_CEF_ROOT` still BLOCKED; public release not ready).
 
+Tor env wire-up: [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) (2026-07-13 — `tor`/`LTOR_TOR_BINARY` still BLOCKED; public release not ready).
+
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
+Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
 
 ## CI-Safe Doc Check
 

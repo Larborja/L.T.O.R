@@ -206,11 +206,13 @@ Upstream scaffolds updated to reflect these honest results:
 
 CEF env wire-up checkpoint: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready).
 
+Tor env wire-up checkpoint: [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) (doc-check only; `tor`/`LTOR_TOR_BINARY` default BLOCKED; public release not ready).
+
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
+Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
 
-The next branch may document local CEF environment wire-up for `LTOR_CEF_ROOT`. It must remain private-alpha only and must not claim public release readiness.
+The next branch may document local Tor environment wire-up for `PATH` / `LTOR_TOR_BINARY`. It must remain private-alpha only and must not claim public release readiness.
 
 ## CI-Safe Doc Check
 
