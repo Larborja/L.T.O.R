@@ -96,6 +96,7 @@ CI-safe checks (no Tor, no CEF, no network):
 ./scripts/ltor-prototype.sh private-alpha-usage-docs-check
 ./scripts/ltor-prototype.sh private-alpha-release-readiness-review-check
 ./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
+./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
 ```
 
 ## Documentation Blockers
@@ -184,7 +185,9 @@ Until then, **public release remains blocked / not ready**.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-final-review-notes`
+Likely next branch: `feature/private-alpha-local-package-runbook`
+
+See also [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for the final private-alpha checkpoint before local package/runbook validation.
 
 Recommended maintainer actions (still private alpha):
 
@@ -198,6 +201,7 @@ Recommended maintainer actions (still private alpha):
 
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
+./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
 ```
 
 Validated by `./scripts/check-private-alpha-distribution-blockers.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).

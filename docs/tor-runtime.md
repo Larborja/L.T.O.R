@@ -536,6 +536,8 @@ See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-
 
 See [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md) for the private-alpha distribution blockers checklist after the release-readiness review (doc-check only; public release blocked). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check`.
 
+See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-final-review-notes-check`.
+
 CI-safe check:
 
 ```sh
