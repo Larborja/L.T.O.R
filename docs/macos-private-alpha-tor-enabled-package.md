@@ -81,6 +81,7 @@ This planning checkpoint builds on:
 - [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) — prerequisite blocked record
 - [private-alpha-local-prereq-local-setup-guide.md](private-alpha-local-prereq-local-setup-guide.md) — local prerequisite setup guide
 - [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) — prerequisite setup status record
+- [private-alpha-local-prereq-manual-action-checklist.md](private-alpha-local-prereq-manual-action-checklist.md) (doc-check only; manual Tor/CEF actions outside repo; public release not ready)
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

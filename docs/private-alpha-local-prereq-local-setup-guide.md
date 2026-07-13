@@ -297,6 +297,8 @@ Recorded prerequisite blocked record: [private-alpha-local-prereq-blocked-record
 Recorded prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo).
 
 Prerequisite setup status record: [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+Prerequisite manual action checklist: [private-alpha-local-prereq-manual-action-checklist.md](private-alpha-local-prereq-manual-action-checklist.md) (doc-check only; manual Tor/CEF actions outside repo; public release not ready).
+
 
 ## Next Recommended Branch
 
@@ -306,7 +308,7 @@ Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
 If prerequisites remain blocked and additional manual action guidance is needed:
 
-Likely next branch: `feature/private-alpha-local-prereq-manual-action-checklist`
+Likely next branch: `feature/private-alpha-local-prereq-action-status-record`
 
 If both prerequisites are verified and combined recheck shows **READY**:
 
@@ -319,6 +321,7 @@ All branches must remain private-alpha only and must not claim public release re
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-local-setup-guide-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-setup-status-record-check
+./scripts/ltor-prototype.sh private-alpha-local-prereq-manual-action-checklist-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-blocked-record-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-install-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-env-blocker-follow-up-check

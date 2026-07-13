@@ -124,6 +124,7 @@ Commands:
   private-alpha-local-prereq-blocked-record-check, --private-alpha-local-prereq-blocked-record-check  Validate private-alpha local prereq blocked record (CI-safe)
   private-alpha-local-prereq-local-setup-guide-check, --private-alpha-local-prereq-local-setup-guide-check  Validate private-alpha local prereq local setup guide (CI-safe)
   private-alpha-local-prereq-setup-status-record-check, --private-alpha-local-prereq-setup-status-record-check  Validate private-alpha local prereq setup status record (CI-safe)
+  private-alpha-local-prereq-manual-action-checklist-check, --private-alpha-local-prereq-manual-action-checklist-check  Validate private-alpha local prereq manual action checklist (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -480,6 +481,9 @@ normalize_command() {
       ;;
     private-alpha-local-prereq-setup-status-record-check | --private-alpha-local-prereq-setup-status-record-check)
       printf '%s\n' private-alpha-local-prereq-setup-status-record-check
+      ;;
+    private-alpha-local-prereq-manual-action-checklist-check | --private-alpha-local-prereq-manual-action-checklist-check)
+      printf '%s\n' private-alpha-local-prereq-manual-action-checklist-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -976,6 +980,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-prereq-setup-status-record-check)
     exec "$ROOT/scripts/check-private-alpha-local-prereq-setup-status-record.sh"
+    ;;
+  private-alpha-local-prereq-manual-action-checklist-check)
+    exec "$ROOT/scripts/check-private-alpha-local-prereq-manual-action-checklist.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
