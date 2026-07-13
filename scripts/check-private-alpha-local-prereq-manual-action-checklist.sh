@@ -237,7 +237,7 @@ do
 done
 
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-action-status-record" "next branch name prereq-action-status-record"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-final-blocked-summary" "next branch name prereq-action-status-record"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-manual-action-checklist-check" "prototype check command"
 
 for forbidden in \
@@ -265,6 +265,7 @@ do
 done
 
 require_pattern_in "$setup_status_content" "private-alpha-local-prereq-manual-action-checklist.md" "setup status record cross-reference"
+require_pattern_in "$setup_status_content" "private-alpha-local-prereq-action-status-record.md" "setup status record cross-reference"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-manual-action-checklist.md" "setup guide cross-reference"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-manual-action-checklist.md" "blocked record cross-reference"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-manual-action-checklist.md" "install notes cross-reference"

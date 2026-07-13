@@ -324,6 +324,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - [private-alpha-local-prereq-local-setup-guide.md](private-alpha-local-prereq-local-setup-guide.md) — local prerequisite setup guide
 - [private-alpha-local-prereq-setup-status-record.md](private-alpha-local-prereq-setup-status-record.md) — prerequisite setup status record (manual Tor/CEF configuration outside repo)
 - [private-alpha-local-prereq-manual-action-checklist.md](private-alpha-local-prereq-manual-action-checklist.md) (doc-check only; manual Tor/CEF actions outside repo; public release not ready)
+- [private-alpha-local-prereq-action-status-record.md](private-alpha-local-prereq-action-status-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked)
 
 ## Commands
 
