@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_file_dialog_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_file_dialog_permission_decision_label(CefFileDialogPermissionDecision decision) {

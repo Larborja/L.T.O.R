@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_cookie_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_cookie_permission_decision_label(CefCookiePermissionDecision decision) {

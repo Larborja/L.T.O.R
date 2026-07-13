@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_proxy_apply_opt_in_manual_path.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_proxy_apply_opt_in_manual_path_state_label(CefProxyApplyOptInManualPathState state) {

@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_navigation_policy_hooks.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 CefNavigationPolicyHooksSummary build_cef_navigation_policy_hooks_summary() {

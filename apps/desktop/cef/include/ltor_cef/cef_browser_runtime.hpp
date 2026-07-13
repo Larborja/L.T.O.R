@@ -462,7 +462,6 @@ struct CefRuntimeConfigSummary {
   bool tor_local_launch_requires_explicit_opt_in;
   bool tor_local_launch_manual_validation_only;
   std::string tor_local_launch_state;
-  bool tor_binary_bundled;
   bool tor_binary_path_configured;
   bool tor_spawn_attempted;
   bool tor_process_supervision_live;

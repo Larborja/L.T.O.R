@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_request_resource_policy.hpp"
 
+#include <ostream>
+
 #include "ltor_cef/cef_start_page.hpp"
 
 namespace ltor_cef {

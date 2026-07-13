@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_popup_window_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_popup_window_permission_decision_label(

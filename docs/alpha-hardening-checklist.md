@@ -81,6 +81,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-local-prereq-action-status-record` | Private-alpha local prerequisite action status record (prerequisites still BLOCKED; app-run retry blocked; public release not ready) |
 | `feature/private-alpha-local-prereq-final-blocked-summary` | Private-alpha local prerequisite final blocked summary (pause app-run work; prerequisites still BLOCKED; public release not ready) |
 | `feature/private-alpha-local-prereq-recheck` | Private-alpha local prerequisite recheck (Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready) |
+| `feature/private-alpha-app-run-retry` | Private-alpha local app-run retry (CEF dev first-window ATTEMPTED; manual Keychain prompt DENIED; app closed on its own; Tor not launched; app NOT CONFIRMED; public release not ready) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

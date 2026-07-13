@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_javascript_dialog_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_javascript_dialog_kind_label(CefJavascriptDialogKind kind) {

@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_context_menu_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_context_menu_command_kind_label(CefContextMenuCommandKind kind) {

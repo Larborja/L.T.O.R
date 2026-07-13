@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_ssl_certificate_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_ssl_certificate_permission_decision_label(

@@ -1,5 +1,7 @@
 #include "ltor_cef/cef_extension_policy.hpp"
 
+#include <ostream>
+
 namespace ltor_cef {
 
 const char* cef_extension_permission_decision_label(CefExtensionPermissionDecision decision) {
