@@ -228,6 +228,8 @@ Public release remains **not ready**. Distribution blockers still apply. Complet
 
 Recorded env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF BLOCKED; env NOT READY; app NOT CONFIRMED).
 
+Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked; public release not ready).
+
 ## Next Recommended Branch
 
 If blockers are resolved locally with honest manual evidence:
@@ -236,7 +238,7 @@ Likely next branch: `feature/private-alpha-app-run-retry`
 
 If blockers remain unresolved:
 
-Likely next branch: `feature/private-alpha-local-env-blocker-follow-up`
+Likely next branch: `feature/private-alpha-local-prereq-install-notes`
 
 Both branches must remain private-alpha only and must not claim public release readiness, anonymity guarantees, or production readiness.
 

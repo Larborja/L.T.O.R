@@ -242,6 +242,8 @@ Record combined env recheck: [private-alpha-local-env-recheck.md](private-alpha-
 
 Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; ordered CEF/Tor prerequisite resolution; public release not ready).
 
+Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked).
+
 ## Public Release Remains Blocked
 
 Public release remains **not ready**. Distribution blockers still apply. Tor environment wire-up documentation does **not** change the public release decision.
@@ -254,7 +256,7 @@ Likely next branch: `feature/private-alpha-app-run-retry`
 
 If blockers remain unresolved:
 
-Likely next branch: `feature/private-alpha-local-env-blocker-follow-up`
+Likely next branch: `feature/private-alpha-local-prereq-install-notes`
 
 ## CI-Safe Doc Check
 
