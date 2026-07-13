@@ -540,6 +540,8 @@ See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) f
 
 See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local private-alpha package validation runbook (doc-check only; manual validation required; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check`.
 
+See [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) for the local package validation-results scaffold (doc-check only; results default NOT RUN; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check`.
+
 CI-safe check:
 
 ```sh

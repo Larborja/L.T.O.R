@@ -41,6 +41,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-distribution-blockers.md](docs/private-alpha-distribution-blockers.md) — private-alpha distribution blockers checklist (doc-check only; public release blocked)
 - [docs/private-alpha-final-review-notes.md](docs/private-alpha-final-review-notes.md) — final private-alpha review notes (doc-check only; ready for local runbook planning; public release not ready)
 - [docs/private-alpha-local-package-runbook.md](docs/private-alpha-local-package-runbook.md) — private-alpha local package runbook (doc-check only; manual local validation; public release not ready)
+- [docs/private-alpha-local-package-validation-results.md](docs/private-alpha-local-package-validation-results.md) — private-alpha local package validation-results scaffold (doc-check only; results default NOT RUN; public release not ready)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -200,6 +201,7 @@ Implemented now:
 - Private-alpha distribution blockers ([docs/private-alpha-distribution-blockers.md](docs/private-alpha-distribution-blockers.md)) for a checklist of what still blocks wider distribution after the release-readiness review (doc-check only; public release blocked).
 - Private-alpha final review notes ([docs/private-alpha-final-review-notes.md](docs/private-alpha-final-review-notes.md)) for a conservative summary before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
 - Private-alpha local package runbook ([docs/private-alpha-local-package-runbook.md](docs/private-alpha-local-package-runbook.md)) for a practical local package validation checklist after the review/checkpoint chain (doc-check only; manual validation required; public release not ready).
+- Private-alpha local package validation-results scaffold ([docs/private-alpha-local-package-validation-results.md](docs/private-alpha-local-package-validation-results.md)) for recording honest first local package validation results (doc-check only; defaults NOT RUN/PENDING; public release not ready).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -354,6 +356,7 @@ Individual checks:
 ./scripts/check-private-alpha-distribution-blockers.sh  # optional: private-alpha distribution blockers validator (CI-safe)
 ./scripts/check-private-alpha-final-review-notes.sh  # optional: private-alpha final review notes validator (CI-safe)
 ./scripts/check-private-alpha-local-package-runbook.sh  # optional: private-alpha local package runbook validator (CI-safe)
+./scripts/check-private-alpha-local-package-validation-results.sh  # optional: private-alpha local package validation-results validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
