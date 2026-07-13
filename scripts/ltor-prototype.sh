@@ -110,6 +110,7 @@ Commands:
   private-alpha-local-package-runbook-check, --private-alpha-local-package-runbook-check  Validate private-alpha local package runbook (CI-safe)
   private-alpha-local-package-validation-results-check, --private-alpha-local-package-validation-results-check  Validate private-alpha local package validation-results scaffold (CI-safe)
   private-alpha-local-package-first-run-notes-check, --private-alpha-local-package-first-run-notes-check  Validate private-alpha local package first-run notes scaffold (CI-safe)
+  private-alpha-local-app-confirmation-check, --private-alpha-local-app-confirmation-check  Validate private-alpha local app confirmation checkpoint (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -424,6 +425,9 @@ normalize_command() {
       ;;
     private-alpha-local-package-first-run-notes-check | --private-alpha-local-package-first-run-notes-check)
       printf '%s\n' private-alpha-local-package-first-run-notes-check
+      ;;
+    private-alpha-local-app-confirmation-check | --private-alpha-local-app-confirmation-check)
+      printf '%s\n' private-alpha-local-app-confirmation-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -878,6 +882,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-package-first-run-notes-check)
     exec "$ROOT/scripts/check-private-alpha-local-package-first-run-notes.sh"
+    ;;
+  private-alpha-local-app-confirmation-check)
+    exec "$ROOT/scripts/check-private-alpha-local-app-confirmation.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
