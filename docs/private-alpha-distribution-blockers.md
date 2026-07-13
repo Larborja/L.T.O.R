@@ -185,9 +185,9 @@ Until then, **public release remains blocked / not ready**.
 
 ## Next Recommended Steps
 
-Likely next branch: `feature/private-alpha-local-package-runbook`
+Likely next branch: `feature/private-alpha-local-package-validation-results`
 
-See also [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for the final private-alpha checkpoint before local package/runbook validation.
+See also [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for the final private-alpha checkpoint and [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local package validation runbook.
 
 Recommended maintainer actions (still private alpha):
 
@@ -202,6 +202,7 @@ Recommended maintainer actions (still private alpha):
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-distribution-blockers-check
 ./scripts/ltor-prototype.sh private-alpha-final-review-notes-check
+./scripts/ltor-prototype.sh private-alpha-local-package-runbook-check
 ```
 
 Validated by `./scripts/check-private-alpha-distribution-blockers.sh` (doc-check only; no Tor, CEF, network, signing, notarization, packaging, publishing, or release actions).

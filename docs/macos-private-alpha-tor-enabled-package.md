@@ -64,6 +64,7 @@ This planning checkpoint builds on:
 - [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) — release-readiness review checkpoint
 - [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md) — distribution blockers checklist
 - [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) — final private-alpha review notes
+- [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) — local private-alpha package runbook
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 
