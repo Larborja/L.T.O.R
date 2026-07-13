@@ -197,6 +197,8 @@ Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](privat
 
 Prerequisite blocked record: [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
 
+Prerequisite local setup guide: [private-alpha-local-prereq-local-setup-guide.md](private-alpha-local-prereq-local-setup-guide.md) (doc-check only; manual Tor/CEF configuration outside repo; public release not ready).
+
 ## CI-Safe Doc Check
 
 ```sh
