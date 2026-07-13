@@ -223,6 +223,8 @@ Upstream scaffolds updated to reflect these honest recheck results:
 
 Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; Tor/CEF BLOCKED; env NOT READY; public release not ready).
 
+Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked; public release not ready).
+
 ## Next Recommended Branch
 
 If blockers are resolved locally with honest manual evidence:
@@ -231,7 +233,7 @@ Likely next branch: `feature/private-alpha-app-run-retry`
 
 If blockers remain unresolved:
 
-Likely next branch: `feature/private-alpha-local-env-blocker-follow-up`
+Likely next branch: `feature/private-alpha-local-prereq-install-notes`
 
 ## CI-Safe Doc Check
 

@@ -209,8 +209,9 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "private-alpha-local-env-blocker-resolution-plan.md" "env recheck cross-reference to blocker plan"
+require_pattern_in "$doc_content" "private-alpha-local-env-blocker-follow-up.md" "env recheck cross-reference to blocker follow-up"
 require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-install-notes" "next branch name prereq-install-notes"
 require_pattern_in "$prototype_content" "private-alpha-local-env-recheck-check" "prototype check command"
 require_pattern_in "$tor_wire_up_content" "private-alpha-local-env-recheck.md" "tor wire-up cross-reference"
 require_pattern_in "$cef_wire_up_content" "private-alpha-local-env-recheck.md" "cef wire-up cross-reference"

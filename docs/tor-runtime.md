@@ -562,6 +562,8 @@ See [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) for
 
 See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) for local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-blocker-resolution-plan-check`.
 
+See [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) for local environment blocker follow-up (honest recording; no blockers resolved; app-run retry blocked; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-blocker-follow-up-check`.
+
 CI-safe check:
 
 ```sh

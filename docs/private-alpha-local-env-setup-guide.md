@@ -277,6 +277,8 @@ Local env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-
 
 Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; ordered CEF/Tor prerequisite resolution; public release not ready).
 
+Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked).
+
 ## Next Recommended Branch
 
 Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
