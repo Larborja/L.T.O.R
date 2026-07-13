@@ -94,7 +94,7 @@ Default decision: `private_alpha_local_package_manual_validation_scaffold_only`
 
 Default recommendation: `manual_validation_review_required`
 
-Likely next branch: `feature/private-alpha-distribution-blockers`
+Likely next branch: `feature/private-alpha-final-review-notes`
 
 ## Manual Validation Plan (Private Alpha)
 
@@ -110,7 +110,8 @@ Likely next branch: `feature/private-alpha-distribution-blockers`
 10. If building a local package, follow [local-macos-alpha-package.md](local-macos-alpha-package.md) — still unsigned, experimental, developer-supplied Tor and external CEF required
 11. Review consolidated usage guidance in [private-alpha-usage.md](private-alpha-usage.md)
 12. Review release-readiness blockers in [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
-13. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
+13. Review distribution blockers in [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
+14. Record pass/fail/not-run — does not prove anonymity or leak-free behavior
 
 ## Default Diagnostics Summary
 

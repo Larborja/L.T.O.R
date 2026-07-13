@@ -17,6 +17,8 @@ See also [private-alpha-usage.md](private-alpha-usage.md) for consolidated priva
 
 See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md) for the private-alpha release-readiness review checkpoint (doc-check only; public release not ready by default).
 
+See [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md) for the private-alpha distribution blockers checklist (doc-check only; public release blocked).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:
