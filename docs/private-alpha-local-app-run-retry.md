@@ -331,7 +331,7 @@ Upstream prerequisite recheck: [private-alpha-local-prereq-recheck.md](private-a
 
 Likely next branch: `feature/private-alpha-app-run-retry-keychain-failure-record`
 
-That branch may record the keychain/Safe-Storage first-open failure in more detail. A likely follow-up fix branch after that is `feature/cef-keychain-safe-storage-avoidance`, which may investigate avoiding the Chromium Safe Storage keychain prompt for private-alpha local runs.
+That branch records the keychain/Safe-Storage first-open failure in more detail: [private-alpha-app-run-retry-keychain-failure-record.md](private-alpha-app-run-retry-keychain-failure-record.md). A likely follow-up fix branch after that is `feature/cef-keychain-safe-storage-avoidance`, which may investigate avoiding the Chromium Safe Storage keychain prompt for private-alpha local runs.
 
 All branches must remain private-alpha only and must not claim public release readiness, anonymity guarantees, or production readiness.
 

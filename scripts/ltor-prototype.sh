@@ -129,6 +129,7 @@ Commands:
   private-alpha-local-prereq-final-blocked-summary-check, --private-alpha-local-prereq-final-blocked-summary-check  Validate private-alpha local prereq final blocked summary (CI-safe)
   private-alpha-local-prereq-recheck-check, --private-alpha-local-prereq-recheck-check  Validate private-alpha local prereq recheck (CI-safe)
   private-alpha-local-app-run-retry-check, --private-alpha-local-app-run-retry-check  Validate private-alpha local app-run retry (CI-safe)
+  private-alpha-app-run-retry-keychain-failure-record-check, --private-alpha-app-run-retry-keychain-failure-record-check  Validate private-alpha app-run retry keychain failure record (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -500,6 +501,9 @@ normalize_command() {
       ;;
     private-alpha-local-app-run-retry-check | --private-alpha-local-app-run-retry-check)
       printf '%s\n' private-alpha-local-app-run-retry-check
+      ;;
+    private-alpha-app-run-retry-keychain-failure-record-check | --private-alpha-app-run-retry-keychain-failure-record-check)
+      printf '%s\n' private-alpha-app-run-retry-keychain-failure-record-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1011,6 +1015,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-app-run-retry-check)
     exec "$ROOT/scripts/check-private-alpha-local-app-run-retry.sh"
+    ;;
+  private-alpha-app-run-retry-keychain-failure-record-check)
+    exec "$ROOT/scripts/check-private-alpha-app-run-retry-keychain-failure-record.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
