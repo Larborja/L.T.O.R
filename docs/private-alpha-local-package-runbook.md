@@ -287,7 +287,7 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
 - [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
 
-Passing this runbook's doc check does **not** change the public release decision. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md), and manual run attempt notes in [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md).
+Passing this runbook's doc check does **not** change the public release decision. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md), manual run attempt notes in [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md), manual run results in [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md), and local environment setup in [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md).
 
 ## Next Recommended Branch
 

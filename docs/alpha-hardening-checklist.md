@@ -65,6 +65,8 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-local-package-first-run-notes` | Private-alpha local package first-run notes scaffold (doc-check only; first run default NOT RUN; public release not ready) |
 | `feature/private-alpha-local-app-confirmation` | Private-alpha local app confirmation checkpoint (doc-check only; default NOT CONFIRMED; public release not ready) |
 | `feature/private-alpha-manual-run-attempt` | Private-alpha manual run attempt checkpoint (doc-check only; run default NOT RUN; public release not ready) |
+| `feature/private-alpha-manual-run-results` | Private-alpha manual run results (honest recording; app NOT CONFIRMED; public release not ready) |
+| `feature/private-alpha-local-env-setup-guide` | Private-alpha local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

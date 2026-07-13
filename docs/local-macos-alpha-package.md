@@ -311,6 +311,8 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - `docs/private-alpha-release-prep.md` — private alpha GitHub Release prep
 - `docs/private-alpha-artifact-build.md` — local private alpha artifact staging
 - `docs/prototype-roadmap.md` — milestone tracking
+- [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) — honest manual run results (app NOT CONFIRMED; public release not ready)
+- [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) — local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready)
 
 ## Commands
 

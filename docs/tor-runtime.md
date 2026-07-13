@@ -548,6 +548,10 @@ See [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmati
 
 See [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md) for the manual run attempt checkpoint (doc-check only; run default NOT RUN; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check`.
 
+See [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) for honest manual run results (app NOT CONFIRMED; Tor/CEF BLOCKED without local prerequisites; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-manual-run-results-check`.
+
+See [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) for the local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-setup-guide-check`.
+
 CI-safe check:
 
 ```sh
