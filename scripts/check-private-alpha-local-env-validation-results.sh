@@ -19,6 +19,7 @@ CEF_ENFORCEMENT_DOC="$ROOT/docs/cef-enforcement-plan.md"
 TOR_RUNTIME_DOC="$ROOT/docs/tor-runtime.md"
 LOCAL_PACKAGE_DOC="$ROOT/docs/local-macos-alpha-package.md"
 LOCAL_ALPHA_DOC="$ROOT/docs/local-alpha-runtime-validation.md"
+CEF_WIRE_UP_DOC="$ROOT/docs/private-alpha-local-cef-env-wire-up.md"
 
 usage() {
   cat <<EOF
@@ -91,6 +92,7 @@ cef_enforcement_content="$(cat "$CEF_ENFORCEMENT_DOC")"
 tor_runtime_content="$(cat "$TOR_RUNTIME_DOC")"
 local_package_content="$(cat "$LOCAL_PACKAGE_DOC")"
 local_alpha_content="$(cat "$LOCAL_ALPHA_DOC")"
+cef_wire_up_content="$(cat "$CEF_WIRE_UP_DOC")"
 
 echo "==> L.T.O.R private-alpha local env validation results check"
 echo "Repository: $ROOT"
@@ -175,7 +177,7 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-local-cef-env-wire-up" "next branch name"
+require_pattern_in "$doc_content" "feature/private-alpha-local-tor-env-wire-up" "next branch name"
 require_pattern_in "$prototype_content" "private-alpha-local-env-validation-results-check" "prototype check command"
 require_pattern_in "$env_setup_content" "private-alpha-local-env-validation-results.md" "env setup guide cross-reference"
 require_pattern_in "$manual_run_results_content" "private-alpha-local-env-validation-results.md" "manual run results cross-reference"
@@ -188,7 +190,9 @@ require_pattern_in "$cef_enforcement_content" "private-alpha-local-env-validatio
 require_pattern_in "$tor_runtime_content" "private-alpha-local-env-validation-results.md" "tor runtime cross-reference"
 require_pattern_in "$local_package_content" "private-alpha-local-env-validation-results.md" "local macos alpha package cross-reference"
 require_pattern_in "$local_alpha_content" "private-alpha-local-env-validation-results.md" "local alpha runtime validation cross-reference"
+require_pattern_in "$cef_wire_up_content" "private-alpha-local-tor-env-wire-up.md" "cef wire-up cross-reference to tor wire-up"
 require_pattern_in "$doc_content" "private-alpha-local-cef-env-wire-up.md" "env validation cross-reference to CEF wire-up"
+require_pattern_in "$doc_content" "private-alpha-local-tor-env-wire-up.md" "env validation cross-reference to tor wire-up"
 
 for forbidden in \
   "guaranteed anonymous" \

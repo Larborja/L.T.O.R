@@ -116,6 +116,7 @@ Commands:
   private-alpha-local-env-setup-guide-check, --private-alpha-local-env-setup-guide-check  Validate private-alpha local env setup guide (CI-safe)
   private-alpha-local-env-validation-results-check, --private-alpha-local-env-validation-results-check  Validate private-alpha local env validation results (CI-safe)
   private-alpha-local-cef-env-wire-up-check, --private-alpha-local-cef-env-wire-up-check  Validate private-alpha local CEF env wire-up (CI-safe)
+  private-alpha-local-tor-env-wire-up-check, --private-alpha-local-tor-env-wire-up-check  Validate private-alpha local Tor env wire-up (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -448,6 +449,9 @@ normalize_command() {
       ;;
     private-alpha-local-cef-env-wire-up-check | --private-alpha-local-cef-env-wire-up-check)
       printf '%s\n' private-alpha-local-cef-env-wire-up-check
+      ;;
+    private-alpha-local-tor-env-wire-up-check | --private-alpha-local-tor-env-wire-up-check)
+      printf '%s\n' private-alpha-local-tor-env-wire-up-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -920,6 +924,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-cef-env-wire-up-check)
     exec "$ROOT/scripts/check-private-alpha-local-cef-env-wire-up.sh"
+    ;;
+  private-alpha-local-tor-env-wire-up-check)
+    exec "$ROOT/scripts/check-private-alpha-local-tor-env-wire-up.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

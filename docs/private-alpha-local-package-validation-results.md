@@ -223,14 +223,15 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md)
 - [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md)
 - [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md)
+- [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md)
 
 Passing this validation-results doc check does **not** change the public release decision.
 
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
+Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
 
-The next branch may document local CEF environment wire-up for `LTOR_CEF_ROOT`. It must remain private-alpha only and must not claim public release readiness.
+The next branch may document local Tor environment wire-up for `PATH` / `LTOR_TOR_BINARY`. It must remain private-alpha only and must not claim public release readiness.
 
 ## CI-Safe Doc Check
 

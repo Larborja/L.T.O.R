@@ -556,6 +556,8 @@ See [private-alpha-local-env-validation-results.md](private-alpha-local-env-vali
 
 See [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) for local CEF environment wire-up (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-cef-env-wire-up-check`.
 
+See [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) for local Tor environment wire-up (doc-check only; `tor`/`LTOR_TOR_BINARY` default BLOCKED; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-tor-env-wire-up-check`.
+
 CI-safe check:
 
 ```sh
