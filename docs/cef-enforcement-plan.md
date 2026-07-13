@@ -2094,7 +2094,9 @@ See [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up
 
 See [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) for combined local environment recheck (honest recording; Tor/CEF BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-recheck-check`.
 
-Likely next branch: `feature/private-alpha-local-env-blocker-resolution-plan`
+See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) for local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-blocker-resolution-plan-check`.
+
+Likely next branch: `feature/private-alpha-app-run-retry` (if blockers resolved) or `feature/private-alpha-local-env-blocker-follow-up` (if still blocked)
 
 ## Storage
 

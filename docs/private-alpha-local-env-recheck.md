@@ -221,13 +221,17 @@ Upstream scaffolds updated to reflect these honest recheck results:
 - [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 
+Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (doc-check only; Tor/CEF BLOCKED; env NOT READY; public release not ready).
+
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-env-blocker-resolution-plan`
+If blockers are resolved locally with honest manual evidence:
 
-Local environment remains **NOT READY** — Tor and CEF prerequisites are still BLOCKED. The next branch may document a conservative blocker-resolution plan. It must remain private-alpha only and must not claim public release readiness.
+Likely next branch: `feature/private-alpha-app-run-retry`
 
-If Tor and CEF become verified on a future machine session, a later branch such as `feature/private-alpha-app-run-retry` may be appropriate instead — only with honest manual evidence.
+If blockers remain unresolved:
+
+Likely next branch: `feature/private-alpha-local-env-blocker-follow-up`
 
 ## CI-Safe Doc Check
 

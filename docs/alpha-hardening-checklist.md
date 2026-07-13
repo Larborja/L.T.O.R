@@ -71,6 +71,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-local-cef-env-wire-up` | Private-alpha local CEF environment wire-up (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready) |
 | `feature/private-alpha-local-tor-env-wire-up` | Private-alpha local Tor environment wire-up (doc-check only; `tor`/`LTOR_TOR_BINARY` default BLOCKED; public release not ready) |
 | `feature/private-alpha-local-env-recheck` | Private-alpha local environment recheck (honest combined Tor/CEF/env recording; env NOT READY; app NOT CONFIRMED; public release not ready) |
+| `feature/private-alpha-local-env-blocker-resolution-plan` | Private-alpha local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
