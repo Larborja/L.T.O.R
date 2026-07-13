@@ -204,11 +204,13 @@ Upstream scaffolds updated to reflect these honest results:
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 - [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md)
 
+CEF env wire-up checkpoint: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready).
+
 ## Next Recommended Branch
 
 Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
 
-The next branch may wire up local CEF environment configuration after Tor and CEF prerequisites are actually present. It must remain private-alpha only and must not claim public release readiness.
+The next branch may document local CEF environment wire-up for `LTOR_CEF_ROOT`. It must remain private-alpha only and must not claim public release readiness.
 
 ## CI-Safe Doc Check
 

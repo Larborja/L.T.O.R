@@ -37,6 +37,8 @@ See [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide
 
 See [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) for honest local environment validation results (Tor/CEF BLOCKED; app NOT CONFIRMED; public release not ready).
 
+See [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) for local CEF environment wire-up (doc-check only; `LTOR_CEF_ROOT` default BLOCKED; public release not ready).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:

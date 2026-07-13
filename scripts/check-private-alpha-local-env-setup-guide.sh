@@ -175,7 +175,7 @@ do
 done
 
 require_pattern_in "$doc_content" "Stop / Fail-Closed Conditions" "stop/fail-closed conditions section"
-require_pattern_in "$doc_content" "feature/private-alpha-local-env-validation-results" "next branch name"
+require_pattern_in "$doc_content" "feature/private-alpha-local-cef-env-wire-up" "next branch name"
 require_pattern_in "$prototype_content" "private-alpha-local-env-setup-guide-check" "prototype check command"
 require_pattern_in "$manual_run_results_content" "private-alpha-local-env-setup-guide.md" "manual run results cross-reference"
 require_pattern_in "$manual_run_attempt_content" "private-alpha-local-env-setup-guide.md" "manual run attempt cross-reference"
@@ -187,6 +187,8 @@ require_pattern_in "$cef_enforcement_content" "private-alpha-local-env-setup-gui
 require_pattern_in "$tor_runtime_content" "private-alpha-local-env-setup-guide.md" "tor runtime cross-reference"
 require_pattern_in "$local_package_content" "private-alpha-local-env-setup-guide.md" "local macos alpha package cross-reference"
 require_pattern_in "$local_alpha_content" "private-alpha-local-env-setup-guide.md" "local alpha runtime validation cross-reference"
+require_pattern_in "$doc_content" "private-alpha-local-env-validation-results.md" "env setup guide cross-reference to validation results"
+require_pattern_in "$doc_content" "private-alpha-local-cef-env-wire-up.md" "env setup guide cross-reference to CEF wire-up"
 
 for forbidden in \
   "guaranteed anonymous" \

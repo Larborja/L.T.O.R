@@ -183,6 +183,8 @@ Next step after recording blockers: [private-alpha-local-env-setup-guide.md](pri
 
 Recorded env validation: [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) (2026-07-13 — Tor/CEF still BLOCKED; app NOT CONFIRMED; public release not ready).
 
+CEF env wire-up: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) (2026-07-13 — `LTOR_CEF_ROOT` still BLOCKED; app NOT CONFIRMED; public release not ready).
+
 ## CI-Safe Doc Check
 
 ```sh

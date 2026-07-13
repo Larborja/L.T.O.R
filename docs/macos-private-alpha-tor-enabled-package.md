@@ -72,6 +72,7 @@ This planning checkpoint builds on:
 - [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) — honest manual run results
 - [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) — local environment setup guide
 - [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) — local environment validation results
+- [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) — local CEF environment wire-up
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

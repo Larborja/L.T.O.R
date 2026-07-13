@@ -269,9 +269,11 @@ Public release remains **not ready**. Distribution blockers still apply. Complet
 
 Recorded env validation: [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; public release not ready).
 
+CEF env wire-up: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-env-wire-up.md) (2026-07-13 — `LTOR_CEF_ROOT` still BLOCKED; public release not ready).
+
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-env-validation-results`
+Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
 
 ## CI-Safe Doc Check
 
