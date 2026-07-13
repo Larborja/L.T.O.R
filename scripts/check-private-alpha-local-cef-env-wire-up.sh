@@ -190,7 +190,7 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-local-env-recheck" "next branch name"
+require_pattern_in "$doc_content" "feature/private-alpha-local-env-blocker-resolution-plan" "next branch name"
 require_pattern_in "$prototype_content" "private-alpha-local-cef-env-wire-up-check" "prototype check command"
 require_pattern_in "$doc_content" "private-alpha-local-tor-env-wire-up.md" "cef wire-up cross-reference to tor wire-up"
 require_pattern_in "$env_validation_content" "private-alpha-local-cef-env-wire-up.md" "env validation results cross-reference"

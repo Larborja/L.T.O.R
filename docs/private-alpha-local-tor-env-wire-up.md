@@ -238,7 +238,7 @@ After configuring Tor on your machine (outside repository automation):
 5. Re-run CI-safe upstream checks from [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md)
 6. Only then attempt opt-in local build/open — do not fabricate PASS or CONFIRMED
 
-Record combined env recheck on likely next branch `feature/private-alpha-local-env-recheck`.
+Record combined env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; app NOT CONFIRMED; public release not ready).
 
 ## Public Release Remains Blocked
 
@@ -246,7 +246,7 @@ Public release remains **not ready**. Distribution blockers still apply. Tor env
 
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-env-recheck`
+Likely next branch: `feature/private-alpha-local-env-blocker-resolution-plan`
 
 ## CI-Safe Doc Check
 

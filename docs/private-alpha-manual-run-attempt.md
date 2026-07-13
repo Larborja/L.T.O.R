@@ -266,6 +266,8 @@ CEF wire-up: [private-alpha-local-cef-env-wire-up.md](private-alpha-local-cef-en
 
 Tor wire-up: [private-alpha-local-tor-env-wire-up.md](private-alpha-local-tor-env-wire-up.md) (2026-07-13 — `tor`/`LTOR_TOR_BINARY` still BLOCKED).
 
+Local env recheck: [private-alpha-local-env-recheck.md](private-alpha-local-env-recheck.md) (2026-07-13 — Tor/CEF still BLOCKED; env NOT READY; app NOT CONFIRMED).
+
 ## Next Recommended Branch
 
 Likely next branch: `feature/private-alpha-local-tor-env-wire-up`
