@@ -83,6 +83,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-local-prereq-recheck` | Private-alpha local prerequisite recheck (Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready) |
 | `feature/private-alpha-app-run-retry` | Private-alpha local app-run retry (CEF dev first-window ATTEMPTED; manual Keychain prompt DENIED; app closed on its own; Tor not launched; app NOT CONFIRMED; public release not ready) |
 | `feature/private-alpha-app-run-retry-keychain-failure-record` | Private-alpha app-run retry keychain failure record (macOS Keychain / Chromium Safe Storage prompt DENIED; `userCanceledErr (-128)`; app closed on its own; docs/check-only; fix deferred to `feature/cef-keychain-safe-storage-avoidance`; app NOT CONFIRMED; public release BLOCKED) |
+| `feature/cef-keychain-safe-storage-avoidance` | CEF Keychain / Chromium Safe Storage avoidance scaffold (conservative `--password-store=basic` / `--use-mock-keychain` switches via `OnBeforeCommandLineProcessing`; no Keychain access requested; no secrets stored; default-deny hardening intact; app NOT CONFIRMED pending manual retry; public release BLOCKED) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

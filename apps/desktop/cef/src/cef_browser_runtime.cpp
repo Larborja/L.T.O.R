@@ -38,6 +38,7 @@
 #include "ltor_cef/cef_media_device_policy.hpp"
 #include "ltor_cef/cef_printing_policy.hpp"
 #include "ltor_cef/cef_ssl_certificate_policy.hpp"
+#include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
 #include "ltor_cef/cef_request_resource_policy.hpp"
 #include "ltor_cef/cef_cookie_policy.hpp"
 #include "ltor_cef/cef_cache_storage_policy.hpp"
@@ -1050,6 +1051,10 @@ int CefBrowserRuntime::run(int argc, char** argv) {
             << cef_ssl_certificate_permission_decision_label(sample_client_certificate.decision)
             << " (" << sample_client_certificate.reason_code << ") — "
             << sample_client_certificate.user_safe_message << '\n';
+  const auto keychain_safe_storage_avoidance_summary =
+      build_cef_keychain_safe_storage_avoidance_summary();
+  print_cef_keychain_safe_storage_avoidance_report(std::cout,
+                                                   keychain_safe_storage_avoidance_summary);
   const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
   print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
   const auto sample_main_frame =
@@ -1627,6 +1632,8 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
                "(future print dialog / print-to-PDF / system printer gates)\n";
   std::cout << "  - ssl_certificate_policy -> CefSslCertificatePolicyScaffold "
                "(future certificate error / mixed content / HSTS / client cert gates)\n";
+  std::cout << "  - keychain_safe_storage_avoidance -> CefKeychainSafeStorageAvoidanceScaffold "
+               "(private-alpha Chromium switches to avoid macOS Keychain / Safe Storage prompts)\n";
   std::cout << "  - request_resource_policy -> CefRequestResourcePolicyScaffold "
                "(future main-frame / subresource / XHR / WebSocket request gates)\n";
   std::cout << "  - cookie_policy -> CefCookiePolicyScaffold "
@@ -1668,6 +1675,10 @@ bool CefBrowserRuntime::connect_hook_interface_placeholder() {
   print_cef_printing_policy_report(std::cout, printing_policy_summary);
   const auto ssl_certificate_policy_summary = build_cef_ssl_certificate_policy_summary();
   print_cef_ssl_certificate_policy_report(std::cout, ssl_certificate_policy_summary);
+  const auto keychain_safe_storage_avoidance_summary =
+      build_cef_keychain_safe_storage_avoidance_summary();
+  print_cef_keychain_safe_storage_avoidance_report(std::cout,
+                                                   keychain_safe_storage_avoidance_summary);
   const auto request_resource_policy_summary = build_cef_request_resource_policy_summary();
   print_cef_request_resource_policy_report(std::cout, request_resource_policy_summary);
   const auto cookie_policy_summary = build_cef_cookie_policy_summary();

@@ -1,6 +1,7 @@
 #include "ltor_cef/cef_browser_runtime_window.hpp"
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
+#include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
@@ -12,6 +13,7 @@
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
+#include "include/cef_command_line.h"
 #include "include/cef_life_span_handler.h"
 #if defined(__APPLE__)
 #include "include/wrapper/cef_library_loader.h"
@@ -90,6 +92,28 @@ void on_graceful_shutdown_signal(int signum) {
 class LtorFirstWindowApp : public CefApp {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowApp);
+
+  // Apply conservative Keychain / Chromium Safe Storage avoidance switches for
+  // private-alpha runs. This runs for every process (browser + helpers) so the
+  // avoidance is consistent across the CEF process model. It stores no secrets
+  // and does not request Keychain access.
+  void OnBeforeCommandLineProcessing(const CefString& process_type,
+                                     CefRefPtr<CefCommandLine> command_line) override {
+    (void)process_type;
+    if (!command_line) {
+      return;
+    }
+    for (const auto& avoidance_switch : cef_keychain_safe_storage_avoidance_switches()) {
+      if (command_line->HasSwitch(avoidance_switch.name)) {
+        continue;
+      }
+      if (avoidance_switch.value.empty()) {
+        command_line->AppendSwitch(avoidance_switch.name);
+      } else {
+        command_line->AppendSwitchWithValue(avoidance_switch.name, avoidance_switch.value);
+      }
+    }
+  }
 };
 
 class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
@@ -343,9 +367,11 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
 
   std::cout << "\n== CEF ephemeral storage (local private-alpha test paths) ==\n";
   print_ephemeral_cef_storage_diagnostics(std::cout, ephemeral_paths);
-  std::cout << "  Note: macOS/Chromium may still show Chromium Safe Storage prompts depending on "
-               "local system state. Deny for private-alpha testing.\n";
+  std::cout << "  Note: Keychain / Chromium Safe Storage avoidance switches are applied for "
+               "private-alpha runs (see report below). If a prompt still appears, deny it.\n";
   std::cout << "  L.T.O.R does not ask for, store, log, or handle passwords in this path.\n";
+  print_cef_keychain_safe_storage_avoidance_report(
+      std::cout, build_cef_keychain_safe_storage_avoidance_summary());
   std::cout.flush();
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {
