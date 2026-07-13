@@ -63,6 +63,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-local-prereq-recheck.md](docs/private-alpha-local-prereq-recheck.md) — private-alpha local prerequisite recheck (Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready)
 - [docs/private-alpha-local-app-run-retry.md](docs/private-alpha-local-app-run-retry.md) — private-alpha local app-run retry record (app run ATTEMPTED; Keychain prompt DENIED; app closed on its own; app NOT CONFIRMED; public release not ready)
 - [docs/private-alpha-app-run-retry-keychain-failure-record.md](docs/private-alpha-app-run-retry-keychain-failure-record.md) — private-alpha app-run retry keychain failure record (Keychain/Safe Storage prompt DENIED; `userCanceledErr (-128)`; app closed on its own; docs/check-only; fix deferred to `feature/cef-keychain-safe-storage-avoidance`; app NOT CONFIRMED; public release BLOCKED)
+- [docs/cef-keychain-safe-storage-avoidance.md](docs/cef-keychain-safe-storage-avoidance.md) — CEF Keychain / Chromium Safe Storage avoidance scaffold (conservative `--password-store=basic` / `--use-mock-keychain` switches applied via `OnBeforeCommandLineProcessing`; no Keychain access requested; no secrets stored; default-deny hardening intact; app NOT CONFIRMED pending manual retry; public release BLOCKED)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -244,6 +245,7 @@ Implemented now:
 - Private-alpha local prerequisite recheck ([docs/private-alpha-local-prereq-recheck.md](docs/private-alpha-local-prereq-recheck.md)) for recording Tor/CEF prerequisite PASS after manual local diagnostics (doc-check only; app NOT CONFIRMED; public release not ready).
 - Private-alpha local app-run retry record ([docs/private-alpha-local-app-run-retry.md](docs/private-alpha-local-app-run-retry.md)) for recording the first conservative CEF dev-scaffold window attempt and manual keychain-denied first-open result (doc-check only; app NOT CONFIRMED; public release not ready).
 - Private-alpha app-run retry keychain failure record ([docs/private-alpha-app-run-retry-keychain-failure-record.md](docs/private-alpha-app-run-retry-keychain-failure-record.md)) for recording the macOS Keychain / Chromium Safe Storage first-open blocker (`userCanceledErr (-128)`; app closed on its own; docs/check-only; fix deferred; app NOT CONFIRMED; public release BLOCKED).
+- CEF Keychain / Chromium Safe Storage avoidance scaffold (`CefKeychainSafeStorageAvoidanceScaffold`, [docs/cef-keychain-safe-storage-avoidance.md](docs/cef-keychain-safe-storage-avoidance.md)) applying conservative Chromium switches (`--password-store=basic`, `--use-mock-keychain`) via `OnBeforeCommandLineProcessing` so private-alpha runs do not request macOS Keychain access (no secrets stored; default-deny hardening intact; app NOT CONFIRMED pending manual retry; public release BLOCKED).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -420,6 +422,7 @@ Individual checks:
 ./scripts/check-private-alpha-local-prereq-recheck.sh  # optional: private-alpha local prereq recheck validator (CI-safe)
 ./scripts/check-private-alpha-local-app-run-retry.sh  # optional: private-alpha local app-run retry validator (CI-safe)
 ./scripts/check-private-alpha-app-run-retry-keychain-failure-record.sh  # optional: private-alpha app-run retry keychain failure record validator (CI-safe)
+./scripts/check-cef-keychain-safe-storage-avoidance.sh  # optional: CEF Keychain / Chromium Safe Storage avoidance scaffold validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
