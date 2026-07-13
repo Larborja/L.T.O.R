@@ -220,8 +220,9 @@ done
 
 require_pattern_in "$doc_content" "private-alpha-local-prereq-install-notes.md" "blocker follow-up cross-reference to prereq notes"
 require_pattern_in "$doc_content" "private-alpha-local-prereq-blocked-record.md" "blocker follow-up cross-reference to blocked record"
+require_pattern_in "$doc_content" "private-alpha-local-prereq-local-setup-guide.md" "blocker follow-up cross-reference to setup guide"
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-local-setup-guide" "next branch name prereq-local-setup-guide"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-setup-status-record" "next branch name prereq-setup-status-record"
 require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name app-run-retry"
 require_pattern_in "$prototype_content" "private-alpha-local-env-blocker-follow-up-check" "prototype check command"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-env-blocker-follow-up.md" "blocker plan cross-reference"
