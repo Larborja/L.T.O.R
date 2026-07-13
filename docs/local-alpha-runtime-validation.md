@@ -35,6 +35,8 @@ See [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) f
 
 See [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) for the local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready).
 
+See [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) for honest local environment validation results (Tor/CEF BLOCKED; app NOT CONFIRMED; public release not ready).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:

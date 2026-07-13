@@ -252,16 +252,19 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 - [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md)
 - [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md)
+- [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md)
 
 Passing this manual run attempt doc check does **not** change the public release decision.
 
 Recorded results: [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) (2026-07-13 — app NOT CONFIRMED; Tor/CEF BLOCKED).
 
+Env validation: [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) (2026-07-13 — Tor/CEF still BLOCKED).
+
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-local-env-setup-guide`
+Likely next branch: `feature/private-alpha-local-env-validation-results`
 
-The next branch may document local environment setup prerequisites to unblock the next manual validation attempt. It must remain private-alpha only and must not claim public release readiness.
+The next branch may record whether local environment prerequisites are actually present on the developer machine. It must remain private-alpha only and must not claim public release readiness.
 
 ## CI-Safe Doc Check
 

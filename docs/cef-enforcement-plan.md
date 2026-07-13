@@ -2086,7 +2086,9 @@ See [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) f
 
 See [private-alpha-local-env-setup-guide.md](private-alpha-local-env-setup-guide.md) for the local environment setup guide (doc-check only; setup default NOT RUN/PENDING; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-setup-guide-check`.
 
-Likely next branch: `feature/private-alpha-local-env-validation-results`
+See [private-alpha-local-env-validation-results.md](private-alpha-local-env-validation-results.md) for honest local environment validation results (Tor/CEF BLOCKED; app NOT CONFIRMED; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-validation-results-check`.
+
+Likely next branch: `feature/private-alpha-local-cef-env-wire-up`
 
 ## Storage
 
