@@ -78,6 +78,7 @@ This planning checkpoint builds on:
 - [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) — local environment blocker-resolution plan
 - [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) — local environment blocker follow-up
 - [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) — local prerequisite install notes
+- [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) — prerequisite blocked record
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

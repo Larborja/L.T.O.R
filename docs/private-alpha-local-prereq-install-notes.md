@@ -245,15 +245,17 @@ Public release remains **not ready**. Distribution blockers still apply. These p
 
 Recorded blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked).
 
+Prerequisite blocked record: [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+
 ## Next Recommended Branch
 
 If prerequisites are configured locally with honest manual evidence:
 
 Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
-If prerequisites are still not configured:
+If prerequisites remain blocked and additional local setup guidance is needed:
 
-Likely next branch: `feature/private-alpha-local-prereq-blocked-record`
+Likely next branch: `feature/private-alpha-local-prereq-local-setup-guide`
 
 If both prerequisites are verified and combined recheck shows **READY**:
 
@@ -265,6 +267,7 @@ All branches must remain private-alpha only and must not claim public release re
 
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-install-notes-check
+./scripts/ltor-prototype.sh private-alpha-local-prereq-blocked-record-check
 ./scripts/ltor-prototype.sh private-alpha-local-env-blocker-follow-up-check
 ./scripts/ltor-prototype.sh private-alpha-local-env-blocker-resolution-plan-check
 ./scripts/ltor-prototype.sh private-alpha-local-env-recheck-check

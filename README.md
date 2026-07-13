@@ -54,6 +54,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-local-env-blocker-resolution-plan.md](docs/private-alpha-local-env-blocker-resolution-plan.md) — private-alpha local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready)
 - [docs/private-alpha-local-env-blocker-follow-up.md](docs/private-alpha-local-env-blocker-follow-up.md) — private-alpha local environment blocker follow-up (no blockers resolved; app-run retry blocked; public release not ready)
 - [docs/private-alpha-local-prereq-install-notes.md](docs/private-alpha-local-prereq-install-notes.md) — private-alpha local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready)
+- [docs/private-alpha-local-prereq-blocked-record.md](docs/private-alpha-local-prereq-blocked-record.md) — private-alpha local prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked; public release not ready)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -226,6 +227,7 @@ Implemented now:
 - Private-alpha local environment blocker-resolution plan ([docs/private-alpha-local-env-blocker-resolution-plan.md](docs/private-alpha-local-env-blocker-resolution-plan.md)) for ordered developer checklist to resolve Tor/CEF prerequisites before app-run retry (doc-check only; public release not ready).
 - Private-alpha local environment blocker follow-up ([docs/private-alpha-local-env-blocker-follow-up.md](docs/private-alpha-local-env-blocker-follow-up.md)) for honest recording of whether blockers changed after the resolution plan (no blockers resolved; app-run retry blocked; public release not ready).
 - Private-alpha local prerequisite install notes ([docs/private-alpha-local-prereq-install-notes.md](docs/private-alpha-local-prereq-install-notes.md)) for developer-supplied Tor and external CEF SDK install/configuration guidance outside the repo (doc-check only; public release not ready).
+- Private-alpha local prerequisite blocked record ([docs/private-alpha-local-prereq-blocked-record.md](docs/private-alpha-local-prereq-blocked-record.md)) for honest recording that Tor/CEF prerequisites remain BLOCKED after install notes (doc-check only; app-run retry blocked; public release not ready).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -393,6 +395,7 @@ Individual checks:
 ./scripts/check-private-alpha-local-env-blocker-resolution-plan.sh  # optional: private-alpha local env blocker-resolution plan validator (CI-safe)
 ./scripts/check-private-alpha-local-env-blocker-follow-up.sh  # optional: private-alpha local env blocker follow-up validator (CI-safe)
 ./scripts/check-private-alpha-local-prereq-install-notes.sh  # optional: private-alpha local prereq install notes validator (CI-safe)
+./scripts/check-private-alpha-local-prereq-blocked-record.sh  # optional: private-alpha local prereq blocked record validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)

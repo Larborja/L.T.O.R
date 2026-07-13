@@ -211,15 +211,17 @@ Recorded blocker-resolution plan: [private-alpha-local-env-blocker-resolution-pl
 
 Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo; public release not ready).
 
+Prerequisite blocked record: [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+
 ## Next Recommended Branch
 
 If prerequisites are configured locally with honest manual evidence:
 
 Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
-If prerequisites are still not configured:
+If prerequisites remain blocked and additional local setup guidance is needed:
 
-Likely next branch: `feature/private-alpha-local-prereq-blocked-record`
+Likely next branch: `feature/private-alpha-local-prereq-local-setup-guide`
 
 If blockers are resolved locally with honest manual evidence on a future session:
 

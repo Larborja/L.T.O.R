@@ -211,8 +211,9 @@ done
 
 require_pattern_in "$doc_content" "private-alpha-local-env-blocker-follow-up.md" "env recheck cross-reference to blocker follow-up"
 require_pattern_in "$doc_content" "private-alpha-local-prereq-install-notes.md" "env recheck cross-reference to prereq notes"
+require_pattern_in "$doc_content" "private-alpha-local-prereq-blocked-record.md" "env recheck cross-reference to blocked record"
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-blocked-record" "next branch name prereq-blocked-record"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-local-setup-guide" "next branch name prereq-local-setup-guide"
 require_pattern_in "$prototype_content" "private-alpha-local-env-recheck-check" "prototype check command"
 require_pattern_in "$tor_wire_up_content" "private-alpha-local-env-recheck.md" "tor wire-up cross-reference"
 require_pattern_in "$cef_wire_up_content" "private-alpha-local-env-recheck.md" "cef wire-up cross-reference"

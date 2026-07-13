@@ -2098,9 +2098,9 @@ See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env
 
 See [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) for local environment blocker follow-up (honest recording; no blockers resolved; app-run retry blocked; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-env-blocker-follow-up-check`.
 
-See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-prereq-install-notes-check`.
+See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready). See [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) for prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked). CI-safe checks: `./scripts/ltor-prototype.sh private-alpha-local-prereq-install-notes-check`, `./scripts/ltor-prototype.sh private-alpha-local-prereq-blocked-record-check`.
 
-Likely next branch: `feature/private-alpha-local-prereq-recheck` (if prerequisites configured) or `feature/private-alpha-local-prereq-blocked-record` (if still blocked)
+Likely next branch: `feature/private-alpha-local-prereq-recheck` (if prerequisites configured) or `feature/private-alpha-local-prereq-local-setup-guide` (if still blocked)
 
 ## Storage
 
