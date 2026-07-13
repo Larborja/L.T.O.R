@@ -546,6 +546,8 @@ See [private-alpha-local-package-first-run-notes.md](private-alpha-local-package
 
 See [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md) for the local app confirmation checkpoint (doc-check only; default NOT CONFIRMED; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check`.
 
+See [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md) for the manual run attempt checkpoint (doc-check only; run default NOT RUN; public release not ready). CI-safe check: `./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check`.
+
 CI-safe check:
 
 ```sh

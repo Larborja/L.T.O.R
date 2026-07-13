@@ -2054,6 +2054,36 @@ Prototype check: `./scripts/ltor-prototype.sh private-alpha-local-app-confirmati
 
 Likely next branch: `feature/private-alpha-manual-run-attempt`
 
+## Private-Alpha Manual Run Attempt (`feature/private-alpha-manual-run-attempt`)
+
+Document: [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
+
+Prototype check: `./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check` (doc-check only; CI network-free and signing-free; no signing, notarization, release automation, Tor/CEF bundling, live execution, packaging distribution, fabricated run results, or public release claims).
+
+| Topic | Manual run finding |
+|-------|-------------------|
+| Status | Manual run attempt checkpoint — not public release |
+| Public release decision | Not ready |
+| Purpose | Prepare first conservative real local app run attempt |
+| Default run status | NOT RUN / PENDING |
+| Tor | Developer-supplied — not bundled |
+| CEF SDK | External — not bundled |
+| Signing/notarization | Not added |
+| Release automation | Not added |
+| Third-party binary downloads | Not added |
+| Manual validation | Required |
+| Leak validation | Manual/out-of-band |
+| External browsing | Gated/fail-closed |
+| Clearnet fallback | Denied |
+| Proxy bypass | Denied |
+| Anonymity | Not guaranteed |
+| Production readiness | Not production ready |
+| Public release | Not ready |
+
+**Manual run attempt/doc-check only.** No Rust runtime behavior added. No fabricated PASS/CONFIRMED results. Public release not ready.
+
+Likely next branch: `feature/private-alpha-manual-run-results`
+
 ## Storage
 
 | Hook | CEF / Chromium integration point | Rust policy source | Notes |

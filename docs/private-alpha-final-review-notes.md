@@ -40,6 +40,7 @@ The following private-alpha documentation and diagnostics chain is complete and 
 | Local package validation results | [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) |
 | Local package first-run notes | [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) |
 | Local app confirmation | [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md) |
+| Manual run attempt | [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md) |
 | Network leak manual validation | [private-alpha-network-leak-manual-validation.md](private-alpha-network-leak-manual-validation.md) |
 | Tor browsing smoke test | [private-alpha-tor-browsing-smoke-test.md](private-alpha-tor-browsing-smoke-test.md) |
 | Local alpha runtime validation | [local-alpha-runtime-validation.md](local-alpha-runtime-validation.md) |
@@ -60,6 +61,7 @@ CI-safe final review checks (no Tor, no CEF, no network):
 ./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check
+./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check
 ```
 
 Passing these checks means the **documentation and diagnostics chain is present and conservative**. It does **not** mean the project is ready for public release.
@@ -170,7 +172,7 @@ The next branch must **not**:
 
 **Ready for local package/runbook planning only. Not ready for public release.**
 
-The private-alpha documentation and diagnostics chain is complete enough to proceed to practical local runbook work. See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md), record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), and app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md). Public release remains blocked. Distribution blockers still apply. Manual validation remains required.
+The private-alpha documentation and diagnostics chain is complete enough to proceed to practical local runbook work. See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md), record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md), and manual run attempt notes in [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md). Public release remains blocked. Distribution blockers still apply. Manual validation remains required.
 
 ## CI-Safe Doc Check
 

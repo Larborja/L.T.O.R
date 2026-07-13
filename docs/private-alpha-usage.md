@@ -62,6 +62,7 @@ Run CI-safe checks first (no Tor, no CEF, no network):
 ./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check
+./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check
 ```
 
 Then follow the broader local alpha validation workflow:
@@ -131,6 +132,7 @@ Useful CI-safe prototype checks for private-alpha testers:
 | `./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check` | Local package validation-results scaffold |
 | `./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check` | Local package first-run notes scaffold |
 | `./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check` | Local app confirmation checkpoint |
+| `./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check` | Manual run attempt checkpoint |
 | `./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check` | Upstream safety review |
 | `./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check` | Package planning checkpoint |
 | `./scripts/ltor-prototype.sh private-alpha-local-package-manual-validation-check` | Local package manual validation |
@@ -237,7 +239,7 @@ See also [private-alpha-release-prep.md](private-alpha-release-prep.md) for rele
 
 ## Next Steps
 
-Likely next branch: `feature/private-alpha-manual-run-attempt`
+Likely next branch: `feature/private-alpha-manual-run-results`
 
 Before broader release consideration (still not public release):
 
@@ -246,13 +248,14 @@ Before broader release consideration (still not public release):
 3. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
 4. Record first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 5. Review local app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
-6. Complete and record out-of-band leak manual validation
-7. Record local alpha runtime validation results
-8. Review release-readiness blockers in [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
-9. Review distribution blockers in [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
-10. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
-11. Revisit signing/notarization, release automation, and bundling only on future dedicated branches
-12. Do not weaken CEF hardening scaffolds or default-deny behavior
+6. Follow manual run attempt checklist in [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
+7. Complete and record out-of-band leak manual validation
+8. Record local alpha runtime validation results
+9. Review release-readiness blockers in [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
+10. Review distribution blockers in [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md)
+11. Review final private-alpha state in [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
+12. Revisit signing/notarization, release automation, and bundling only on future dedicated branches
+13. Do not weaken CEF hardening scaffolds or default-deny behavior
 
 ## CI-Safe Doc Check
 
