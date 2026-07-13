@@ -252,11 +252,13 @@ Recorded setup status record: [private-alpha-local-prereq-setup-status-record.md
 
 Recorded prerequisite final blocked summary: [private-alpha-local-prereq-final-blocked-summary.md](private-alpha-local-prereq-final-blocked-summary.md) (2026-07-13 — pause app-run work; prerequisites still BLOCKED; public release not ready).
 
+Recorded prerequisite recheck: [private-alpha-local-prereq-recheck.md](private-alpha-local-prereq-recheck.md) (2026-07-13 — Tor/CEF PASS; env READY for retry planning; app NOT CONFIRMED; public release not ready).
+
 ## Next Recommended Branch
 
 If prerequisites are configured locally with honest manual evidence:
 
-Likely next branch: `feature/private-alpha-local-prereq-recheck`
+Likely next branch: `feature/private-alpha-app-run-retry`
 
 If prerequisites remain blocked after manual actions:
 
@@ -273,6 +275,7 @@ All branches must remain private-alpha only and must not claim public release re
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-action-status-record-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-final-blocked-summary-check
+./scripts/ltor-prototype.sh private-alpha-local-prereq-recheck-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-manual-action-checklist-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-setup-status-record-check
 ./scripts/ltor-prototype.sh private-alpha-local-prereq-local-setup-guide-check

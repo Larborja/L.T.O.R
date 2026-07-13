@@ -224,7 +224,7 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
+require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name prereq-recheck"
 require_pattern_in "$doc_content" "Pause app-run work" "next branch name prereq-manual-action-checklist"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-blocked-record-check" "prototype check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-local-setup-guide-check" "prototype setup-guide check command"
@@ -232,12 +232,14 @@ require_pattern_in "$prototype_content" "private-alpha-local-prereq-setup-status
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-manual-action-checklist-check" "prototype manual-action-checklist check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-action-status-record-check" "prototype action-status-record check command"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-final-blocked-summary-check" "prototype final-blocked-summary check command"
+require_pattern_in "$prototype_content" "private-alpha-local-prereq-recheck-check" "prototype prereq-recheck check command"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-blocked-record.md" "install notes cross-reference"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-local-setup-guide.md" "install notes cross-reference to setup guide"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-setup-status-record.md" "install notes cross-reference to setup status record"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-manual-action-checklist.md" "install notes cross-reference to manual action checklist"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-action-status-record.md" "install notes cross-reference to action status record"
 require_pattern_in "$install_notes_content" "private-alpha-local-prereq-final-blocked-summary.md" "install notes cross-reference to final blocked summary"
+require_pattern_in "$install_notes_content" "private-alpha-local-prereq-recheck.md" "install notes cross-reference to prereq recheck record"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-blocked-record.md" "blocker follow-up cross-reference"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-blocked-record.md" "blocker plan cross-reference"
 require_pattern_in "$env_recheck_content" "private-alpha-local-prereq-blocked-record.md" "env recheck cross-reference"

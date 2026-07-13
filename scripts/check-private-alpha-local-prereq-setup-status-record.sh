@@ -232,13 +232,14 @@ do
   require_pattern_in "$doc_content" "$check_cmd" "doc check command: $check_cmd"
 done
 
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
+require_pattern_in "$doc_content" "feature/private-alpha-app-run-retry" "next branch name prereq-recheck"
 require_pattern_in "$doc_content" "Pause app-run work" "next branch name prereq-action-status-record"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-setup-status-record-check" "prototype check command"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-setup-status-record.md" "setup guide cross-reference"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-manual-action-checklist.md" "setup guide cross-reference to manual action checklist"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-action-status-record.md" "setup guide cross-reference to action status record"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-final-blocked-summary.md" "setup guide cross-reference to final blocked summary"
+require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-recheck.md" "setup guide cross-reference to prereq recheck record"
 require_pattern_in "$setup_guide_content" "private-alpha-local-prereq-action-status-record.md" "setup guide cross-reference to action status record"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-setup-status-record.md" "blocked record cross-reference"
 require_pattern_in "$blocked_record_content" "private-alpha-local-prereq-manual-action-checklist.md" "blocked record cross-reference to manual action checklist"
