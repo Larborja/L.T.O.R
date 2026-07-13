@@ -226,7 +226,7 @@ Record any finding that should halt the manual run attempt or wider use. Default
 
 | Decision field | Current value |
 |----------------|---------------|
-| Manual run attempt performed | **NOT RUN** |
+| Manual run attempt performed | **partial** — doc/plan checks only; see [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) |
 | Manual run attempt succeeded | **NOT RUN** / **PENDING** |
 | Local private-alpha app confirmed for developer testing | **NOT CONFIRMED** |
 | Anonymity guaranteed | **no** — does not guarantee anonymity |
@@ -250,8 +250,11 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
+- [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md)
 
 Passing this manual run attempt doc check does **not** change the public release decision.
+
+Recorded results: [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) (2026-07-13 — app NOT CONFIRMED; Tor/CEF BLOCKED).
 
 ## Next Recommended Branch
 

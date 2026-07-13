@@ -45,6 +45,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-local-package-first-run-notes.md](docs/private-alpha-local-package-first-run-notes.md) — private-alpha local package first-run notes scaffold (doc-check only; first run default NOT RUN; public release not ready)
 - [docs/private-alpha-local-app-confirmation.md](docs/private-alpha-local-app-confirmation.md) — private-alpha local app confirmation checkpoint (doc-check only; default NOT CONFIRMED; public release not ready)
 - [docs/private-alpha-manual-run-attempt.md](docs/private-alpha-manual-run-attempt.md) — private-alpha manual run attempt checkpoint (doc-check only; run default NOT RUN; public release not ready)
+- [docs/private-alpha-manual-run-results.md](docs/private-alpha-manual-run-results.md) — private-alpha manual run results (honest recording; app NOT CONFIRMED; public release not ready)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -208,6 +209,7 @@ Implemented now:
 - Private-alpha local package first-run notes scaffold ([docs/private-alpha-local-package-first-run-notes.md](docs/private-alpha-local-package-first-run-notes.md)) for recording honest first real local package run notes (doc-check only; first run default NOT RUN/PENDING; public release not ready).
 - Private-alpha local app confirmation checkpoint ([docs/private-alpha-local-app-confirmation.md](docs/private-alpha-local-app-confirmation.md)) for stating whether a usable local private-alpha app exists for developer testing (doc-check only; default NOT CONFIRMED; public release not ready).
 - Private-alpha manual run attempt checkpoint ([docs/private-alpha-manual-run-attempt.md](docs/private-alpha-manual-run-attempt.md)) for preparing the first conservative real local app run attempt (doc-check only; run default NOT RUN/PENDING; public release not ready).
+- Private-alpha manual run results ([docs/private-alpha-manual-run-results.md](docs/private-alpha-manual-run-results.md)) for honest recording of first manual run observations (app NOT CONFIRMED; Tor/CEF BLOCKED without local prerequisites; public release not ready).
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -366,6 +368,7 @@ Individual checks:
 ./scripts/check-private-alpha-local-package-first-run-notes.sh  # optional: private-alpha local package first-run notes validator (CI-safe)
 ./scripts/check-private-alpha-local-app-confirmation.sh  # optional: private-alpha local app confirmation validator (CI-safe)
 ./scripts/check-private-alpha-manual-run-attempt.sh  # optional: private-alpha manual run attempt validator (CI-safe)
+./scripts/check-private-alpha-manual-run-results.sh  # optional: private-alpha manual run results validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)

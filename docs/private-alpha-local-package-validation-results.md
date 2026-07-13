@@ -98,7 +98,7 @@ Allowed statuses: **PASS**, **FAIL**, **NOT RUN**, **BLOCKED**, **NEEDS REVIEW**
 | private-alpha-local-package-runbook-check | NOT RUN | Doc-check only |
 | private-alpha-local-package-validation-results-check | NOT RUN | Doc-check only |
 | local-alpha-runtime-validation manual plan reviewed | NOT RUN | |
-| build-local-macos-alpha-package --plan reviewed | NOT RUN | |
+| build-local-macos-alpha-package --plan reviewed | PASS | CI-safe plan review only — 2026-07-13 |
 | local unsigned .app built (opt-in) | NOT RUN | |
 | local .app opened on macOS | NOT RUN | |
 | CEF launcher path exercised (manual) | NOT RUN | |
@@ -114,7 +114,7 @@ Allowed statuses: **PASS**, **FAIL**, **NOT RUN**, **BLOCKED**, **NEEDS REVIEW**
 | Runbook followed | NOT RUN | See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) |
 | `./scripts/check-local-macos-alpha-package.sh` | NOT RUN | CI-safe |
 | `./scripts/check-local-alpha-runtime-validation.sh` | NOT RUN | CI-safe |
-| `./scripts/build-local-macos-alpha-package.sh --plan` reviewed | NOT RUN | |
+| `./scripts/build-local-macos-alpha-package.sh --plan` reviewed | PASS | CI-safe plan review only — 2026-07-13 |
 | `./scripts/build-local-macos-alpha-package.sh --build-app` (opt-in) | NOT RUN | Manual only |
 | Local unsigned `.app` present | NOT RUN | |
 | No signing/notarization performed | NOT RUN | Must remain true |
@@ -196,7 +196,7 @@ Record any finding that should halt wider use. Default: **none recorded — vali
 
 | Decision field | Current value |
 |----------------|---------------|
-| Local package validation performed | **NOT RUN** |
+| Local package validation performed | **partial** — doc/plan checks only |
 | Local private-alpha app usable for meaningful testing | **NOT RUN** / **PENDING** |
 | Anonymity guaranteed | **no** — does not guarantee anonymity |
 | Production ready | **no** — not production ready |
@@ -219,6 +219,7 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 - [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
+- [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md)
 
 Passing this validation-results doc check does **not** change the public release decision.
 

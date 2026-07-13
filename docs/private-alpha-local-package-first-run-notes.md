@@ -101,7 +101,7 @@ Allowed statuses: **PASS**, **FAIL**, **NOT RUN**, **BLOCKED**, **NEEDS REVIEW**
 
 | Step | Status | Notes |
 |------|--------|-------|
-| `./scripts/build-local-macos-alpha-package.sh --plan` reviewed | NOT RUN | |
+| `./scripts/build-local-macos-alpha-package.sh --plan` reviewed | PASS | CI-safe plan review only — 2026-07-13 |
 | `./scripts/build-local-macos-alpha-package.sh --build-app` (opt-in) | NOT RUN | Manual only |
 | Local unsigned `.app` built | NOT RUN | |
 | Local unsigned `.app` opened on macOS | NOT RUN | |
@@ -205,7 +205,7 @@ Record any finding that should halt wider use after first run. Default: **none r
 
 | Decision field | Current value |
 |----------------|---------------|
-| First local run performed | **NOT RUN** |
+| First local run performed | **NOT RUN** — doc/plan checks only; no app open |
 | Local private-alpha app opened successfully | **NOT RUN** / **PENDING** |
 | Local private-alpha app usable for meaningful testing | **NOT RUN** / **PENDING** |
 | Anonymity guaranteed | **no** — does not guarantee anonymity |
@@ -229,6 +229,7 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
 - [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
+- [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md)
 
 Passing this first-run notes doc check does **not** change the public release decision.
 
