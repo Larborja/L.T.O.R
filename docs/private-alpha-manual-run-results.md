@@ -193,6 +193,8 @@ Blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](pr
 
 Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) (2026-07-13 — no blockers resolved; env NOT READY; app-run retry blocked).
 
+Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo).
+
 ## CI-Safe Doc Check
 
 ```sh

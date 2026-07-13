@@ -47,6 +47,8 @@ See [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env
 
 See [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) for local environment blocker follow-up (no blockers resolved; app-run retry blocked; public release not ready).
 
+See [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) for local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready).
+
 ## Purpose
 
 After the serious-alpha docs/scaffold roadmap (`docs/alpha-hardening-checklist.md`), developers need a concrete **local alpha runtime validation** workflow to:

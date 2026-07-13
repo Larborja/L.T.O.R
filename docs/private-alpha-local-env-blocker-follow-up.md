@@ -209,19 +209,21 @@ Public release remains **not ready**. Distribution blockers still apply. Recordi
 
 Recorded blocker-resolution plan: [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) (2026-07-13 — Tor/CEF BLOCKED; env NOT READY; app NOT CONFIRMED).
 
+Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo; public release not ready).
+
 ## Next Recommended Branch
 
-Blockers remain unresolved. Likely next branch:
+If prerequisites are configured locally with honest manual evidence:
 
-`feature/private-alpha-local-prereq-install-notes`
+Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
-That branch may document conservative developer-supplied Tor and external CEF SDK install/setup notes without download automation, bundling, or app confirmation.
+If prerequisites are still not configured:
+
+Likely next branch: `feature/private-alpha-local-prereq-blocked-record`
 
 If blockers are resolved locally with honest manual evidence on a future session:
 
 Likely next branch: `feature/private-alpha-app-run-retry`
-
-Both branches must remain private-alpha only and must not claim public release readiness, anonymity guarantees, or production readiness.
 
 ## CI-Safe Doc Check
 
