@@ -320,6 +320,7 @@ Private alpha release prep must retain explicit warnings — no public signed/no
 - [private-alpha-local-env-blocker-resolution-plan.md](private-alpha-local-env-blocker-resolution-plan.md) — local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready)
 - [private-alpha-local-env-blocker-follow-up.md](private-alpha-local-env-blocker-follow-up.md) — local environment blocker follow-up (no blockers resolved; app-run retry blocked; public release not ready)
 - [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) — local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready)
+- [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) — prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked)
 
 ## Commands
 

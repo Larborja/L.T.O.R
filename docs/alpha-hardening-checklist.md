@@ -74,6 +74,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-local-env-blocker-resolution-plan` | Private-alpha local environment blocker-resolution plan (ordered CEF/Tor prerequisite resolution; public release not ready) |
 | `feature/private-alpha-local-env-blocker-follow-up` | Private-alpha local environment blocker follow-up (honest recording; no blockers resolved; app-run retry blocked; public release not ready) |
 | `feature/private-alpha-local-prereq-install-notes` | Private-alpha local prerequisite install notes (developer-supplied Tor/CEF setup outside repo; public release not ready) |
+| `feature/private-alpha-local-prereq-blocked-record` | Private-alpha local prerequisite blocked record (prerequisites still BLOCKED; app-run retry blocked; public release not ready) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

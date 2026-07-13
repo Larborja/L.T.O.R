@@ -246,6 +246,8 @@ Blocker follow-up: [private-alpha-local-env-blocker-follow-up.md](private-alpha-
 
 Prerequisite install notes: [private-alpha-local-prereq-install-notes.md](private-alpha-local-prereq-install-notes.md) (doc-check only; developer-supplied Tor/CEF setup outside repo).
 
+Prerequisite blocked record: [private-alpha-local-prereq-blocked-record.md](private-alpha-local-prereq-blocked-record.md) (2026-07-13 — prerequisites still BLOCKED; env NOT READY; app-run retry blocked).
+
 ## Public Release Remains Blocked
 
 Public release remains **not ready**. Distribution blockers still apply. CEF environment wire-up documentation does **not** change the public release decision.
@@ -256,9 +258,9 @@ If prerequisites are configured locally:
 
 Likely next branch: `feature/private-alpha-local-prereq-recheck`
 
-If prerequisites are still not configured:
+If prerequisites remain blocked and additional local setup guidance is needed:
 
-Likely next branch: `feature/private-alpha-local-prereq-blocked-record`
+Likely next branch: `feature/private-alpha-local-prereq-local-setup-guide`
 
 ## CI-Safe Doc Check
 

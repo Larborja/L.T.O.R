@@ -213,8 +213,9 @@ do
 done
 
 require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-recheck" "next branch name prereq-recheck"
-require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-blocked-record" "next branch name prereq-blocked-record"
+require_pattern_in "$doc_content" "feature/private-alpha-local-prereq-local-setup-guide" "next branch name prereq-local-setup-guide"
 require_pattern_in "$prototype_content" "private-alpha-local-prereq-install-notes-check" "prototype check command"
+require_pattern_in "$prototype_content" "private-alpha-local-prereq-blocked-record-check" "prototype blocked-record check command"
 require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-install-notes.md" "blocker follow-up cross-reference"
 require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-install-notes.md" "blocker plan cross-reference"
 require_pattern_in "$env_recheck_content" "private-alpha-local-prereq-install-notes.md" "env recheck cross-reference"
@@ -233,6 +234,24 @@ require_pattern_in "$tor_runtime_content" "private-alpha-local-prereq-install-no
 require_pattern_in "$local_package_content" "private-alpha-local-prereq-install-notes.md" "local macos alpha package cross-reference"
 require_pattern_in "$local_alpha_content" "private-alpha-local-prereq-install-notes.md" "local alpha runtime validation cross-reference"
 require_pattern_in "$macos_tor_package_content" "private-alpha-local-prereq-install-notes.md" "macos tor package cross-reference"
+require_pattern_in "$blocker_follow_up_content" "private-alpha-local-prereq-blocked-record.md" "blocker follow-up cross-reference to blocked record"
+require_pattern_in "$blocker_plan_content" "private-alpha-local-prereq-blocked-record.md" "blocker plan cross-reference to blocked record"
+require_pattern_in "$env_recheck_content" "private-alpha-local-prereq-blocked-record.md" "env recheck cross-reference to blocked record"
+require_pattern_in "$tor_wire_up_content" "private-alpha-local-prereq-blocked-record.md" "tor wire-up cross-reference to blocked record"
+require_pattern_in "$cef_wire_up_content" "private-alpha-local-prereq-blocked-record.md" "cef wire-up cross-reference to blocked record"
+require_pattern_in "$env_validation_content" "private-alpha-local-prereq-blocked-record.md" "env validation results cross-reference to blocked record"
+require_pattern_in "$env_setup_content" "private-alpha-local-prereq-blocked-record.md" "env setup guide cross-reference to blocked record"
+require_pattern_in "$manual_run_results_content" "private-alpha-local-prereq-blocked-record.md" "manual run results cross-reference to blocked record"
+require_pattern_in "$manual_run_attempt_content" "private-alpha-local-prereq-blocked-record.md" "manual run attempt cross-reference to blocked record"
+require_pattern_in "$app_confirmation_content" "private-alpha-local-prereq-blocked-record.md" "app confirmation cross-reference to blocked record"
+require_pattern_in "$validation_results_content" "private-alpha-local-prereq-blocked-record.md" "validation results cross-reference to blocked record"
+require_pattern_in "$first_run_content" "private-alpha-local-prereq-blocked-record.md" "first-run notes cross-reference to blocked record"
+require_pattern_in "$runbook_content" "private-alpha-local-prereq-blocked-record.md" "runbook cross-reference to blocked record"
+require_pattern_in "$cef_enforcement_content" "private-alpha-local-prereq-blocked-record.md" "cef enforcement cross-reference to blocked record"
+require_pattern_in "$tor_runtime_content" "private-alpha-local-prereq-blocked-record.md" "tor runtime cross-reference to blocked record"
+require_pattern_in "$local_package_content" "private-alpha-local-prereq-blocked-record.md" "local macos alpha package cross-reference to blocked record"
+require_pattern_in "$local_alpha_content" "private-alpha-local-prereq-blocked-record.md" "local alpha runtime validation cross-reference to blocked record"
+require_pattern_in "$macos_tor_package_content" "private-alpha-local-prereq-blocked-record.md" "macos tor package cross-reference to blocked record"
 
 for forbidden in \
   "guaranteed anonymous" \
