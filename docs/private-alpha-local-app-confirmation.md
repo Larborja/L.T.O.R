@@ -87,7 +87,7 @@ Minimum evidence before any local-app confirmation:
 | [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) | PENDING | Default NOT RUN until manual work recorded |
 | [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) | PENDING | Default NOT RUN until first run recorded |
 | Local alpha runtime validation results | PENDING | See [local-alpha-runtime-validation.md](local-alpha-runtime-validation.md) |
-| Real local/manual evidence present | **NOT CONFIRMED** | No fabricated success claimed by this branch |
+| Real local/manual evidence present | **NOT CONFIRMED** | See [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) — 2026-07-13 |
 
 ## Local Package Build / Open Status
 
@@ -102,7 +102,7 @@ Minimum evidence before any local-app confirmation:
 
 | Step | Status | Notes |
 |------|--------|-------|
-| Developer-supplied Tor located | NOT RUN | |
+| Developer-supplied Tor located | BLOCKED | `tor` not on `PATH`; `LTOR_TOR_BINARY` not set — 2026-07-13 |
 | Tor required for planned local testing | PENDING | |
 | Tor bundled by repository workflow | BLOCKED | Must remain not bundled |
 
@@ -118,7 +118,7 @@ Minimum evidence before any local-app confirmation:
 
 | Step | Status | Notes |
 |------|--------|-------|
-| External CEF SDK configured | NOT RUN | |
+| External CEF SDK configured | BLOCKED | `LTOR_CEF_ROOT` not set — 2026-07-13 |
 | CEF launcher path exercised locally | NOT RUN | |
 | Live CEF proxy apply by default | BLOCKED | Must remain blocked |
 | CEF SDK bundled by repository workflow | BLOCKED | Must remain not bundled |
@@ -212,8 +212,11 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md)
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 - [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
+- [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md)
 
 Passing this local app confirmation doc check does **not** change the public release decision.
+
+Recorded results: [private-alpha-manual-run-results.md](private-alpha-manual-run-results.md) (2026-07-13 — app NOT CONFIRMED).
 
 ## Next Recommended Branch
 
