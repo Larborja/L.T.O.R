@@ -59,6 +59,7 @@ cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
 ./scripts/ltor-prototype.sh private-alpha-local-package-validation-results-check
 ./scripts/ltor-prototype.sh private-alpha-local-package-first-run-notes-check
 ./scripts/ltor-prototype.sh private-alpha-local-app-confirmation-check
+./scripts/ltor-prototype.sh private-alpha-manual-run-attempt-check
 ```
 
 Passing these checks means the **documentation and diagnostics chain is present and conservative**. It does **not** mean the project is ready for public release.
@@ -286,7 +287,7 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-release-readiness-review.md](private-alpha-release-readiness-review.md)
 - [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md)
 
-Passing this runbook's doc check does **not** change the public release decision. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), and app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md).
+Passing this runbook's doc check does **not** change the public release decision. Record results in [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md), first-run notes in [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md), app confirmation in [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md), and manual run attempt notes in [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md).
 
 ## Next Recommended Branch
 

@@ -68,6 +68,7 @@ This planning checkpoint builds on:
 - [private-alpha-local-package-validation-results.md](private-alpha-local-package-validation-results.md) — local package validation-results scaffold
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md) — local package first-run notes scaffold
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md) — local app confirmation checkpoint
+- [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md) — manual run attempt checkpoint
 
 This branch adds **planning/checkpoint labels only**. It does not replace manual local package validation on a developer machine.
 

@@ -218,14 +218,15 @@ Public release remains **not ready**. Distribution blockers still apply. See:
 - [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md)
 - [private-alpha-local-package-first-run-notes.md](private-alpha-local-package-first-run-notes.md)
 - [private-alpha-local-app-confirmation.md](private-alpha-local-app-confirmation.md)
+- [private-alpha-manual-run-attempt.md](private-alpha-manual-run-attempt.md)
 
 Passing this validation-results doc check does **not** change the public release decision.
 
 ## Next Recommended Branch
 
-Likely next branch: `feature/private-alpha-manual-run-attempt`
+Likely next branch: `feature/private-alpha-manual-run-results`
 
-The next branch may document a structured manual run attempt after local app confirmation prerequisites are understood. It must remain private-alpha only and must not claim public release readiness.
+The next branch may document recorded results from a completed manual run attempt. It must remain private-alpha only and must not claim public release readiness.
 
 ## CI-Safe Doc Check
 
