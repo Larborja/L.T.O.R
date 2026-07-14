@@ -155,6 +155,8 @@ This is optional, manual, and **not part of CI**. It does not run automatically.
 
 Likely next branch after this PR merges: `feature/private-alpha-app-run-retry-after-keychain-avoidance`
 
+The manual app-run retry result is recorded in [private-alpha-app-run-retry-after-keychain-avoidance.md](private-alpha-app-run-retry-after-keychain-avoidance.md).
+
 That branch may perform a manual app-run retry to check whether the Keychain / Safe Storage prompt is avoided. It must remain private-alpha only and must not weaken default-deny CEF hardening, add clearnet fallback, add proxy bypass, bundle Tor or CEF, or claim app confirmation, browsing readiness, Tor bootstrap, proxy application, leak safety, anonymity, production readiness, or public release readiness.
 
 ## Public Release Remains Blocked
