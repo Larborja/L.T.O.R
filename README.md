@@ -80,6 +80,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-tor-daemon-lifecycle-scaffold.md](docs/private-alpha-tor-daemon-lifecycle-scaffold.md) — private-alpha Tor daemon lifecycle scaffold (Rust planning-only; fixed `--DataDirectory`/`--SocksPort` shape; daemon start blocked; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
 - [docs/private-alpha-tor-bootstrap-manual-attempt-plan.md](docs/private-alpha-tor-bootstrap-manual-attempt-plan.md) — private-alpha Tor bootstrap manual attempt plan (docs/check-only; gates, command shape, output/shutdown/evidence/stop criteria; attempt PLANNED / NOT PERFORMED; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
 - [docs/private-alpha-tor-bootstrap-output-capture-scaffold.md](docs/private-alpha-tor-bootstrap-output-capture-scaffold.md) — private-alpha Tor bootstrap bounded sanitized output-capture scaffold (Rust planning + synthetic sanitizer; live capture inactive; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
+- [docs/private-alpha-tor-daemon-shutdown-cleanup-scaffold.md](docs/private-alpha-tor-daemon-shutdown-cleanup-scaffold.md) — private-alpha Tor daemon shutdown/cleanup scaffold (Rust planning + synthetic path policy; live shutdown/cleanup inactive; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -278,6 +279,7 @@ Implemented now:
 - Private-alpha Tor daemon lifecycle scaffold ([docs/private-alpha-tor-daemon-lifecycle-scaffold.md](docs/private-alpha-tor-daemon-lifecycle-scaffold.md)) adding Rust planning-only stages and a fixed future daemon command shape (`--DataDirectory`, `--SocksPort 127.0.0.1:9050`, no control port) — daemon start blocked by default/CI; Tor bootstrap NOT CONFIRMED; CEF app NOT LAUNCHED; public release BLOCKED.
 - Private-alpha Tor bootstrap manual attempt plan ([docs/private-alpha-tor-bootstrap-manual-attempt-plan.md](docs/private-alpha-tor-bootstrap-manual-attempt-plan.md)) defining the first human-attended gated bootstrap attempt runbook (env gates, fixed command shape, bounded output, shutdown/cleanup, pass/fail/stop criteria) — docs/check-only; attempt PLANNED / NOT PERFORMED; Tor bootstrap NOT CONFIRMED; public release BLOCKED.
 - Private-alpha Tor bootstrap output-capture scaffold ([docs/private-alpha-tor-bootstrap-output-capture-scaffold.md](docs/private-alpha-tor-bootstrap-output-capture-scaffold.md)) adding bounded sanitized capture states and a synthetic-line sanitizer — live capture inactive by default/CI; Tor bootstrap NOT CONFIRMED; public release BLOCKED.
+- Private-alpha Tor daemon shutdown/cleanup scaffold ([docs/private-alpha-tor-daemon-shutdown-cleanup-scaffold.md](docs/private-alpha-tor-daemon-shutdown-cleanup-scaffold.md)) adding owned-child shutdown and approved-temp cleanup planning — live shutdown/cleanup inactive by default/CI; Tor bootstrap NOT CONFIRMED; public release BLOCKED.
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -471,6 +473,7 @@ Individual checks:
 ./scripts/check-private-alpha-tor-daemon-lifecycle-scaffold.sh  # optional: private-alpha Tor daemon lifecycle scaffold validator (CI-safe)
 ./scripts/check-private-alpha-tor-bootstrap-manual-attempt-plan.sh  # optional: private-alpha Tor bootstrap manual attempt plan validator (CI-safe)
 ./scripts/check-private-alpha-tor-bootstrap-output-capture-scaffold.sh  # optional: private-alpha Tor bootstrap output-capture scaffold validator (CI-safe)
+./scripts/check-private-alpha-tor-daemon-shutdown-cleanup-scaffold.sh  # optional: private-alpha Tor daemon shutdown/cleanup scaffold validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)

@@ -112,6 +112,8 @@ Default and CI remain no-spawn / no-live-capture. This scaffold never calls `Com
 
 Recommended next branch: `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`
 
+**Downstream:** The shutdown/cleanup scaffold was added in [private-alpha-tor-daemon-shutdown-cleanup-scaffold.md](private-alpha-tor-daemon-shutdown-cleanup-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next recommended: `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold`.
+
 Alternatives:
 
 - `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold` if output capture + shutdown can combine safely

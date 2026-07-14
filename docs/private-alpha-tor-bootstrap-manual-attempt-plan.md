@@ -224,6 +224,8 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-output-capture-sca
 
 **Downstream:** The output-capture scaffold was added in [private-alpha-tor-bootstrap-output-capture-scaffold.md](private-alpha-tor-bootstrap-output-capture-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next recommended: `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`.
 
+**Further downstream:** The shutdown/cleanup scaffold is documented in [private-alpha-tor-daemon-shutdown-cleanup-scaffold.md](private-alpha-tor-daemon-shutdown-cleanup-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next: `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold`.
+
 Bounded sanitized output capture was the main missing piece between the daemon lifecycle planning scaffold and a safe human-attended bootstrap harness. Alternatives if work is split differently:
 
 - `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold` if shutdown should come first
