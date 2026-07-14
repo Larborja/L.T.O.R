@@ -197,6 +197,8 @@ After the lifecycle scaffold exists, use `feature/private-alpha-tor-bootstrap-ma
 
 **Downstream:** The daemon lifecycle scaffold was added in [private-alpha-tor-daemon-lifecycle-scaffold.md](private-alpha-tor-daemon-lifecycle-scaffold.md) (planning-only; daemon start blocked). Next: `feature/private-alpha-tor-bootstrap-manual-attempt-plan`.
 
+**Further downstream:** The bootstrap manual attempt plan is documented in [private-alpha-tor-bootstrap-manual-attempt-plan.md](private-alpha-tor-bootstrap-manual-attempt-plan.md) (PLANNED / NOT PERFORMED).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.

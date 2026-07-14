@@ -98,6 +98,8 @@ Default and CI remain no-spawn. The scaffold never calls `Command::spawn`.
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-attempt-plan`
 
+**Downstream:** The bootstrap manual attempt plan was added (docs/check-only) in [private-alpha-tor-bootstrap-manual-attempt-plan.md](private-alpha-tor-bootstrap-manual-attempt-plan.md). Attempt remains PLANNED / NOT PERFORMED; Tor bootstrap remains NOT CONFIRMED. Next recommended: `feature/private-alpha-tor-bootstrap-output-capture-scaffold`.
+
 Optional if needed first:
 - `feature/private-alpha-tor-bootstrap-output-capture-scaffold`
 - `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`

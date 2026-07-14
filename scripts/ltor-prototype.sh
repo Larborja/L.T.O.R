@@ -145,6 +145,7 @@ Commands:
   private-alpha-tor-launch-minimal-success-record-check, --private-alpha-tor-launch-minimal-success-record-check  Validate private-alpha Tor launch minimal success record (CI-safe)
   private-alpha-tor-bootstrap-readiness-plan-check, --private-alpha-tor-bootstrap-readiness-plan-check  Validate private-alpha Tor bootstrap readiness plan (CI-safe)
   private-alpha-tor-daemon-lifecycle-scaffold-check, --private-alpha-tor-daemon-lifecycle-scaffold-check  Validate private-alpha Tor daemon lifecycle scaffold (CI-safe)
+  private-alpha-tor-bootstrap-manual-attempt-plan-check, --private-alpha-tor-bootstrap-manual-attempt-plan-check  Validate private-alpha Tor bootstrap manual attempt plan (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -564,6 +565,9 @@ normalize_command() {
       ;;
     private-alpha-tor-daemon-lifecycle-scaffold-check | --private-alpha-tor-daemon-lifecycle-scaffold-check)
       printf '%s\n' private-alpha-tor-daemon-lifecycle-scaffold-check
+      ;;
+    private-alpha-tor-bootstrap-manual-attempt-plan-check | --private-alpha-tor-bootstrap-manual-attempt-plan-check)
+      printf '%s\n' private-alpha-tor-bootstrap-manual-attempt-plan-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1123,6 +1127,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-daemon-lifecycle-scaffold-check)
     exec "$ROOT/scripts/check-private-alpha-tor-daemon-lifecycle-scaffold.sh"
+    ;;
+  private-alpha-tor-bootstrap-manual-attempt-plan-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-manual-attempt-plan.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
