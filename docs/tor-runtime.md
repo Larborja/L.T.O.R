@@ -133,9 +133,9 @@ JSON summary fields are written by `ltor-tor-runtime-summary` to `apps/desktop/n
 
 Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch tests (`LTOR_RUN_TOR_RUNTIME_TESTS=1`) are separate opt-in paths.
 
-### Private-alpha Tor bootstrap live-run command scaffold
+### Private-alpha Tor bootstrap live-run command + execution scaffolds
 
-See [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md) for the repo-supported fixed command planning surface for a future human-attended Tor bootstrap daemon run.
+See [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md) for the repo-supported fixed command planning surface, and [private-alpha-tor-bootstrap-live-run-execution-scaffold.md](private-alpha-tor-bootstrap-live-run-execution-scaffold.md) for the gated bounded execution path behind `--execute`.
 
 Command surfaces:
 
@@ -144,18 +144,19 @@ Command surfaces:
 - `./scripts/run-local-tor-demo.sh --manual-bootstrap-plan`
 - `./scripts/run-local-tor-demo.sh --manual-bootstrap-run`
 
-The scaffold plans only this fixed shape:
+The scaffolds use only this fixed shape:
 
 ```sh
 $LTOR_TOR_BINARY --DataDirectory "$LTOR_TOR_DATA_DIR" --SocksPort "127.0.0.1:9050"
 ```
 
-Live daemon execution remains blocked by `blocked_by_live_daemon_execution_not_implemented`; CI/default runtime remain no-spawn. Tor bootstrap and SOCKS readiness remain NOT CONFIRMED. Control port remains NOT USED, CEF app remains NOT LAUNCHED, CEF proxy apply remains NOT PERFORMED, external browsing remains gated/fail-closed, and public release remains BLOCKED.
+Live Tor is not run in CI/tests/default runtime; the live path remains gated and is compiled out of test builds. Human-attended live evidence remains deferred. Tor bootstrap and SOCKS readiness remain NOT CONFIRMED. Control port remains NOT USED, CEF app remains NOT LAUNCHED, CEF proxy apply remains NOT PERFORMED, external browsing remains gated/fail-closed, and public release remains BLOCKED.
 
-CI-safe check:
+CI-safe checks:
 
 ```sh
 ./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-live-run-command-scaffold-check
+./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-live-run-execution-scaffold-check
 ```
 
 ### Opt-in Tor launch command (private alpha)

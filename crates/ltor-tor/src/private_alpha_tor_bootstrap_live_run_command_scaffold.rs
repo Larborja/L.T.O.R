@@ -1,13 +1,10 @@
 //! Private-alpha Tor bootstrap live-run command scaffold (diagnostics / gated command planning).
 //!
-//! Provides a repo-supported evaluation surface for a future human-attended Tor **daemon** bootstrap
-//! run command. This module does **not** spawn Tor, start a network daemon, capture live output,
-//! send signals, delete directories, query the control port, probe SOCKS, apply CEF proxy settings,
-//! launch the CEF app, or unlock browsing.
-//!
-//! Even when every gate is satisfied, execute evaluation returns
-//! `blocked_by_live_daemon_execution_not_implemented` on this branch. Actual daemon execution is
-//! deferred to a later reviewed branch.
+//! Provides a repo-supported evaluation surface for a human-attended Tor **daemon** bootstrap run
+//! command. Plan mode never spawns Tor. Execute mode delegates to the gated live-run execution
+//! scaffold, which remains unreachable from CI/default runtime and is compiled out of test builds.
+//! This module itself does **not** call `Command::spawn`, query the control port, probe SOCKS,
+//! apply CEF proxy settings, launch the CEF app, or unlock browsing.
 
 use ltor_core::{
     DEFAULT_CEF_PROXY_APPLY_PERFORMED, DEFAULT_CLEARNET_FALLBACK_ALLOWED,
@@ -57,7 +54,7 @@ pub enum TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState {
     LiveRunCommandGatedBlocked,
     LiveRunCommandCiBlocked,
     LiveRunCommandPlanned,
-    LiveRunExecuteBlockedNotImplemented,
+    LiveRunExecuteDelegatedToExecutionScaffold,
     LiveBootstrapNotStarted,
 }
 
@@ -68,7 +65,9 @@ impl TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState {
             Self::LiveRunCommandGatedBlocked => "live_run_command_gated_blocked",
             Self::LiveRunCommandCiBlocked => "live_run_command_ci_blocked",
             Self::LiveRunCommandPlanned => "live_run_command_planned",
-            Self::LiveRunExecuteBlockedNotImplemented => "live_run_execute_blocked_not_implemented",
+            Self::LiveRunExecuteDelegatedToExecutionScaffold => {
+                "live_run_execute_delegated_to_execution_scaffold"
+            }
             Self::LiveBootstrapNotStarted => "live_bootstrap_not_started",
         }
     }
@@ -83,7 +82,7 @@ pub enum TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState {
     ManualValidationRequired,
     LiveEnableGateRequired,
     LiveEnablePlanIncomplete,
-    LiveCommandPlannedExecuteBlocked,
+    LiveCommandPlannedExecutionScaffolded,
     NotReadyForBrowsing,
     InertInCi,
 }
@@ -98,7 +97,9 @@ impl TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState {
             Self::ManualValidationRequired => "manual_validation_required",
             Self::LiveEnableGateRequired => "live_enable_gate_required",
             Self::LiveEnablePlanIncomplete => "live_enable_plan_incomplete",
-            Self::LiveCommandPlannedExecuteBlocked => "live_command_planned_execute_blocked",
+            Self::LiveCommandPlannedExecutionScaffolded => {
+                "live_command_planned_execution_scaffolded"
+            }
             Self::NotReadyForBrowsing => "not_ready_for_browsing",
             Self::InertInCi => "inert_in_ci",
         }
@@ -111,8 +112,7 @@ pub enum TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision {
     Block,
     LiveRunCommandScaffoldOnly,
     ExplicitOptInRequired,
-    LiveCommandPlannedExecuteBlocked,
-    LiveDaemonExecutionNotImplemented,
+    LiveCommandPlannedExecutionScaffolded,
     NotReadyForBrowsing,
     CiBlocked,
 }
@@ -124,9 +124,8 @@ impl TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision {
             Self::Block => "block",
             Self::LiveRunCommandScaffoldOnly => "live_run_command_scaffold_only",
             Self::ExplicitOptInRequired => "explicit_opt_in_required",
-            Self::LiveCommandPlannedExecuteBlocked => "live_command_planned_execute_blocked",
-            Self::LiveDaemonExecutionNotImplemented => {
-                "blocked_by_live_daemon_execution_not_implemented"
+            Self::LiveCommandPlannedExecutionScaffolded => {
+                "live_command_planned_execution_scaffolded"
             }
             Self::NotReadyForBrowsing => "not_ready_for_browsing",
             Self::CiBlocked => "ci_blocked",
@@ -151,6 +150,7 @@ pub struct PrivateAlphaTorBootstrapLiveRunCommandRequest {
     pub cef_proxy_apply_env_unset: bool,
     pub owned_child_process_handle_modeled: bool,
     pub data_dir_path_synthetic: String,
+    pub developer_binary_path: Option<String>,
 }
 
 /// Result of plan or blocked-execute evaluation without live side effects.
@@ -173,6 +173,8 @@ pub struct TorRuntimePrivateAlphaTorBootstrapLiveRunCommandResult {
     pub daemon_start_attempted: bool,
     pub process_signal_sent: bool,
     pub data_dir_removal_attempted: bool,
+    pub bootstrap_progress_observed: bool,
+    pub execution_result_category: Option<&'static str>,
     pub control_port_used: bool,
     pub socks_port_probed: bool,
     pub cef_proxy_apply_performed: bool,
@@ -251,7 +253,7 @@ impl TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDiagnostics {
             && !self.tor_private_alpha_tor_bootstrap_live_run_command_scaffold_authorizes_browsing
             && !self.tor_private_alpha_tor_bootstrap_live_run_command_scaffold_public_release_ready
             && self.tor_private_alpha_tor_bootstrap_live_run_command_scaffold_execute_blocker
-                == "blocked_by_live_daemon_execution_not_implemented"
+                == "live_run_execution_scaffold_requires_human_attended_gates"
             && !self.tor_control_port_used
             && !self.tor_control_port_queried
             && !self.tor_socks_port_probed
@@ -311,6 +313,8 @@ fn base_result(
         daemon_start_attempted: false,
         process_signal_sent: false,
         data_dir_removal_attempted: false,
+        bootstrap_progress_observed: false,
+        execution_result_category: None,
         control_port_used: false,
         socks_port_probed: false,
         cef_proxy_apply_performed: false,
@@ -439,10 +443,10 @@ fn evaluate_gates(
 
     base_result(
         TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveRunCommandPlanned,
-        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState::LiveCommandPlannedExecuteBlocked,
-        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision::LiveCommandPlannedExecuteBlocked,
-        "live_run_command_planned_execute_blocked",
-        "Bootstrap live-run command and fixed daemon argv are planned; live daemon execution remains intentionally not implemented on this branch.",
+        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState::LiveCommandPlannedExecutionScaffolded,
+        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision::LiveCommandPlannedExecutionScaffolded,
+        "live_run_command_planned_execution_scaffolded",
+        "Bootstrap live-run command and fixed daemon argv are planned; execute mode delegates to the gated live-run execution scaffold (human-attended only; compiled out of tests).",
         true,
         false,
         live_enable_plan,
@@ -456,8 +460,8 @@ pub fn evaluate_private_alpha_tor_bootstrap_live_run_command_plan(
     evaluate_gates(request)
 }
 
-/// Evaluate execute mode. Never starts Tor; returns blocked_by_live_daemon_execution_not_implemented
-/// when all gates pass.
+/// Evaluate execute mode. Delegates to the gated live-run execution scaffold when gates pass.
+/// Tests compile the live daemon path out; CI/default remain unreachable.
 pub fn attempt_private_alpha_tor_bootstrap_live_run_command_execute(
     request: &PrivateAlphaTorBootstrapLiveRunCommandRequest,
 ) -> TorRuntimePrivateAlphaTorBootstrapLiveRunCommandResult {
@@ -466,16 +470,58 @@ pub fn attempt_private_alpha_tor_bootstrap_live_run_command_execute(
         return planned;
     }
 
-    base_result(
-        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveRunExecuteBlockedNotImplemented,
-        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState::LiveCommandPlannedExecuteBlocked,
-        TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision::LiveDaemonExecutionNotImplemented,
-        "blocked_by_live_daemon_execution_not_implemented",
-        "All gates and command planning succeeded, but live Tor daemon bootstrap execution is intentionally not implemented on this scaffold branch.",
-        true,
-        true,
-        planned.live_enable_plan,
-    )
+    let execution = crate::attempt_private_alpha_tor_bootstrap_live_run_execution(
+        &crate::PrivateAlphaTorBootstrapLiveRunExecutionRequest {
+            explicit_opt_in: request.explicit_opt_in,
+            live_spawn_execute: request.live_spawn_execute,
+            bootstrap_attempt_gate: request.bootstrap_attempt_gate,
+            manual_validation_acknowledged: request.manual_validation_acknowledged,
+            live_enable_gate: request.live_enable_gate,
+            ci_environment: request.ci_environment,
+            developer_binary_configured: request.developer_binary_configured,
+            developer_binary_path: request.developer_binary_path.clone(),
+            data_dir_contains_ltor_tor_runtime: request.data_dir_contains_ltor_tor_runtime,
+            data_dir_path: request.data_dir_path_synthetic.clone(),
+            socks_host_is_loopback: request.socks_host_is_loopback,
+            socks_port_is_9050: request.socks_port_is_9050,
+            control_port_unset: request.control_port_unset,
+            cef_proxy_apply_env_unset: request.cef_proxy_apply_env_unset,
+            owned_child_process_handle_modeled: request.owned_child_process_handle_modeled,
+        },
+    );
+
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandResult {
+        command_state:
+            TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveRunExecuteDelegatedToExecutionScaffold,
+        scaffold_state:
+            TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState::LiveCommandPlannedExecutionScaffolded,
+        decision:
+            TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision::LiveCommandPlannedExecutionScaffolded,
+        reason_code: execution.reason_code,
+        user_safe_message: execution.user_safe_message,
+        live_command_planned: true,
+        live_enable_ready: planned.live_enable_ready,
+        execute_attempted: true,
+        live_daemon_execution_implemented: execution.live_daemon_execution_implemented,
+        live_bootstrap_started: execution.live_bootstrap_started,
+        live_bootstrap_executed: execution.live_bootstrap_executed,
+        live_capture_active: execution.live_capture_active,
+        live_shutdown_active: execution.live_shutdown_active,
+        live_cleanup_active: execution.live_cleanup_active,
+        daemon_start_attempted: execution.daemon_start_attempted,
+        process_signal_sent: execution.process_signal_sent,
+        data_dir_removal_attempted: execution.data_dir_removal_attempted,
+        bootstrap_progress_observed: execution.bootstrap_progress_observed,
+        execution_result_category: Some(execution.category.as_str()),
+        control_port_used: execution.control_port_used,
+        socks_port_probed: execution.socks_port_probed,
+        cef_proxy_apply_performed: execution.cef_proxy_apply_performed,
+        external_browsing_unlocked: execution.external_browsing_unlocked,
+        public_release_ready: false,
+        bootstrap_confirmed: false,
+        planned_command: planned.planned_command,
+        live_enable_plan: planned.live_enable_plan,
+    }
 }
 
 /// Plans diagnostics for the live-run command scaffold. Never executes a live bootstrap run.
@@ -567,7 +613,23 @@ mod tests {
             cef_proxy_apply_env_unset: true,
             owned_child_process_handle_modeled: true,
             data_dir_path_synthetic: FAKE_NON_LIVE_APPROVED_TEMP_DATA_DIR_SAMPLE.to_string(),
+            developer_binary_path: Some("/opt/homebrew/bin/tor".to_string()),
         }
+    }
+
+    fn set_all_gate_env_vars() {
+        std::env::remove_var("CI");
+        std::env::remove_var("LTOR_TOR_BINARY");
+        std::env::remove_var("LTOR_TOR_DATA_DIR");
+        std::env::remove_var("LTOR_TOR_SOCKS_HOST");
+        std::env::remove_var("LTOR_TOR_SOCKS_PORT");
+        std::env::remove_var("LTOR_TOR_CONTROL_PORT");
+        std::env::remove_var("LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS");
+        std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
+        std::env::set_var("LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE", "1");
+        std::env::set_var("LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED", "1");
+        std::env::set_var("LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT", "1");
+        std::env::set_var("LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE", "1");
     }
 
     #[test]
@@ -598,6 +660,7 @@ mod tests {
     #[test]
     fn ci_environment_blocks_plan() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let mut request = all_gates_request();
         request.ci_environment = true;
@@ -610,6 +673,7 @@ mod tests {
     #[test]
     fn missing_live_enable_gate_blocks() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let mut request = all_gates_request();
         request.live_enable_gate = false;
@@ -622,6 +686,7 @@ mod tests {
     #[test]
     fn all_gates_reach_live_command_planned_without_spawning() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let result =
             evaluate_private_alpha_tor_bootstrap_live_run_command_plan(&all_gates_request());
@@ -647,26 +712,26 @@ mod tests {
     }
 
     #[test]
-    fn execute_remains_blocked_by_missing_implementation() {
+    fn execute_delegates_to_execution_scaffold_compiled_out_in_tests() {
         let _env = ClearedTorRuntimeTestEnv::new();
-        std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
+        set_all_gate_env_vars();
         let result =
             attempt_private_alpha_tor_bootstrap_live_run_command_execute(&all_gates_request());
         assert!(result.live_command_planned);
         assert!(result.execute_attempted);
-        assert!(!result.live_daemon_execution_implemented);
+        assert!(result.live_daemon_execution_implemented);
         assert!(!result.daemon_start_attempted);
         assert!(!result.live_bootstrap_started);
         assert!(!result.data_dir_removal_attempted);
         assert_eq!(
             result.reason_code,
-            "blocked_by_live_daemon_execution_not_implemented"
+            "live_daemon_execution_compiled_out_of_test_builds"
         );
         assert_eq!(
-            result.decision.as_str(),
-            "blocked_by_live_daemon_execution_not_implemented"
+            result.command_state.as_str(),
+            "live_run_execute_delegated_to_execution_scaffold"
         );
-        std::env::remove_var("LTOR_RUN_TOR_RUNTIME_TESTS");
+        assert_eq!(result.execution_result_category, Some("fail_blocked"));
     }
 
     #[test]
@@ -690,9 +755,9 @@ mod tests {
             "live_run_command_planned"
         );
         assert_eq!(
-            TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveRunExecuteBlockedNotImplemented
+            TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveRunExecuteDelegatedToExecutionScaffold
                 .as_str(),
-            "live_run_execute_blocked_not_implemented"
+            "live_run_execute_delegated_to_execution_scaffold"
         );
         assert_eq!(
             TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState::LiveBootstrapNotStarted.as_str(),

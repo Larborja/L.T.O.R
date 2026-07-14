@@ -106,7 +106,7 @@ echo "Repository: $ROOT"
 echo
 
 require_heading "$doc_content" "# L.T.O.R Private-Alpha Tor Bootstrap Live-Run Command Scaffold"
-require_heading "$doc_content" "## Status: Live-Run Command SCAFFOLDED / EXECUTION BLOCKED"
+require_heading "$doc_content" "## Status: Live-Run Command SCAFFOLDED / EXECUTION DELEGATED"
 require_heading "$doc_content" "## Repo-Supported Commands"
 require_heading "$doc_content" "## Plan / Dry-Run Behavior"
 require_heading "$doc_content" "## Execute Behavior"
@@ -120,8 +120,7 @@ for phrase in \
   "does not guarantee anonymity" \
   "not production ready" \
   "Manual validation required" \
-  "EXECUTION BLOCKED" \
-  "FAIL BLOCKED" \
+  "EXECUTION DELEGATED" \
   "NOT CONFIRMED" \
   "NOT USED" \
   "NOT LAUNCHED" \
@@ -129,19 +128,19 @@ for phrase in \
   "LIMITED CONFIRMED" \
   "GATED" \
   "BLOCKED" \
-  "blocked_by_live_daemon_execution_not_implemented" \
+  "live_run_execution_scaffold_requires_human_attended_gates" \
   "live_run_command_not_configured" \
   "live_run_command_gated_blocked" \
   "live_run_command_ci_blocked" \
   "live_run_command_planned" \
-  "live_run_execute_blocked_not_implemented" \
+  "live_run_execute_delegated_to_execution_scaffold" \
   "live_bootstrap_not_started" \
   "ltor-tor-bootstrap-manual-run" \
   "--manual-bootstrap-plan" \
   "--manual-bootstrap-run" \
   "LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE" \
   "LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT" \
-  "feature/private-alpha-tor-bootstrap-live-run-execution-scaffold"
+  "feature/private-alpha-tor-bootstrap-manual-run-record-2"
 do
   require_pattern_in "$doc_content" "$phrase" "doc wording: $phrase"
 done
@@ -152,7 +151,8 @@ require_pattern_in "$prototype_content" "private-alpha-tor-bootstrap-live-run-co
 require_pattern_in "$rs_content" "evaluate_private_alpha_tor_bootstrap_live_run_command_plan" "rust plan fn"
 require_pattern_in "$rs_content" "attempt_private_alpha_tor_bootstrap_live_run_command_execute" "rust execute fn"
 require_pattern_in "$rs_content" "evaluate_private_alpha_tor_bootstrap_live_enable_plan" "composes live-enable"
-require_pattern_in "$rs_content" "blocked_by_live_daemon_execution_not_implemented" "execute blocker"
+require_pattern_in "$rs_content" "attempt_private_alpha_tor_bootstrap_live_run_execution" "delegates to execution scaffold"
+require_pattern_in "$rs_content" "live_daemon_execution_compiled_out_of_test_builds" "test compile-out path"
 require_pattern_in "$rs_content" "ClearedTorRuntimeTestEnv" "rust env lock"
 require_pattern_absent_in "$rs_content" "Command::new" "scaffold must not spawn"
 require_pattern_absent_in "$rs_content" "process::Command" "scaffold must not import Command"
@@ -163,7 +163,7 @@ require_pattern_absent_in "$rs_content" "libc::kill" "scaffold must not libc kil
 require_pattern_in "$bin_content" "ltor-tor-bootstrap-manual-run" "binary name in help"
 require_pattern_in "$bin_content" "evaluate_private_alpha_tor_bootstrap_live_run_command_plan" "binary calls plan"
 require_pattern_in "$bin_content" "attempt_private_alpha_tor_bootstrap_live_run_command_execute" "binary calls execute"
-require_pattern_in "$bin_content" "blocked_by_live_daemon_execution_not_implemented" "binary reports blocker"
+require_pattern_in "$bin_content" "gated bounded live-run execution scaffold" "binary documents execution scaffold"
 require_pattern_in "$bin_content" "binary_is_non_bundled" "binary rejects bundled Tor paths"
 require_pattern_in "$bin_content" "data_dir_is_approved_temp_runtime_path" "binary gates approved temp data dir"
 require_pattern_in "$bin_content" "extra arguments are not accepted" "binary rejects arbitrary argv"
@@ -177,7 +177,7 @@ require_pattern_in "$run_script_content" "ltor-tor-bootstrap-manual-run" "run sc
 
 require_pattern_in "$session_content" "tor_runtime_private_alpha_tor_bootstrap_live_run_command_scaffold_diagnostics" "session diagnostics"
 require_pattern_in "$config_content" "DEFAULT_TOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_RUN_COMMAND_SCAFFOLD_ENABLED" "config enabled constant"
-require_pattern_in "$config_content" "blocked_by_live_daemon_execution_not_implemented" "config execute blocker"
+require_pattern_in "$config_content" "live_run_execution_scaffold_requires_human_attended_gates" "config execute blocker"
 require_pattern_in "$config_content" "private-alpha-tor-bootstrap-live-run-command-scaffold-check" "config check command"
 
 for forbidden in \
