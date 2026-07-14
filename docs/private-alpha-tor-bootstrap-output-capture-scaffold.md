@@ -114,7 +114,7 @@ Recommended next branch: `feature/private-alpha-tor-daemon-shutdown-cleanup-scaf
 
 **Downstream:** The shutdown/cleanup scaffold was added in [private-alpha-tor-daemon-shutdown-cleanup-scaffold.md](private-alpha-tor-daemon-shutdown-cleanup-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next recommended: `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold`.
 
-**Further downstream:** The bootstrap attempt harness scaffold is documented in [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md) (SCAFFOLDED / LIVE BLOCKED).
+**Further downstream:** The bootstrap attempt harness scaffold is documented in [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md) (SCAFFOLDED / LIVE BLOCKED). The harness manual run plan is in [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md) (PLANNED / NOT PERFORMED).
 
 Alternatives:
 
