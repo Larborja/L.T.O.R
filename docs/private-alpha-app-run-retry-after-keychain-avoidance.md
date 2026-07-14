@@ -196,6 +196,8 @@ Because the Keychain prompt did not appear and the first window was stable for t
 
 That branch may perform an **attended** manual run that closes the window itself (targeting `shutdown_clean: true`) to more thoroughly record a limited local first-window confirmation. If a Keychain prompt reappears or the app closes on its own, record it instead on `feature/private-alpha-keychain-avoidance-retry-failure-record`. Either way the follow-up must remain private-alpha only and must not claim browsing readiness, Tor bootstrap, proxy application, leak safety, anonymity, production readiness, or public release readiness.
 
+**Downstream:** A successful attended manual-close run with clean shutdown is recorded in [private-alpha-local-first-window-confirmation-summary.md](private-alpha-local-first-window-confirmation-summary.md) (limited local first-window confirmation for that developer machine only).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / not ready. Distribution blockers still apply. This retry record does **not** change the public release decision.

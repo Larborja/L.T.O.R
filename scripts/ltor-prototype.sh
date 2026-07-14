@@ -135,6 +135,7 @@ Commands:
   private-alpha-local-first-window-confirmation-check, --private-alpha-local-first-window-confirmation-check  Validate private-alpha local first-window confirmation status (CI-safe)
   private-alpha-manual-close-path-plan-check, --private-alpha-manual-close-path-plan-check  Validate private-alpha manual-close path plan + local script mode (CI-safe)
   private-alpha-attended-manual-close-run-check, --private-alpha-attended-manual-close-run-check  Validate private-alpha attended manual-close run status (CI-safe)
+  private-alpha-local-first-window-confirmation-summary-check, --private-alpha-local-first-window-confirmation-summary-check  Validate private-alpha local first-window confirmation summary (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -524,6 +525,9 @@ normalize_command() {
       ;;
     private-alpha-attended-manual-close-run-check | --private-alpha-attended-manual-close-run-check)
       printf '%s\n' private-alpha-attended-manual-close-run-check
+      ;;
+    private-alpha-local-first-window-confirmation-summary-check | --private-alpha-local-first-window-confirmation-summary-check)
+      printf '%s\n' private-alpha-local-first-window-confirmation-summary-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1053,6 +1057,9 @@ case "$COMMAND" in
     ;;
   private-alpha-attended-manual-close-run-check)
     exec "$ROOT/scripts/check-private-alpha-attended-manual-close-run.sh"
+    ;;
+  private-alpha-local-first-window-confirmation-summary-check)
+    exec "$ROOT/scripts/check-private-alpha-local-first-window-confirmation-summary.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

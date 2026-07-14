@@ -4,7 +4,9 @@ L.T.O.R is an **experimental Tor-first privacy browser prototype** in **private 
 
 **This is not a public release.** **Public release remains not ready.** The app remains **experimental**. **Manual validation required**. It does not guarantee anonymity. It is **not production ready** and is **not intended for high-risk browsing**.
 
-**Passing this record's doc check does not mean the app is confirmed.** The attended manual-close run is **PENDING**.
+**Passing this record's doc check does not mean the app is confirmed.** The attended manual-close run is **PENDING** in the automated session that created this record.
+
+**Outcome:** A successful attended manual-close run was later performed by a developer and is recorded in [private-alpha-local-first-window-confirmation-summary.md](private-alpha-local-first-window-confirmation-summary.md) (limited local first-window confirmation for that developer machine only; public release remains BLOCKED).
 
 ## Status: Attended Manual-Close Run Pending (Not Performed in This Session)
 
