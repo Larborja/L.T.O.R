@@ -125,6 +125,8 @@ Recommended next branch: `feature/private-alpha-tor-launch-opt-in-gate-hardening
 
 That branch should implement or document the minimal safe path to unblock the live spawn execution boundary (without enabling CEF proxy apply, external browsing unlock, network/leak tests, or public release). Only after a clearly supported live manual command exists should `feature/private-alpha-tor-launch-manual-opt-in-attempt` be re-run or superseded by `feature/private-alpha-tor-launch-attempt-result-record` / `feature/private-alpha-tor-launch-success-record`.
 
+**Downstream:** The gate contract was hardened (docs/check-only) in [private-alpha-tor-launch-opt-in-gate-hardening.md](private-alpha-tor-launch-opt-in-gate-hardening.md); default live spawn remains BLOCKED and the remaining blocker (no sanctioned developer harness) is documented there.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This record does **not** change the public release decision.
