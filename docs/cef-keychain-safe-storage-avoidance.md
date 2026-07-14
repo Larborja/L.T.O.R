@@ -159,6 +159,8 @@ The manual app-run retry result is recorded in [private-alpha-app-run-retry-afte
 
 That branch may perform a manual app-run retry to check whether the Keychain / Safe Storage prompt is avoided. It must remain private-alpha only and must not weaken default-deny CEF hardening, add clearnet fallback, add proxy bypass, bundle Tor or CEF, or claim app confirmation, browsing readiness, Tor bootstrap, proxy application, leak safety, anonymity, production readiness, or public release readiness.
 
+**Downstream:** Keychain avoidance was observed effective in a later attended manual-close run; see [private-alpha-local-first-window-confirmation-summary.md](private-alpha-local-first-window-confirmation-summary.md) (limited local first-window confirmation for that developer machine only; Keychain prompt NOT OBSERVED during that run).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / not ready. Distribution blockers still apply. This scaffold does **not** change the public release decision.

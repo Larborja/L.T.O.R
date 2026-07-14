@@ -140,6 +140,8 @@ Recommended next branch: `feature/private-alpha-attended-manual-close-run`
 
 That branch is for a developer to perform the attended manual-close run and honestly record the result (limited local first-window confirmation, or a failure record). If the script needs further work before an attended run, use `feature/private-alpha-manual-close-script-mode`.
 
+**Downstream:** A successful attended manual-close run is recorded in [private-alpha-local-first-window-confirmation-summary.md](private-alpha-local-first-window-confirmation-summary.md) (limited local first-window confirmation for that developer machine only).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / not ready. Distribution blockers still apply. This plan does **not** change the public release decision.
