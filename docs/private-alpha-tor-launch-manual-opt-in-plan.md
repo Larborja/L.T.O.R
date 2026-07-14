@@ -242,7 +242,7 @@ Recommended next branch: `feature/private-alpha-tor-launch-manual-opt-in-attempt
 
 That branch may perform the attended manual opt-in Tor launch attempt using this plan's env vars, preflight checks, and evidence template — if the live execution boundary permits. Use `feature/private-alpha-tor-launch-opt-in-gate-hardening` first if spawn wiring remains blocked.
 
-**Downstream:** The attempt was recorded in [private-alpha-tor-launch-manual-opt-in-attempt.md](private-alpha-tor-launch-manual-opt-in-attempt.md) as **BLOCKED BY EXECUTION BOUNDARY** (Tor NOT ATTEMPTED; no live command in `run-local-tor-demo.sh`).
+**Downstream:** The attempt was recorded in [private-alpha-tor-launch-manual-opt-in-attempt.md](private-alpha-tor-launch-manual-opt-in-attempt.md) as **BLOCKED BY EXECUTION BOUNDARY** (Tor NOT ATTEMPTED; no live command in `run-local-tor-demo.sh`). Later branches added the gated harness and recorded one human-attended minimal `tor --version` SUCCESS; see [private-alpha-tor-launch-live-attempt-record.md](private-alpha-tor-launch-live-attempt-record.md) and [private-alpha-tor-launch-minimal-success-record.md](private-alpha-tor-launch-minimal-success-record.md). Tor bootstrap remains NOT CONFIRMED; public release remains BLOCKED.
 
 ## Public Release Remains Blocked
 
