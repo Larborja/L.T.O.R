@@ -72,6 +72,7 @@ L.T.O.R is designed to route browsing through Tor by default and avoid storing p
 - [docs/private-alpha-tor-launch-readiness-review.md](docs/private-alpha-tor-launch-readiness-review.md) — private-alpha Tor launch readiness review (scaffold READY FOR REVIEW / READY FOR EXPLICIT OPT-IN PLANNING; live spawn BLOCKED; Tor NOT ATTEMPTED; no browsing/leak/anonymity claims; public release BLOCKED)
 - [docs/private-alpha-tor-launch-manual-opt-in-plan.md](docs/private-alpha-tor-launch-manual-opt-in-plan.md) — private-alpha Tor launch manual opt-in plan (future attended launch sequence, preflight, pass/fail, evidence template; does not launch Tor; Tor NOT ATTEMPTED; public release BLOCKED)
 - [docs/private-alpha-tor-launch-manual-opt-in-attempt.md](docs/private-alpha-tor-launch-manual-opt-in-attempt.md) — private-alpha Tor launch manual opt-in attempt record (BLOCKED BY EXECUTION BOUNDARY; no live command; Tor NOT ATTEMPTED; public release BLOCKED)
+- [docs/private-alpha-tor-launch-opt-in-gate-hardening.md](docs/private-alpha-tor-launch-opt-in-gate-hardening.md) — private-alpha Tor launch opt-in gate hardening (docs/check-only; consolidates the explicit env gate contract; gated `#[cfg(not(test))]` spawn exists but default remains BLOCKED; Tor NOT ATTEMPTED; public release BLOCKED)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
@@ -262,6 +263,7 @@ Implemented now:
 - Private-alpha Tor launch readiness review ([docs/private-alpha-tor-launch-readiness-review.md](docs/private-alpha-tor-launch-readiness-review.md)) assessing gated Tor runtime + CEF proxy scaffolds without launching Tor: READY FOR EXPLICIT OPT-IN PLANNING; live spawn BLOCKED; Tor NOT ATTEMPTED; CEF proxy apply NOT PERFORMED; external browsing GATED; public release BLOCKED.
 - Private-alpha Tor launch manual opt-in plan ([docs/private-alpha-tor-launch-manual-opt-in-plan.md](docs/private-alpha-tor-launch-manual-opt-in-plan.md)) documenting the future human-attended manual opt-in Tor launch sequence, preflight checks, pass/fail criteria, and evidence template — planning only; does not launch Tor; Tor NOT ATTEMPTED; public release BLOCKED.
 - Private-alpha Tor launch manual opt-in attempt ([docs/private-alpha-tor-launch-manual-opt-in-attempt.md](docs/private-alpha-tor-launch-manual-opt-in-attempt.md)) recording BLOCKED BY EXECUTION BOUNDARY (no repo live command; `tor_spawn_enabled: false`; execution boundary blocked) — Tor NOT ATTEMPTED; CEF app NOT LAUNCHED; public release BLOCKED.
+- Private-alpha Tor launch opt-in gate hardening ([docs/private-alpha-tor-launch-opt-in-gate-hardening.md](docs/private-alpha-tor-launch-opt-in-gate-hardening.md)) consolidating the explicit env gate contract (`LTOR_RUN_TOR_RUNTIME_TESTS=1` + `LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE=1` + binary/data/SOCKS env) and documenting the existing gated `#[cfg(not(test))]` spawn plus the remaining blocker — docs/check-only; default remains BLOCKED; Tor NOT ATTEMPTED; public release BLOCKED.
 - Storage isolation runtime scaffold (`StorageIsolationAdapter`) for ephemeral session profile/cache paths and New Identity best-effort cleanup planning (CI-safe dry-run).
 - Fingerprint runtime preferences scaffold (`FingerprintRuntimePreferencesAdapter`) for planned CEF/Chromium privacy settings (CI-safe dry-run; not complete protection).
 - Optional Tor connectivity test fixtures (disabled by default; explicit opt-in for local SOCKS reachability checks).
@@ -447,6 +449,7 @@ Individual checks:
 ./scripts/check-private-alpha-tor-launch-readiness-review.sh  # optional: private-alpha Tor launch readiness review validator (CI-safe)
 ./scripts/check-private-alpha-tor-launch-manual-opt-in-plan.sh  # optional: private-alpha Tor launch manual opt-in plan validator (CI-safe)
 ./scripts/check-private-alpha-tor-launch-manual-opt-in-attempt.sh  # optional: private-alpha Tor launch manual opt-in attempt record validator (CI-safe)
+./scripts/check-private-alpha-tor-launch-opt-in-gate-hardening.sh  # optional: private-alpha Tor launch opt-in gate hardening validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
