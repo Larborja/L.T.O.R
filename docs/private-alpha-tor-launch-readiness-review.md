@@ -215,6 +215,8 @@ Recommended next branch: `feature/private-alpha-tor-launch-manual-opt-in-plan`
 
 That branch should document the exact human-attended manual opt-in Tor launch sequence (env vars, expected diagnostics, honest pass/fail recording, shutdown cleanup) without claiming browsing readiness, leak safety, anonymity, production readiness, or public release readiness.
 
+**Downstream:** The manual opt-in launch plan is documented in [private-alpha-tor-launch-manual-opt-in-plan.md](private-alpha-tor-launch-manual-opt-in-plan.md) (planning only; Tor NOT ATTEMPTED; future attempt branch only).
+
 Use `feature/private-alpha-tor-launch-readiness-blockers` only if a follow-up review finds gate inconsistencies (e.g. a live path reachable in CI/default, or missing invariant enforcement).
 
 ## Public Release Remains Blocked

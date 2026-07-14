@@ -178,7 +178,7 @@ Recommended next branch: `feature/private-alpha-tor-launch-readiness-review`
 
 That branch may review Tor launch readiness as a separate gated step. It must remain private-alpha only and must not claim browsing readiness, leak safety, anonymity, production readiness, or public release readiness without separate evidence.
 
-**Downstream:** Tor launch readiness was reviewed in [private-alpha-tor-launch-readiness-review.md](private-alpha-tor-launch-readiness-review.md) (scaffold READY FOR EXPLICIT OPT-IN PLANNING; live spawn BLOCKED; Tor NOT ATTEMPTED).
+**Downstream:** Tor launch readiness was reviewed in [private-alpha-tor-launch-readiness-review.md](private-alpha-tor-launch-readiness-review.md) (scaffold READY FOR EXPLICIT OPT-IN PLANNING; live spawn BLOCKED; Tor NOT ATTEMPTED). The manual opt-in launch plan is in [private-alpha-tor-launch-manual-opt-in-plan.md](private-alpha-tor-launch-manual-opt-in-plan.md) (planning only; future attempt branch only).
 
 ## Public Release Remains Blocked
 

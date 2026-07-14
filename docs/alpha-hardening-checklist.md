@@ -90,6 +90,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-attended-manual-close-run` | Private-alpha attended manual-close run status (attended run PENDING in automated session; superseded by summary when developer run completes; sanctioned `--attempt-window-manual-close` developer runbook; no GUI automation; public release BLOCKED) |
 | `feature/private-alpha-local-first-window-confirmation-summary` | Private-alpha local first-window confirmation summary (LIMITED CONFIRMED for this developer machine: locked start page + clean manual close; Keychain prompt NOT OBSERVED; browsing/Tor/proxy/leak NOT CONFIRMED; not production ready; public release BLOCKED) |
 | `feature/private-alpha-tor-launch-readiness-review` | Private-alpha Tor launch readiness review (scaffold READY FOR REVIEW / READY FOR EXPLICIT OPT-IN PLANNING; live spawn BLOCKED; Tor NOT ATTEMPTED; CEF proxy apply NOT PERFORMED; external browsing GATED; public release BLOCKED) |
+| `feature/private-alpha-tor-launch-manual-opt-in-plan` | Private-alpha Tor launch manual opt-in plan (future attended launch sequence, preflight, pass/fail, evidence template; does not launch Tor; Tor NOT ATTEMPTED; public release BLOCKED) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

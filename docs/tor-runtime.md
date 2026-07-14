@@ -648,3 +648,7 @@ The React UI renders the same summaries in `StatusDashboard.tsx` (static snapsho
 - connect `TorProcessManager::start()` to validated launch plans
 - stream live status to `tor_status.json` and the React UI
 - regenerate `tor_runtime_summary.json` during app startup when env-based planning is enabled
+
+## Private-Alpha Tor Launch Manual Opt-In Plan
+
+Downstream planning (does not launch Tor): [private-alpha-tor-launch-manual-opt-in-plan.md](private-alpha-tor-launch-manual-opt-in-plan.md) documents the future human-attended manual opt-in Tor launch sequence, preflight checks, pass/fail criteria, and evidence template. Tor launch remains **NOT ATTEMPTED** on planning branches. See also [private-alpha-tor-launch-readiness-review.md](private-alpha-tor-launch-readiness-review.md).
