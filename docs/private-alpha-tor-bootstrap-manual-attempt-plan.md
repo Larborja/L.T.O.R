@@ -222,7 +222,9 @@ Normal CI remains **CEF-free, Tor-free, network-free, signing-free**.
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-output-capture-scaffold`
 
-Bounded sanitized output capture is the main missing piece between the daemon lifecycle planning scaffold and a safe human-attended bootstrap harness. Alternatives if work is split differently:
+**Downstream:** The output-capture scaffold was added in [private-alpha-tor-bootstrap-output-capture-scaffold.md](private-alpha-tor-bootstrap-output-capture-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next recommended: `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`.
+
+Bounded sanitized output capture was the main missing piece between the daemon lifecycle planning scaffold and a safe human-attended bootstrap harness. Alternatives if work is split differently:
 
 - `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold` if shutdown should come first
 - `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold` if output capture and shutdown can be combined safely

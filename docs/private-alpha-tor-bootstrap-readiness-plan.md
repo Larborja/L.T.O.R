@@ -197,7 +197,7 @@ After the lifecycle scaffold exists, use `feature/private-alpha-tor-bootstrap-ma
 
 **Downstream:** The daemon lifecycle scaffold was added in [private-alpha-tor-daemon-lifecycle-scaffold.md](private-alpha-tor-daemon-lifecycle-scaffold.md) (planning-only; daemon start blocked). Next: `feature/private-alpha-tor-bootstrap-manual-attempt-plan`.
 
-**Further downstream:** The bootstrap manual attempt plan is documented in [private-alpha-tor-bootstrap-manual-attempt-plan.md](private-alpha-tor-bootstrap-manual-attempt-plan.md) (PLANNED / NOT PERFORMED).
+**Further downstream:** The bootstrap manual attempt plan is documented in [private-alpha-tor-bootstrap-manual-attempt-plan.md](private-alpha-tor-bootstrap-manual-attempt-plan.md) (PLANNED / NOT PERFORMED). The output-capture scaffold is in [private-alpha-tor-bootstrap-output-capture-scaffold.md](private-alpha-tor-bootstrap-output-capture-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE).
 
 ## Public Release Remains Blocked
 

@@ -100,9 +100,11 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-attempt-pla
 
 **Downstream:** The bootstrap manual attempt plan was added (docs/check-only) in [private-alpha-tor-bootstrap-manual-attempt-plan.md](private-alpha-tor-bootstrap-manual-attempt-plan.md). Attempt remains PLANNED / NOT PERFORMED; Tor bootstrap remains NOT CONFIRMED. Next recommended: `feature/private-alpha-tor-bootstrap-output-capture-scaffold`.
 
+**Further downstream:** The output-capture scaffold is documented in [private-alpha-tor-bootstrap-output-capture-scaffold.md](private-alpha-tor-bootstrap-output-capture-scaffold.md) (SCAFFOLDED / NOT LIVE ACTIVE). Next: `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`.
+
 Optional if needed first:
-- `feature/private-alpha-tor-bootstrap-output-capture-scaffold`
-- `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold`
+- `feature/private-alpha-tor-bootstrap-output-sanitizer-hardening`
+- `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold`
 
 ## Public Release Remains Blocked
 
