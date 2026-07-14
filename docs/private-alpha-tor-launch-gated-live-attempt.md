@@ -141,6 +141,8 @@ Recommended next branch: `feature/private-alpha-tor-launch-live-attempt-record`
 
 The harness exists but no live attempt was performed here; that branch can record one human-attended live attempt's honest result. If a minimal `tor --version`/process check is attempted and succeeds, use `feature/private-alpha-tor-launch-minimal-success-record`. If further boundary code is needed first, use `feature/private-alpha-tor-launch-spawn-boundary-implementation`.
 
+**Downstream:** One human-attended gated live attempt was recorded in [private-alpha-tor-launch-live-attempt-record.md](private-alpha-tor-launch-live-attempt-record.md) as minimal `tor --version` SUCCESS with Tor bootstrap remaining NOT CONFIRMED and public release remaining BLOCKED.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
