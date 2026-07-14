@@ -128,6 +128,8 @@ Default and CI remain no-spawn / no-live-shutdown / no-live-cleanup. This scaffo
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold`
 
+**Downstream:** The bootstrap attempt harness scaffold was added in [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md) (SCAFFOLDED / LIVE BLOCKED). Next recommended: `feature/private-alpha-tor-bootstrap-harness-manual-run-plan`.
+
 Alternatives:
 
 - `feature/private-alpha-tor-daemon-shutdown-policy-hardening` if shutdown policy needs hardening first

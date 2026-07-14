@@ -148,6 +148,7 @@ Commands:
   private-alpha-tor-bootstrap-manual-attempt-plan-check, --private-alpha-tor-bootstrap-manual-attempt-plan-check  Validate private-alpha Tor bootstrap manual attempt plan (CI-safe)
   private-alpha-tor-bootstrap-output-capture-scaffold-check, --private-alpha-tor-bootstrap-output-capture-scaffold-check  Validate private-alpha Tor bootstrap output-capture scaffold (CI-safe)
   private-alpha-tor-daemon-shutdown-cleanup-scaffold-check, --private-alpha-tor-daemon-shutdown-cleanup-scaffold-check  Validate private-alpha Tor daemon shutdown/cleanup scaffold (CI-safe)
+  private-alpha-tor-bootstrap-attempt-harness-scaffold-check, --private-alpha-tor-bootstrap-attempt-harness-scaffold-check  Validate private-alpha Tor bootstrap attempt harness scaffold (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -576,6 +577,9 @@ normalize_command() {
       ;;
     private-alpha-tor-daemon-shutdown-cleanup-scaffold-check | --private-alpha-tor-daemon-shutdown-cleanup-scaffold-check)
       printf '%s\n' private-alpha-tor-daemon-shutdown-cleanup-scaffold-check
+      ;;
+    private-alpha-tor-bootstrap-attempt-harness-scaffold-check | --private-alpha-tor-bootstrap-attempt-harness-scaffold-check)
+      printf '%s\n' private-alpha-tor-bootstrap-attempt-harness-scaffold-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1144,6 +1148,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-daemon-shutdown-cleanup-scaffold-check)
     exec "$ROOT/scripts/check-private-alpha-tor-daemon-shutdown-cleanup-scaffold.sh"
+    ;;
+  private-alpha-tor-bootstrap-attempt-harness-scaffold-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-attempt-harness-scaffold.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
