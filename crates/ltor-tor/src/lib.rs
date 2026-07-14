@@ -45,6 +45,7 @@ pub mod private_alpha_shutdown_cleanup;
 pub mod private_alpha_stdout_stderr_capture;
 pub mod private_alpha_tor_bootstrap_attempt_harness_scaffold;
 pub mod private_alpha_tor_bootstrap_live_enable_scaffold;
+pub mod private_alpha_tor_bootstrap_live_run_command_scaffold;
 pub mod private_alpha_tor_bootstrap_output_capture_scaffold;
 pub mod private_alpha_tor_browsing_smoke_test;
 pub mod private_alpha_tor_daemon_lifecycle_scaffold;
@@ -412,6 +413,17 @@ pub use private_alpha_tor_bootstrap_live_enable_scaffold::{
     TorRuntimePrivateAlphaTorBootstrapLiveEnableScaffoldDiagnostics,
     TorRuntimePrivateAlphaTorBootstrapLiveEnableScaffoldState,
     TorRuntimePrivateAlphaTorBootstrapLiveEnableState,
+};
+pub use private_alpha_tor_bootstrap_live_run_command_scaffold::{
+    attempt_private_alpha_tor_bootstrap_live_run_command_execute,
+    evaluate_private_alpha_tor_bootstrap_live_run_command_plan,
+    plan_tor_runtime_private_alpha_tor_bootstrap_live_run_command_scaffold,
+    PrivateAlphaTorBootstrapLiveRunCommandRequest,
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandResult,
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDecision,
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldDiagnostics,
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandScaffoldState,
+    TorRuntimePrivateAlphaTorBootstrapLiveRunCommandState,
 };
 pub use private_alpha_tor_bootstrap_output_capture_scaffold::{
     classify_and_sanitize_private_alpha_tor_bootstrap_output_lines,
