@@ -242,6 +242,8 @@ Recommended next branch: `feature/private-alpha-tor-launch-manual-opt-in-attempt
 
 That branch may perform the attended manual opt-in Tor launch attempt using this plan's env vars, preflight checks, and evidence template — if the live execution boundary permits. Use `feature/private-alpha-tor-launch-opt-in-gate-hardening` first if spawn wiring remains blocked.
 
+**Downstream:** The attempt was recorded in [private-alpha-tor-launch-manual-opt-in-attempt.md](private-alpha-tor-launch-manual-opt-in-attempt.md) as **BLOCKED BY EXECUTION BOUNDARY** (Tor NOT ATTEMPTED; no live command in `run-local-tor-demo.sh`).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This plan does **not** change the public release decision.
