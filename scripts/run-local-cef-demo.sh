@@ -16,13 +16,14 @@ LINK_CHECK_BUILD_DIR="$ROOT/build/local-cef-link-check"
 ATTEMPT_WINDOW_BUILD_DIR="$ROOT/build/local-cef-attempt-window"
 MODE="--check-only"
 ATTEMPT_WINDOW=0
+MANUAL_CLOSE=0
 START_PAGE_MODE=0
 LINK_LIBCEF="${LTOR_CEF_LINK_LIBCEF:-OFF}"
 ATTEMPT_WINDOW_TIMEOUT="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-${LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS:-45}}"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window] [--timeout SECONDS]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window|--attempt-window-manual-close] [--timeout SECONDS]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -37,14 +38,17 @@ Modes:
   --link-check          Build with libcef linked and verify libcef_linked: true (local only)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
   --attempt-window      Linked build + opt-in first CEF window (generated local start page only)
-  --timeout SECONDS     With --attempt-window: wait before SIGTERM (default 45; env LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT)
+  --attempt-window-manual-close  Like --attempt-window but waits for you to close the window
+                        (no SIGTERM timeout; local-only, opt-in; equivalent to --timeout 0)
+  --timeout SECONDS     With --attempt-window: wait before SIGTERM (default 45; env LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT).
+                        0 means wait indefinitely for a manual window close (no SIGTERM).
   --help                Show this help
 
 Environment:
   LTOR_CEF_ROOT                      Path to unpacked CEF SDK
   LTOR_CEF_LINK_LIBCEF               ON to link libcef during --build/--link-check/--attempt-window
   LTOR_CEF_ATTEMPT_FIRST_WINDOW      Set to 1 during --run/--attempt-window to try a window
-  LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT    Seconds before script sends SIGTERM (also LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS)
+  LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT    Seconds before script sends SIGTERM (also LTOR_CEF_ATTEMPT_TIMEOUT_SECONDS); 0 = wait for manual close
   LTOR_CEF_START_PAGE_MODE           about_blank (default), generated_static, local_file, local_ui_dev_server
   LTOR_CEF_GENERATED_START_PAGE_PATH Output path for generated static start page HTML
   LTOR_CEF_UI_DEV_SERVER_URL         Explicit localhost UI dev-server URL (developer mode only)
@@ -52,9 +56,12 @@ Environment:
 No Tor, backend, or database required. This is not a fully functional browser.
 Manual validation only: close the CEF window yourself (or Cmd+Q). No AppleScript, System Events,
 Accessibility, or Keychain automation is used or required.
+The manual-close path never automates GUI clicks and never interacts with the Keychain; if a
+Keychain / Chromium Safe Storage prompt appears, Deny it (do not enter a password, do not Allow).
 On macOS, --attempt-window runs only from a staged .app bundle (never bare ltor-cef-runtime).
 Script timeout sends SIGTERM first; timeout-kill is not labeled as clean shutdown.
-See docs/local-demo.md and $DOC
+Manual-close mode (--attempt-window-manual-close or --timeout 0) is local-only and must not run in CI.
+See docs/local-demo.md, docs/private-alpha-manual-close-path-plan.md and $DOC
 EOF
 }
 
@@ -63,7 +70,7 @@ if [ "$#" -eq 0 ]; then
 else
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window)
+      --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window | --attempt-window-manual-close)
         MODE="$1"
         ;;
       --timeout)
@@ -91,6 +98,20 @@ fi
 if [ "$MODE" = "--attempt-window" ]; then
   ATTEMPT_WINDOW=1
   LINK_LIBCEF=ON
+fi
+
+if [ "$MODE" = "--attempt-window-manual-close" ]; then
+  ATTEMPT_WINDOW=1
+  MANUAL_CLOSE=1
+  LINK_LIBCEF=ON
+  # Manual-close path: wait for the user to close the window; no SIGTERM timeout.
+  ATTEMPT_WINDOW_TIMEOUT=0
+fi
+
+# A timeout of 0 (via env, --timeout 0, or --attempt-window-manual-close) means
+# "wait for a manual window close" (no SIGTERM). Treat it as manual-close mode.
+if [ "$ATTEMPT_WINDOW_TIMEOUT" = "0" ]; then
+  MANUAL_CLOSE=1
 fi
 
 if [ "$MODE" = "--start-page" ]; then
@@ -510,7 +531,12 @@ run_attempt_window() {
   ltor_print_local_cef_demo_intro
   echo
   echo "Repository: $ROOT"
-  echo "Mode: attempt-window (local developer machine only; requires LTOR_CEF_ROOT)"
+  if [ "$MANUAL_CLOSE" -eq 1 ]; then
+    echo "Mode: attempt-window-manual-close (local developer machine only; requires LTOR_CEF_ROOT)"
+    echo "Manual-close: the script waits for you to close the window; no SIGTERM timeout."
+  else
+    echo "Mode: attempt-window (local developer machine only; requires LTOR_CEF_ROOT)"
+  fi
   echo
   echo "This path attempts a first local CEF window with the generated Tor-gated start page."
   echo "External browsing is not enabled. Tor is not launched."
@@ -564,8 +590,15 @@ run_attempt_window() {
     export LTOR_CEF_GENERATED_START_PAGE_PATH="$STAGED_START_PAGE"
 
     attempt_timeout="$ATTEMPT_WINDOW_TIMEOUT"
-    echo "Attempt timeout: ${attempt_timeout}s (close the CEF window manually to finish earlier with clean shutdown)."
-    echo "On timeout the script sends SIGTERM first; timeout-kill is not clean shutdown."
+    if [ "$MANUAL_CLOSE" -eq 1 ]; then
+      echo "Manual-close mode: no SIGTERM timeout. Close the CEF window yourself (red button or Cmd+Q)."
+      echo "The script waits for the app process to exit after your manual close."
+      echo "If a macOS Keychain / Chromium Safe Storage prompt appears, Deny it (do not enter a password, do not Allow)."
+      echo "This mode is local-only and must not run in CI."
+    else
+      echo "Attempt timeout: ${attempt_timeout}s (close the CEF window manually to finish earlier with clean shutdown)."
+      echo "On timeout the script sends SIGTERM first; timeout-kill is not clean shutdown."
+    fi
     echo
 
     set +e
@@ -575,31 +608,39 @@ run_attempt_window() {
       "$APP_EXECUTABLE" >"$LOG" 2>&1 &
     fi
     attempt_pid=$!
-    attempt_elapsed=0
     exit_code=""
-    while kill -0 "$attempt_pid" 2>/dev/null; do
-      if [ "$attempt_elapsed" -ge "$attempt_timeout" ]; then
-        echo "Attempt timeout (${attempt_timeout}s): sending SIGTERM for graceful CEF shutdown..." >&2
-        kill -TERM "$attempt_pid" 2>/dev/null
-        grace_elapsed=0
-        while kill -0 "$attempt_pid" 2>/dev/null && [ "$grace_elapsed" -lt 30 ]; do
-          sleep 1
-          grace_elapsed=$((grace_elapsed + 1))
-        done
-        if kill -0 "$attempt_pid" 2>/dev/null; then
-          echo "Graceful shutdown did not complete; sending SIGKILL (abnormal — CefShutdown may not run)." >&2
-          kill -KILL "$attempt_pid" 2>/dev/null
-        fi
-        wait "$attempt_pid" 2>/dev/null
-        exit_code=142
-        break
-      fi
-      sleep 1
-      attempt_elapsed=$((attempt_elapsed + 1))
-    done
-    if [ -z "$exit_code" ]; then
+    if [ "$MANUAL_CLOSE" -eq 1 ]; then
+      # Wait indefinitely for the user to close the window. No SIGTERM is sent;
+      # a clean shutdown (shutdown_clean: true) is only recorded if the user
+      # closes the window. GUI is never automated.
       wait "$attempt_pid"
       exit_code=$?
+    else
+      attempt_elapsed=0
+      while kill -0 "$attempt_pid" 2>/dev/null; do
+        if [ "$attempt_elapsed" -ge "$attempt_timeout" ]; then
+          echo "Attempt timeout (${attempt_timeout}s): sending SIGTERM for graceful CEF shutdown..." >&2
+          kill -TERM "$attempt_pid" 2>/dev/null
+          grace_elapsed=0
+          while kill -0 "$attempt_pid" 2>/dev/null && [ "$grace_elapsed" -lt 30 ]; do
+            sleep 1
+            grace_elapsed=$((grace_elapsed + 1))
+          done
+          if kill -0 "$attempt_pid" 2>/dev/null; then
+            echo "Graceful shutdown did not complete; sending SIGKILL (abnormal — CefShutdown may not run)." >&2
+            kill -KILL "$attempt_pid" 2>/dev/null
+          fi
+          wait "$attempt_pid" 2>/dev/null
+          exit_code=142
+          break
+        fi
+        sleep 1
+        attempt_elapsed=$((attempt_elapsed + 1))
+      done
+      if [ -z "$exit_code" ]; then
+        wait "$attempt_pid"
+        exit_code=$?
+      fi
     fi
     set -e
   else
@@ -846,7 +887,7 @@ case "$MODE" in
   --link-check)
     run_link_check
     ;;
-  --attempt-window)
+  --attempt-window | --attempt-window-manual-close)
     run_attempt_window
     ;;
   --run | --start-page)
