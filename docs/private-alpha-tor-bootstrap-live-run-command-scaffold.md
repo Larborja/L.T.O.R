@@ -163,9 +163,9 @@ Live-run command evaluation composes:
 
 ## Follow-Up Branch
 
-Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-run-record-2`
+Recommended next branch was: `feature/private-alpha-tor-bootstrap-manual-run-record-2`
 
-That branch should record a human-attended local run using the repo-supported command with all gates set (outside CI).
+**Downstream:** See [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md) — one gated execute via `--manual-bootstrap-run` returned **`inconclusive`**; Tor bootstrap remains NOT CONFIRMED. Next: `feature/private-alpha-tor-bootstrap-observe-failure-record`.
 
 Do **not** jump from this scaffold to browsing, proxy apply, SOCKS probe, or leak validation.
 

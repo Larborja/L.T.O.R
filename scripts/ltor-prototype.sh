@@ -152,6 +152,7 @@ Commands:
   private-alpha-tor-bootstrap-harness-manual-run-plan-check, --private-alpha-tor-bootstrap-harness-manual-run-plan-check  Validate private-alpha Tor bootstrap harness manual run plan (CI-safe)
   private-alpha-tor-bootstrap-live-enable-scaffold-check, --private-alpha-tor-bootstrap-live-enable-scaffold-check  Validate private-alpha Tor bootstrap live-enable scaffold (CI-safe)
   private-alpha-tor-bootstrap-manual-run-record-check, --private-alpha-tor-bootstrap-manual-run-record-check  Validate private-alpha Tor bootstrap manual run record (CI-safe)
+  private-alpha-tor-bootstrap-manual-run-record-2-check, --private-alpha-tor-bootstrap-manual-run-record-2-check  Validate private-alpha Tor bootstrap manual run record 2 (CI-safe)
   private-alpha-tor-bootstrap-live-run-command-scaffold-check, --private-alpha-tor-bootstrap-live-run-command-scaffold-check  Validate private-alpha Tor bootstrap live-run command scaffold (CI-safe)
   private-alpha-tor-bootstrap-live-run-execution-scaffold-check, --private-alpha-tor-bootstrap-live-run-execution-scaffold-check  Validate private-alpha Tor bootstrap live-run execution scaffold (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
@@ -594,6 +595,9 @@ normalize_command() {
       ;;
     private-alpha-tor-bootstrap-manual-run-record-check | --private-alpha-tor-bootstrap-manual-run-record-check)
       printf '%s\n' private-alpha-tor-bootstrap-manual-run-record-check
+      ;;
+    private-alpha-tor-bootstrap-manual-run-record-2-check | --private-alpha-tor-bootstrap-manual-run-record-2-check)
+      printf '%s\n' private-alpha-tor-bootstrap-manual-run-record-2-check
       ;;
     private-alpha-tor-bootstrap-live-run-command-scaffold-check | --private-alpha-tor-bootstrap-live-run-command-scaffold-check)
       printf '%s\n' private-alpha-tor-bootstrap-live-run-command-scaffold-check
@@ -1180,6 +1184,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-bootstrap-manual-run-record-check)
     exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-manual-run-record.sh"
+    ;;
+  private-alpha-tor-bootstrap-manual-run-record-2-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-manual-run-record-2.sh"
     ;;
   private-alpha-tor-bootstrap-live-run-command-scaffold-check)
     exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-live-run-command-scaffold.sh"

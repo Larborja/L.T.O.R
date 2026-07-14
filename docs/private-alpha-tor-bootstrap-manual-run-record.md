@@ -148,9 +148,9 @@ Per branch discipline: **do not invent an unsafe command; do not run raw Tor dir
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-live-run-command-scaffold`
 
-**Downstream:** The live-run command scaffold is in [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md). The gated live-run execution scaffold is in [private-alpha-tor-bootstrap-live-run-execution-scaffold.md](private-alpha-tor-bootstrap-live-run-execution-scaffold.md). Human-attended live evidence remains deferred; Tor bootstrap remains NOT CONFIRMED.
+**Downstream:** The live-run command scaffold is in [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md). The gated live-run execution scaffold is in [private-alpha-tor-bootstrap-live-run-execution-scaffold.md](private-alpha-tor-bootstrap-live-run-execution-scaffold.md). Human-attended execute record 2 is in [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md) (**inconclusive**; Tor bootstrap NOT CONFIRMED).
 
-Next recommended after execution scaffold: `feature/private-alpha-tor-bootstrap-manual-run-record-2`
+Next recommended after execution scaffold / record 2: `feature/private-alpha-tor-bootstrap-observe-failure-record`
 
 Do **not** jump from this blocked record to browsing, proxy apply, SOCKS probe, or leak validation.
 
