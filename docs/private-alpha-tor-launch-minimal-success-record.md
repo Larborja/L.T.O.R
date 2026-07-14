@@ -103,6 +103,8 @@ That planning branch should:
 
 Do **not** jump to browsing smoke tests, proxy apply, or network leak validation from this minimal success alone.
 
+**Downstream:** The bootstrap readiness plan was added (docs/check-only) in [private-alpha-tor-bootstrap-readiness-plan.md](private-alpha-tor-bootstrap-readiness-plan.md). Tor bootstrap remains NOT CONFIRMED; next recommended implementation step is `feature/private-alpha-tor-daemon-lifecycle-scaffold` before a manual bootstrap attempt plan.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
