@@ -43,6 +43,7 @@ pub mod private_alpha_process_handle_lifecycle;
 pub mod private_alpha_readiness_from_bootstrap;
 pub mod private_alpha_shutdown_cleanup;
 pub mod private_alpha_stdout_stderr_capture;
+pub mod private_alpha_tor_bootstrap_attempt_harness_scaffold;
 pub mod private_alpha_tor_bootstrap_output_capture_scaffold;
 pub mod private_alpha_tor_browsing_smoke_test;
 pub mod private_alpha_tor_daemon_lifecycle_scaffold;
@@ -390,6 +391,16 @@ pub use private_alpha_stdout_stderr_capture::{
     TorRuntimePrivateAlphaStdoutStderrCaptureScaffold,
     TorRuntimePrivateAlphaStdoutStderrCaptureState, FAKE_NON_LIVE_TOR_STDERR_SAMPLE,
     FAKE_NON_LIVE_TOR_STDOUT_SAMPLE,
+};
+pub use private_alpha_tor_bootstrap_attempt_harness_scaffold::{
+    evaluate_private_alpha_tor_bootstrap_attempt_harness_plan,
+    plan_tor_runtime_private_alpha_tor_bootstrap_attempt_harness_scaffold,
+    PrivateAlphaTorBootstrapAttemptHarnessPlanRequest,
+    TorRuntimePrivateAlphaTorBootstrapAttemptHarnessPlanResult,
+    TorRuntimePrivateAlphaTorBootstrapAttemptHarnessScaffoldDecision,
+    TorRuntimePrivateAlphaTorBootstrapAttemptHarnessScaffoldDiagnostics,
+    TorRuntimePrivateAlphaTorBootstrapAttemptHarnessScaffoldState,
+    TorRuntimePrivateAlphaTorBootstrapAttemptHarnessState,
 };
 pub use private_alpha_tor_bootstrap_output_capture_scaffold::{
     classify_and_sanitize_private_alpha_tor_bootstrap_output_lines,

@@ -101,6 +101,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-tor-bootstrap-manual-attempt-plan` | Private-alpha Tor bootstrap manual attempt plan (docs/check-only; gates/command/output/shutdown/pass-fail/stop criteria; attempt PLANNED / NOT PERFORMED; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/private-alpha-tor-bootstrap-output-capture-scaffold` | Private-alpha Tor bootstrap output-capture scaffold (Rust planning + synthetic sanitizer; live capture inactive; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/private-alpha-tor-daemon-shutdown-cleanup-scaffold` | Private-alpha Tor daemon shutdown/cleanup scaffold (Rust planning + synthetic path policy; live shutdown/cleanup inactive; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
+| `feature/private-alpha-tor-bootstrap-attempt-harness-scaffold` | Private-alpha Tor bootstrap attempt harness scaffold (composes lifecycle/output/shutdown plans; live attempt blocked; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
