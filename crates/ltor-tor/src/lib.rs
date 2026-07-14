@@ -44,6 +44,7 @@ pub mod private_alpha_readiness_from_bootstrap;
 pub mod private_alpha_shutdown_cleanup;
 pub mod private_alpha_stdout_stderr_capture;
 pub mod private_alpha_tor_browsing_smoke_test;
+pub mod private_alpha_tor_daemon_lifecycle_scaffold;
 pub mod private_alpha_tor_runtime_safety_review;
 pub mod process;
 pub mod proxy;
@@ -392,6 +393,17 @@ pub use private_alpha_tor_browsing_smoke_test::{
     attempt_private_alpha_tor_browsing_smoke_test, plan_private_alpha_tor_browsing_smoke_test,
     PrivateAlphaTorBrowsingSmokeTestAttemptResult, PrivateAlphaTorBrowsingSmokeTestDiagnostics,
     PrivateAlphaTorBrowsingSmokeTestRequest,
+};
+pub use private_alpha_tor_daemon_lifecycle_scaffold::{
+    data_dir_contains_approved_marker, evaluate_private_alpha_tor_daemon_lifecycle_plan,
+    plan_tor_runtime_private_alpha_tor_daemon_lifecycle_scaffold,
+    planned_private_alpha_tor_daemon_command_shape, private_alpha_tor_bootstrap_attempt_enabled,
+    socks_host_is_required_loopback, socks_port_is_required, PlannedPrivateAlphaTorDaemonCommand,
+    PrivateAlphaTorDaemonLifecyclePlanRequest, TorRuntimePrivateAlphaTorDaemonLifecyclePlanResult,
+    TorRuntimePrivateAlphaTorDaemonLifecycleScaffoldDecision,
+    TorRuntimePrivateAlphaTorDaemonLifecycleScaffoldDiagnostics,
+    TorRuntimePrivateAlphaTorDaemonLifecycleScaffoldState,
+    TorRuntimePrivateAlphaTorDaemonLifecycleStage,
 };
 pub use private_alpha_tor_runtime_safety_review::{
     plan_private_alpha_tor_runtime_safety_review, PrivateAlphaTorRuntimeSafetyReviewDiagnostics,

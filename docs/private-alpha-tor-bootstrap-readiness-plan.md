@@ -195,6 +195,8 @@ Rationale: the current gated live path only performs `tor --version`. Bootstrap 
 
 After the lifecycle scaffold exists, use `feature/private-alpha-tor-bootstrap-manual-attempt-plan` to turn this readiness plan into an attended attempt runbook, then a later attempt-record branch.
 
+**Downstream:** The daemon lifecycle scaffold was added in [private-alpha-tor-daemon-lifecycle-scaffold.md](private-alpha-tor-daemon-lifecycle-scaffold.md) (planning-only; daemon start blocked). Next: `feature/private-alpha-tor-bootstrap-manual-attempt-plan`.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
