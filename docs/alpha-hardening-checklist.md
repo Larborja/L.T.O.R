@@ -97,6 +97,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-tor-launch-live-attempt-record` | Private-alpha Tor launch live attempt record (one human-attended gated `--manual-live-spawn`; minimal `tor --version` SUCCESS; Tor bootstrap NOT CONFIRMED; CEF app NOT LAUNCHED; CEF proxy apply NOT PERFORMED; public release BLOCKED) |
 | `feature/private-alpha-tor-launch-minimal-success-record` | Private-alpha Tor launch minimal success record (LIMITED CONFIRMED for gated `tor --version` spawn only; Tor bootstrap NOT CONFIRMED; SOCKS readiness NOT CONFIRMED; CEF app NOT LAUNCHED; CEF proxy apply NOT PERFORMED; public release BLOCKED) |
 | `feature/private-alpha-tor-bootstrap-readiness-plan` | Private-alpha Tor bootstrap readiness plan (docs/check-only; defines bootstrap evidence/gates/stop conditions; control port disabled by default; SOCKS probe deferred; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
+| `feature/private-alpha-tor-daemon-lifecycle-scaffold` | Private-alpha Tor daemon lifecycle scaffold (Rust planning-only; fixed `--DataDirectory`/`--SocksPort` shape; daemon start blocked; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

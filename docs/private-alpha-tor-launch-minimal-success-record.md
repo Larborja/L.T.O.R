@@ -105,6 +105,8 @@ Do **not** jump to browsing smoke tests, proxy apply, or network leak validation
 
 **Downstream:** The bootstrap readiness plan was added (docs/check-only) in [private-alpha-tor-bootstrap-readiness-plan.md](private-alpha-tor-bootstrap-readiness-plan.md). Tor bootstrap remains NOT CONFIRMED; next recommended implementation step is `feature/private-alpha-tor-daemon-lifecycle-scaffold` before a manual bootstrap attempt plan.
 
+**Further downstream:** The daemon lifecycle scaffold is documented in [private-alpha-tor-daemon-lifecycle-scaffold.md](private-alpha-tor-daemon-lifecycle-scaffold.md) (planning-only; NOT LIVE CONFIRMED).
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
