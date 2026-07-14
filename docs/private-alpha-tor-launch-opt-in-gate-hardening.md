@@ -155,6 +155,8 @@ Recommended next branch: `feature/private-alpha-tor-launch-gated-live-attempt`
 
 The gate contract and gated spawn implementation are scaffolded; that branch may add the minimal explicit human-attended developer harness (never in CI) and perform one gated live launch attempt, recording honest results. If further boundary code is required first, use `feature/private-alpha-tor-launch-spawn-boundary-implementation`.
 
+**Downstream:** The harness was added (docs/check + local-only `ltor-tor-manual-live-spawn` bin) in [private-alpha-tor-launch-gated-live-attempt.md](private-alpha-tor-launch-gated-live-attempt.md); the live attempt remains NOT PERFORMED and default live spawn remains BLOCKED.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
