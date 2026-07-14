@@ -130,7 +130,7 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-attempt-harness-sc
 
 **Downstream:** The bootstrap attempt harness scaffold was added in [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md) (SCAFFOLDED / LIVE BLOCKED). Next recommended: `feature/private-alpha-tor-bootstrap-harness-manual-run-plan`.
 
-**Further downstream:** The harness manual run plan is documented in [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md) (PLANNED / NOT PERFORMED). Next: `feature/private-alpha-tor-bootstrap-live-enable-scaffold`.
+**Further downstream:** The harness manual run plan is documented in [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md) (PLANNED / NOT PERFORMED). The live-enable scaffold is in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). Next: `feature/private-alpha-tor-bootstrap-manual-run-record`.
 
 Alternatives:
 

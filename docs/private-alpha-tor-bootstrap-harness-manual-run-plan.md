@@ -81,8 +81,8 @@ Before any future live run:
 9. Confirm no Keychain/password/OS network-permission prompts are expected; stop if any appear.
 10. Run CI-safe harness and component scaffold checks first.
 11. Evaluate harness plan dry-run only; do **not** proceed if any component reports unexpected blocked/unsafe state.
-12. Confirm live enablement does **not** exist yet on this planning branch; a later explicit live-enable scaffold/branch is required before any real spawn.
-13. Only after that later live-enable branch exists, consider one gated live daemon start under the gates below.
+12. Confirm live-enable scaffold exists and evaluates ready-for-manual-run without auto-running ([private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md)).
+13. Only after a later manual-run-record / execution branch with explicit human attendance, consider one gated live daemon start under the gates below.
 
 ## Exact Future Env Gates
 
@@ -92,6 +92,7 @@ Before any future live run:
 | `LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE` | `1` |
 | `LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED` | `1` |
 | `LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT` | `1` |
+| `LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE` | `1` (live-enable scaffold gate; does not auto-run) |
 | `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (developer-supplied; executable; not bundled) |
 | `LTOR_TOR_DATA_DIR` | fresh approved temp path containing `ltor-tor-runtime` |
 | `LTOR_TOR_SOCKS_HOST` | `127.0.0.1` |
@@ -109,6 +110,7 @@ export LTOR_RUN_TOR_RUNTIME_TESTS=1
 export LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE=1
 export LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED=1
 export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT=1
+export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE=1
 export LTOR_TOR_BINARY="/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor"
 export LTOR_TOR_DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ltor-tor-runtime.XXXXXX")"
 export LTOR_TOR_SOCKS_HOST="127.0.0.1"
@@ -147,7 +149,7 @@ Before any future live enablement, the composed harness plan should report:
 | Lifecycle composed | yes (`daemon_lifecycle_composed` / command planned) |
 | Output capture composed | yes (`output_capture_composed` / capture planned) |
 | Shutdown/cleanup composed | yes (`shutdown_cleanup_composed`) |
-| Live bootstrap attempt | still **blocked** until a later explicit live-enable implementation branch |
+| Live bootstrap attempt | still **blocked** until a later explicit live-enable **execution** / manual-run-record branch (live-enable scaffold may report ready-for-manual-run without starting Tor) |
 | Tor bootstrap | **NOT CONFIRMED** |
 | Control port used | false |
 | SOCKS probed | false |
@@ -272,6 +274,8 @@ Normal CI remains **CEF-free, Tor-free, network-free, signing-free**.
 ## Follow-Up Branch
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-live-enable-scaffold`
+
+**Downstream:** The live-enable scaffold was added in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). Next recommended: `feature/private-alpha-tor-bootstrap-manual-run-record`.
 
 Alternatives if work is split differently:
 

@@ -249,6 +249,7 @@ use ltor_tor::{
     plan_tor_runtime_private_alpha_shutdown_cleanup,
     plan_tor_runtime_private_alpha_stdout_stderr_capture,
     plan_tor_runtime_private_alpha_tor_bootstrap_attempt_harness_scaffold,
+    plan_tor_runtime_private_alpha_tor_bootstrap_live_enable_scaffold,
     plan_tor_runtime_private_alpha_tor_bootstrap_output_capture_scaffold,
     plan_tor_runtime_private_alpha_tor_daemon_lifecycle_scaffold,
     plan_tor_runtime_private_alpha_tor_daemon_shutdown_cleanup_scaffold,
@@ -295,6 +296,7 @@ use ltor_tor::{
     TorRuntimePrivateAlphaShutdownCleanupDiagnostics,
     TorRuntimePrivateAlphaStdoutStderrCaptureDiagnostics,
     TorRuntimePrivateAlphaTorBootstrapAttemptHarnessScaffoldDiagnostics,
+    TorRuntimePrivateAlphaTorBootstrapLiveEnableScaffoldDiagnostics,
     TorRuntimePrivateAlphaTorBootstrapOutputCaptureScaffoldDiagnostics,
     TorRuntimePrivateAlphaTorDaemonLifecycleScaffoldDiagnostics,
     TorRuntimePrivateAlphaTorDaemonShutdownCleanupScaffoldDiagnostics,
@@ -1999,6 +2001,12 @@ impl BrowserSession {
         plan_tor_runtime_private_alpha_tor_bootstrap_attempt_harness_scaffold()
     }
 
+    pub fn tor_runtime_private_alpha_tor_bootstrap_live_enable_scaffold_diagnostics(
+        &self,
+    ) -> TorRuntimePrivateAlphaTorBootstrapLiveEnableScaffoldDiagnostics {
+        plan_tor_runtime_private_alpha_tor_bootstrap_live_enable_scaffold()
+    }
+
     pub fn tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics(
         &self,
     ) -> TorRuntimePrivateAlphaLocalSpawnLiveCodeReviewDiagnostics {
@@ -2611,6 +2619,9 @@ mod tests {
         assert!(session
             .tor_runtime_private_alpha_tor_bootstrap_attempt_harness_scaffold_diagnostics()
             .is_bootstrap_attempt_harness_scaffold_inert_by_default());
+        assert!(session
+            .tor_runtime_private_alpha_tor_bootstrap_live_enable_scaffold_diagnostics()
+            .is_bootstrap_live_enable_scaffold_inert_by_default());
         assert!(session
             .tor_runtime_private_alpha_local_spawn_live_code_review_diagnostics()
             .is_live_code_review_inert_by_default());
