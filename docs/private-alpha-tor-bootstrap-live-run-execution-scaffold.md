@@ -155,14 +155,11 @@ Bounded, repo-owned child only:
 
 ## Follow-Up Branch
 
-Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-run-record-2`
+Recommended next branch was: `feature/private-alpha-tor-bootstrap-manual-run-record-2`
 
-That branch should perform/record a human-attended local run using the repo-supported command with all gates set (outside CI), without browsing, proxy apply, SOCKS probe, or control port.
+**Downstream:** The human-attended run is recorded in [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md). Outcome: **`inconclusive`** (`inconclusive_no_output`) — daemon start path reported, but no sanitized bootstrap markers within the observation bound. Tor bootstrap remains **NOT CONFIRMED**.
 
-Alternatives:
-
-- `feature/private-alpha-tor-bootstrap-live-run-execution-hardening` if more hardening is needed first
-- `feature/private-alpha-tor-bootstrap-limited-observation-record` if a limited bootstrap observation is already recorded
+Next recommended after that record: `feature/private-alpha-tor-bootstrap-observe-failure-record`
 
 Do **not** jump from this scaffold to browsing, proxy apply, SOCKS probe, or leak validation.
 
