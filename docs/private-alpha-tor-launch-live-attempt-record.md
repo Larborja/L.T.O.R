@@ -159,6 +159,8 @@ Optional subsequent planning branch once the minimal success is recorded: `featu
 
 Do **not** treat this record as bootstrap success, browsing readiness, or public release readiness.
 
+**Downstream:** The minimal success was summarized (docs/check-only) in [private-alpha-tor-launch-minimal-success-record.md](private-alpha-tor-launch-minimal-success-record.md) as LIMITED CONFIRMED for the gated `tor --version` spawn only; Tor bootstrap remains NOT CONFIRMED and public release remains BLOCKED. Next gated step: `feature/private-alpha-tor-bootstrap-readiness-plan`.
+
 ## Public Release Remains Blocked
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
