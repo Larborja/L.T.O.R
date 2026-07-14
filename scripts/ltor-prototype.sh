@@ -132,6 +132,7 @@ Commands:
   private-alpha-app-run-retry-keychain-failure-record-check, --private-alpha-app-run-retry-keychain-failure-record-check  Validate private-alpha app-run retry keychain failure record (CI-safe)
   cef-keychain-safe-storage-avoidance-check, --cef-keychain-safe-storage-avoidance-check  Validate CEF Keychain / Chromium Safe Storage avoidance scaffold (CI-safe)
   private-alpha-app-run-retry-after-keychain-avoidance-check, --private-alpha-app-run-retry-after-keychain-avoidance-check  Validate private-alpha app-run retry after keychain avoidance (CI-safe)
+  private-alpha-local-first-window-confirmation-check, --private-alpha-local-first-window-confirmation-check  Validate private-alpha local first-window confirmation status (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -512,6 +513,9 @@ normalize_command() {
       ;;
     private-alpha-app-run-retry-after-keychain-avoidance-check | --private-alpha-app-run-retry-after-keychain-avoidance-check)
       printf '%s\n' private-alpha-app-run-retry-after-keychain-avoidance-check
+      ;;
+    private-alpha-local-first-window-confirmation-check | --private-alpha-local-first-window-confirmation-check)
+      printf '%s\n' private-alpha-local-first-window-confirmation-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1032,6 +1036,9 @@ case "$COMMAND" in
     ;;
   private-alpha-app-run-retry-after-keychain-avoidance-check)
     exec "$ROOT/scripts/check-private-alpha-app-run-retry-after-keychain-avoidance.sh"
+    ;;
+  private-alpha-local-first-window-confirmation-check)
+    exec "$ROOT/scripts/check-private-alpha-local-first-window-confirmation.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
