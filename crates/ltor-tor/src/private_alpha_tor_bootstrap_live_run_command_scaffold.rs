@@ -618,6 +618,13 @@ mod tests {
     }
 
     fn set_all_gate_env_vars() {
+        std::env::remove_var("CI");
+        std::env::remove_var("LTOR_TOR_BINARY");
+        std::env::remove_var("LTOR_TOR_DATA_DIR");
+        std::env::remove_var("LTOR_TOR_SOCKS_HOST");
+        std::env::remove_var("LTOR_TOR_SOCKS_PORT");
+        std::env::remove_var("LTOR_TOR_CONTROL_PORT");
+        std::env::remove_var("LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         std::env::set_var("LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE", "1");
         std::env::set_var("LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED", "1");
@@ -653,6 +660,7 @@ mod tests {
     #[test]
     fn ci_environment_blocks_plan() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let mut request = all_gates_request();
         request.ci_environment = true;
@@ -665,6 +673,7 @@ mod tests {
     #[test]
     fn missing_live_enable_gate_blocks() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let mut request = all_gates_request();
         request.live_enable_gate = false;
@@ -677,6 +686,7 @@ mod tests {
     #[test]
     fn all_gates_reach_live_command_planned_without_spawning() {
         let _env = ClearedTorRuntimeTestEnv::new();
+        std::env::remove_var("CI");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let result =
             evaluate_private_alpha_tor_bootstrap_live_run_command_plan(&all_gates_request());

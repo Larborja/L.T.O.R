@@ -1012,6 +1012,15 @@ mod tests {
     }
 
     fn set_all_gate_env_vars() {
+        // CI must stay unset for non-CI gate assertions; ClearedTorRuntimeTestEnv clears it, and we
+        // reaffirm here so later set_var sequences cannot leave ambient CI armed.
+        std::env::remove_var("CI");
+        std::env::remove_var("LTOR_TOR_BINARY");
+        std::env::remove_var("LTOR_TOR_DATA_DIR");
+        std::env::remove_var("LTOR_TOR_SOCKS_HOST");
+        std::env::remove_var("LTOR_TOR_SOCKS_PORT");
+        std::env::remove_var("LTOR_TOR_CONTROL_PORT");
+        std::env::remove_var("LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS");
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         std::env::set_var("LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE", "1");
         std::env::set_var("LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED", "1");
@@ -1057,6 +1066,19 @@ mod tests {
         assert_eq!(result.reason_code, "live_run_execution_ci_blocked");
         assert!(!result.daemon_start_attempted);
         assert_eq!(result.category.as_str(), "fail_blocked");
+    }
+
+    #[test]
+    fn ambient_ci_env_blocks_execution_even_when_request_flag_unset() {
+        let _env = ClearedTorRuntimeTestEnv::new();
+        set_all_gate_env_vars();
+        std::env::set_var("CI", "true");
+        let result = attempt_private_alpha_tor_bootstrap_live_run_execution(&all_gates_request());
+        assert_eq!(result.reason_code, "live_run_execution_ci_blocked");
+        assert!(!result.daemon_start_attempted);
+        assert!(!result.live_bootstrap_started);
+        assert_eq!(result.category.as_str(), "fail_blocked");
+        std::env::remove_var("CI");
     }
 
     #[test]
