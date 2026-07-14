@@ -24,6 +24,10 @@ name = "ltor-tor-runtime-demo"
 path = "src/bin/tor_runtime_demo.rs"
 
 [[bin]]
+name = "ltor-tor-manual-live-spawn"
+path = "src/bin/tor_manual_live_spawn.rs"
+
+[[bin]]
 name = "ltor-runtime-integration"
 path = "src/bin/runtime_integration_demo.rs"
 

@@ -14,13 +14,15 @@ MODE="--check-only"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--plan|--with-binary|--readiness|--help]
+Usage: $0 [--check-only|--plan|--with-binary|--readiness|--manual-live-spawn-plan|--manual-live-spawn|--help]
 
 Modes:
   --check-only  Print runtime demo report from current env (default, CI-safe)
   --plan        Regenerate tor_runtime_summary.json and print demo report
   --with-binary Require LTOR_TOR_BINARY; print binary-aware planning report
   --readiness   Prepare demo ready status file and print readiness wiring report
+  --manual-live-spawn-plan  Local-only dry-run of the gated live spawn harness (no attempt; CI-safe)
+  --manual-live-spawn       Local-only human-attended gated live spawn attempt (refuses unless ALL gates set)
   --help        Show this help
 
 Environment:
@@ -40,7 +42,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --plan | --with-binary | --readiness)
+    --check-only | --plan | --with-binary | --readiness | --manual-live-spawn-plan | --manual-live-spawn)
       MODE="$1"
       ;;
     --help | -h)
@@ -193,6 +195,39 @@ run_readiness() {
   echo "  export LTOR_TOR_STATUS_PATH=$ROOT/build/local-tor-demo/tor_status_ready.json"
 }
 
+run_manual_live_spawn_plan() {
+  ltor_print_local_tor_demo_intro
+  echo
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> Gated live Tor spawn harness (plan / dry-run; no attempt; CI-safe)"
+  echo "This mode never spawns Tor, never launches CEF, never applies proxy, never unlocks browsing."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-tor-manual-live-spawn -- --plan
+}
+
+run_manual_live_spawn() {
+  ltor_print_local_tor_demo_intro
+  echo
+
+  if [ -n "${CI:-}" ]; then
+    echo "error: --manual-live-spawn is local-only and must never run in CI." >&2
+    exit 1
+  fi
+
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> Gated live Tor spawn harness (--execute; human-attended, local-only)"
+  echo "WARNING: this may spawn a fixed 'tor --version' via the existing gated implementation if"
+  echo "         every explicit gate is satisfied. It does not start the Tor daemon, connect,"
+  echo "         probe SOCKS, query the control port, launch CEF, apply proxy, or unlock browsing."
+  echo "WARNING: it refuses to proceed unless ALL required gates are set (see --help)."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-tor-manual-live-spawn -- --execute
+}
+
 case "$MODE" in
   --check-only)
     run_check_only
@@ -205,5 +240,11 @@ case "$MODE" in
     ;;
   --readiness)
     run_readiness
+    ;;
+  --manual-live-spawn-plan)
+    run_manual_live_spawn_plan
+    ;;
+  --manual-live-spawn)
+    run_manual_live_spawn
     ;;
 esac
