@@ -28,6 +28,10 @@ name = "ltor-tor-manual-live-spawn"
 path = "src/bin/tor_manual_live_spawn.rs"
 
 [[bin]]
+name = "ltor-tor-bootstrap-manual-run"
+path = "src/bin/tor_bootstrap_manual_run.rs"
+
+[[bin]]
 name = "ltor-runtime-integration"
 path = "src/bin/runtime_integration_demo.rs"
 

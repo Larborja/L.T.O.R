@@ -133,6 +133,31 @@ JSON summary fields are written by `ltor-tor-runtime-summary` to `apps/desktop/n
 
 Connectivity tests (`LTOR_RUN_TOR_CONNECTIVITY_TESTS=1`) and runtime launch tests (`LTOR_RUN_TOR_RUNTIME_TESTS=1`) are separate opt-in paths.
 
+### Private-alpha Tor bootstrap live-run command scaffold
+
+See [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md) for the repo-supported fixed command planning surface for a future human-attended Tor bootstrap daemon run.
+
+Command surfaces:
+
+- `cargo run -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --plan`
+- `cargo run -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --execute`
+- `./scripts/run-local-tor-demo.sh --manual-bootstrap-plan`
+- `./scripts/run-local-tor-demo.sh --manual-bootstrap-run`
+
+The scaffold plans only this fixed shape:
+
+```sh
+$LTOR_TOR_BINARY --DataDirectory "$LTOR_TOR_DATA_DIR" --SocksPort "127.0.0.1:9050"
+```
+
+Live daemon execution remains blocked by `blocked_by_live_daemon_execution_not_implemented`; CI/default runtime remain no-spawn. Tor bootstrap and SOCKS readiness remain NOT CONFIRMED. Control port remains NOT USED, CEF app remains NOT LAUNCHED, CEF proxy apply remains NOT PERFORMED, external browsing remains gated/fail-closed, and public release remains BLOCKED.
+
+CI-safe check:
+
+```sh
+./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-live-run-command-scaffold-check
+```
+
 ### Opt-in Tor launch command (private alpha)
 
 `ltor_tor::plan_tor_opt_in_launch_command()` documents an explicit command/planning path for future private-alpha manual Tor launch validation. It is **disabled by default** and does not spawn Tor, connect to Tor, or apply CEF proxy settings.

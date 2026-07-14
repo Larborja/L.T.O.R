@@ -14,7 +14,7 @@ MODE="--check-only"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--plan|--with-binary|--readiness|--manual-live-spawn-plan|--manual-live-spawn|--help]
+Usage: $0 [--check-only|--plan|--with-binary|--readiness|--manual-live-spawn-plan|--manual-live-spawn|--manual-bootstrap-plan|--manual-bootstrap-run|--help]
 
 Modes:
   --check-only  Print runtime demo report from current env (default, CI-safe)
@@ -23,6 +23,8 @@ Modes:
   --readiness   Prepare demo ready status file and print readiness wiring report
   --manual-live-spawn-plan  Local-only dry-run of the gated live spawn harness (no attempt; CI-safe)
   --manual-live-spawn       Local-only human-attended gated live spawn attempt (refuses unless ALL gates set)
+  --manual-bootstrap-plan   Local-only dry-run of the bootstrap live-run command harness (no daemon start; CI-safe)
+  --manual-bootstrap-run    Local-only human-attended bootstrap live-run command (refuses unless ALL gates set; execution still blocked)
   --help        Show this help
 
 Environment:
@@ -42,7 +44,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --plan | --with-binary | --readiness | --manual-live-spawn-plan | --manual-live-spawn)
+    --check-only | --plan | --with-binary | --readiness | --manual-live-spawn-plan | --manual-live-spawn | --manual-bootstrap-plan | --manual-bootstrap-run)
       MODE="$1"
       ;;
     --help | -h)
@@ -228,6 +230,38 @@ run_manual_live_spawn() {
   cargo run -q -p ltor-native-bridge --bin ltor-tor-manual-live-spawn -- --execute
 }
 
+run_manual_bootstrap_plan() {
+  ltor_print_local_tor_demo_intro
+  echo
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> Bootstrap live-run command harness (plan / dry-run; no daemon start; CI-safe)"
+  echo "This mode never spawns Tor, never launches CEF, never applies proxy, never unlocks browsing."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --plan
+}
+
+run_manual_bootstrap_run() {
+  ltor_print_local_tor_demo_intro
+  echo
+
+  if [ -n "${CI:-}" ]; then
+    echo "error: --manual-bootstrap-run is local-only and must never run in CI." >&2
+    exit 1
+  fi
+
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> Bootstrap live-run command harness (--execute; human-attended, local-only)"
+  echo "WARNING: this evaluates execute mode for the fixed daemon argv shape if every gate is satisfied."
+  echo "WARNING: live daemon execution remains blocked_by_live_daemon_execution_not_implemented on this scaffold branch."
+  echo "WARNING: it does not connect, probe SOCKS, query the control port, launch CEF, apply proxy, or unlock browsing."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --execute
+}
+
 case "$MODE" in
   --check-only)
     run_check_only
@@ -246,5 +280,11 @@ case "$MODE" in
     ;;
   --manual-live-spawn)
     run_manual_live_spawn
+    ;;
+  --manual-bootstrap-plan)
+    run_manual_bootstrap_plan
+    ;;
+  --manual-bootstrap-run)
+    run_manual_bootstrap_run
     ;;
 esac

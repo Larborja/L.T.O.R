@@ -105,6 +105,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-tor-bootstrap-harness-manual-run-plan` | Private-alpha Tor bootstrap harness manual run plan (docs/check-only; gates/command/evidence/pass-fail/stop criteria; run PLANNED / NOT PERFORMED; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/private-alpha-tor-bootstrap-live-enable-scaffold` | Private-alpha Tor bootstrap live-enable scaffold (gate evaluation for future manual run; live-enable NOT EXECUTED; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/private-alpha-tor-bootstrap-manual-run-record` | Private-alpha Tor bootstrap manual run record (docs/check-only; FAIL BLOCKED — missing live bootstrap run command; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
+| `feature/private-alpha-tor-bootstrap-live-run-command-scaffold` | Private-alpha Tor bootstrap live-run command scaffold (repo-supported fixed daemon command planning; execution blocked by `blocked_by_live_daemon_execution_not_implemented`; CI/default runtime no-spawn; Tor bootstrap NOT CONFIRMED; public release BLOCKED) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

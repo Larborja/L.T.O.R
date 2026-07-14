@@ -34,7 +34,7 @@ L.T.O.R is an **experimental Tor-first privacy browser prototype** in **private 
 | Raw Tor direct / ad-hoc daemon command | **NOT USED** (refused) |
 | Public release | **BLOCKED** |
 
-**No repo-supported live bootstrap daemon run command exists. Raw Tor was not started. Tor bootstrap remains NOT CONFIRMED. Public release remains BLOCKED.**
+**At the time of this record, no repo-supported live bootstrap daemon run command existed. Raw Tor was not started. Tor bootstrap remains NOT CONFIRMED. Public release remains BLOCKED.**
 
 ## Operator Preflight (Performed)
 
@@ -148,6 +148,8 @@ Per branch discipline: **do not invent an unsafe command; do not run raw Tor dir
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-live-run-command-scaffold`
 
+**Downstream:** The live-run command scaffold is in [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md). It adds a repo-supported fixed command planning surface, but live daemon execution remains blocked by `blocked_by_live_daemon_execution_not_implemented`; Tor bootstrap remains NOT CONFIRMED.
+
 That branch should add a conservative, gated, reviewed repo-supported command/mode for one human-attended bootstrap daemon run (fixed argv, bounded observation, owned-child shutdown, approved-temp cleanup) without inventing unsafe shortcuts.
 
 Do **not** jump from this blocked record to browsing, proxy apply, SOCKS probe, or leak validation.
@@ -156,7 +158,7 @@ Do **not** jump from this blocked record to browsing, proxy apply, SOCKS probe, 
 
 Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. This document does **not** change the public release decision.
 
-Upstream: [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md), [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md), [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md), [private-alpha-tor-launch-minimal-success-record.md](private-alpha-tor-launch-minimal-success-record.md), and [tor-runtime.md](tor-runtime.md).
+Upstream/downstream: [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md), [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md), [private-alpha-tor-bootstrap-attempt-harness-scaffold.md](private-alpha-tor-bootstrap-attempt-harness-scaffold.md), [private-alpha-tor-launch-minimal-success-record.md](private-alpha-tor-launch-minimal-success-record.md), [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md), and [tor-runtime.md](tor-runtime.md).
 
 ## CI-Safe Doc Check
 

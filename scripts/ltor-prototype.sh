@@ -152,6 +152,7 @@ Commands:
   private-alpha-tor-bootstrap-harness-manual-run-plan-check, --private-alpha-tor-bootstrap-harness-manual-run-plan-check  Validate private-alpha Tor bootstrap harness manual run plan (CI-safe)
   private-alpha-tor-bootstrap-live-enable-scaffold-check, --private-alpha-tor-bootstrap-live-enable-scaffold-check  Validate private-alpha Tor bootstrap live-enable scaffold (CI-safe)
   private-alpha-tor-bootstrap-manual-run-record-check, --private-alpha-tor-bootstrap-manual-run-record-check  Validate private-alpha Tor bootstrap manual run record (CI-safe)
+  private-alpha-tor-bootstrap-live-run-command-scaffold-check, --private-alpha-tor-bootstrap-live-run-command-scaffold-check  Validate private-alpha Tor bootstrap live-run command scaffold (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -592,6 +593,9 @@ normalize_command() {
       ;;
     private-alpha-tor-bootstrap-manual-run-record-check | --private-alpha-tor-bootstrap-manual-run-record-check)
       printf '%s\n' private-alpha-tor-bootstrap-manual-run-record-check
+      ;;
+    private-alpha-tor-bootstrap-live-run-command-scaffold-check | --private-alpha-tor-bootstrap-live-run-command-scaffold-check)
+      printf '%s\n' private-alpha-tor-bootstrap-live-run-command-scaffold-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1172,6 +1176,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-bootstrap-manual-run-record-check)
     exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-manual-run-record.sh"
+    ;;
+  private-alpha-tor-bootstrap-live-run-command-scaffold-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-live-run-command-scaffold.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
