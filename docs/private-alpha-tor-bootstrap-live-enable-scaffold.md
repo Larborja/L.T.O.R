@@ -115,7 +115,7 @@ Must remain excluded: control-port arg, shell execution, CEF/browser invocation,
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-run-record`
 
-**Downstream:** The manual run record is in [private-alpha-tor-bootstrap-manual-run-record.md](private-alpha-tor-bootstrap-manual-run-record.md) (**FAIL BLOCKED** — missing live bootstrap run implementation; Tor bootstrap NOT CONFIRMED). The live-run command scaffold is in [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md) (repo-supported fixed command planning; execution blocked by `blocked_by_live_daemon_execution_not_implemented`). Next recommended after that scaffold: `feature/private-alpha-tor-bootstrap-live-run-execution-scaffold`.
+**Downstream:** The manual run record is in [private-alpha-tor-bootstrap-manual-run-record.md](private-alpha-tor-bootstrap-manual-run-record.md) (**FAIL BLOCKED** historically — missing live bootstrap run command; Tor bootstrap NOT CONFIRMED). The live-run command scaffold is in [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md). The gated execution scaffold is in [private-alpha-tor-bootstrap-live-run-execution-scaffold.md](private-alpha-tor-bootstrap-live-run-execution-scaffold.md). Next recommended: `feature/private-alpha-tor-bootstrap-manual-run-record-2`.
 
 Alternatives:
 

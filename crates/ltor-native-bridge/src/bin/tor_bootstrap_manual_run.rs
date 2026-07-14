@@ -1,13 +1,14 @@
 //! Private-alpha gated Tor bootstrap daemon live-run command harness (local-only).
 //!
-//! Repo-supported entrypoint for a future human-attended Tor **network daemon** bootstrap run.
-//! This binary never spawns Tor directly, never applies CEF proxy settings, never launches the
-//! CEF app, never probes SOCKS, never queries the control port, never connects, and never unlocks
-//! browsing.
+//! Repo-supported entrypoint for a human-attended Tor **network daemon** bootstrap run.
+//! Plan mode never spawns Tor. Execute mode delegates to the gated live-run execution scaffold
+//! (compiled out of test builds; unreachable without every gate). This binary never applies CEF
+//! proxy settings, never launches the CEF app, never probes SOCKS, never queries the control port,
+//! never connects, and never unlocks browsing.
 //!
 //! `--plan` evaluates gates and the fixed daemon argv shape without live execution (CI-safe).
-//! `--execute` refuses in CI and when gates are missing; when all gates pass it still returns
-//! `blocked_by_live_daemon_execution_not_implemented` on this scaffold branch.
+//! `--execute` refuses in CI and when gates are missing; when all gates pass in a non-test local
+//! build it may start the fixed Tor daemon argv behind bounded observation/shutdown/cleanup.
 
 use std::env;
 use std::path::{Path, PathBuf};
@@ -293,6 +294,7 @@ fn request_from_env(
         cef_proxy_apply_env_unset: env.cef_proxy_apply_readiness.is_none(),
         owned_child_process_handle_modeled: true,
         data_dir_path_synthetic: data_dir,
+        developer_binary_path: env.tor_binary.clone(),
     }
 }
 
@@ -341,6 +343,13 @@ fn print_result(result: &ltor_tor::TorRuntimePrivateAlphaTorBootstrapLiveRunComm
         "live_bootstrap_executed: {}",
         result.live_bootstrap_executed
     );
+    println!(
+        "bootstrap_progress_observed: {}",
+        result.bootstrap_progress_observed
+    );
+    if let Some(category) = result.execution_result_category {
+        println!("execution_result_category: {category}");
+    }
     println!("control_port_used: {}", result.control_port_used);
     println!("socks_port_probed: {}", result.socks_port_probed);
     println!(
@@ -385,7 +394,12 @@ fn run_plan() -> ExitCode {
         println!(
             "All gates and live-enable composition satisfied. Fixed daemon command is planned."
         );
-        println!("Live daemon execution remains intentionally blocked on this scaffold branch.");
+        println!(
+            "Execute mode delegates to the gated live-run execution scaffold (human-attended only)."
+        );
+        println!(
+            "Tor bootstrap remains NOT CONFIRMED until a human-attended live run records evidence."
+        );
     } else {
         println!("Bootstrap live-run command remains BLOCKED. No daemon start was attempted.");
     }
@@ -430,15 +444,30 @@ fn run_execute() -> ExitCode {
     ));
     print_result(&result);
 
-    if result.reason_code == "blocked_by_live_daemon_execution_not_implemented" {
+    if result.reason_code == "live_daemon_execution_compiled_out_of_test_builds" {
         eprintln!(
-            "Bootstrap live-run execute path reached planned state but live daemon execution is intentionally not implemented on this scaffold branch."
+            "Bootstrap live-run execute path reached the execution scaffold, but live daemon execution is compiled out of test builds."
+        );
+        ExitCode::FAILURE
+    } else if result.bootstrap_progress_observed
+        && result.execution_result_category == Some("pass_limited_bootstrap_observed")
+    {
+        println!(
+            "Limited sanitized bootstrap progress observed. SOCKS/control/CEF/browsing remain unconfirmed/unused."
+        );
+        println!(
+            "Tor bootstrap remains NOT fully CONFIRMED. Record evidence on the next record branch."
+        );
+        ExitCode::SUCCESS
+    } else if result.daemon_start_attempted {
+        eprintln!(
+            "Bootstrap live-run execute attempted daemon start; see reason_code/category above. Tor bootstrap remains NOT CONFIRMED."
         );
         ExitCode::FAILURE
     } else if result.live_command_planned && !result.daemon_start_attempted {
         ExitCode::FAILURE
     } else {
-        ExitCode::SUCCESS
+        ExitCode::FAILURE
     }
 }
 
@@ -447,11 +476,9 @@ fn usage() {
     println!();
     println!("  --plan     Dry-run: evaluate gates and fixed daemon argv; never starts Tor (default, CI-safe)");
     println!(
-        "  --execute  Human-attended local-only: refuse unless ALL gates set; still blocked by"
+        "  --execute  Human-attended local-only: refuse unless ALL gates set; then runs the gated bounded live-run execution scaffold"
     );
-    println!(
-        "             blocked_by_live_daemon_execution_not_implemented on this scaffold branch"
-    );
+    println!("             (fixed argv only; no SOCKS/control/CEF)");
     println!("  --help     Show this help");
     println!();
     println!("Required gates for --execute:");

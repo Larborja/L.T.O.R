@@ -24,7 +24,7 @@ Modes:
   --manual-live-spawn-plan  Local-only dry-run of the gated live spawn harness (no attempt; CI-safe)
   --manual-live-spawn       Local-only human-attended gated live spawn attempt (refuses unless ALL gates set)
   --manual-bootstrap-plan   Local-only dry-run of the bootstrap live-run command harness (no daemon start; CI-safe)
-  --manual-bootstrap-run    Local-only human-attended bootstrap live-run command (refuses unless ALL gates set; execution still blocked)
+  --manual-bootstrap-run    Local-only human-attended bootstrap live-run command (refuses unless ALL gates set; gated execution scaffold)
   --help        Show this help
 
 Environment:
@@ -256,7 +256,7 @@ run_manual_bootstrap_run() {
 
   echo "==> Bootstrap live-run command harness (--execute; human-attended, local-only)"
   echo "WARNING: this evaluates execute mode for the fixed daemon argv shape if every gate is satisfied."
-  echo "WARNING: live daemon execution remains blocked_by_live_daemon_execution_not_implemented on this scaffold branch."
+  echo "WARNING: live daemon execution uses the gated bounded execution scaffold (human-attended only; not for CI)."
   echo "WARNING: it does not connect, probe SOCKS, query the control port, launch CEF, apply proxy, or unlock browsing."
   echo
   cargo run -q -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --execute
