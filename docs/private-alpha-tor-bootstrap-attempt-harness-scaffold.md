@@ -110,7 +110,7 @@ Default and CI remain no-spawn / no-live-capture / no-live-cleanup.
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-harness-manual-run-plan`
 
-**Downstream:** The harness manual run plan was added (docs/check-only) in [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md). Run remains PLANNED / NOT PERFORMED; Tor bootstrap remains NOT CONFIRMED. The live-enable scaffold is in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). Next recommended: `feature/private-alpha-tor-bootstrap-manual-run-record`.
+**Downstream:** The harness manual run plan was added (docs/check-only) in [private-alpha-tor-bootstrap-harness-manual-run-plan.md](private-alpha-tor-bootstrap-harness-manual-run-plan.md). Run remains PLANNED / NOT PERFORMED; Tor bootstrap remains NOT CONFIRMED. The live-enable scaffold is in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). The manual run record is in [private-alpha-tor-bootstrap-manual-run-record.md](private-alpha-tor-bootstrap-manual-run-record.md) (**FAIL BLOCKED** — missing live bootstrap run implementation). Next recommended: `feature/private-alpha-tor-bootstrap-live-run-command-scaffold`.
 
 Alternatives:
 

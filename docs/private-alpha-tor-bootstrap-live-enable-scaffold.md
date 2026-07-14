@@ -115,6 +115,8 @@ Must remain excluded: control-port arg, shell execution, CEF/browser invocation,
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-manual-run-record`
 
+**Downstream:** The manual run record is in [private-alpha-tor-bootstrap-manual-run-record.md](private-alpha-tor-bootstrap-manual-run-record.md) (**FAIL BLOCKED** — missing live bootstrap run implementation; Tor bootstrap NOT CONFIRMED). Next recommended: `feature/private-alpha-tor-bootstrap-live-run-command-scaffold`.
+
 Alternatives:
 
 - `feature/private-alpha-tor-bootstrap-live-enable-hardening` if more hardening is needed first

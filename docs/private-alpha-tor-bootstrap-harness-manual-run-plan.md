@@ -275,7 +275,7 @@ Normal CI remains **CEF-free, Tor-free, network-free, signing-free**.
 
 Recommended next branch: `feature/private-alpha-tor-bootstrap-live-enable-scaffold`
 
-**Downstream:** The live-enable scaffold was added in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). Next recommended: `feature/private-alpha-tor-bootstrap-manual-run-record`.
+**Downstream:** The live-enable scaffold was added in [private-alpha-tor-bootstrap-live-enable-scaffold.md](private-alpha-tor-bootstrap-live-enable-scaffold.md) (SCAFFOLDED / NOT EXECUTED). The manual run record is in [private-alpha-tor-bootstrap-manual-run-record.md](private-alpha-tor-bootstrap-manual-run-record.md) (**FAIL BLOCKED** — missing live bootstrap run implementation). Next recommended: `feature/private-alpha-tor-bootstrap-live-run-command-scaffold`.
 
 Alternatives if work is split differently:
 
