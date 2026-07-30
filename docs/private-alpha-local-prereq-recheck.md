@@ -131,7 +131,7 @@ Optional non-failing diagnostics:
 
 | Check | Result | Status |
 |-------|--------|--------|
-| `printf '%s\n' "${LTOR_TOR_BINARY:-}"` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` | **PASS** |
+| `printf '%s\n' "${LTOR_TOR_BINARY:-}"` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` | **PASS** |
 | Executable check | `LTOR_TOR_BINARY executable` | **PASS** |
 
 Tor prerequisite: **PASS** via `LTOR_TOR_BINARY`. This does **not** confirm Tor bootstrap, connection, or proxy application.
@@ -140,7 +140,7 @@ Tor prerequisite: **PASS** via `LTOR_TOR_BINARY`. This does **not** confirm Tor 
 
 | Check | Result | Status |
 |-------|--------|--------|
-| `printf '%s\n' "${LTOR_CEF_ROOT:-}"` | `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64` | **PASS** |
+| `printf '%s\n' "${LTOR_CEF_ROOT:-}"` | `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>` | **PASS** |
 | Directory exists check | `LTOR_CEF_ROOT directory exists` | **PASS** |
 
 CEF prerequisite path is outside the repository. No CEF files were added to git.
@@ -154,8 +154,8 @@ CEF prerequisite path is outside the repository. No CEF files were added to git.
 
 Framework paths observed:
 
-- `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64/Release/Chromium Embedded Framework.framework`
-- `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64/Debug/Chromium Embedded Framework.framework`
+- `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>/Release/Chromium Embedded Framework.framework`
+- `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>/Debug/Chromium Embedded Framework.framework`
 
 CEF SDK layout verified. This does **not** confirm CEF launch or proxy application.
 

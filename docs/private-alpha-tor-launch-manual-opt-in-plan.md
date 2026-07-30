@@ -61,7 +61,7 @@ A future manual opt-in attempt branch must require **all** of the following befo
 | Variable | Required | Example / default | Purpose |
 |----------|----------|-------------------|---------|
 | `LTOR_RUN_TOR_RUNTIME_TESTS` | **yes** | `1` | Primary explicit opt-in gate (`tor_runtime_tests_enabled()`) |
-| `LTOR_TOR_BINARY` | **yes** | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` | Developer-supplied Tor binary path (not bundled) |
+| `LTOR_TOR_BINARY` | **yes** | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` | Developer-supplied Tor binary path (not bundled) |
 | `LTOR_TOR_DATA_DIR` | **yes** | `$(mktemp -d /tmp/ltor-tor-runtime-dev.XXXXXX)` | Approved temp data directory (must contain `ltor-tor-runtime` prefix) |
 | `LTOR_TOR_SOCKS_HOST` | no | `127.0.0.1` | Loopback SOCKS host (documented default) |
 | `LTOR_TOR_SOCKS_PORT` | no | `9050` | SOCKS port (documented default) |
@@ -78,7 +78,7 @@ Example future preflight env block (planning only — **do not run on this branc
 
 ```sh
 export LTOR_RUN_TOR_RUNTIME_TESTS=1
-export LTOR_TOR_BINARY="/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor"
+export LTOR_TOR_BINARY="<local-dev-path>/ltor-local-prereqs/tor/tor/tor"
 export LTOR_TOR_DATA_DIR="$(mktemp -d /tmp/ltor-tor-runtime-dev.XXXXXX)"
 export LTOR_TOR_SOCKS_HOST="127.0.0.1"
 export LTOR_TOR_SOCKS_PORT="9050"
@@ -111,7 +111,7 @@ Before any future Tor launch attempt, a human must complete these checks in orde
 These may be run on any branch including this one — they do **not** launch Tor:
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 # Tor env wire-up doc-check + optional local binary presence only
 ./scripts/check-private-alpha-local-tor-env-wire-up.sh --local-diagnostics

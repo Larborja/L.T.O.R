@@ -64,8 +64,8 @@ This record does **not**:
 
 | Variable | Value |
 |----------|-------|
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (executable) |
-| `LTOR_CEF_ROOT` | `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64` (directory) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (executable) |
+| `LTOR_CEF_ROOT` | `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>` (directory) |
 | CEF framework | Release and Debug `Chromium Embedded Framework.framework` found under `LTOR_CEF_ROOT` |
 
 Tor was **not** launched. `LTOR_TOR_BINARY` was only confirmed present/executable.
@@ -101,7 +101,7 @@ The manual-close path records a clean shutdown **only** when a human closes the 
 For a follow-up attended run on a developer machine (not CI, no automatic launch, no GUI automation). The command blocks until you close the window yourself:
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 ./scripts/run-local-cef-demo.sh --attempt-window-manual-close
 # Equivalent: ./scripts/run-local-cef-demo.sh --attempt-window --timeout 0
 # Watch for a Keychain / Chromium Safe Storage prompt. If it appears, Deny it.

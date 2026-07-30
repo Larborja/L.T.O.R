@@ -120,7 +120,7 @@ See `docs/cef-local-build.md` and `./scripts/check-cef-local.sh` for additional 
 Default validation is **doc-check only**. CI does **not** require `LTOR_CEF_ROOT` to be set.
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 ./scripts/check-private-alpha-local-cef-env-wire-up.sh
 ./scripts/ltor-prototype.sh private-alpha-local-cef-env-wire-up-check

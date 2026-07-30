@@ -134,8 +134,8 @@ These fixes restore compilation for the existing local-only CEF demo path. They 
 After reviewing [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) and `scripts/run-local-cef-demo.sh`, the safest existing manual path for a first window attempt with prerequisites configured was:
 
 ```sh
-export LTOR_TOR_BINARY="/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor"
-export LTOR_CEF_ROOT="/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64"
+export LTOR_TOR_BINARY="<local-dev-path>/ltor-local-prereqs/tor/tor/tor"
+export LTOR_CEF_ROOT="<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>"
 
 ./scripts/run-local-cef-demo.sh --attempt-window --timeout 25
 ```

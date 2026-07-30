@@ -60,8 +60,8 @@ This record does **not**:
 
 | Variable | Value |
 |----------|-------|
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (executable) |
-| `LTOR_CEF_ROOT` | `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64` (directory) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (executable) |
+| `LTOR_CEF_ROOT` | `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>` (directory) |
 | CEF framework | Release and Debug `Chromium Embedded Framework.framework` found under `LTOR_CEF_ROOT` |
 
 Tor was **not** launched. `LTOR_TOR_BINARY` was only confirmed present/executable.
@@ -98,7 +98,7 @@ Because no attended human close was performed here, this record does not upgrade
 For a follow-up attended run on a developer machine (not CI, no automatic launch). Give yourself time to observe and close the window:
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT=120 ./scripts/run-local-cef-demo.sh --attempt-window
 # Watch for a Keychain / Chromium Safe Storage prompt. If it appears, Deny it.
 # Do not enter a password. Do not click Allow / Always Allow.

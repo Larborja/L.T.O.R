@@ -37,7 +37,7 @@ L.T.O.R is an **experimental Tor-first privacy browser prototype** in **private 
 | `LTOR_RUN_TOR_RUNTIME_TESTS` | `1` |
 | `LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE` | `1` |
 | `LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED` | `1` |
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (developer-supplied; executable) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (developer-supplied; executable) |
 | `LTOR_TOR_DATA_DIR` | fresh `mktemp -d …/ltor-tor-runtime.XXXXXX` (approved temp marker path; later removed) |
 | `LTOR_TOR_SOCKS_HOST` | `127.0.0.1` |
 | `LTOR_TOR_SOCKS_PORT` | `9050` |
@@ -108,7 +108,7 @@ Interpretation (conservative):
 
 - Harness reported `process_spawned: true` and `process_id_assigned: true`.
 - Immediate post-attempt `ps` observed a short-lived child:
-  `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor --version`
+  `<local-dev-path>/ltor-local-prereqs/tor/tor/tor --version`
   (PID observed during the attempt window; later absent — process exited on its own).
 - Stdio was null by design; no version text was captured (`stdout_streamed: false`, `stderr_streamed: false`).
 - No Tor daemon remained running after the attempt.

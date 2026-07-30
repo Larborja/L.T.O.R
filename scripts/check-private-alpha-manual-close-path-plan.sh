@@ -178,6 +178,8 @@ require_pattern_in "$run_script_content" "must not run in CI" "run script CI war
 require_pattern_in "$run_script_content" "sending SIGTERM for graceful CEF shutdown" "run script retains SIGTERM timeout path"
 
 # No GUI automation may be introduced.
+# The osascript literal below is an absence guard only (not an invocation).
+# check-open-source-readiness-security-review.sh allows this guard context.
 require_pattern_absent_in "$run_script_content" "osascript" "run script GUI automation guard: osascript"
 
 if git -C "$ROOT" ls-files | grep -Eiq '(^|/)tor-real$|(^|/)tor\.exe$|/tor-browser/|third_party_local/tor/'; then
