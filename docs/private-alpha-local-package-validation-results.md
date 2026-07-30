@@ -51,7 +51,7 @@ This scaffold does **not**:
 Record results only after running CI-safe checks (no Tor, no CEF, no network):
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 ./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check
 ./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check

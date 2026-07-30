@@ -123,7 +123,7 @@ Conservative expectations:
 Default validation is **doc-check only**. CI does **not** require Tor on `PATH` or `LTOR_TOR_BINARY` to be set.
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 ./scripts/check-private-alpha-local-tor-env-wire-up.sh
 ./scripts/ltor-prototype.sh private-alpha-local-tor-env-wire-up-check

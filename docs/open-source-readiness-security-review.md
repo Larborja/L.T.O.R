@@ -57,6 +57,7 @@ Prototype command: `./scripts/ltor-prototype.sh open-source-readiness-security-r
 | No secrets or tokens in repository | yes |
 | No Keychain automation | yes |
 | No AppleScript/System Events/Accessibility/lldb automation | yes |
+| Checker guard strings referencing forbidden automation (absence guards only) | allowed — not executable invocations |
 | No bundled Tor binaries | yes |
 | No bundled CEF SDK files in tracked/git paths | yes (local `third_party_local/cef/` unpack is gitignored) |
 | No signing/notarization automation in normal CI | yes |

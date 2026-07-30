@@ -93,7 +93,7 @@ Before any future live run:
 | `LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED` | `1` |
 | `LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT` | `1` |
 | `LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE` | `1` (live-enable scaffold gate; does not auto-run) |
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (developer-supplied; executable; not bundled) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (developer-supplied; executable; not bundled) |
 | `LTOR_TOR_DATA_DIR` | fresh approved temp path containing `ltor-tor-runtime` |
 | `LTOR_TOR_SOCKS_HOST` | `127.0.0.1` |
 | `LTOR_TOR_SOCKS_PORT` | `9050` |
@@ -111,7 +111,7 @@ export LTOR_PRIVATE_ALPHA_LIVE_SPAWN_EXECUTE=1
 export LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED=1
 export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT=1
 export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE=1
-export LTOR_TOR_BINARY="/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor"
+export LTOR_TOR_BINARY="<local-dev-path>/ltor-local-prereqs/tor/tor/tor"
 export LTOR_TOR_DATA_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ltor-tor-runtime.XXXXXX")"
 export LTOR_TOR_SOCKS_HOST="127.0.0.1"
 export LTOR_TOR_SOCKS_PORT="9050"

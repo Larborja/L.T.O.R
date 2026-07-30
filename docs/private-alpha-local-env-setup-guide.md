@@ -173,7 +173,7 @@ These commands help a developer **inspect** local prerequisites. They are **manu
 ### CI-safe doc/scaffold checks (no Tor, no CEF, no network)
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 ./scripts/ltor-prototype.sh private-alpha-local-env-setup-guide-check
 ./scripts/ltor-prototype.sh private-alpha-manual-run-results-check

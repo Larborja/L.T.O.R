@@ -57,7 +57,7 @@ That confirmation does **not** authorize Tor launch without separate explicit op
 | Item | Status | Notes |
 |------|--------|-------|
 | Env handling | **READY FOR REVIEW** | `LTOR_TOR_BINARY`, `LTOR_RUN_TOR_RUNTIME_TESTS`, `LTOR_TOR_SOCKS_HOST`/`PORT`, `LTOR_TOR_CONTROL_PORT` (passive only), `LTOR_TOR_DATA_DIR` |
-| Binary path detection | **READY FOR REVIEW** | Passive `LTOR_TOR_BINARY` labeling; local prerequisite previously detected at `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` |
+| Binary path detection | **READY FOR REVIEW** | Passive `LTOR_TOR_BINARY` labeling; local prerequisite previously detected at `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` |
 | Deterministic launch plan | **READY FOR REVIEW** | `build_launch_plan()` — no spawn; validates loopback SOCKS + approved temp data dir + binary when opted in |
 | Opt-in launch command | **READY FOR REVIEW** | `plan_tor_opt_in_launch_command()` — disabled by default; `spawn_attempted: false`; `manual_validation_only: true` |
 | Test env lock | **READY FOR REVIEW** | `test_env_lock.rs` — `ClearedTorRuntimeTestEnv` isolates opt-in env in unit tests |
@@ -112,7 +112,7 @@ That confirmation does **not** authorize Tor launch without separate explicit op
 
 | Prerequisite | Status |
 |--------------|--------|
-| `LTOR_TOR_BINARY` | previously configured: `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (executable; local developer only) |
+| `LTOR_TOR_BINARY` | previously configured: `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (executable; local developer only) |
 | `LTOR_CEF_ROOT` | previously configured (local developer only; not launched on this branch) |
 | Tor binary bundled in git | **BLOCKED** — not bundled |
 | Public release Tor/CEF packaging | **NOT READY FOR PUBLIC RELEASE** — end users should not need separate downloads long-term, but that is out of scope here |

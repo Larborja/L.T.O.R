@@ -68,8 +68,8 @@ This summary does **not**:
 
 | Variable | Value |
 |----------|-------|
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (executable; not launched) |
-| `LTOR_CEF_ROOT` | `/Users/larborja/Developer/ltor-local-prereqs/cef/cef_binary_150.0.11+gb887805+chromium-150.0.7871.115_macosarm64` (directory) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (executable; not launched) |
+| `LTOR_CEF_ROOT` | `<local-dev-path>/ltor-local-prereqs/cef/<cef-binary-dir>` (directory) |
 
 Tor was **not** launched during this run.
 
@@ -78,7 +78,7 @@ Tor was **not** launched during this run.
 ### Exact Command
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 ./scripts/run-local-cef-demo.sh --attempt-window-manual-close
 ```
 

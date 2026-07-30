@@ -51,7 +51,7 @@ An attended, clean first-window confirmation requires the human to close the win
 ## Exact Proposed / Implemented Command
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 ./scripts/run-local-cef-demo.sh --attempt-window-manual-close
 # Equivalent forms:
 #   ./scripts/run-local-cef-demo.sh --attempt-window --timeout 0

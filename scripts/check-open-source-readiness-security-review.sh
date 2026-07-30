@@ -84,8 +84,6 @@ review_content="$(cat "$REVIEW_DOC")"
 readme_content="$(cat "$README")"
 ci_content="$(cat "$CI_WORKFLOW")"
 prototype_content="$(cat "$PROTOTYPE")"
-scripts_content="$(find "$ROOT/scripts" -type f ! -name 'check-open-source-readiness-security-review.sh' ! -name 'check-open-source-ci-safety-audit.sh' ! -name 'check-open-source-public-repo-final-review.sh' 2>/dev/null | while read -r f; do cat "$f"; done)"
-
 echo "==> L.T.O.R open-source readiness security review check"
 echo "Repository: $ROOT"
 echo
@@ -201,7 +199,82 @@ if [ -n "$tracked_binary_hits" ]; then
   exit 1
 fi
 
-# No forbidden automation invocations in scripts (disclaimer mentions are OK)
+# No forbidden automation invocations in scripts.
+# Checker guard strings (require_pattern_absent_in, declarative forbidden lists,
+# comments) are allowed; executable invocations are not.
+is_safe_automation_reference_line() {
+  line="$1"
+  pattern="$2"
+
+  # Absence guard: checker asserts another file must not contain the pattern.
+  case "$line" in
+    *require_pattern_absent_in*\"$pattern\"*) return 0 ;;
+    *require_pattern_absent_in*\'$pattern\'*) return 0 ;;
+  esac
+
+  # Explicit guard label used by manual-close path planning checks.
+  case "$line" in
+    *"GUI automation guard:"*\"$pattern\"*) return 0 ;;
+    *"GUI automation guard:"*$pattern*) return 0 ;;
+  esac
+
+  # Comment-only mention.
+  trimmed="$(printf '%s' "$line" | sed 's/^[[:space:]]*//')"
+  case "$trimmed" in
+    \#*) return 0 ;;
+  esac
+
+  # Declarative forbidden-pattern list entry (quoted literal, not a command).
+  case "$line" in
+    *forbidden*|*prohibited*|*forbidden_auto*|*forbidden_in*)
+      case "$line" in
+        *\"$pattern\"*|*\'$pattern\'*) return 0 ;;
+      esac
+      ;;
+  esac
+
+  # Quoted list entry line (e.g. `  "osascript" \`) without invocation markers.
+  if printf '%s' "$line" | grep -qE '^[[:space:]]*["'"'"']'"$pattern"'["'"'"'][[:space:]]*(\\)?[[:space:]]*$'; then
+    return 0
+  fi
+
+  return 1
+}
+
+scan_scripts_for_forbidden_automation() {
+  pattern="$1"
+  violation=""
+
+  while IFS= read -r script_path; do
+    [ -n "$script_path" ] || continue
+    grep -qi "$pattern" "$script_path" 2>/dev/null || continue
+    line_no=0
+    while IFS= read -r line || [ -n "$line" ]; do
+      line_no=$((line_no + 1))
+      if printf '%s' "$line" | grep -qi "$pattern"; then
+        if ! is_safe_automation_reference_line "$line" "$pattern"; then
+          rel_path="${script_path#"$ROOT/"}"
+          violation="${rel_path}:${line_no}: ${line}"
+          break
+        fi
+      fi
+    done < "$script_path"
+    [ -z "$violation" ] || break
+  done <<EOF
+$(find "$ROOT/scripts" -type f \
+  ! -name 'check-open-source-readiness-security-review.sh' \
+  ! -name 'check-open-source-ci-safety-audit.sh' \
+  ! -name 'check-open-source-public-repo-final-review.sh' \
+  2>/dev/null)
+EOF
+
+  if [ -n "$violation" ]; then
+    echo "error: scripts contain prohibited automation invocation: $pattern" >&2
+    echo "       $violation" >&2
+    exit 1
+  fi
+}
+
 for forbidden_auto in \
   "osascript" \
   "tell application" \
@@ -209,10 +282,7 @@ for forbidden_auto in \
   "security add-generic-password" \
   "/usr/bin/lldb"
 do
-  if printf '%s' "$scripts_content" | grep -qi "$forbidden_auto"; then
-    echo "error: scripts contain prohibited automation invocation: $forbidden_auto" >&2
-    exit 1
-  fi
+  scan_scripts_for_forbidden_automation "$forbidden_auto"
 done
 
 # Conservative secret pattern scan on tracked text (not exhaustive)

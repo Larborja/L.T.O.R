@@ -30,7 +30,7 @@ Before using this runbook on a developer machine:
 
 | Requirement | Notes |
 |-------------|-------|
-| **Local repo checkout** | Clone at `/Users/larborja/Documents/LTOR/ltor-browser-code` or your own path |
+| **Local repo checkout** | Clone at `<local-repo-checkout>` or your own path |
 | **macOS developer machine** | Recommended for local `.app` workflows |
 | **Developer-supplied Tor** | On `PATH` or via `LTOR_TOR_BINARY` — see [tor-runtime.md](tor-runtime.md) |
 | **External CEF SDK** | Outside repo or via `LTOR_CEF_ROOT` — see `apps/desktop/cef/README.md` |
@@ -46,7 +46,7 @@ Do **not** assume the prototype is safe for sensitive browsing, whistleblowing, 
 Run CI-safe checks first (no Tor, no CEF, no network). All should pass before local package work:
 
 ```sh
-cd "/Users/larborja/Documents/LTOR/ltor-browser-code"
+cd "<local-repo-checkout>"
 
 ./scripts/ltor-prototype.sh private-alpha-tor-runtime-safety-review-check
 ./scripts/ltor-prototype.sh macos-private-alpha-tor-enabled-package-check

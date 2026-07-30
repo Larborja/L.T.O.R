@@ -28,7 +28,7 @@ L.T.O.R is an **experimental Tor-first privacy browser prototype** in **private 
 | Variable | Value |
 |----------|-------|
 | `LTOR_RUN_TOR_RUNTIME_TESTS` | `1` |
-| `LTOR_TOR_BINARY` | `/Users/larborja/Developer/ltor-local-prereqs/tor/tor/tor` (executable) |
+| `LTOR_TOR_BINARY` | `<local-dev-path>/ltor-local-prereqs/tor/tor/tor` (executable) |
 | `LTOR_TOR_DATA_DIR` | approved temp path with `ltor-tor-runtime` prefix (created for preflight; removed after) |
 | `LTOR_TOR_SOCKS_HOST` | `127.0.0.1` |
 | `LTOR_TOR_SOCKS_PORT` | `9050` |
