@@ -183,7 +183,7 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-observe-failure-re
 
 Investigate why the gated live spawn produced `inconclusive_no_output` (daemon start flags true, but no captured sanitized lines within 30s) without opening SOCKS/control/CEF/browsing.
 
-**Downstream:** Observe-failure diagnosis recorded in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (`inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; control port NOT USED; SOCKS NOT PROBED; CEF app NOT LAUNCHED; CEF proxy NOT PERFORMED; browsing/leak NOT RUN; external browsing GATED; public release BLOCKED).
+**Downstream:** Observe-failure diagnosis recorded in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (`inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; control port NOT USED; SOCKS NOT PROBED; CEF app NOT LAUNCHED; CEF proxy NOT PERFORMED; browsing/leak NOT RUN; external browsing GATED; public release BLOCKED). Observation batch and record-3 template are in [private-alpha-tor-bootstrap-observation-batch.md](private-alpha-tor-bootstrap-observation-batch.md) and [private-alpha-tor-bootstrap-manual-run-record-3-template.md](private-alpha-tor-bootstrap-manual-run-record-3-template.md) (no live run on template branch).
 
 Alternatives:
 

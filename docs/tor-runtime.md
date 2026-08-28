@@ -150,7 +150,7 @@ The scaffolds use only this fixed shape:
 $LTOR_TOR_BINARY --DataDirectory "$LTOR_TOR_DATA_DIR" --SocksPort "127.0.0.1:9050"
 ```
 
-Live Tor is not run in CI/tests/default runtime; the live path remains gated and is compiled out of test builds. A human-attended local execute was recorded in [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md) with outcome **`inconclusive`** (`inconclusive_no_output`). Tor bootstrap and SOCKS readiness remain NOT CONFIRMED. Control port remains NOT USED, CEF app remains NOT LAUNCHED, CEF proxy apply remains NOT PERFORMED, external browsing remains gated/fail-closed, and public release remains BLOCKED. Observe-failure diagnosis is recorded in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (`inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; SOCKS NOT PROBED; control port NOT USED; CEF app NOT LAUNCHED; CEF proxy NOT PERFORMED; browsing/leak NOT RUN; external browsing GATED; public release BLOCKED; repo remains private).
+Live Tor is not run in CI/tests/default runtime; the live path remains gated and is compiled out of test builds. A human-attended local execute was recorded in [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md) with outcome **`inconclusive`** (`inconclusive_no_output`). Tor bootstrap and SOCKS readiness remain NOT CONFIRMED. Control port remains NOT USED, CEF app remains NOT LAUNCHED, CEF proxy apply remains NOT PERFORMED, external browsing remains gated/fail-closed, and public release remains BLOCKED. Observe-failure diagnosis is recorded in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (`inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; SOCKS NOT PROBED; control port NOT USED; CEF app NOT LAUNCHED; CEF proxy NOT PERFORMED; browsing/leak NOT RUN; external browsing GATED; public release BLOCKED; repo remains private). Observation batch fixes are in [private-alpha-tor-bootstrap-observation-batch.md](private-alpha-tor-bootstrap-observation-batch.md) (fixes observation/reporting only — `Stdio::piped()`/`BufReader` before observation, PID/line/marker/percent/timeout surfaced sanitized/bounded; no explicit Log args added — documented why + next-run proof; prepares [private-alpha-tor-bootstrap-manual-run-record-3-template.md](private-alpha-tor-bootstrap-manual-run-record-3-template.md); no live run; Tor bootstrap still NOT CONFIRMED).
 
 CI-safe checks:
 
@@ -159,6 +159,8 @@ CI-safe checks:
 ./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-live-run-execution-scaffold-check
 ./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-manual-run-record-2-check
 ./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-observe-failure-record-check
+./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-observation-batch-check
+./scripts/ltor-prototype.sh private-alpha-tor-bootstrap-manual-run-record-3-template-check
 ```
 
 ### Opt-in Tor launch command (private alpha)

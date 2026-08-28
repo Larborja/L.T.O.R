@@ -177,6 +177,8 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-output-observation
 
 Investigate and fix why the bounded gated live spawn produced `inconclusive_no_output` (daemon start flags true, but no captured sanitized lines within 30s) without opening SOCKS/control/CEF/browsing.
 
+**Downstream:** Observation fixes and next-run template are implemented in [private-alpha-tor-bootstrap-observation-batch.md](private-alpha-tor-bootstrap-observation-batch.md) and [private-alpha-tor-bootstrap-manual-run-record-3-template.md](private-alpha-tor-bootstrap-manual-run-record-3-template.md) (batched: `Stdio::piped()`/`BufReader` before observation, PID/line/marker/percent/timeout surfaced sanitized/bounded; no explicit Log args added — documented why + next-run proof; no live run; Tor bootstrap NOT CONFIRMED; public release BLOCKED).
+
 Alternatives:
 
 - `feature/private-alpha-tor-bootstrap-output-capture-live-hardening` if capture plumbing is the primary suspect

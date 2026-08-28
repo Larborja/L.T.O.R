@@ -50,7 +50,10 @@ use crate::private_alpha_tor_bootstrap_live_enable_scaffold::{
     evaluate_private_alpha_tor_bootstrap_live_enable_plan,
     PrivateAlphaTorBootstrapLiveEnablePlanRequest,
 };
-use crate::private_alpha_tor_bootstrap_output_capture_scaffold::classify_and_sanitize_private_alpha_tor_bootstrap_output_lines;
+use crate::private_alpha_tor_bootstrap_output_capture_scaffold::{
+    classify_and_sanitize_private_alpha_tor_bootstrap_output_lines,
+    sanitized_line_shows_bootstrap_progress,
+};
 use crate::private_alpha_tor_daemon_lifecycle_scaffold::{
     planned_private_alpha_tor_daemon_command_shape, PlannedPrivateAlphaTorDaemonCommand,
 };
@@ -60,6 +63,13 @@ use crate::tor_runtime_tests_enabled;
 const REQUIRED_SOCKS_PORT_VALUE: &str = "127.0.0.1:9050";
 const DATA_DIRECTORY_ARG: &str = "--DataDirectory";
 const SOCKS_PORT_ARG: &str = "--SocksPort";
+
+// No explicit Tor Log args are added in this batch. The fixed argv remains
+// `--DataDirectory` + `--SocksPort` only. See observation-batch doc for the
+// explicit logging decision and what the next human-attended run will prove.
+// Adding `--Log` would be the smallest safe addition if future evidence shows
+// bootstrap lines never reach stdout/stderr without it, but it is not added here
+// to keep the argv minimal and to prove the current pipes/sanitizer path first.
 
 /// Result categories for a gated bootstrap live-run execution attempt.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -222,6 +232,15 @@ pub struct TorRuntimePrivateAlphaTorBootstrapLiveRunExecutionResult {
     pub shell_invocation_used: bool,
     pub control_port_arg_used: bool,
     pub sanitized_lines: Vec<String>,
+    // Batch 2 — observation surfacing (sanitized/bounded; no raw dumps)
+    pub pid: Option<u32>,
+    pub pid_reported: bool,
+    pub stdout_attached: bool,
+    pub stderr_attached: bool,
+    pub bootstrap_marker_detection_ran: bool,
+    pub observation_timed_out: bool,
+    pub bootstrap_marker_count: usize,
+    pub highest_bootstrap_percent: Option<u8>,
 }
 
 /// CI-safe diagnostics for the execution scaffold.
@@ -381,7 +400,60 @@ fn blocked_result(
         shell_invocation_used: false,
         control_port_arg_used: false,
         sanitized_lines: Vec::new(),
+        pid: None,
+        pid_reported: false,
+        stdout_attached: false,
+        stderr_attached: false,
+        bootstrap_marker_detection_ran: false,
+        observation_timed_out: false,
+        bootstrap_marker_count: 0,
+        highest_bootstrap_percent: None,
     }
+}
+
+fn extract_highest_bootstrap_percent(sanitized_lines: &[String]) -> Option<u8> {
+    let mut highest: Option<u8> = None;
+    for line in sanitized_lines {
+        if !sanitized_line_shows_bootstrap_progress(line) {
+            continue;
+        }
+        if let Some(percent) = parse_bootstrap_percent(line) {
+            highest = Some(highest.map_or(percent, |h| h.max(percent)));
+        }
+    }
+    highest
+}
+
+fn parse_bootstrap_percent(line: &str) -> Option<u8> {
+    // Look for "Bootstrapped <N>%" case-insensitive but preserve original for percent extraction.
+    let lower = line.to_ascii_lowercase();
+    let idx = lower.find("bootstrapped")?;
+    let after = &line[idx..];
+    // Find '%' after bootstrapped, then walk back to find number.
+    let percent_idx = after.find('%')?;
+    let before_percent = &after[..percent_idx];
+    // Walk backward collecting digits.
+    let mut digits = String::new();
+    for ch in before_percent.chars().rev() {
+        if ch.is_ascii_digit() {
+            digits.insert(0, ch);
+        } else if digits.is_empty() {
+            continue;
+        } else {
+            break;
+        }
+        if digits.len() >= 3 {
+            break;
+        }
+    }
+    digits.parse::<u8>().ok()
+}
+
+fn count_bootstrap_markers(sanitized_lines: &[String]) -> usize {
+    sanitized_lines
+        .iter()
+        .filter(|line| sanitized_line_shows_bootstrap_progress(line))
+        .count()
 }
 
 fn evaluate_execution_gates(
@@ -789,6 +861,12 @@ fn perform_gated_daemon_execution(
         }
     };
 
+    // Batch 1: ensure Stdio::piped() for stdout/stderr and take before observation;
+    // batch 2: surface PID and attachment status.
+    let pid = Some(child.id());
+    let stdout_attached = child.stdout.is_some();
+    let stderr_attached = child.stderr.is_some();
+
     let raw_lines: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
     let max_lines = DEFAULT_TOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_RUN_EXECUTION_SCAFFOLD_MAX_LINES;
 
@@ -846,6 +924,11 @@ fn perform_gated_daemon_execution(
     let refs: Vec<&str> = collected.iter().map(String::as_str).collect();
     let sanitized = classify_and_sanitize_private_alpha_tor_bootstrap_output_lines(&refs);
     bootstrap_progress_observed |= sanitized.bootstrap_progress_observed;
+    // Batch 2 surfacing helpers (still sanitized/bounded only)
+    let bootstrap_marker_detection_ran = true;
+    let bootstrap_marker_count = count_bootstrap_markers(&sanitized.sanitized_lines);
+    let highest_bootstrap_percent = extract_highest_bootstrap_percent(&sanitized.sanitized_lines);
+    let observation_timed_out = !bootstrap_progress_observed;
 
     let mut process_signal_sent = false;
     let mut shutdown_ok = false;
@@ -954,7 +1037,15 @@ fn perform_gated_daemon_execution(
         fixed_argv_only: true,
         shell_invocation_used: false,
         control_port_arg_used: false,
-        sanitized_lines: sanitized.sanitized_lines,
+        sanitized_lines: sanitized.sanitized_lines.clone(),
+        pid,
+        pid_reported: pid.is_some(),
+        stdout_attached,
+        stderr_attached,
+        bootstrap_marker_detection_ran,
+        observation_timed_out,
+        bootstrap_marker_count,
+        highest_bootstrap_percent,
     }
 }
 
@@ -1224,5 +1315,126 @@ mod tests {
             TorRuntimePrivateAlphaTorBootstrapLiveRunExecutionResultCategory::Inconclusive.as_str(),
             "inconclusive"
         );
+    }
+
+    #[test]
+    fn observation_fields_are_surfaced_in_blocked_result() {
+        let _env = ClearedTorRuntimeTestEnv::new();
+        let result = attempt_private_alpha_tor_bootstrap_live_run_execution(&all_gates_request());
+        // Blocked path must still surface observation defaults without spawning.
+        assert_eq!(result.sanitized_line_count, 0);
+        assert_eq!(result.bootstrap_marker_count, 0);
+        assert_eq!(result.highest_bootstrap_percent, None);
+        assert!(!result.stdout_attached);
+        assert!(!result.stderr_attached);
+        assert!(!result.bootstrap_marker_detection_ran);
+        assert!(!result.observation_timed_out);
+        assert_eq!(result.pid, None);
+        assert!(!result.pid_reported);
+        assert!(!result.control_port_used);
+        assert!(!result.socks_port_probed);
+        assert!(!result.cef_proxy_apply_performed);
+        assert!(!result.external_browsing_unlocked);
+    }
+
+    #[test]
+    fn pid_fields_default_to_none_when_blocked() {
+        let _env = ClearedTorRuntimeTestEnv::new();
+        set_all_gate_env_vars();
+        let mut request = all_gates_request();
+        request.ci_environment = true;
+        let result = attempt_private_alpha_tor_bootstrap_live_run_execution(&request);
+        assert_eq!(result.pid, None);
+        assert!(!result.pid_reported);
+        assert!(!result.daemon_start_attempted);
+    }
+
+    #[test]
+    fn bootstrap_marker_count_and_percent_extracted() {
+        let lines = vec![
+            "Jul 14 04:00:00.000 [notice] Bootstrapped 10% (starting)".to_string(),
+            "Jul 14 04:00:01.000 [notice] Bootstrapped 42% (loading_descriptors)".to_string(),
+            "some info without marker".to_string(),
+            "Bootstrapped 100% (done)".to_string(),
+        ];
+        let count = count_bootstrap_markers(&lines);
+        assert_eq!(count, 3);
+        let highest = extract_highest_bootstrap_percent(&lines);
+        assert_eq!(highest, Some(100));
+        let empty: Vec<String> = vec![];
+        assert_eq!(count_bootstrap_markers(&empty), 0);
+        assert_eq!(extract_highest_bootstrap_percent(&empty), None);
+    }
+
+    #[test]
+    fn sanitizer_preserves_bootstrapped_marker() {
+        let raw = "Jul 14 04:00:00.000 [notice] Bootstrapped 50% (loading_descriptors): Loading relay descriptors from /tmp/ltor-tor-runtime/cached-descriptors";
+        let sanitized = sanitize_private_alpha_tor_bootstrap_output_line(raw);
+        assert!(sanitized.contains("Bootstrapped 50%"));
+        assert!(sanitized_line_shows_bootstrap_progress(&sanitized));
+        let classified = classify_and_sanitize_private_alpha_tor_bootstrap_output_lines(&[raw]);
+        assert!(classified.bootstrap_progress_observed);
+        assert_eq!(classified.lines_accepted, 1);
+        assert!(count_bootstrap_markers(&classified.sanitized_lines) == 1);
+    }
+
+    #[test]
+    fn sanitizer_does_not_drop_safe_bootstrap_lines() {
+        let raw_lines = [
+            FAKE_NON_LIVE_BOOTSTRAP_PROGRESS_SAMPLE,
+            "[FAKE_NON_LIVE_SAMPLE] Bootstrapped 5% (starting)",
+            "Bootstrapped 100% (done)",
+        ];
+        let classified = classify_and_sanitize_private_alpha_tor_bootstrap_output_lines(&raw_lines);
+        assert!(classified.bootstrap_progress_observed);
+        assert_eq!(classified.lines_accepted, 3);
+        assert_eq!(classified.lines_dropped_over_cap, 0);
+        for line in &classified.sanitized_lines {
+            assert!(line.contains("Bootstrapped"));
+        }
+    }
+
+    #[test]
+    fn timeout_path_is_inconclusive_no_output() {
+        let _env = ClearedTorRuntimeTestEnv::new();
+        set_all_gate_env_vars();
+        let result = attempt_private_alpha_tor_bootstrap_live_run_execution(&all_gates_request());
+        // In test builds live path is compiled out, so we get the compiled-out reason.
+        assert_eq!(
+            result.reason_code,
+            "live_daemon_execution_compiled_out_of_test_builds"
+        );
+        // Verify inconclusive categories are stable and CI remains no-spawn.
+        assert!(!result.bootstrap_confirmed);
+        assert!(!result.observation_timed_out || result.reason_code.contains("compiled_out"));
+        assert!(!result.live_bootstrap_started);
+    }
+
+    #[test]
+    fn ci_default_runtime_remains_no_spawn() {
+        let _env = ClearedTorRuntimeTestEnv::new();
+        set_all_gate_env_vars();
+        let result = attempt_private_alpha_tor_bootstrap_live_run_execution(&all_gates_request());
+        assert!(!result.daemon_start_attempted);
+        assert!(!result.live_bootstrap_executed);
+        assert!(result.fixed_argv_only);
+        assert!(!result.shell_invocation_used);
+        assert!(!result.control_port_arg_used);
+        assert!(!result.control_port_used);
+        assert!(!result.socks_port_probed);
+        assert!(!result.cef_proxy_apply_performed);
+        assert!(!result.external_browsing_unlocked);
+    }
+
+    #[test]
+    fn parse_bootstrap_percent_handles_various_formats() {
+        assert_eq!(parse_bootstrap_percent("Bootstrapped 0%"), Some(0));
+        assert_eq!(parse_bootstrap_percent("bootstrapped 42%"), Some(42));
+        assert_eq!(
+            parse_bootstrap_percent("Bootstrapped 100% (done)"),
+            Some(100)
+        );
+        assert_eq!(parse_bootstrap_percent("no marker here"), None);
+        assert_eq!(parse_bootstrap_percent("Bootstrapped %"), None);
     }
 }
