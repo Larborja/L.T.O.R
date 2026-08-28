@@ -42,6 +42,8 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 
 ```sh
 ./scripts/check-private-alpha-standalone-packaging-warning-batch.sh
+./scripts/check-private-alpha-local-release-candidate-build-batch.sh
+./scripts/check-private-alpha-local-release-candidate-build-record-template.sh
 ./scripts/check-private-alpha-local-app-tor-proxy-smoke-record.sh
 ./scripts/check-private-alpha-cef-tor-proxy-readiness-record.sh
 ./scripts/check-private-alpha-tor-socks-readiness-record.sh
@@ -52,6 +54,8 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/check-cef-runtime-scaffold.sh
 ./scripts/check-local-alpha-runtime-validation.sh
 ./scripts/ltor-prototype.sh private-alpha-standalone-packaging-warning-batch-check
+./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-batch-check
+./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-template-check
 ```
 
 All must be `OK` and `BLOCKED`/`private` preserved.
@@ -60,8 +64,8 @@ All must be `OK` and `BLOCKED`/`private` preserved.
 
 Packaging remains **not ready** until:
 
-- Local release-candidate build and release safety audit pass (separate batch `feature/private-alpha-local-release-candidate-build-batch`)
-- Standalone packaging warnings validated again after RC build
+- Local release-candidate build and release safety audit pass (separate batch `feature/private-alpha-local-release-candidate-build-batch` — see [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md))
+- Release safety audit pass (`feature/private-alpha-release-safety-audit-batch`)
 - No new `pass` claims without human-attended validation
 
 Until then, **do not package/sign/notarize/upload/create GitHub release**.

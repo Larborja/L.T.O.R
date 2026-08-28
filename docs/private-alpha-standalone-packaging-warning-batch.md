@@ -135,7 +135,11 @@ Docs must clearly state:
 
 Define the next branch as:
 
-- `feature/private-alpha-local-release-candidate-build-batch`
+- `feature/private-alpha-local-release-candidate-build-batch` — **completed**; see [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md)
+
+After RC build batch passes, continue to:
+
+- `feature/private-alpha-release-safety-audit-batch`
 
 but only after this packaging-warning branch passes (all checks `OK`, `BLOCKED`/`private` preserved, no new claims).
 

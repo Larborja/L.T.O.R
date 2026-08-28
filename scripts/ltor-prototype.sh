@@ -169,6 +169,8 @@ Commands:
   private-alpha-local-app-tor-proxy-smoke-record-template-check, --private-alpha-local-app-tor-proxy-smoke-record-template-check  Validate private-alpha local app Tor-proxy smoke record template (CI-safe)
   private-alpha-local-app-tor-proxy-smoke-record-check, --private-alpha-local-app-tor-proxy-smoke-record-check  Validate private-alpha local app Tor-proxy smoke record (CI-safe)
   private-alpha-standalone-packaging-warning-batch-check, --private-alpha-standalone-packaging-warning-batch-check  Validate private-alpha standalone packaging warning batch (CI-safe)
+  private-alpha-local-release-candidate-build-batch-check, --private-alpha-local-release-candidate-build-batch-check  Validate private-alpha local RC build batch (CI-safe)
+  private-alpha-local-release-candidate-build-record-template-check, --private-alpha-local-release-candidate-build-record-template-check  Validate private-alpha local RC build record template (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
   lethe-browser-brand-assets-check, --lethe-browser-brand-assets-check  Validate Lethe Browser Figma brand assets (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
@@ -662,6 +664,12 @@ normalize_command() {
       ;;
     private-alpha-standalone-packaging-warning-batch-check | --private-alpha-standalone-packaging-warning-batch-check)
       printf '%s\n' private-alpha-standalone-packaging-warning-batch-check
+      ;;
+    private-alpha-local-release-candidate-build-batch-check | --private-alpha-local-release-candidate-build-batch-check)
+      printf '%s\n' private-alpha-local-release-candidate-build-batch-check
+      ;;
+    private-alpha-local-release-candidate-build-record-template-check | --private-alpha-local-release-candidate-build-record-template-check)
+      printf '%s\n' private-alpha-local-release-candidate-build-record-template-check
       ;;
     lethe-browser-public-identity-check | --lethe-browser-public-identity-check)
       printf '%s\n' lethe-browser-public-identity-check
@@ -1299,6 +1307,12 @@ case "$COMMAND" in
     ;;
   private-alpha-standalone-packaging-warning-batch-check)
     exec "$ROOT/scripts/check-private-alpha-standalone-packaging-warning-batch.sh"
+    ;;
+  private-alpha-local-release-candidate-build-batch-check)
+    exec "$ROOT/scripts/check-private-alpha-local-release-candidate-build-batch.sh"
+    ;;
+  private-alpha-local-release-candidate-build-record-template-check)
+    exec "$ROOT/scripts/check-private-alpha-local-release-candidate-build-record-template.sh"
     ;;
   lethe-browser-public-identity-check)
     exec "$ROOT/scripts/check-lethe-browser-public-identity.sh"
