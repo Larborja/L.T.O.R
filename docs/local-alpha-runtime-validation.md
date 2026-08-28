@@ -19,6 +19,8 @@ See [private-alpha-release-readiness-review.md](private-alpha-release-readiness-
 
 See [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers.md) for the private-alpha distribution blockers checklist (doc-check only; public release blocked).
 
+See [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md) for the local private-alpha RC build batch (doc/check-only; `PREPARED`; Tor bootstrap LIMITED OBSERVED `pass_limited_bootstrap_observed`, SOCKS `pass_socks_ready`, CEF proxy `pass_cef_proxy_ready`, local app smoke `pass_local_app_tor_proxy_smoke`, packaging warnings PREPARED; local RC template; no artifact committed; public release BLOCKED until release safety audit; repo private).
+
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
 
 See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local private-alpha package validation runbook (doc-check only; manual validation required; public release not ready).

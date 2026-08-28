@@ -1,6 +1,7 @@
 target/
 build/
 build/private-alpha-release/
+build/private-alpha-release-candidate/
 dist/
 node_modules/
 .DS_Store
