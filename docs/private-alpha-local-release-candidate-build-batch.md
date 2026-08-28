@@ -162,9 +162,13 @@ Conservative status:
 - Downloadable app/release: **BLOCKED until release safety audit pass**
 - Repo visibility: **PRIVATE**
 
-**Next branch (after this batch passes):** `feature/private-alpha-release-safety-audit-batch`
+**Next branch (after this batch passes):** `feature/private-alpha-release-safety-audit-batch` — **completed**; see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)
 
-If local `--build` fails or is unsafe, use a focused RC build fix branch before the safety audit.
+After release safety audit passes, continue to:
+
+- `feature/private-alpha-local-release-candidate-build-record`
+
+If local `--build` fails or is unsafe, use a focused RC build fix branch before the RC record branch.
 
 ## Validation
 

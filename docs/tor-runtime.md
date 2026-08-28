@@ -174,6 +174,8 @@ CI-safe checks:
 ./scripts/ltor-prototype.sh private-alpha-standalone-packaging-warning-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-template-check
+./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check
+./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ./scripts/ltor-prototype.sh lethe-browser-public-identity-check
 ```
 
