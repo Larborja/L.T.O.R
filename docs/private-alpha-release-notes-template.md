@@ -91,18 +91,19 @@ No Keychain automation, no AppleScript, no `osascript` is used or required; if a
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`** (`LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1`, CEF window + local start page, no external browsing).
 - Packaging-warning batch: **PREPARED** (`docs/private-alpha-standalone-packaging-warning-batch.md`).
 - Local RC build batch: **PREPARED** (`docs/private-alpha-local-release-candidate-build-batch.md`; template record; artifact not committed on batch branch).
+- Release safety audit: **PREPARED** (`docs/private-alpha-release-safety-audit-batch.md`).
 - External browsing/leak tests: **NOT RUN**.
 - Public release: **BLOCKED**.
-- Downloadable app/release: **BLOCKED until release safety audit pass**.
+- Downloadable app/release: **BLOCKED**.
 - Repo visibility: **PRIVATE**.
 
 ## Next Validation Steps
 
-- Run: `./scripts/check-private-alpha-local-release-candidate-build-batch.sh`
-- Then: `./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-batch-check`
-- Then: `./scripts/build-private-alpha-local-rc.sh --check-only` and `--plan` (CI-safe)
-- Optional maintainer-only: `./scripts/build-private-alpha-local-rc.sh --build` (ignored output; fill record template)
-- Then proceed to `feature/private-alpha-release-safety-audit-batch` (still private, no signing/upload).
+- Run: `./scripts/check-private-alpha-release-safety-audit-batch.sh`
+- Then: `./scripts/check-private-alpha-release-artifact-boundaries.sh`
+- Then: `./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check`
+- Then: `./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check`
+- Then proceed to `feature/private-alpha-local-release-candidate-build-record` (maintainer-local RC build + record; still private, no signing/upload).
 
 Upstream: [private-alpha-standalone-packaging-warning-batch.md](private-alpha-standalone-packaging-warning-batch.md), [private-alpha-packaging-checklist.md](private-alpha-packaging-checklist.md), and [tor-runtime.md](tor-runtime.md).
 

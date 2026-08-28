@@ -171,6 +171,8 @@ Commands:
   private-alpha-standalone-packaging-warning-batch-check, --private-alpha-standalone-packaging-warning-batch-check  Validate private-alpha standalone packaging warning batch (CI-safe)
   private-alpha-local-release-candidate-build-batch-check, --private-alpha-local-release-candidate-build-batch-check  Validate private-alpha local RC build batch (CI-safe)
   private-alpha-local-release-candidate-build-record-template-check, --private-alpha-local-release-candidate-build-record-template-check  Validate private-alpha local RC build record template (CI-safe)
+  private-alpha-release-safety-audit-batch-check, --private-alpha-release-safety-audit-batch-check  Validate private-alpha release safety audit batch (CI-safe)
+  private-alpha-release-artifact-boundaries-check, --private-alpha-release-artifact-boundaries-check  Validate private-alpha release artifact boundaries (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
   lethe-browser-brand-assets-check, --lethe-browser-brand-assets-check  Validate Lethe Browser Figma brand assets (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
@@ -670,6 +672,12 @@ normalize_command() {
       ;;
     private-alpha-local-release-candidate-build-record-template-check | --private-alpha-local-release-candidate-build-record-template-check)
       printf '%s\n' private-alpha-local-release-candidate-build-record-template-check
+      ;;
+    private-alpha-release-safety-audit-batch-check | --private-alpha-release-safety-audit-batch-check)
+      printf '%s\n' private-alpha-release-safety-audit-batch-check
+      ;;
+    private-alpha-release-artifact-boundaries-check | --private-alpha-release-artifact-boundaries-check)
+      printf '%s\n' private-alpha-release-artifact-boundaries-check
       ;;
     lethe-browser-public-identity-check | --lethe-browser-public-identity-check)
       printf '%s\n' lethe-browser-public-identity-check
@@ -1313,6 +1321,12 @@ case "$COMMAND" in
     ;;
   private-alpha-local-release-candidate-build-record-template-check)
     exec "$ROOT/scripts/check-private-alpha-local-release-candidate-build-record-template.sh"
+    ;;
+  private-alpha-release-safety-audit-batch-check)
+    exec "$ROOT/scripts/check-private-alpha-release-safety-audit-batch.sh"
+    ;;
+  private-alpha-release-artifact-boundaries-check)
+    exec "$ROOT/scripts/check-private-alpha-release-artifact-boundaries.sh"
     ;;
   lethe-browser-public-identity-check)
     exec "$ROOT/scripts/check-lethe-browser-public-identity.sh"

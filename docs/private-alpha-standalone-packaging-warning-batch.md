@@ -128,6 +128,8 @@ Docs must clearly state:
 - CEF proxy readiness: **`pass_cef_proxy_ready`**
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`**
 - Packaging-warning batch: **PREPARED** (warnings present, no artifact)
+- Local RC build path: **PREPARED** (template only)
+- Release safety audit: **PREPARED** (see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md))
 - External browsing/leak tests: **NOT RUN**
 - Public release: **BLOCKED**
 - Downloadable app/release: **BLOCKED**
@@ -136,10 +138,11 @@ Docs must clearly state:
 Define the next branch as:
 
 - `feature/private-alpha-local-release-candidate-build-batch` — **completed**; see [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md)
+- `feature/private-alpha-release-safety-audit-batch` — **completed**; see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)
 
-After RC build batch passes, continue to:
+Then:
 
-- `feature/private-alpha-release-safety-audit-batch`
+- `feature/private-alpha-local-release-candidate-build-record`
 
 but only after this packaging-warning branch passes (all checks `OK`, `BLOCKED`/`private` preserved, no new claims).
 

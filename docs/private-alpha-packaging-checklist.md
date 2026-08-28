@@ -44,6 +44,8 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/check-private-alpha-standalone-packaging-warning-batch.sh
 ./scripts/check-private-alpha-local-release-candidate-build-batch.sh
 ./scripts/check-private-alpha-local-release-candidate-build-record-template.sh
+./scripts/check-private-alpha-release-safety-audit-batch.sh
+./scripts/check-private-alpha-release-artifact-boundaries.sh
 ./scripts/check-private-alpha-local-app-tor-proxy-smoke-record.sh
 ./scripts/check-private-alpha-cef-tor-proxy-readiness-record.sh
 ./scripts/check-private-alpha-tor-socks-readiness-record.sh
@@ -56,6 +58,8 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/ltor-prototype.sh private-alpha-standalone-packaging-warning-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-template-check
+./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check
+./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ```
 
 All must be `OK` and `BLOCKED`/`private` preserved.
