@@ -176,6 +176,7 @@ Commands:
   private-alpha-release-artifact-boundaries-check, --private-alpha-release-artifact-boundaries-check  Validate private-alpha release artifact boundaries (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
   lethe-browser-brand-assets-check, --lethe-browser-brand-assets-check  Validate Lethe Browser Figma brand assets (CI-safe)
+  lethe-browser-release-branding-final-pass-check, --lethe-browser-release-branding-final-pass-check  Validate Lethe Browser release branding final pass (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -688,6 +689,9 @@ normalize_command() {
       ;;
     lethe-browser-brand-assets-check | --lethe-browser-brand-assets-check)
       printf '%s\n' lethe-browser-brand-assets-check
+      ;;
+    lethe-browser-release-branding-final-pass-check | --lethe-browser-release-branding-final-pass-check)
+      printf '%s\n' lethe-browser-release-branding-final-pass-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1340,6 +1344,9 @@ case "$COMMAND" in
     ;;
   lethe-browser-brand-assets-check)
     exec "$ROOT/scripts/check-lethe-browser-brand-assets.sh"
+    ;;
+  lethe-browser-release-branding-final-pass-check)
+    exec "$ROOT/scripts/check-lethe-browser-release-branding-final-pass.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

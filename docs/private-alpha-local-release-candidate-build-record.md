@@ -6,7 +6,7 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 
 **This is not a public release.** **Public release remains not ready.** The app remains **experimental**. **Manual validation required**. It does not guarantee anonymity. It is **not production ready** and is **not intended for high-risk browsing**.
 
-**Passing this document's check does not mean the RC artifact is safe, browsing works, traffic is routed through Tor, or leak safety is confirmed. Repo remains private. Downloadable app/release remains blocked until final release branding and release checks.**
+**Passing this document's check does not mean the RC artifact is safe, browsing works, traffic is routed through Tor, or leak safety is confirmed. Repo remains private. Downloadable app/release remains blocked until final release readiness checks.**
 
 ## Status: Local RC Build Record EXECUTED — Result local_rc_build_created_blocked; Artifact Created Locally; BLOCKED
 
@@ -29,7 +29,7 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | `LTOR_INCLUDE_LOCAL_CEF_BUNDLE` | `0` — default repo-local CEF launcher package (CEF not bundled) |
 | `LTOR_CEF_ROOT` | **unset** — not required for default launcher package |
 | `artifact_path` | `build/private-alpha-release-candidate/Lethe-Browser-private-alpha-rc-unsigned.zip` |
-| `artifact_type` | local unsigned zip (contains unsigned `L.T.O.R.app` launcher package) |
+| `artifact_type` | local unsigned zip (contains unsigned `L.T.O.R.app` launcher package — **internal/historical bundle name**; user-facing product identity is **Lethe Browser**) |
 | `artifact_size_bytes` | `9984` |
 | `artifact_sha256` | `2615c32480896cd48aa80281896c0ff57d2b496c16f4c68140177b1cc04ab2ec` |
 | `manifest_path` | `build/private-alpha-release-candidate/RC-BUILD-MANIFEST.txt` |
@@ -41,8 +41,10 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | `not_committed` | **true** — artifact was **not committed** to git |
 | `repo_private` | **true** — repo remains **private** |
 | `public_release_blocked` | **true** — **public release remains BLOCKED** |
-| `downloadable_app_release_blocked` | **true** — **downloadable app/release remains blocked until final release branding and release checks** |
-| `release_safety_audit_status` | **PREPARED** — safety audit batch checks pass; final release branding still pending |
+| `downloadable_app_release_blocked` | **true** — **downloadable app/release remains blocked until final release readiness checks** |
+| `release_safety_audit_status` | **PREPARED** — safety audit batch checks pass |
+| `release_branding_final_pass` | **PREPARED** — see [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
+| `final_release_readiness` | **PENDING** — `feature/open-source-public-release-readiness-final-pass` |
 | `external_browsing_leak_tests_not_run` | **true** — **external browsing/leak tests were not run** |
 | `no_anonymity_guarantee` | **true** — does **not guarantee anonymity** |
 | `no_leak_proof_claim` | **true** — **not leak-proof** |
@@ -85,13 +87,17 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 
 Do **not** treat this RC artifact as production-ready, leak-proof, or safe for high-risk browsing.
 
+## Internal Bundle Name Note
+
+The local RC zip contains an unsigned **`L.T.O.R.app`** bundle from the internal macOS packaging pipeline (`build-local-macos-alpha-package.sh`). User-facing product identity is **Lethe Browser**. Internal `ltor` / `L.T.O.R` crate/script/env/bundle identifiers remain during private alpha to avoid packaging churn. Release branding final pass documents this as internal/historical — not a public marketing name.
+
 ## Follow-Up Branch
 
-Next: `feature/lethe-browser-release-branding-final-pass` — final app name/icon/logo, release notes wording, private-alpha warnings, Lethe Browser branding consistency; no public release yet.
+Next: `feature/open-source-public-release-readiness-final-pass` — final private-alpha/public-readiness review; no public release or repo visibility change on that branch by default.
 
 ## Public Release Remains Blocked
 
-Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. Downloadable app/release remains blocked until final release branding and release checks. Repo remains private.
+Public release remains **BLOCKED** / **NOT READY FOR PUBLIC RELEASE**. Downloadable app/release remains blocked until final release readiness checks. Repo remains private.
 
 Upstream: [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md), [private-alpha-local-release-candidate-build-record-template.md](private-alpha-local-release-candidate-build-record-template.md), [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md), and [tor-runtime.md](tor-runtime.md).
 

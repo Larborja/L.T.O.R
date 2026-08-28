@@ -4,7 +4,7 @@ Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 
 Lethe Browser is an **experimental Tor-first privacy browser prototype** in **private alpha** (formerly L.T.O.R). This document records the **Lethe Browser** brand assets imported from Figma for README, UI chrome, favicon, and local unsigned package resources. **Brand assets only** — not production ready, not a security guarantee, and **does not guarantee anonymity**.
 
-**Public release remains BLOCKED.** **Downloadable app/release remains BLOCKED.** **Repository visibility: PRIVATE.** No Tor/SOCKS/CEF/proxy behavior changes on this branch. public release and downloadable release checks in CI must remain blocked.
+**Public release remains BLOCKED.** **Downloadable app/release remains BLOCKED until final release readiness checks.** **Repository visibility: PRIVATE.** No Tor/SOCKS/CEF/proxy behavior changes on this branch. public release and downloadable release checks in CI must remain blocked.
 
 ## Figma source
 
@@ -108,7 +108,9 @@ This branch improves branding only. Technical status is unchanged:
 | Browsing/leak tests | NOT RUN |
 | External browsing | GATED / fail-closed |
 | Public release | BLOCKED |
-| Downloadable app/release | BLOCKED |
+| Downloadable app/release | BLOCKED until final release readiness checks |
+| Release branding final pass | **PREPARED** — [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
+| Final release readiness | **PENDING** |
 | Repo visibility | PRIVATE |
 
-See also: [assets/brand/README.md](../assets/brand/README.md), [lethe-browser-rename-notes.md](lethe-browser-rename-notes.md), [alpha-hardening-checklist.md](alpha-hardening-checklist.md).
+See also: [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md), [assets/brand/README.md](../assets/brand/README.md), [lethe-browser-rename-notes.md](lethe-browser-rename-notes.md), [alpha-hardening-checklist.md](alpha-hardening-checklist.md).
