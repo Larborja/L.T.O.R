@@ -52,6 +52,7 @@ pub mod private_alpha_tor_browsing_smoke_test;
 pub mod private_alpha_tor_daemon_lifecycle_scaffold;
 pub mod private_alpha_tor_daemon_shutdown_cleanup_scaffold;
 pub mod private_alpha_tor_runtime_safety_review;
+pub mod private_alpha_tor_socks_readiness_scaffold;
 pub mod process;
 pub mod proxy;
 pub mod proxy_apply_dry_run_report;
@@ -483,6 +484,13 @@ pub use private_alpha_tor_daemon_shutdown_cleanup_scaffold::{
 };
 pub use private_alpha_tor_runtime_safety_review::{
     plan_private_alpha_tor_runtime_safety_review, PrivateAlphaTorRuntimeSafetyReviewDiagnostics,
+};
+pub use private_alpha_tor_socks_readiness_scaffold::{
+    evaluate_private_alpha_socks_readiness_plan,
+    plan_tor_runtime_private_alpha_socks_readiness_scaffold, PrivateAlphaSocksReadinessPlanRequest,
+    TorRuntimePrivateAlphaSocksReadinessDecision, TorRuntimePrivateAlphaSocksReadinessPlanResult,
+    TorRuntimePrivateAlphaSocksReadinessScaffoldDiagnostics,
+    TorRuntimePrivateAlphaSocksReadinessState,
 };
 pub use process::{TorLaunchMode, TorProcessConfig, TorProcessManager, TorRuntimeState};
 pub use proxy::{plan_cef_tor_proxy_settings, CefTorProxyPlanningDiagnostics, SocksProxyConfig};
