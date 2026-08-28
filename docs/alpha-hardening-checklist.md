@@ -131,6 +131,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/private-alpha-release-safety-audit-batch` | Lethe Browser Private-Alpha Release Safety Audit Batch (audits release path; safety gate + artifact boundaries checks; no artifact committed; no sign/notarize/upload/GitHub release; `PREPARED`; public/downloadable release BLOCKED; repo private) |
 | `feature/private-alpha-local-release-candidate-build-record` | Lethe Browser Private-Alpha Local RC Build Record (maintainer-local unsigned RC artifact `local_rc_build_created_blocked`; artifact gitignored/not committed; release safety audit PREPARED; final release branding pending; public/downloadable release BLOCKED; repo private) |
 | `feature/lethe-browser-release-branding-final-pass` | Lethe Browser Release Branding Final Pass (app identity/icon/release wording audit; LetheSec/CyberHealthScore excluded; no overclaims; `PREPARED`; final release readiness pending; public/downloadable release BLOCKED; repo private) |
+| `feature/open-source-public-release-readiness-final-pass` | Lethe Browser Open-Source/Public-Release Readiness Final Pass (final checklist/guardrails; `PREPARED`; repo private; public/downloadable BLOCKED until explicit human action; no GitHub release/upload/sign/notarize) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.
