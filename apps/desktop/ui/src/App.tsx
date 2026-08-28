@@ -98,12 +98,13 @@ export function App() {
   }
 
   return (
-    <main className="app-shell" aria-label="L.T.O.R browser shell placeholder">
+    <main className="app-shell" aria-label="Lethe Browser shell placeholder">
       <header className="top-bar">
         <div className="brand-block">
-          <h1>L.T.O.R</h1>
+          <h1>Lethe Browser</h1>
+          <p className="tagline">Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.</p>
           <p>
-            L.T.O.R is an experimental Tor-first research browser prototype. It is
+            Lethe Browser is an experimental Tor-first research browser prototype. It is
             designed to minimize local browsing data and route browsing through Tor by
             default, but it does not guarantee total anonymity.
           </p>

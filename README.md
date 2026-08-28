@@ -1,18 +1,22 @@
-# L.T.O.R
+# Lethe Browser
+
+Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 
 <p align="center">
-  <img src="assets/brand/ltor-icon-128.png" alt="L.T.O.R brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
+  <img src="assets/brand/ltor-icon-128.png" alt="Lethe Browser brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
 </p>
 
 ![CI](https://github.com/Larborja/L.T.O.R/actions/workflows/ci.yml/badge.svg)
 
-L.T.O.R is an experimental Tor-first privacy browser project in **private alpha** for cybersecurity research. The v0.1 direction is a Linux desktop browser shell that uses CEF / Chromium Embedded Framework for rendering, C++ for native integration, Rust for policy modules, and TypeScript + React for browser chrome.
+Lethe Browser is an experimental Tor-first privacy browser project in **private alpha** for cybersecurity research. The v0.1 direction is a Linux desktop browser shell that uses CEF / Chromium Embedded Framework for rendering, C++ for native integration, Rust for policy modules, and TypeScript + React for browser chrome.
+
+Formerly known as **L.T.O.R**. Internal crate/module/script/env identifiers may still use `ltor` during private alpha to avoid churn.
 
 **Manual validation required.** This prototype is **not production ready** and is **not intended for high-risk browsing**. It does **not** guarantee anonymity. **Public downloadable release is not ready.**
 
 The logo above is a **brand asset only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity.
 
-L.T.O.R is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
+Lethe Browser is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
 
 ## License and disclaimer
 
@@ -142,7 +146,7 @@ Stage opt-in standalone CEF private alpha artifact locally: `LTOR_INCLUDE_LOCAL_
 
 Implemented now:
 
-- Standalone repository structure for the L.T.O.R browser.
+- Standalone repository structure for the Lethe Browser.
 - Native C++ desktop shell placeholder with an application entry point, config object, and browser shell lifecycle abstraction.
 - CMake support for building without CEF and for accepting a user-provided CEF SDK path.
 - React/Vite browser chrome placeholder with title, tab strip, address bar, navigation buttons, New Identity button, Tor status, and Security Level status.
@@ -306,7 +310,7 @@ Implemented now:
 - Optional Tor runtime launch scaffold (disabled by default; explicit opt-in for local binary detection and launch planning).
 - Tor-gated start page scaffold (`start_page_summary.json`) explaining locked browsing, pending Tor runtime, and safe next actions.
 - Local Tor readiness wiring (`TorReadinessResolver`) feeding start page, integration, and action-gate summaries without spawning Tor by default.
-- Private alpha artifact staging with optional standalone bundled CEF `L.T.O.R.app` validation when local CEF SDK output is present.
+- Private alpha artifact staging with optional standalone bundled CEF `Lethe Browser.app` (legacy `L.T.O.R.app`) validation when local CEF SDK output is present.
 
 Still placeholder:
 
@@ -594,7 +598,7 @@ The default network policy keeps `tor_required = true` and `clearnet_fallback_al
 
 ## Ephemeral Storage Policy Placeholder
 
-`crates/ltor-storage-policy` models what L.T.O.R should wipe without deleting files yet:
+`crates/ltor-storage-policy` models what Lethe Browser should wipe without deleting files yet:
 
 - browsing history
 - cookies
@@ -688,7 +692,7 @@ Strict and Maximum apply stricter third-party storage blocking and per-tab tempo
 
 ## Security Level Policy Placeholder
 
-`crates/ltor-security-policy` coordinates L.T.O.R privacy policies behind a unified security slider:
+`crates/ltor-security-policy` coordinates Lethe Browser privacy policies behind a unified security slider:
 
 - security levels: `Standard`, `Safer`, and `Safest`
 - coordinated sub-policies: fingerprint, tracker-blocking, site isolation, storage, and network
@@ -717,7 +721,7 @@ Safer and Safest coordinate stricter sub-policy levels and may break more sites.
 - `PolicyConfigError` for malformed JSON, missing fields, unsafe values, and validation failures
 - `load_default_policy()` and `load_policy_from_path(path)` returning a validated `PolicyDocument`
 
-The loader enforces L.T.O.R's default privacy baseline:
+The loader enforces Lethe Browser's default privacy baseline:
 
 - Tor required with no clear-net fallback
 - no personal browsing data persistence

@@ -144,7 +144,7 @@ ProtocolGateDecision ProtocolGate::make_decision(const ProtocolGateRequest& requ
 
   if (!wording_is_safe(result.user_safe_message)) {
     result.user_safe_message =
-        "This external protocol launch is gated by L.T.O.R policy placeholders.";
+        "This external protocol launch is gated by Lethe Browser policy placeholders.";
   }
 
   return result;

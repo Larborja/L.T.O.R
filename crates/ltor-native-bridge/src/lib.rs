@@ -120,7 +120,7 @@ pub use tor_status::{
     DEFAULT_TOR_STATUS_RELATIVE_PATH,
 };
 
-pub const APP_NAME: &str = "L.T.O.R";
+pub const APP_NAME: &str = "Lethe Browser";
 pub const DEFAULT_POLICY_SUMMARY_RELATIVE_PATH: &str =
     "apps/desktop/native/generated/policy_summary.json";
 
@@ -251,7 +251,7 @@ impl NativePolicySummary {
     }
 
     pub fn privacy_claim_disclaimer() -> &'static str {
-        "L.T.O.R reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries."
+        "Lethe Browser reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries."
     }
 
     pub fn does_not_claim_guaranteed_anonymity(&self) -> bool {

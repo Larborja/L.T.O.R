@@ -18,7 +18,7 @@ export type PolicySummarySnapshot = {
 
 // Aligned with apps/desktop/native/generated/policy_summary.json.
 export const policySummarySnapshot: PolicySummarySnapshot = {
-  app_name: "L.T.O.R",
+  app_name: "Lethe Browser",
   security_level: "standard",
   tor_required: true,
   clearnet_fallback_allowed: false,
@@ -32,6 +32,6 @@ export const policySummarySnapshot: PolicySummarySnapshot = {
   tor_socks_host: "127.0.0.1",
   tor_socks_port: 9050,
   privacy_disclaimer:
-    "L.T.O.R reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
+    "Lethe Browser reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
   bridge_mode: "json_file_placeholder",
 };

@@ -1,6 +1,6 @@
 # Tor Runtime Launch Scaffold
 
-L.T.O.R models Tor process lifecycle in `crates/ltor-tor` without starting Tor in normal CI or placeholder builds. This document describes the **optional** local-only Tor runtime launch scaffold for developer validation.
+Lethe Browser (formerly L.T.O.R) models Tor process lifecycle in `crates/ltor-tor` without starting Tor in normal CI or placeholder builds. This document describes the **optional** local-only Tor runtime launch scaffold for developer validation.
 
 ## Scope
 

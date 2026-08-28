@@ -192,7 +192,7 @@ PermissionGateDecision PermissionGate::make_decision(const std::string& permissi
   };
 
   if (!wording_is_safe(result.user_safe_message)) {
-    result.user_safe_message = "This permission is gated by L.T.O.R policy placeholders.";
+    result.user_safe_message = "This permission is gated by Lethe Browser policy placeholders.";
   }
 
   return result;
