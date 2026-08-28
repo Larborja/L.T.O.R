@@ -96,6 +96,17 @@ EOF
     printf '%s' "$binary_hits" >&2
     exit 1
   fi
+
+  # No staged generated RC artifacts
+  if git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    staged_files="$(git -C "$ROOT" diff --cached --name-only 2>/dev/null || true)"
+    staged_hits="$(printf '%s\n' "$staged_files" | grep -E '\.app(/|$)|private-alpha-release-candidate|Lethe-Browser-private-alpha.*\.zip|Chromium Embedded Framework|(^|/)tor$' || true)"
+    if [ -n "$staged_hits" ]; then
+      echo "error: staged generated artifact detected:" >&2
+      printf '%s\n' "$staged_hits" >&2
+      exit 1
+    fi
+  fi
 fi
 
 # No active gh release create in workflow or prototype as executable step

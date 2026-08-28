@@ -17,7 +17,7 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 > It is **not intended for high-risk browsing**.
 > External browsing and leak tests have **not been run**.
 > Tor bootstrap (`pass_limited_bootstrap_observed`), SOCKS readiness (`pass_socks_ready`), CEF proxy readiness (`pass_cef_proxy_ready`), and local app smoke (`pass_local_app_tor_proxy_smoke`) have been **staged/recorded locally**, but that is **not an anonymity guarantee**, **not a leak-proof claim**, and **not a safety guarantee**.
-> **Public release is BLOCKED.** **Downloadable app/release is BLOCKED until local release-candidate build and release safety audit pass.** **Repo remains private.**
+> **Public release is BLOCKED.** **Downloadable app/release is BLOCKED until final release branding and release checks pass.** **Repo remains private.**
 > Do **not** use this build to browse external websites with sensitive content.
 
 ## What Works
@@ -90,20 +90,20 @@ No Keychain automation, no AppleScript, no `osascript` is used or required; if a
 - CEF Tor-proxy readiness: **`pass_cef_proxy_ready`** (`LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS=1`, `127.0.0.1:9050`).
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`** (`LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1`, CEF window + local start page, no external browsing).
 - Packaging-warning batch: **PREPARED** (`docs/private-alpha-standalone-packaging-warning-batch.md`).
-- Local RC build batch: **PREPARED** (`docs/private-alpha-local-release-candidate-build-batch.md`; template record; artifact not committed on batch branch).
+- Local RC build batch: **PREPARED** (`docs/private-alpha-local-release-candidate-build-batch.md`).
+- Local RC build record: **`local_rc_build_created_blocked`** (`docs/private-alpha-local-release-candidate-build-record.md`; unsigned/unnotarized artifact local-only; not committed/not uploaded/not GitHub release).
 - Release safety audit: **PREPARED** (`docs/private-alpha-release-safety-audit-batch.md`).
+- Final release branding: **PENDING** (`feature/lethe-browser-release-branding-final-pass`).
 - External browsing/leak tests: **NOT RUN**.
 - Public release: **BLOCKED**.
-- Downloadable app/release: **BLOCKED**.
+- Downloadable app/release: **BLOCKED until final release branding and release checks**.
 - Repo visibility: **PRIVATE**.
 
 ## Next Validation Steps
 
-- Run: `./scripts/check-private-alpha-release-safety-audit-batch.sh`
-- Then: `./scripts/check-private-alpha-release-artifact-boundaries.sh`
-- Then: `./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check`
-- Then: `./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check`
-- Then proceed to `feature/private-alpha-local-release-candidate-build-record` (maintainer-local RC build + record; still private, no signing/upload).
+- Run: `./scripts/check-private-alpha-local-release-candidate-build-record.sh`
+- Then: `./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-check`
+- Then proceed to `feature/lethe-browser-release-branding-final-pass` (final app name/icon/logo, release notes wording; still private, no signing/upload).
 
 Upstream: [private-alpha-standalone-packaging-warning-batch.md](private-alpha-standalone-packaging-warning-batch.md), [private-alpha-packaging-checklist.md](private-alpha-packaging-checklist.md), and [tor-runtime.md](tor-runtime.md).
 

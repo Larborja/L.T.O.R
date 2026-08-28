@@ -44,6 +44,7 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/check-private-alpha-standalone-packaging-warning-batch.sh
 ./scripts/check-private-alpha-local-release-candidate-build-batch.sh
 ./scripts/check-private-alpha-local-release-candidate-build-record-template.sh
+./scripts/check-private-alpha-local-release-candidate-build-record.sh
 ./scripts/check-private-alpha-release-safety-audit-batch.sh
 ./scripts/check-private-alpha-release-artifact-boundaries.sh
 ./scripts/check-private-alpha-local-app-tor-proxy-smoke-record.sh
@@ -58,6 +59,7 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/ltor-prototype.sh private-alpha-standalone-packaging-warning-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-template-check
+./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-check
 ./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ```
@@ -68,8 +70,9 @@ All must be `OK` and `BLOCKED`/`private` preserved.
 
 Packaging remains **not ready** until:
 
-- Local release-candidate build and release safety audit pass (separate batch `feature/private-alpha-local-release-candidate-build-batch` — see [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md))
-- Release safety audit pass (`feature/private-alpha-release-safety-audit-batch`)
+- Local release-candidate build record exists (`local_rc_build_created_blocked` in [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md)) — **recorded**; artifact local-only/not committed
+- Final release branding pass (`feature/lethe-browser-release-branding-final-pass`) — **pending**
+- Release safety audit PREPARED ([private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)) — **PREPARED**
 - No new `pass` claims without human-attended validation
 
 Until then, **do not package/sign/notarize/upload/create GitHub release**.

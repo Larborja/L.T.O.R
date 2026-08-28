@@ -21,6 +21,8 @@ See [private-alpha-distribution-blockers.md](private-alpha-distribution-blockers
 
 See [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md) for the local private-alpha RC build batch (doc/check-only; `PREPARED`; Tor bootstrap LIMITED OBSERVED `pass_limited_bootstrap_observed`, SOCKS `pass_socks_ready`, CEF proxy `pass_cef_proxy_ready`, local app smoke `pass_local_app_tor_proxy_smoke`, packaging warnings PREPARED; local RC template; no artifact committed; public release BLOCKED until release safety audit; repo private).
 
+See [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md) for the local private-alpha RC build record (maintainer-local unsigned RC artifact `local_rc_build_created_blocked`; artifact local-only/gitignored/not committed/not uploaded/not GitHub release; release safety audit PREPARED; final release branding pending; external browsing/leak NOT RUN; public/downloadable release BLOCKED; repo private).
+
 See [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md) for the private-alpha release safety audit batch (doc/check-only; `PREPARED`; release path safety gates verified; artifact boundaries checked; no artifact committed; no signing/notarization/GitHub release/upload; external browsing/leak NOT RUN; public release BLOCKED; downloadable BLOCKED; repo private).
 
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
