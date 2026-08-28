@@ -33,7 +33,7 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | Proxy bypass | **DISABLED** |
 | Control port | **NOT USED** |
 | Public release | **BLOCKED** |
-| Downloadable app/release | **BLOCKED until local release-candidate build and release safety audit pass** |
+| Downloadable app/release | **BLOCKED until final release branding and release checks** |
 | Repo visibility | **private** — repo remains **private** |
 
 **Tor bootstrap, SOCKS readiness, CEF proxy readiness, and local app smoke have been staged/recorded, but that is not an anonymity guarantee. Packaging-warning batch is PREPARED. No packaging/release artifact was created. Signing/notarization not added. GitHub release not created. Repo remains private. External browsing/leak tests remain NOT RUN. Control port remains NOT USED. Direct clearnet fallback remains DISABLED. Proxy bypass remains DISABLED. Public release remains BLOCKED. Downloadable app/release remains BLOCKED until local release-candidate build and release safety audit pass.**
@@ -128,21 +128,23 @@ Docs must clearly state:
 - CEF proxy readiness: **`pass_cef_proxy_ready`**
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`**
 - Packaging-warning batch: **PREPARED** (warnings present, no artifact)
-- Local RC build path: **PREPARED** (template only)
+- Local RC build path: **RECORDED** — `local_rc_build_created_blocked` ([private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md); artifact local-only/gitignored/not committed)
 - Release safety audit: **PREPARED** (see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md))
+- Final release branding: **PENDING**
 - External browsing/leak tests: **NOT RUN**
 - Public release: **BLOCKED**
-- Downloadable app/release: **BLOCKED**
+- Downloadable app/release: **BLOCKED until final release branding and release checks**
 - Repo visibility: **PRIVATE**
 
 Define the next branch as:
 
 - `feature/private-alpha-local-release-candidate-build-batch` — **completed**; see [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md)
 - `feature/private-alpha-release-safety-audit-batch` — **completed**; see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)
+- `feature/private-alpha-local-release-candidate-build-record` — **completed**; see [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md)
 
 Then:
 
-- `feature/private-alpha-local-release-candidate-build-record`
+- `feature/lethe-browser-release-branding-final-pass`
 
 but only after this packaging-warning branch passes (all checks `OK`, `BLOCKED`/`private` preserved, no new claims).
 

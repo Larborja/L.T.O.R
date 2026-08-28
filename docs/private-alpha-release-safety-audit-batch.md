@@ -143,26 +143,29 @@ Conservative status:
 - CEF proxy readiness: **`pass_cef_proxy_ready`**
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`**
 - Packaging warnings: **PREPARED**
-- Local RC build path: **PREPARED** (template only; no artifact committed)
+- Local RC build path: **RECORDED** — `local_rc_build_created_blocked` ([private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md); artifact local-only/not committed)
 - Release safety audit: **PREPARED** (this batch)
+- Final release branding: **PENDING**
 - External browsing/leak tests: **NOT RUN**
 - Public release: **BLOCKED**
-- Downloadable app/release: **BLOCKED**
+- Downloadable app/release: **BLOCKED until final release branding and release checks**
 - Repo visibility: **PRIVATE**
 
 ## Next Branch Decision (Task 5)
 
-**Default next branch (no local RC artifact record yet):**
+**Completed record branch:**
 
-`feature/private-alpha-local-release-candidate-build-record`
+`feature/private-alpha-local-release-candidate-build-record` — see [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md) (`local_rc_build_created_blocked`; artifact not committed).
 
-Purpose: maintainer-local `./scripts/build-private-alpha-local-rc.sh --build`, create unsigned/unnotarized RC under ignored output, record `local_rc_build_created_blocked` without committing the artifact.
-
-**Alternative (only if RC record already exists on main):**
+**Default next branch (local RC artifact recorded):**
 
 `feature/lethe-browser-release-branding-final-pass`
 
-**If audit checks fail:** focused `feature/private-alpha-release-safety-audit-fix` branch.
+Purpose: final app name/icon/logo, release notes wording, private-alpha warnings, Lethe Browser branding consistency; no LetheSec/CyberHealthScore UI; no overclaims; no public release yet.
+
+**If RC record is missing or build failed:** `feature/private-alpha-local-release-candidate-build-fix`
+
+**If artifact boundary checks fail:** `feature/private-alpha-release-artifact-boundary-fix`
 
 ## Validation
 

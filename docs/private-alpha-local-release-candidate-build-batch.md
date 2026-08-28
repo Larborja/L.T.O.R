@@ -147,6 +147,8 @@ Check:
 
 When a maintainer runs local `--build`, create `docs/private-alpha-local-release-candidate-build-record.md` with `local_rc_build_created_blocked` and add `check-private-alpha-local-release-candidate-build-record.sh` on a record branch.
 
+**Status:** Record branch `feature/private-alpha-local-release-candidate-build-record` completed — see [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md).
+
 ## Cross-Reference Status and Next Branch (Task 5)
 
 Conservative status:
@@ -156,19 +158,15 @@ Conservative status:
 - CEF proxy readiness: **`pass_cef_proxy_ready`**
 - Local app Tor-proxy smoke: **`pass_local_app_tor_proxy_smoke`**
 - Packaging warnings: **PREPARED**
-- Local RC build: **PREPARED** (template; artifact not committed on batch branch)
+- Local RC build: **RECORDED** — `local_rc_build_created_blocked` ([private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md); artifact local-only/not committed)
+- Release safety audit: **PREPARED** — `feature/private-alpha-release-safety-audit-batch` **completed**; see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)
+- Final release branding: **PENDING**
 - External browsing/leak tests: **NOT RUN**
 - Public release: **BLOCKED**
-- Downloadable app/release: **BLOCKED until release safety audit pass**
+- Downloadable app/release: **BLOCKED until final release branding and release checks**
 - Repo visibility: **PRIVATE**
 
-**Next branch (after this batch passes):** `feature/private-alpha-release-safety-audit-batch` — **completed**; see [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md)
-
-After release safety audit passes, continue to:
-
-- `feature/private-alpha-local-release-candidate-build-record`
-
-If local `--build` fails or is unsafe, use a focused RC build fix branch before the RC record branch.
+**Next branch:** `feature/lethe-browser-release-branding-final-pass` — final app name/icon/logo, release notes wording, private-alpha warnings; no public release yet.
 
 ## Validation
 
