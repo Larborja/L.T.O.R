@@ -165,6 +165,7 @@ Commands:
   private-alpha-cef-tor-proxy-gated-readiness-batch-check, --private-alpha-cef-tor-proxy-gated-readiness-batch-check  Validate private-alpha CEF Tor-proxy gated readiness batch (CI-safe)
   private-alpha-cef-tor-proxy-record-template-check, --private-alpha-cef-tor-proxy-record-template-check  Validate private-alpha CEF Tor-proxy record template (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
+  lethe-browser-brand-assets-check, --lethe-browser-brand-assets-check  Validate Lethe Browser Figma brand assets (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -644,6 +645,9 @@ normalize_command() {
       ;;
     lethe-browser-public-identity-check | --lethe-browser-public-identity-check)
       printf '%s\n' lethe-browser-public-identity-check
+      ;;
+    lethe-browser-brand-assets-check | --lethe-browser-brand-assets-check)
+      printf '%s\n' lethe-browser-brand-assets-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1263,6 +1267,9 @@ case "$COMMAND" in
     ;;
   lethe-browser-public-identity-check)
     exec "$ROOT/scripts/check-lethe-browser-public-identity.sh"
+    ;;
+  lethe-browser-brand-assets-check)
+    exec "$ROOT/scripts/check-lethe-browser-brand-assets.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

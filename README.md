@@ -3,7 +3,7 @@
 Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 
 <p align="center">
-  <img src="assets/brand/ltor-icon-128.png" alt="Lethe Browser brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
+  <img src="assets/brand/lethe-browser-icon-128.png" alt="Lethe Browser brand icon — experimental prototype; does not guarantee anonymity" width="128" height="128">
 </p>
 
 ![CI](https://github.com/Larborja/L.T.O.R/actions/workflows/ci.yml/badge.svg)
@@ -14,7 +14,7 @@ Formerly known as **L.T.O.R**. Internal crate/module/script/env identifiers may 
 
 **Manual validation required.** This prototype is **not production ready** and is **not intended for high-risk browsing**. It does **not** guarantee anonymity. **Public downloadable release is not ready.**
 
-The logo above is a **brand asset only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity.
+The logo above is a **brand asset only** for this experimental prototype — not production ready, not a security guarantee, and does not guarantee anonymity. SVG lockups live under `assets/brand/lethe-browser-logo.svg`. LetheSec and CyberHealthScore assets are intentionally excluded from this browser repo.
 
 Lethe Browser is designed to route browsing through Tor by default and avoid storing personal browsing data locally. It is not a replacement for Tor Browser, and it does not guarantee total anonymity against all adversaries.
 
@@ -93,6 +93,7 @@ Lethe Browser is designed to route browsing through Tor by default and avoid sto
 - [docs/private-alpha-tor-bootstrap-live-run-command-scaffold.md](docs/private-alpha-tor-bootstrap-live-run-command-scaffold.md) — private-alpha Tor bootstrap live-run command scaffold (`ltor-tor-bootstrap-manual-run`, `--manual-bootstrap-plan`, `--manual-bootstrap-run`; fixed daemon argv; execute delegates to gated execution scaffold; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
 - [docs/private-alpha-tor-bootstrap-live-run-execution-scaffold.md](docs/private-alpha-tor-bootstrap-live-run-execution-scaffold.md) — private-alpha Tor bootstrap live-run execution scaffold (gated bounded daemon path; CI/tests/default no-live; Tor bootstrap NOT CONFIRMED; public release BLOCKED)
 - [assets/brand/README.md](assets/brand/README.md) — brand icon assets (experimental prototype; brand asset only)
+- [docs/lethe-browser-brand-assets.md](docs/lethe-browser-brand-assets.md) — Lethe Browser Figma brand assets (LetheSec/CyberHealthScore excluded)
 - [docs/private-alpha-release-prep.md](docs/private-alpha-release-prep.md) — private alpha GitHub Release prep (`v0.1.1-private-alpha` / `L.T.O.R v0.1.1 Private Alpha`; manual pre-release upload only)
 - [docs/private-alpha-artifact-build.md](docs/private-alpha-artifact-build.md) — local private alpha artifact staging workflow
 - [docs/templates/local-alpha-runtime-validation-results.md](docs/templates/local-alpha-runtime-validation-results.md) — manual validation results template
@@ -135,6 +136,7 @@ Validate local alpha runtime validation: `./scripts/check-local-alpha-runtime-va
 Validate local macOS alpha package: `./scripts/check-local-macos-alpha-package.sh`  
 Validate local CEF app launcher package: `./scripts/check-local-cef-app-launcher-package.sh`  
 Validate brand icon assets: `./scripts/check-brand-icon-assets.sh`  
+Validate Lethe Browser Figma brand assets: `./scripts/check-lethe-browser-brand-assets.sh`
 Local unsigned macOS `.app` targets the **local CEF runtime path** via `run-local-cef-demo.sh --start-page` — **not** Safari/default browser. Still **unsigned**, **not notarized**. CEF and Tor remain **external** dependencies. Brand icons copy into package resources when present (`assets/brand/`).
 Validate private alpha release prep: `./scripts/check-private-alpha-release-prep.sh`  
 Validate private alpha artifact workflow: `./scripts/check-private-alpha-artifact.sh`  
@@ -518,6 +520,7 @@ Individual checks:
 ./scripts/check-private-alpha-cef-tor-proxy-gated-readiness-batch.sh  # optional: private-alpha CEF Tor-proxy gated readiness batch validator (CI-safe)
 ./scripts/check-private-alpha-cef-tor-proxy-record-template.sh  # optional: private-alpha CEF Tor-proxy record template validator (CI-safe)
 ./scripts/check-lethe-browser-public-identity.sh  # optional: Lethe Browser public identity validator (CI-safe)
+./scripts/check-lethe-browser-brand-assets.sh   # optional: Lethe Browser Figma brand assets validator (CI-safe)
 ./scripts/check-local-cef-app-launcher-package.sh   # optional: local CEF app launcher package validator (CI-safe)
 ./scripts/check-brand-icon-assets.sh                # optional: brand icon assets validator (CI-safe)
 ./scripts/generate-brand-icon-assets.sh               # optional: regenerate PNG/.icns variants (local macOS sips)
