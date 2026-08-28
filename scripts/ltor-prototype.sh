@@ -155,6 +155,7 @@ Commands:
   private-alpha-tor-bootstrap-manual-run-record-2-check, --private-alpha-tor-bootstrap-manual-run-record-2-check  Validate private-alpha Tor bootstrap manual run record 2 (CI-safe)
   private-alpha-tor-bootstrap-live-run-command-scaffold-check, --private-alpha-tor-bootstrap-live-run-command-scaffold-check  Validate private-alpha Tor bootstrap live-run command scaffold (CI-safe)
   private-alpha-tor-bootstrap-live-run-execution-scaffold-check, --private-alpha-tor-bootstrap-live-run-execution-scaffold-check  Validate private-alpha Tor bootstrap live-run execution scaffold (CI-safe)
+  private-alpha-tor-bootstrap-observe-failure-record-check, --private-alpha-tor-bootstrap-observe-failure-record-check  Validate private-alpha Tor bootstrap observe failure record (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -604,6 +605,9 @@ normalize_command() {
       ;;
     private-alpha-tor-bootstrap-live-run-execution-scaffold-check | --private-alpha-tor-bootstrap-live-run-execution-scaffold-check)
       printf '%s\n' private-alpha-tor-bootstrap-live-run-execution-scaffold-check
+      ;;
+    private-alpha-tor-bootstrap-observe-failure-record-check | --private-alpha-tor-bootstrap-observe-failure-record-check)
+      printf '%s\n' private-alpha-tor-bootstrap-observe-failure-record-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1193,6 +1197,9 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-bootstrap-live-run-execution-scaffold-check)
     exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-live-run-execution-scaffold.sh"
+    ;;
+  private-alpha-tor-bootstrap-observe-failure-record-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-bootstrap-observe-failure-record.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
