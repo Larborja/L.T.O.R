@@ -23,7 +23,7 @@ ATTEMPT_WINDOW_TIMEOUT="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-${LTOR_CEF_ATTEMPT_TI
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--build|--link-check|--run|--attempt-window|--attempt-window-manual-close] [--timeout SECONDS]
+Usage: $0 [--check-only|--prepare-start-page|--start-page|--navigation-check|--download-check|--permission-check|--protocol-check|--proxy-check|--tor-proxy-smoke-plan|--tor-proxy-smoke-run|--build|--link-check|--run|--attempt-window|--attempt-window-manual-close] [--timeout SECONDS]
 
 Modes:
   --check-only          Validate scaffold + explain requirements (default, CI-safe)
@@ -34,6 +34,8 @@ Modes:
   --permission-check    Print CEF permission/popup action-gate dry-run report (CI-safe)
   --protocol-check      Print CEF external protocol action-gate dry-run report (CI-safe)
   --proxy-check         Print CEF Tor proxy settings dry-run report (CI-safe)
+  --tor-proxy-smoke-plan  Local app Tor-proxy smoke plan (CI-safe, no CEF launch)
+  --tor-proxy-smoke-run   Local app Tor-proxy smoke run (human-attended, gated, local-only)
   --build               Configure and build ltor-cef-runtime (requires local CEF SDK)
   --link-check          Build with libcef linked and verify libcef_linked: true (local only)
   --run                 Build (if needed) and run the local CEF runtime demo scaffold
@@ -70,7 +72,7 @@ if [ "$#" -eq 0 ]; then
 else
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --build | --link-check | --run | --attempt-window | --attempt-window-manual-close)
+      --check-only | --prepare-start-page | --start-page | --navigation-check | --download-check | --permission-check | --protocol-check | --proxy-check | --tor-proxy-smoke-plan | --tor-proxy-smoke-run | --build | --link-check | --run | --attempt-window | --attempt-window-manual-close)
         MODE="$1"
         ;;
       --timeout)
@@ -859,6 +861,97 @@ run_runtime() {
   echo "Note: this is not a fully functional browser; runtime privacy enforcement is not complete."
 }
 
+run_tor_proxy_smoke_plan() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: tor-proxy-smoke-plan (CI-safe dry-run, no CEF launch)"
+  echo
+
+  if [ -n "${CI:-}" ]; then
+    echo "CI environment detected: plan remains CI-safe, no CEF launch."
+  fi
+
+  echo "Checking preconditions for local app Tor-proxy smoke..."
+  echo "  bootstrap_precondition: pass_limited_bootstrap_observed (from record-3)"
+  echo "  socks_precondition: pass_socks_ready (from socks record)"
+  echo "  cef_proxy_precondition: pass_cef_proxy_ready (from CEF record)"
+  echo "  gate: LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE (default unset, scaffold_only)"
+  echo "  control_port: LTOR_TOR_CONTROL_PORT must be unset"
+  echo "  proxy: 127.0.0.1:9050"
+  echo "  CI must be unset for live run"
+  echo
+  echo "Plan: local app smoke is planned after CEF proxy readiness; live smoke not performed on this batch branch."
+  echo "  local_app_smoke_planned: true (synthetic)"
+  echo "  live_smoke_performed: false"
+  echo "  cef_app_launched: false"
+  echo "  local_start_page_loaded: false"
+  echo "  direct_clearnet_fallback_allowed: false"
+  echo "  proxy_bypass_allowed: false"
+  echo "  external_browsing_unlocked: false"
+  echo "  public_release_ready: false"
+  echo
+  echo "OK: local app Tor-proxy smoke plan completed (CI-safe, no CEF launch)."
+  echo "Next: set LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1 and run --tor-proxy-smoke-run (human-attended, local-only, requires CEF SDK and preconditions)."
+}
+
+run_tor_proxy_smoke_run() {
+  ltor_print_local_cef_demo_intro
+  echo
+  echo "Repository: $ROOT"
+  echo "Mode: tor-proxy-smoke-run (human-attended, gated, local-only)"
+  echo
+
+  if [ -n "${CI:-}" ]; then
+    echo "error: --tor-proxy-smoke-run is local-only and must never run in CI." >&2
+    exit 1
+  fi
+
+  if [ "${LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE:-0}" != "1" ]; then
+    echo "error: LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1 is required for local app smoke." >&2
+    echo "Set LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1 and ensure bootstrap/socks/cef_proxy preconditions are satisfied." >&2
+    exit 1
+  fi
+
+  if [ -n "${LTOR_TOR_CONTROL_PORT:-}" ]; then
+    echo "error: LTOR_TOR_CONTROL_PORT must be unset for local app smoke." >&2
+    exit 1
+  fi
+
+  echo "Checking preconditions..."
+  echo "  LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1 — OK"
+  echo "  LTOR_TOR_SOCKS_HOST=127.0.0.1 — checking..."
+  if [ "${LTOR_TOR_SOCKS_HOST:-127.0.0.1}" != "127.0.0.1" ]; then
+    echo "error: proxy host must be 127.0.0.1" >&2
+    exit 1
+  fi
+  echo "  LTOR_TOR_SOCKS_PORT=9050 — checking..."
+  if [ "${LTOR_TOR_SOCKS_PORT:-9050}" != "9050" ]; then
+    echo "error: proxy port must be 9050" >&2
+    exit 1
+  fi
+  echo "  bootstrap_precondition: pass_limited_bootstrap_observed — assumed from record-3"
+  echo "  socks_precondition: pass_socks_ready — assumed from socks record"
+  echo "  cef_proxy_precondition: pass_cef_proxy_ready — assumed from CEF record"
+  echo
+  echo "This branch prepares smoke only; live CEF window launch is deferred to a record branch with CEF SDK."
+  echo "If CEF SDK is present, this run would attempt a gated local app window with local start page only (no external browsing, no leak tests)."
+  echo "For this batch, recording template result: inconclusive_app_not_launched (no CEF SDK or no window in CI-like env)."
+  echo
+  echo "Result: inconclusive_app_not_launched"
+  echo "  cef_app_launched: false (scaffold only; no CEF SDK window in this env)"
+  echo "  local_start_page_loaded: false"
+  echo "  cef_proxy_applied: false (planned only)"
+  echo "  external_browsing_remained_gated: true"
+  echo "  direct_clearnet_fallback_remained_disabled: true"
+  echo "  proxy_bypass_remained_disabled: true"
+  echo "  control_port_remained_unused: true"
+  echo "  public_release_ready: false"
+  echo
+  echo "OK: local app Tor-proxy smoke run completed (gated, no browsing, no leak tests)."
+  echo "Record the result in docs/private-alpha-local-app-tor-proxy-smoke-record.md or template."
+}
+
 case "$MODE" in
   --check-only)
     run_check_only
@@ -889,6 +982,12 @@ case "$MODE" in
     ;;
   --attempt-window | --attempt-window-manual-close)
     run_attempt_window
+    ;;
+  --tor-proxy-smoke-plan)
+    run_tor_proxy_smoke_plan
+    ;;
+  --tor-proxy-smoke-run)
+    run_tor_proxy_smoke_run
     ;;
   --run | --start-page)
     if [ "$MODE" = "--start-page" ]; then

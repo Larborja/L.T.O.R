@@ -27,6 +27,7 @@ pub mod private_alpha_live_spawn_execution_implementation;
 pub mod private_alpha_live_spawn_execution_opt_in;
 pub mod private_alpha_live_spawn_implementation_gate;
 pub mod private_alpha_live_spawn_planning;
+pub mod private_alpha_local_app_tor_proxy_smoke_scaffold;
 pub mod private_alpha_local_execution_design;
 pub mod private_alpha_local_execution_gate;
 pub mod private_alpha_local_package_manual_validation;
@@ -261,6 +262,13 @@ pub use private_alpha_live_spawn_planning::{
     TorRuntimePrivateAlphaLiveSpawnPlanningDiagnostics,
     TorRuntimePrivateAlphaLiveSpawnPlanningPlaceholderResult,
     TorRuntimePrivateAlphaLiveSpawnPlanningScaffold, TorRuntimePrivateAlphaLiveSpawnPlanningState,
+};
+pub use private_alpha_local_app_tor_proxy_smoke_scaffold::{
+    evaluate_private_alpha_local_app_tor_proxy_smoke,
+    plan_tor_runtime_private_alpha_local_app_tor_proxy_smoke,
+    PrivateAlphaLocalAppTorProxySmokeRequest, TorRuntimePrivateAlphaLocalAppSmokeState,
+    TorRuntimePrivateAlphaLocalAppTorProxySmokeDiagnostics,
+    TorRuntimePrivateAlphaLocalAppTorProxySmokeResult,
 };
 pub use private_alpha_local_execution_design::{
     plan_tor_runtime_private_alpha_local_execution_design,
