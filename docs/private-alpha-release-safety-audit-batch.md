@@ -161,17 +161,15 @@ Conservative status:
 
 `feature/lethe-browser-release-branding-final-pass` — see [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) (release branding PREPARED; no public release).
 
-**Default next branch:**
+**Completed readiness branch:**
 
-`feature/open-source-public-release-readiness-final-pass`
+`feature/open-source-public-release-readiness-final-pass` — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) (readiness PREPARED; repo private; no GitHub release/upload).
 
-Purpose: final private-alpha/public-readiness review before considering repo visibility change or GitHub release later. **Does not automatically make the repo public.**
+**Future human decision only (not automatic):**
 
-**If branding consistency fails:** `feature/lethe-browser-release-branding-fix`
-
-**If RC record is missing or build failed:** `feature/private-alpha-local-release-candidate-build-fix`
-
-**If artifact boundary checks fail:** `feature/private-alpha-release-artifact-boundary-fix`
+- Option A: continue private testing (default)
+- Option B: `feature/private-alpha-github-release-draft-checklist` — private release draft only
+- Option C: `feature/repo-public-visibility-preflight` — visibility preflight only; does not make repo public
 
 ## Validation
 

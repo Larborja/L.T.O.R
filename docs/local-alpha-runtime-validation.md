@@ -25,7 +25,9 @@ See [private-alpha-local-release-candidate-build-record.md](private-alpha-local-
 
 See [private-alpha-release-safety-audit-batch.md](private-alpha-release-safety-audit-batch.md) for the private-alpha release safety audit batch (doc/check-only; `PREPARED`; release path safety gates verified; artifact boundaries checked; no artifact committed; no signing/notarization/GitHub release/upload; external browsing/leak NOT RUN; public release BLOCKED; downloadable BLOCKED; repo private).
 
-See [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) for the Lethe Browser release branding final pass (doc/check-only; `PREPARED`; app identity/icon/release wording; LetheSec/CyberHealthScore excluded; local RC artifact not committed; final release readiness pending; external browsing/leak NOT RUN; public/downloadable release BLOCKED; repo private).
+See [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) for the Lethe Browser release branding final pass (doc/check-only; `PREPARED`; app identity/icon/release wording; LetheSec/CyberHealthScore excluded; local RC artifact not committed; external browsing/leak NOT RUN; public/downloadable release BLOCKED; repo private).
+
+See [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) for the open-source/public-release readiness final pass (doc/check-only; `PREPARED`; repo private; public/downloadable BLOCKED until explicit human action; no GitHub release/upload/sign/notarize; local RC artifact gitignored/not committed).
 
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
 

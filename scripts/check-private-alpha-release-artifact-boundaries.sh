@@ -160,11 +160,12 @@ EOF
   fi
 }
 
-for active_cmd in "gh release create" "gh release upload" "codesign" "notarytool" "productsign"; do
+for active_cmd in "gh release create" "gh release upload" "gh repo edit" "codesign" "notarytool" "productsign"; do
   scan_scripts_for_active_command "$active_cmd"
 done
 
 require_pattern_in "$prototype_content" "private-alpha-release-artifact-boundaries-check" "prototype artifact check"
+require_pattern_in "$prototype_content" "open-source-public-release-readiness-final-pass-check" "prototype readiness check"
 
 echo
 echo "OK: private-alpha release artifact boundaries validated (CI-safe; gitignored outputs; no tracked artifacts)."
