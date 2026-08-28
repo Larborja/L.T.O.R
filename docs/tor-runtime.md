@@ -171,6 +171,7 @@ CI-safe checks:
 ./scripts/ltor-prototype.sh private-alpha-local-app-tor-proxy-smoke-batch-check
 ./scripts/ltor-prototype.sh private-alpha-local-app-tor-proxy-smoke-record-template-check
 ./scripts/ltor-prototype.sh private-alpha-local-app-tor-proxy-smoke-record-check
+./scripts/ltor-prototype.sh private-alpha-standalone-packaging-warning-batch-check
 ./scripts/ltor-prototype.sh lethe-browser-public-identity-check
 ```
 
