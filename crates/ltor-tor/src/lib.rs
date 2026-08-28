@@ -15,6 +15,7 @@ pub mod opt_in_launch_command;
 pub mod opt_in_launch_execution_gate;
 pub mod opt_in_process_supervision;
 pub mod private_alpha_bootstrap_progress_parser;
+pub mod private_alpha_cef_tor_proxy_gated_readiness_batch_scaffold;
 pub mod private_alpha_launch_plan_review;
 pub mod private_alpha_live_bootstrap_readiness;
 pub mod private_alpha_live_launch_manual_validation;
@@ -148,6 +149,14 @@ pub use private_alpha_bootstrap_progress_parser::{
     TorRuntimePrivateAlphaBootstrapProgressParserState,
     FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_COMPLETE_SAMPLE,
     FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_SAMPLE, FAKE_NON_LIVE_TOR_BOOTSTRAP_PROGRESS_ZERO_SAMPLE,
+};
+pub use private_alpha_cef_tor_proxy_gated_readiness_batch_scaffold::{
+    evaluate_private_alpha_cef_tor_proxy_gated_readiness,
+    plan_tor_runtime_private_alpha_cef_tor_proxy_gated_readiness_batch,
+    PrivateAlphaCefTorProxyGatedReadinessRequest,
+    TorRuntimePrivateAlphaCefTorProxyGatedReadinessBatchDiagnostics,
+    TorRuntimePrivateAlphaCefTorProxyGatedReadinessBatchResult,
+    TorRuntimePrivateAlphaCefTorProxyGatedReadinessState,
 };
 pub use private_alpha_launch_plan_review::{
     plan_tor_runtime_private_alpha_launch_plan_review,
