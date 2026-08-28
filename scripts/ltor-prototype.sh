@@ -167,6 +167,7 @@ Commands:
   private-alpha-cef-tor-proxy-readiness-record-check, --private-alpha-cef-tor-proxy-readiness-record-check  Validate private-alpha CEF Tor-proxy readiness record (CI-safe)
   private-alpha-local-app-tor-proxy-smoke-batch-check, --private-alpha-local-app-tor-proxy-smoke-batch-check  Validate private-alpha local app Tor-proxy smoke batch (CI-safe)
   private-alpha-local-app-tor-proxy-smoke-record-template-check, --private-alpha-local-app-tor-proxy-smoke-record-template-check  Validate private-alpha local app Tor-proxy smoke record template (CI-safe)
+  private-alpha-local-app-tor-proxy-smoke-record-check, --private-alpha-local-app-tor-proxy-smoke-record-check  Validate private-alpha local app Tor-proxy smoke record (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
   lethe-browser-brand-assets-check, --lethe-browser-brand-assets-check  Validate Lethe Browser Figma brand assets (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
@@ -654,6 +655,9 @@ normalize_command() {
       ;;
     private-alpha-local-app-tor-proxy-smoke-record-template-check | --private-alpha-local-app-tor-proxy-smoke-record-template-check)
       printf '%s\n' private-alpha-local-app-tor-proxy-smoke-record-template-check
+      ;;
+    private-alpha-local-app-tor-proxy-smoke-record-check | --private-alpha-local-app-tor-proxy-smoke-record-check)
+      printf '%s\n' private-alpha-local-app-tor-proxy-smoke-record-check
       ;;
     lethe-browser-public-identity-check | --lethe-browser-public-identity-check)
       printf '%s\n' lethe-browser-public-identity-check
@@ -1285,6 +1289,9 @@ case "$COMMAND" in
     ;;
   private-alpha-local-app-tor-proxy-smoke-record-template-check)
     exec "$ROOT/scripts/check-private-alpha-local-app-tor-proxy-smoke-record-template.sh"
+    ;;
+  private-alpha-local-app-tor-proxy-smoke-record-check)
+    exec "$ROOT/scripts/check-private-alpha-local-app-tor-proxy-smoke-record.sh"
     ;;
   lethe-browser-public-identity-check)
     exec "$ROOT/scripts/check-lethe-browser-public-identity.sh"
