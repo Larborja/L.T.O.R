@@ -167,6 +167,7 @@ CI-safe checks:
 ./scripts/ltor-prototype.sh private-alpha-tor-socks-readiness-record-check
 ./scripts/ltor-prototype.sh private-alpha-cef-tor-proxy-gated-readiness-batch-check
 ./scripts/ltor-prototype.sh private-alpha-cef-tor-proxy-record-template-check
+./scripts/ltor-prototype.sh private-alpha-cef-tor-proxy-readiness-record-check
 ./scripts/ltor-prototype.sh lethe-browser-public-identity-check
 ```
 

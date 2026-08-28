@@ -103,6 +103,10 @@ path = "src/bin/generate_enforcement_state.rs"
 name = "ltor-action-gate-summary"
 path = "src/bin/generate_action_gate_summary.rs"
 
+[[bin]]
+name = "ltor-cef-tor-proxy-readiness-manual-run"
+path = "src/bin/cef_tor_proxy_readiness_manual_run.rs"
+
 [dependencies]
 ltor-core = { path = "../ltor-core" }
 ltor-download-policy = { path = "../ltor-download-policy" }
