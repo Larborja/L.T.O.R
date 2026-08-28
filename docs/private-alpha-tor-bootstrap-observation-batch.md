@@ -183,4 +183,6 @@ The goal is to reach a downloadable private-alpha browser with clear warnings, t
 
 Validated by `./scripts/check-private-alpha-tor-bootstrap-observation-batch.sh` (doc/check only; no Tor launch, no SOCKS probe, no CEF launch, no browsing, no network, no signing, no release).
 
+Downstream: [private-alpha-tor-bootstrap-manual-run-record-3.md](private-alpha-tor-bootstrap-manual-run-record-3.md) (`pass_limited_bootstrap_observed`), [private-alpha-tor-socks-readiness-batch.md](private-alpha-tor-socks-readiness-batch.md) (SOCKS readiness planned after `pass_limited_bootstrap_observed`, no probe), and [private-alpha-tor-socks-readiness-record-template.md](private-alpha-tor-socks-readiness-record-template.md).
+
 Upstream: [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md), [private-alpha-tor-bootstrap-manual-run-record-2.md](private-alpha-tor-bootstrap-manual-run-record-2.md), [private-alpha-tor-bootstrap-live-run-execution-scaffold.md](private-alpha-tor-bootstrap-live-run-execution-scaffold.md), [private-alpha-tor-bootstrap-live-run-command-scaffold.md](private-alpha-tor-bootstrap-live-run-command-scaffold.md), and [tor-runtime.md](tor-runtime.md).
