@@ -101,8 +101,22 @@ export function App() {
     <main className="app-shell" aria-label="Lethe Browser shell placeholder">
       <header className="top-bar">
         <div className="brand-block">
-          <h1>Lethe Browser</h1>
-          <p className="tagline">Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.</p>
+          <div className="brand-header">
+            <img
+              alt=""
+              aria-hidden="true"
+              className="brand-mark"
+              height={40}
+              src="/favicon.svg"
+              width={40}
+            />
+            <div>
+              <h1>Lethe Browser</h1>
+              <p className="tagline">
+                Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
+              </p>
+            </div>
+          </div>
           <p>
             Lethe Browser is an experimental Tor-first research browser prototype. It is
             designed to minimize local browsing data and route browsing through Tor by

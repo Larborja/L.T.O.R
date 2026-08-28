@@ -1,41 +1,50 @@
-# L.T.O.R brand icon assets
+# Lethe Browser brand icon assets
 
-Experimental prototype brand assets for the L.T.O.R Tor-first privacy browser project. These icons identify the project in README, documentation, favicon placeholders, and the local unsigned macOS alpha package. **Brand asset only** — not a security guarantee, not production ready, and **does not guarantee anonymity**.
+Experimental prototype brand assets for **Lethe Browser** (formerly L.T.O.R), a Tor-first privacy browser research project. These icons identify the project in README, documentation, favicon placeholders, UI chrome, and the local unsigned macOS alpha package. **Brand asset only** — not a security guarantee, not production ready, and **does not guarantee anonymity**.
 
 ## What the logo represents
 
-The L.T.O.R icon is the project’s visual identity for this experimental prototype: a Tor-first privacy browser research effort. It is used for recognition in docs and local test packages only. It does **not** imply leak-free behavior, fingerprint-proofing, secure deletion, or that the software is audited, signed, notarized, or App Store ready.
+The Lethe Browser icon uses the shared **Fading Strata** Lethe symbol from the Figma brand identity system: three horizontal bars dissolving to the right — traces fading away. It is used for recognition in docs and local test packages only. It does not guarantee leak-free behavior, fingerprint-proofing, or secure deletion, and it does not mean the software is audited, signed, notarized, or App Store ready.
 
-## Source image
+**LetheSec** and **CyberHealthScore** assets from the same Figma file are intentionally **not** included in this browser repo.
 
-- **Repo path:** `assets/brand/ltor-icon-source.png`
-- Original downloaded logo copied into the repository as the canonical source for resizing.
+## Figma source
 
-## Generated PNG variants
+See [docs/lethe-browser-brand-assets.md](../docs/lethe-browser-brand-assets.md) for the Figma link, selected assets, and exclusion list.
+
+## Primary Lethe Browser assets (SVG)
+
+| File | Use |
+|------|-----|
+| `lethe-browser-symbol.svg` | Shared Lethe symbol (Direction A — Fading Strata) |
+| `lethe-browser-wordmark.svg` | `Lethe Browser` text lockup |
+| `lethe-browser-logo.svg` | Symbol + wordmark horizontal lockup |
+| `lethe-browser-favicon.svg` | Dark-tile favicon |
+
+## Raster / legacy pipeline
 
 | File | Size | Typical use |
 |------|------|-------------|
-| `ltor-icon-1024.png` | 1024×1024 | macOS package resources, high-res reference |
-| `ltor-icon-512.png` | 512×512 | docs, large displays |
-| `ltor-icon-256.png` | 256×256 | docs |
-| `ltor-icon-128.png` | 128×128 | README header |
-| `ltor-icon-64.png` | 64×64 | UI placeholders |
-| `ltor-icon-32.png` | 32×32 | small UI |
-| `ltor-icon-16.png` | 16×16 | smallest UI |
+| `lethe-browser-icon-source.png` | 1024×1024 | Canonical raster source for regeneration |
+| `lethe-browser-icon-512.png` | 512×512 | docs, large displays |
+| `lethe-browser-icon-128.png` | 128×128 | README header |
+| `ltor-icon-source.png` | 1024×1024 | Legacy internal name; updated from Lethe Browser source |
+| `ltor-icon-1024.png` … `ltor-icon-16.png` | various | macOS package resources (legacy filenames) |
 | `favicon.png` | 32×32 | favicon / web placeholder |
+
+Internal `ltor-icon-*` filenames remain for macOS package builder compatibility.
 
 ## Optional macOS `.icns`
 
 - **Path (optional):** `assets/brand/ltor-icon.icns`
 - Generated locally on macOS via `iconutil` when running `./scripts/generate-brand-icon-assets.sh`
 - **Not required for normal CI.** PNG resources are sufficient for docs and package copying.
-- When present, the local macOS package builder may copy it into `L.T.O.R.app/Contents/Resources/` and set `CFBundleIconFile` in `Info.plist`.
 
 ## Intended uses
 
-- **README** — project intro (`ltor-icon-128.png`)
-- **Docs** — references and illustrations
-- **Favicon** — `favicon.png` for future web UI (placeholder)
+- **README** — `lethe-browser-icon-128.png`
+- **UI chrome** — `apps/desktop/ui/public/favicon.svg`
+- **Favicon** — `favicon.png` / `lethe-browser-favicon.svg`
 - **Local macOS package** — `ltor-icon-1024.png`, `favicon.png`, optional `ltor-icon.icns` under `Contents/Resources/`
 
 ## Regenerating icon variants locally
@@ -43,27 +52,23 @@ The L.T.O.R icon is the project’s visual identity for this experimental protot
 Requires macOS `sips` (built-in). Optional `iconutil` for `.icns`.
 
 ```sh
-# From repo root — uses assets/brand/ltor-icon-source.png by default
-./scripts/generate-brand-icon-assets.sh
-
-# Or from a new source file (updates ltor-icon-source.png)
-./scripts/generate-brand-icon-assets.sh "/path/to/new-logo.png"
+# From repo root — uses Lethe Browser raster source
+./scripts/generate-brand-icon-assets.sh assets/brand/lethe-browser-icon-source.png
 
 # Validate (CI-safe, no macOS required)
 ./scripts/check-brand-icon-assets.sh
+./scripts/check-lethe-browser-brand-assets.sh
+./scripts/ltor-prototype.sh lethe-browser-brand-assets-check
 ```
-
-If `sips` is unavailable, copy pre-generated PNGs into this directory manually and run the checker.
 
 ## Boundaries
 
 - Experimental prototype — local unsigned package branding only
 - Does not guarantee anonymity
+- Public release remains **BLOCKED**; repo remains **PRIVATE**
 - Does not claim leak-free behavior or fingerprint-proofing
-- Does not provide secure deletion
-- Not production ready
-- Not signed. Not notarized. Not App Store ready.
+- Not production ready. Not signed. Not notarized. Not App Store ready.
 - Manual validation required for any runtime privacy behavior
 - Icons are **brand assets only**, not a mark of security or privacy guarantees
 
-See also: `docs/local-macos-alpha-package.md`, `docs/prototype-roadmap.md` (`feature/brand-icon-assets`).
+See also: `docs/lethe-browser-brand-assets.md`, `docs/local-macos-alpha-package.md`, `docs/prototype-roadmap.md`.
