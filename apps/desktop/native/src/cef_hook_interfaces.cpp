@@ -92,7 +92,7 @@ std::string user_safe_message_for_reason(const std::string& reason) {
     return "Popup and new-window requests are gated like navigation.";
   }
 
-  return "This action is gated by L.T.O.R policy placeholders.";
+  return "This action is gated by Lethe Browser policy placeholders.";
 }
 
 PlannedCefHookInterface make_planned_hook(CefHookKind kind,

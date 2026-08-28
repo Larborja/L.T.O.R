@@ -360,7 +360,7 @@ fn copy_for_state(
             "start_page_wiping_session".to_string(),
         ),
         StartPageState::Shutdown => (
-            "L.T.O.R is shutting down".to_string(),
+            "Lethe Browser is shutting down".to_string(),
             "The browser shell is closing. Session wipe-on-close remains placeholder-only in \
              this build."
                 .to_string(),
@@ -371,7 +371,7 @@ fn copy_for_state(
         StartPageState::LockedWaitingForTor => (
             "Browsing locked — Tor-first routing pending".to_string(),
             format!(
-                "L.T.O.R reduces traceability by routing through Tor, but Tor is not ready in \
+                "Lethe Browser reduces traceability by routing through Tor, but Tor is not ready in \
                  this placeholder build ({}). Browsing stays locked until bootstrap completes \
                  in a future runtime integration. Runtime planning: {}.",
                 tor_status.user_safe_message, tor_runtime.internal_reason_code

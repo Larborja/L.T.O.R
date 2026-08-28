@@ -62,7 +62,7 @@ void apply_policy_summary(AppConfig& config, const PolicySummary& summary) {
 
 AppConfig load_default_app_config() {
   AppConfig config{
-      "L.T.O.R",
+      "Lethe Browser",
       LTOR_VERSION,
       "about:blank",
       "apps/desktop/ui/dist/index.html",

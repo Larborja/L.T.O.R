@@ -41,11 +41,11 @@ export const startPageSnapshot: StartPageSnapshot = {
   new_identity_state: "idle",
   user_facing_title: "Browsing locked — Tor-first routing pending",
   user_facing_message:
-    "L.T.O.R reduces traceability by routing through Tor, but Tor is not ready in this placeholder build (Tor is stopped. Browsing remains locked until Tor is ready.). Browsing stays locked until bootstrap completes in a future runtime integration. Runtime planning: runtime_disabled.",
+    "Lethe Browser reduces traceability by routing through Tor, but Tor is not ready in this placeholder build (Tor is stopped. Browsing remains locked until Tor is ready.). Browsing stays locked until bootstrap completes in a future runtime integration. Runtime planning: runtime_disabled.",
   primary_action_label: "Wait for Tor",
   secondary_action_label: "Plan New Identity",
   warning_disclaimer:
-    "L.T.O.R reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
+    "Lethe Browser reduces common privacy and tracking risks but does not guarantee anonymity against all adversaries.",
   internal_reason_code: "start_page_locked_waiting_for_tor",
   navigation_sample: {
     requested_url: "https://example.com",

@@ -137,7 +137,7 @@ DownloadGateDecision DownloadGate::from_hook_result(
   };
 
   if (!wording_is_safe(decision.user_safe_message)) {
-    decision.user_safe_message = "This download is gated by L.T.O.R policy placeholders.";
+    decision.user_safe_message = "This download is gated by Lethe Browser policy placeholders.";
   }
 
   return decision;

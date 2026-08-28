@@ -1,6 +1,8 @@
-# L.T.O.R Alpha Hardening Checklist
+# Lethe Browser Alpha Hardening Checklist
 
-L.T.O.R is a **Tor-first experimental privacy browser prototype**. This checklist is the **final listed milestone** in the current serious-alpha **docs/scaffold roadmap**. Completing this checklist means the **docs/scaffold roadmap is complete** — it consolidates runtime scaffolds, documentation, governance, CI-safe validation, claim boundaries, known limitations, and next-phase guidance.
+Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
+
+Lethe Browser is a **Tor-first experimental privacy browser prototype** (formerly L.T.O.R). This checklist is the **final listed milestone** in the current serious-alpha **docs/scaffold roadmap**. Completing this checklist means the **docs/scaffold roadmap is complete** — it consolidates runtime scaffolds, documentation, governance, CI-safe validation, claim boundaries, known limitations, and next-phase guidance.
 
 **This checklist does not mean the browser is production ready.** Completing this checklist **does not prove anonymity**. It **does not prove leak-free behavior**. It **does not prove fingerprint-proofing**. It **does not provide secure deletion**. The next practical phase is **local runtime validation** with real local CEF and Tor installations.
 
