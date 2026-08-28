@@ -161,6 +161,8 @@ Recommended next branch was: `feature/private-alpha-tor-bootstrap-manual-run-rec
 
 Next recommended after that record: `feature/private-alpha-tor-bootstrap-observe-failure-record` — **recorded** in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (diagnoses `inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; control port NOT USED; SOCKS NOT PROBED; CEF NOT LAUNCHED; public release BLOCKED; repo private).
 
+Batch improvements (observation): `Stdio::piped()` + `BufReader` before observation, PID/line/marker/percent/timeout surfaced sanitized/bounded; no explicit Log args added — see [private-alpha-tor-bootstrap-observation-batch.md](private-alpha-tor-bootstrap-observation-batch.md) (no live run; template [private-alpha-tor-bootstrap-manual-run-record-3-template.md](private-alpha-tor-bootstrap-manual-run-record-3-template.md) added; Tor bootstrap still NOT CONFIRMED).
+
 Do **not** jump from this scaffold to browsing, proxy apply, SOCKS probe, or leak validation.
 
 ## Public Release Remains Blocked
