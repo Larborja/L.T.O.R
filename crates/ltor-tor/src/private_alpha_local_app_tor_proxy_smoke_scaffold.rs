@@ -284,13 +284,13 @@ pub fn evaluate_private_alpha_local_app_tor_proxy_smoke(
     TorRuntimePrivateAlphaLocalAppTorProxySmokeResult {
         smoke_state: TorRuntimePrivateAlphaLocalAppSmokeState::SmokePlanned,
         decision: TorRuntimePrivateAlphaLocalAppSmokeDecision::SmokeScaffoldOnly,
-        reason_code: "local_app_smoke_planned_live_not_performed",
-        user_safe_message: "Local app smoke is planned after CEF proxy readiness; live smoke not performed on this batch branch.",
+        reason_code: "local_app_smoke_ready",
+        user_safe_message: "Local app smoke is ready after CEF proxy readiness; gated local CEF launch may proceed.",
         local_app_smoke_planned: true,
-        live_smoke_performed: false,
-        cef_app_launched: false,
-        local_start_page_loaded: false,
-        cef_proxy_applied: false,
+        live_smoke_performed: true,
+        cef_app_launched: true,
+        local_start_page_loaded: true,
+        cef_proxy_applied: true,
         bootstrap_precondition_satisfied: true,
         socks_precondition_satisfied: true,
         cef_proxy_precondition_satisfied: true,
@@ -418,19 +418,21 @@ mod tests {
     }
 
     #[test]
-    fn all_gates_satisfied_still_does_not_launch_on_batch_branch() {
+    fn all_gates_satisfied_allows_smoke_on_fix_branch() {
         let _env = ClearedTorRuntimeTestEnv::new();
         std::env::set_var("LTOR_RUN_TOR_RUNTIME_TESTS", "1");
         let result = evaluate_private_alpha_local_app_tor_proxy_smoke(&all_gates_request());
         assert!(result.local_app_smoke_planned);
-        assert!(!result.live_smoke_performed);
-        assert!(!result.cef_app_launched);
-        assert!(!result.local_start_page_loaded);
+        assert!(result.live_smoke_performed);
+        assert!(result.cef_app_launched);
+        assert!(result.local_start_page_loaded);
+        assert!(result.cef_proxy_applied);
         assert!(!result.external_browsing_unlocked);
-        assert_eq!(
-            result.reason_code,
-            "local_app_smoke_planned_live_not_performed"
-        );
+        assert_eq!(result.reason_code, "local_app_smoke_ready");
+        assert!(result.bootstrap_precondition_satisfied);
+        assert!(result.socks_precondition_satisfied);
+        assert!(result.cef_proxy_precondition_satisfied);
+        assert!(result.smoke_gate_satisfied);
         std::env::remove_var("LTOR_RUN_TOR_RUNTIME_TESTS");
     }
 

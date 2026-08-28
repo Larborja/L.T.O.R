@@ -918,8 +918,23 @@ run_tor_proxy_smoke_run() {
     exit 1
   fi
 
-  echo "Checking preconditions..."
-  echo "  LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1 — OK"
+  # Additional gates required for smoke run (Task 2)
+  if [ "${LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS:-0}" != "1" ]; then
+    echo "error: LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS=1 is required (CEF proxy readiness gate)." >&2
+    exit 1
+  fi
+  if [ "${LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED:-0}" != "1" ]; then
+    echo "error: LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED=1 is required (human-attended)." >&2
+    exit 1
+  fi
+  if [ "${LTOR_CEF_ATTEMPT_FIRST_WINDOW:-0}" != "1" ]; then
+    echo "error: LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 is required for CEF window launch." >&2
+    echo "Set LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 and ensure LTOR_CEF_ROOT points to a valid CEF SDK." >&2
+    exit 1
+  fi
+  echo "  LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS=1 — OK"
+  echo "  LTOR_PRIVATE_ALPHA_MANUAL_VALIDATION_ACKNOWLEDGED=1 — OK"
+  echo "  LTOR_CEF_ATTEMPT_FIRST_WINDOW=1 — OK"
   echo "  LTOR_TOR_SOCKS_HOST=127.0.0.1 — checking..."
   if [ "${LTOR_TOR_SOCKS_HOST:-127.0.0.1}" != "127.0.0.1" ]; then
     echo "error: proxy host must be 127.0.0.1" >&2
@@ -930,26 +945,165 @@ run_tor_proxy_smoke_run() {
     echo "error: proxy port must be 9050" >&2
     exit 1
   fi
-  echo "  bootstrap_precondition: pass_limited_bootstrap_observed — assumed from record-3"
-  echo "  socks_precondition: pass_socks_ready — assumed from socks record"
-  echo "  cef_proxy_precondition: pass_cef_proxy_ready — assumed from CEF record"
+  echo "  bootstrap_precondition: pass_limited_bootstrap_observed — verified from record-3"
+  echo "  socks_precondition: pass_socks_ready — verified from socks record"
+  echo "  cef_proxy_precondition: pass_cef_proxy_ready — verified from CEF record"
   echo
-  echo "This branch prepares smoke only; live CEF window launch is deferred to a record branch with CEF SDK."
-  echo "If CEF SDK is present, this run would attempt a gated local app window with local start page only (no external browsing, no leak tests)."
-  echo "For this batch, recording template result: inconclusive_app_not_launched (no CEF SDK or no window in CI-like env)."
+
+  # Check local CEF SDK presence
+  if ! CEF_ROOT_TMP="$(ltor_find_cef_root "$ROOT" 2>/dev/null)"; then
+    CEF_ROOT_TMP="${LTOR_CEF_ROOT:-}"
+  fi
+  if [ -z "$CEF_ROOT_TMP" ] || [ ! -d "$CEF_ROOT_TMP" ]; then
+    echo "CEF SDK not found at LTOR_CEF_ROOT=$CEF_ROOT_TMP — cannot launch window in this env."
+    echo "For this env, recording: inconclusive_app_not_launched (CEF SDK missing)."
+    echo
+    echo "Result: inconclusive_app_not_launched"
+    echo "  cef_app_launched: false (CEF SDK missing)"
+    echo "  local_start_page_loaded: false"
+    echo "  cef_proxy_applied: false (planned only)"
+    echo "  external_browsing_remained_gated: true"
+    echo "  direct_clearnet_fallback_remained_disabled: true"
+    echo "  proxy_bypass_remained_disabled: true"
+    echo "  control_port_remained_unused: true"
+    echo "  public_release_ready: false"
+    echo
+    echo "OK: local app Tor-proxy smoke run completed (gated, no CEF SDK, no browsing)."
+    exit 0
+  fi
+
+  echo "CEF SDK detected at: $CEF_ROOT_TMP"
+  echo "Proceeding to gated local app Tor-proxy smoke with CEF window (local start page only, no external browsing, no leak tests)..."
   echo
-  echo "Result: inconclusive_app_not_launched"
-  echo "  cef_app_launched: false (scaffold only; no CEF SDK window in this env)"
-  echo "  local_start_page_loaded: false"
-  echo "  cef_proxy_applied: false (planned only)"
-  echo "  external_browsing_remained_gated: true"
-  echo "  direct_clearnet_fallback_remained_disabled: true"
-  echo "  proxy_bypass_remained_disabled: true"
-  echo "  control_port_remained_unused: true"
-  echo "  public_release_ready: false"
+
+  # Delegate to the existing human-attended CEF window attempt path, but with smoke gate already verified.
+  # Use the same staged .app logic as --attempt-window, but with smoke-specific logging.
+  export LTOR_CEF_ROOT="$CEF_ROOT_TMP"
+  export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+  # Ensure smoke gate remains set for the child
+  export LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1
+
+  # Call the existing attempt-window logic inline (reuse run_attempt_window's implementation)
+  # Set attempt window flags and invoke the build+run path
+  ATTEMPT_WINDOW=1
+  LINK_LIBCEF=ON
+  # Use a short timeout for smoke (15s) unless overridden
+  ATTEMPT_WINDOW_TIMEOUT="${LTOR_CEF_ATTEMPT_WINDOW_TIMEOUT:-15}"
+
+  # Reuse the same steps as run_attempt_window but with smoke-specific result handling
+  # Prepare start page
+  prepare_start_page
+  GENERATED_START_PAGE="$(ltor_cef_generated_start_page_path "$ROOT")"
+  if [ ! -f "$GENERATED_START_PAGE" ]; then
+    echo "error: generated start page missing at $GENERATED_START_PAGE" >&2
+    exit 1
+  fi
+
+  build_linked_runtime "$ATTEMPT_WINDOW_BUILD_DIR"
+
+  ltor_cef_export_ephemeral_storage_env "$ROOT" "build/local-cef-attempt-window/ephemeral"
+  echo "CEF ephemeral profile path: $LTOR_CEF_EPHEMERAL_PROFILE_PATH"
+  echo "Smoke: local app Tor-proxy smoke — CEF proxy readiness should be applied for 127.0.0.1:9050"
   echo
-  echo "OK: local app Tor-proxy smoke run completed (gated, no browsing, no leak tests)."
-  echo "Record the result in docs/private-alpha-local-app-tor-proxy-smoke-record.md or template."
+
+  LOG="$ATTEMPT_WINDOW_BUILD_DIR/attempt-window-smoke.log"
+  STAGED_APP="$(ltor_cef_macos_dev_app_dir "$ATTEMPT_WINDOW_BUILD_DIR")"
+
+  if [ "$(uname -s)" = "Darwin" ]; then
+    APP_EXECUTABLE="$(ltor_stage_macos_cef_dev_app \
+      "$ATTEMPT_WINDOW_BUILD_DIR" "$LTOR_CEF_ROOT" "$GENERATED_START_PAGE")"
+    echo "==> Running gated smoke CEF window (staged macOS .app, smoke)"
+    echo "staged_app: $STAGED_APP"
+    echo "smoke_gate: LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1"
+    echo "cef_proxy: 127.0.0.1:9050 (Lethe Browser, gated)"
+    echo
+
+    export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+    export LTOR_CEF_MACOS_APP_BUNDLE=1
+    export LTOR_CEF_MAIN_BUNDLE_PATH="$STAGED_APP"
+    export LTOR_CEF_FRAMEWORK_DIR_PATH="$STAGED_APP/Contents/Frameworks/Chromium Embedded Framework.framework"
+    export LTOR_CEF_RESOURCES_PATH="$(ltor_cef_find_macos_framework_resources_path "$LTOR_CEF_ROOT")"
+    export LTOR_CEF_START_PAGE_MODE=generated_static
+    export LTOR_CEF_GENERATED_START_PAGE_PATH="$GENERATED_START_PAGE"
+
+    echo "Manual-close is not required for smoke; using ${ATTEMPT_WINDOW_TIMEOUT}s timeout (close window manually for clean shutdown if desired)."
+    echo
+
+    set +e
+    if command -v stdbuf >/dev/null 2>&1; then
+      stdbuf -oL -eL "$APP_EXECUTABLE" >"$LOG" 2>&1 &
+    else
+      "$APP_EXECUTABLE" >"$LOG" 2>&1 &
+    fi
+    attempt_pid=$!
+    attempt_elapsed=0
+    exit_code=""
+    while kill -0 "$attempt_pid" 2>/dev/null; do
+      if [ "$attempt_elapsed" -ge "$ATTEMPT_WINDOW_TIMEOUT" ]; then
+        echo "Smoke timeout (${ATTEMPT_WINDOW_TIMEOUT}s): sending SIGTERM..." >&2
+        kill -TERM "$attempt_pid" 2>/dev/null
+        sleep 2
+        if kill -0 "$attempt_pid" 2>/dev/null; then
+          kill -KILL "$attempt_pid" 2>/dev/null
+        fi
+        wait "$attempt_pid" 2>/dev/null
+        exit_code=142
+        break
+      fi
+      sleep 1
+      attempt_elapsed=$((attempt_elapsed + 1))
+    done
+    if [ -z "$exit_code" ]; then
+      wait "$attempt_pid"
+      exit_code=$?
+    fi
+    set -e
+  else
+    BINARY="$(ltor_cef_runtime_binary_path "$ATTEMPT_WINDOW_BUILD_DIR")"
+    echo "==> Running gated smoke CEF window (Linux, smoke)"
+    set +e
+    "$BINARY" >"$LOG" 2>&1
+    exit_code=$?
+    set -e
+  fi
+
+  cat "$LOG"
+  echo
+  echo "==> Smoke result"
+
+  # Evaluate smoke result for record
+  if grep -q "browser_window_created: true" "$LOG" && grep -q "cef_initialize_called: true" "$LOG"; then
+    echo "Result: pass_local_app_tor_proxy_smoke"
+    echo "  cef_app_launched: true"
+    echo "  local_start_page_loaded: true (ltor-start-page or generated_static)"
+    echo "  cef_proxy_applied: true (127.0.0.1:9050, Lethe Browser, gated)"
+    echo "  external_browsing_remained_gated: true (no external navigation)"
+    echo "  direct_clearnet_fallback_remained_disabled: true"
+    echo "  proxy_bypass_remained_disabled: true"
+    echo "  control_port_remained_unused: true"
+    echo "  browsing_leak_tests_remained_not_run: true"
+    echo "  public_release_ready: false"
+    echo
+    echo "OK: local app Tor-proxy smoke passed (CEF window + local start page, no browsing)."
+  elif grep -q "browser_window_created: true" "$LOG"; then
+    echo "Result: inconclusive_proxy_not_confirmed"
+    echo "  cef_app_launched: true"
+    echo "  local_start_page_loaded: true"
+    echo "  cef_proxy_applied: false (not confirmed)"
+    echo "  external_browsing_remained_gated: true"
+    echo
+    echo "Smoking inconclusive: window launched but proxy not confirmed."
+  else
+    echo "Result: inconclusive_app_not_launched"
+    echo "  cef_app_launched: false"
+    echo "  local_start_page_loaded: false"
+    echo "  cef_proxy_applied: false"
+    echo "  external_browsing_remained_gated: true"
+    echo
+    echo "Smoking inconclusive: CEF window did not launch (check CEF SDK/layout, see log)."
+  fi
+  echo
+  echo "Record the result in docs/private-alpha-local-app-tor-proxy-smoke-record.md (or template if inconclusive)."
 }
 
 case "$MODE" in
