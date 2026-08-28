@@ -161,6 +161,9 @@ Commands:
   private-alpha-tor-bootstrap-manual-run-record-3-check, --private-alpha-tor-bootstrap-manual-run-record-3-check  Validate private-alpha Tor bootstrap manual run record 3 (CI-safe)
   private-alpha-tor-socks-readiness-batch-check, --private-alpha-tor-socks-readiness-batch-check  Validate private-alpha Tor SOCKS readiness batch (CI-safe)
   private-alpha-tor-socks-readiness-record-template-check, --private-alpha-tor-socks-readiness-record-template-check  Validate private-alpha Tor SOCKS readiness record template (CI-safe)
+  private-alpha-tor-socks-readiness-record-check, --private-alpha-tor-socks-readiness-record-check  Validate private-alpha Tor SOCKS readiness record (CI-safe)
+  private-alpha-cef-tor-proxy-gated-readiness-batch-check, --private-alpha-cef-tor-proxy-gated-readiness-batch-check  Validate private-alpha CEF Tor-proxy gated readiness batch (CI-safe)
+  private-alpha-cef-tor-proxy-record-template-check, --private-alpha-cef-tor-proxy-record-template-check  Validate private-alpha CEF Tor-proxy record template (CI-safe)
   lethe-browser-public-identity-check, --lethe-browser-public-identity-check  Validate Lethe Browser public identity (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -629,6 +632,15 @@ normalize_command() {
       ;;
     private-alpha-tor-socks-readiness-record-template-check | --private-alpha-tor-socks-readiness-record-template-check)
       printf '%s\n' private-alpha-tor-socks-readiness-record-template-check
+      ;;
+    private-alpha-tor-socks-readiness-record-check | --private-alpha-tor-socks-readiness-record-check)
+      printf '%s\n' private-alpha-tor-socks-readiness-record-check
+      ;;
+    private-alpha-cef-tor-proxy-gated-readiness-batch-check | --private-alpha-cef-tor-proxy-gated-readiness-batch-check)
+      printf '%s\n' private-alpha-cef-tor-proxy-gated-readiness-batch-check
+      ;;
+    private-alpha-cef-tor-proxy-record-template-check | --private-alpha-cef-tor-proxy-record-template-check)
+      printf '%s\n' private-alpha-cef-tor-proxy-record-template-check
       ;;
     lethe-browser-public-identity-check | --lethe-browser-public-identity-check)
       printf '%s\n' lethe-browser-public-identity-check
@@ -1239,6 +1251,15 @@ case "$COMMAND" in
     ;;
   private-alpha-tor-socks-readiness-record-template-check)
     exec "$ROOT/scripts/check-private-alpha-tor-socks-readiness-record-template.sh"
+    ;;
+  private-alpha-tor-socks-readiness-record-check)
+    exec "$ROOT/scripts/check-private-alpha-tor-socks-readiness-record.sh"
+    ;;
+  private-alpha-cef-tor-proxy-gated-readiness-batch-check)
+    exec "$ROOT/scripts/check-private-alpha-cef-tor-proxy-gated-readiness-batch.sh"
+    ;;
+  private-alpha-cef-tor-proxy-record-template-check)
+    exec "$ROOT/scripts/check-private-alpha-cef-tor-proxy-record-template.sh"
     ;;
   lethe-browser-public-identity-check)
     exec "$ROOT/scripts/check-lethe-browser-public-identity.sh"
