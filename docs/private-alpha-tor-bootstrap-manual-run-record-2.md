@@ -183,6 +183,8 @@ Recommended next branch: `feature/private-alpha-tor-bootstrap-observe-failure-re
 
 Investigate why the gated live spawn produced `inconclusive_no_output` (daemon start flags true, but no captured sanitized lines within 30s) without opening SOCKS/control/CEF/browsing.
 
+**Downstream:** Observe-failure diagnosis recorded in [private-alpha-tor-bootstrap-observe-failure-record.md](private-alpha-tor-bootstrap-observe-failure-record.md) (`inconclusive_no_output` — no PID/no sanitized lines/no markers; Tor bootstrap NOT CONFIRMED; control port NOT USED; SOCKS NOT PROBED; CEF app NOT LAUNCHED; CEF proxy NOT PERFORMED; browsing/leak NOT RUN; external browsing GATED; public release BLOCKED).
+
 Alternatives:
 
 - `feature/private-alpha-tor-bootstrap-output-capture-live-hardening` if capture plumbing is the primary suspect
