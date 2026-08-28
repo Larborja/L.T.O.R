@@ -14,7 +14,7 @@ MODE="--check-only"
 
 usage() {
   cat <<EOF
-Usage: $0 [--check-only|--plan|--with-binary|--readiness|--manual-live-spawn-plan|--manual-live-spawn|--manual-bootstrap-plan|--manual-bootstrap-run|--help]
+Usage: $0 [--check-only|--plan|--with-binary|--readiness|--manual-live-spawn-plan|--manual-live-spawn|--manual-bootstrap-plan|--manual-bootstrap-run|--manual-cef-proxy-readiness-plan|--manual-cef-proxy-readiness-run|--help]
 
 Modes:
   --check-only  Print runtime demo report from current env (default, CI-safe)
@@ -25,6 +25,8 @@ Modes:
   --manual-live-spawn       Local-only human-attended gated live spawn attempt (refuses unless ALL gates set)
   --manual-bootstrap-plan   Local-only dry-run of the bootstrap live-run command harness (no daemon start; CI-safe)
   --manual-bootstrap-run    Local-only human-attended bootstrap live-run command (refuses unless ALL gates set; gated execution scaffold)
+  --manual-cef-proxy-readiness-plan  Local-only dry-run of CEF Tor-proxy readiness harness (no CEF apply; CI-safe)
+  --manual-cef-proxy-readiness-run   Local-only human-attended CEF Tor-proxy readiness attempt (refuses unless ALL gates set; no browsing)
   --help        Show this help
 
 Environment:
@@ -44,7 +46,7 @@ if [ "$#" -eq 0 ]; then
   MODE="--check-only"
 else
   case "$1" in
-    --check-only | --plan | --with-binary | --readiness | --manual-live-spawn-plan | --manual-live-spawn | --manual-bootstrap-plan | --manual-bootstrap-run)
+    --check-only | --plan | --with-binary | --readiness | --manual-live-spawn-plan | --manual-live-spawn | --manual-bootstrap-plan | --manual-bootstrap-run | --manual-cef-proxy-readiness-plan | --manual-cef-proxy-readiness-run)
       MODE="$1"
       ;;
     --help | -h)
@@ -262,6 +264,37 @@ run_manual_bootstrap_run() {
   cargo run -q -p ltor-native-bridge --bin ltor-tor-bootstrap-manual-run -- --execute
 }
 
+run_manual_cef_proxy_readiness_plan() {
+  ltor_print_local_tor_demo_intro
+  echo
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> CEF Tor-proxy readiness harness (plan / dry-run; no CEF apply; CI-safe)"
+  echo "This mode never spawns Tor, never probes SOCKS, never launches CEF, never applies proxy, never unlocks browsing."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-cef-tor-proxy-readiness-manual-run -- --plan
+}
+
+run_manual_cef_proxy_readiness_run() {
+  ltor_print_local_tor_demo_intro
+  echo
+
+  if [ -n "${CI:-}" ]; then
+    echo "error: --manual-cef-proxy-readiness-run is local-only and must never run in CI." >&2
+    exit 1
+  fi
+
+  ltor_require_cargo
+  cd "$ROOT"
+
+  echo "==> CEF Tor-proxy readiness harness (--execute; human-attended, local-only)"
+  echo "WARNING: this evaluates CEF proxy readiness for 127.0.0.1:9050 if bootstrap and SOCKS preconditions pass."
+  echo "WARNING: it does not browse, does not run leak tests, does not query control port, does not add clearnet fallback or proxy bypass."
+  echo
+  cargo run -q -p ltor-native-bridge --bin ltor-cef-tor-proxy-readiness-manual-run -- --execute
+}
+
 case "$MODE" in
   --check-only)
     run_check_only
@@ -286,5 +319,11 @@ case "$MODE" in
     ;;
   --manual-bootstrap-run)
     run_manual_bootstrap_run
+    ;;
+  --manual-cef-proxy-readiness-plan)
+    run_manual_cef_proxy_readiness_plan
+    ;;
+  --manual-cef-proxy-readiness-run)
+    run_manual_cef_proxy_readiness_run
     ;;
 esac
