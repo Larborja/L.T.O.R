@@ -157,11 +157,17 @@ Conservative status:
 
 `feature/private-alpha-local-release-candidate-build-record` — see [private-alpha-local-release-candidate-build-record.md](private-alpha-local-release-candidate-build-record.md) (`local_rc_build_created_blocked`; artifact not committed).
 
-**Default next branch (local RC artifact recorded):**
+**Completed branding branch:**
 
-`feature/lethe-browser-release-branding-final-pass`
+`feature/lethe-browser-release-branding-final-pass` — see [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) (release branding PREPARED; no public release).
 
-Purpose: final app name/icon/logo, release notes wording, private-alpha warnings, Lethe Browser branding consistency; no LetheSec/CyberHealthScore UI; no overclaims; no public release yet.
+**Default next branch:**
+
+`feature/open-source-public-release-readiness-final-pass`
+
+Purpose: final private-alpha/public-readiness review before considering repo visibility change or GitHub release later. **Does not automatically make the repo public.**
+
+**If branding consistency fails:** `feature/lethe-browser-release-branding-fix`
 
 **If RC record is missing or build failed:** `feature/private-alpha-local-release-candidate-build-fix`
 
