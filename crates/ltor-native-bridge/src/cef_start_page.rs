@@ -228,12 +228,14 @@ pub fn path_to_file_url(path: &Path) -> Result<String, NativeBridgeError> {
 }
 
 pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
+    let refresh_meta = packaged_start_page_refresh_meta(summary);
     format!(
         r#"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {refresh_meta}
   <title>{title}</title>
   <style>
     :root {{ color-scheme: dark; font-family: system-ui, sans-serif; }}
@@ -265,6 +267,27 @@ pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String
         page_state = html_escape(&summary.page_state),
         disclaimer = html_escape(&summary.warning_disclaimer),
     )
+}
+
+fn packaged_path_a_enabled() -> bool {
+    match std::env::var("LTOR_PACKAGED_PATH_A") {
+        Ok(value) => matches!(value.trim(), "1" | "true" | "yes" | "YES" | "TRUE"),
+        Err(_) => false,
+    }
+}
+
+fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String {
+    if !packaged_path_a_enabled() || !summary.browsing_locked {
+        return String::new();
+    }
+
+    match summary.tor_status.tor_status.as_str() {
+        "starting" | "bootstrapping" => r#"<meta http-equiv="refresh" content="2" />"#.to_string(),
+        "ready" if summary.page_state == "locked_tor_ready_pending_browsing_validation" => {
+            r#"<meta http-equiv="refresh" content="5" />"#.to_string()
+        }
+        _ => String::new(),
+    }
 }
 
 fn html_escape(value: &str) -> String {

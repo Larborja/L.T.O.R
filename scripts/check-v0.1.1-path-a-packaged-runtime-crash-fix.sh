@@ -102,7 +102,7 @@ if [ -z "$final_category" ]; then
 fi
 
 case "$final_category" in
-  path_a_v0_1_1_packaged_runtime_stable|path_a_v0_1_1_packaged_tor_ready_tabs_blocked_safely)
+  path_a_v0_1_1_packaged_runtime_stable|path_a_v0_1_1_packaged_tor_ready_tabs_blocked_safely|path_a_v0_1_1_release_candidate_ready_for_upload_review|path_a_v0_1_1_tor_ready_icon_verified_tabs_blocked_safely)
     require_pattern_in "$record_content" "manual Tor pre-launch required | **NO**" "record: manual tor NO"
     require_pattern_in "$record_content" "manual CEF pre-launch required | **NO**" "record: manual cef NO"
     require_pattern_in "$artifact_content" "manual Tor pre-launch required | **NO**" "artifact: manual tor NO"

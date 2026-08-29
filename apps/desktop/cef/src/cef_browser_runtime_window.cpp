@@ -16,6 +16,8 @@
 #include "include/cef_client.h"
 #include "include/cef_command_line.h"
 #include "include/cef_life_span_handler.h"
+#include "include/cef_request_handler.h"
+#include "include/cef_request.h"
 #if defined(__APPLE__)
 #include "include/wrapper/cef_library_loader.h"
 #endif
@@ -119,12 +121,54 @@ class LtorFirstWindowApp : public CefApp {
   }
 };
 
-class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
+class LtorFirstWindowClient : public CefClient,
+                              public CefLifeSpanHandler,
+                              public CefRequestHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
   CefRefPtr<CefLifeSpanHandler> GetLifeSpanHandler() override {
     return this;
+  }
+
+  CefRefPtr<CefRequestHandler> GetRequestHandler() override {
+    return this;
+  }
+
+  bool OnBeforeBrowse(CefRefPtr<CefBrowser> browser,
+                      CefRefPtr<CefFrame> frame,
+                      CefRefPtr<CefRequest> request,
+                      bool user_gesture,
+                      bool is_redirect) override {
+    (void)browser;
+    (void)frame;
+    (void)user_gesture;
+    (void)is_redirect;
+    if (!request) {
+      return false;
+    }
+
+    const std::string url = request->GetURL().ToString();
+    if (is_safe_local_cef_start_page_target(url) || url.rfind("file://", 0) == 0) {
+      return false;
+    }
+
+    if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      std::cout << "navigation_blocked: true\n";
+      std::cout << "navigation_blocked_url: " << url << '\n';
+      std::cout << "navigation_blocked_reason: tor_not_ready_or_external_blocked\n";
+      std::cout.flush();
+      return true;
+    }
+
+    if (url.rfind("about:", 0) == 0) {
+      return false;
+    }
+
+    std::cout << "navigation_blocked: true\n";
+    std::cout << "navigation_blocked_url: " << url << '\n';
+    std::cout.flush();
+    return true;
   }
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {

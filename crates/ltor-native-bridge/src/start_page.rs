@@ -208,8 +208,13 @@ impl NativeStartPageSummary {
         let (title, message, primary, secondary, reason_code) =
             copy_for_state(page_state, tor_status, enforcement, tor_runtime);
 
+        let mut page_state_label = page_state.as_str().to_string();
+        if packaged_path_a_enabled() && tor_status.tor_status == "ready" && !readiness.can_browse {
+            page_state_label = "locked_tor_ready_pending_browsing_validation".to_string();
+        }
+
         Self {
-            page_state: page_state.as_str().to_string(),
+            page_state: page_state_label,
             browsing_locked,
             tor_status: tor_status.clone(),
             tor_runtime: tor_runtime.clone(),
@@ -323,6 +328,13 @@ fn default_readiness_state() -> String {
     "not_configured".to_string()
 }
 
+fn packaged_path_a_enabled() -> bool {
+    match std::env::var("LTOR_PACKAGED_PATH_A") {
+        Ok(value) => matches!(value.trim(), "1" | "true" | "yes" | "YES" | "TRUE"),
+        Err(_) => false,
+    }
+}
+
 fn copy_for_state(
     state: StartPageState,
     tor_status: &NativeTorStatusSummary,
@@ -368,18 +380,55 @@ fn copy_for_state(
             "Cancel shutdown".to_string(),
             "start_page_shutdown".to_string(),
         ),
-        StartPageState::LockedWaitingForTor => (
-            "Browsing locked — Tor-first routing pending".to_string(),
-            format!(
-                "Lethe Browser reduces traceability by routing through Tor, but Tor is not ready in \
-                 this placeholder build ({}). Browsing stays locked until bootstrap completes \
-                 in a future runtime integration. Runtime planning: {}.",
-                tor_status.user_safe_message, tor_runtime.internal_reason_code
-            ),
-            "Wait for Tor".to_string(),
-            "Plan New Identity".to_string(),
-            "start_page_locked_waiting_for_tor".to_string(),
-        ),
+        StartPageState::LockedWaitingForTor => {
+            let (title, message, reason) = match tor_status.tor_status.as_str() {
+                "bootstrapping" => (
+                    "Browsing locked — Tor bootstrapping".to_string(),
+                    format!(
+                        "Lethe Browser is bootstrapping Tor ({}% — {}). Browsing stays locked until \
+                         SOCKS readiness is confirmed. Does not guarantee anonymity.",
+                        tor_status.bootstrap_percent, tor_status.user_safe_message
+                    ),
+                    "start_page_locked_bootstrapping".to_string(),
+                ),
+                "ready" => (
+                    "Browsing locked — Tor SOCKS ready".to_string(),
+                    "Tor bootstrap completed and local SOCKS is reachable. Browsing remains locked \
+                     pending CEF proxy validation. Does not guarantee anonymity."
+                        .to_string(),
+                    "start_page_locked_tor_ready".to_string(),
+                ),
+                "starting" => (
+                    "Browsing locked — starting bundled Tor".to_string(),
+                    "The packaged app is starting bundled Tor. Browsing stays locked until bootstrap \
+                     and SOCKS readiness are confirmed. Does not guarantee anonymity."
+                        .to_string(),
+                    "start_page_locked_starting".to_string(),
+                ),
+                "failed" => (
+                    "Browsing unavailable — Tor runtime failed".to_string(),
+                    tor_status.user_safe_message.clone(),
+                    "start_page_failed".to_string(),
+                ),
+                _ => (
+                    "Browsing locked — Tor-first routing pending".to_string(),
+                    format!(
+                        "Lethe Browser reduces traceability by routing through Tor, but Tor is not \
+                         ready in this build ({}). Browsing stays locked until bootstrap completes. \
+                         Runtime planning: {}.",
+                        tor_status.user_safe_message, tor_runtime.internal_reason_code
+                    ),
+                    "start_page_locked_waiting_for_tor".to_string(),
+                ),
+            };
+            (
+                title,
+                message,
+                "Wait for Tor".to_string(),
+                "Plan New Identity".to_string(),
+                reason,
+            )
+        }
     }
 }
 

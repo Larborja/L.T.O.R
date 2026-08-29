@@ -13,6 +13,8 @@ LTOR_BUNDLED_TOR="$LTOR_APP_RESOURCES/tor/tor"
 LTOR_BUNDLED_POLICY="$LTOR_APP_RESOURCES/ltor-default-policy.json"
 LTOR_START_PAGE_HELPER="$LTOR_MACOS/ltor-prepare-cef-start-page"
 LTOR_PACKAGED_TOR_PID=""
+LTOR_PACKAGED_TOR_MONITOR_PID=""
+LTOR_PACKAGED_RUNTIME_LOG=""
 
 ltor_print_banner() {
   cat <<'EOF'
@@ -35,6 +37,10 @@ ltor_bundled_start_page_path() {
   printf '%s/ltor-start-page.html\n' "$LTOR_APP_RESOURCES"
 }
 
+ltor_ephemeral_start_page_path() {
+  printf '%s/ltor-start-page.html\n' "$LTOR_CEF_STORAGE_CWD"
+}
+
 ltor_count_bundled_helpers() {
   count=0
   for helper_app in "$LTOR_APP_CONTENTS/Frameworks/${LTOR_CEF_RUNTIME_NAME} Helper"*.app; do
@@ -45,6 +51,14 @@ ltor_count_bundled_helpers() {
   printf '%s\n' "$count"
 }
 
+ltor_runtime_log() {
+  msg="$1"
+  if [ -n "$LTOR_PACKAGED_RUNTIME_LOG" ]; then
+    printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date)" "$msg" >>"$LTOR_PACKAGED_RUNTIME_LOG"
+  fi
+  printf '%s\n' "$msg"
+}
+
 ltor_set_bundled_ephemeral_storage_env() {
   storage_root="${TMPDIR:-/tmp}/lethe-browser-v011-path-a/ephemeral"
   export LTOR_CEF_STORAGE_CWD="$storage_root"
@@ -52,6 +66,7 @@ ltor_set_bundled_ephemeral_storage_env() {
   export LTOR_CEF_EPHEMERAL_PROFILE_PATH="$storage_root/profile"
   export LTOR_CEF_EPHEMERAL_CACHE_PATH="$storage_root/cache"
   export LTOR_PACKAGED_PATH_A_LOG_DIR="$storage_root/logs"
+  LTOR_PACKAGED_RUNTIME_LOG="$LTOR_PACKAGED_PATH_A_LOG_DIR/packaged-runtime.log"
   mkdir -p \
     "$LTOR_CEF_EPHEMERAL_PROFILE_PATH" \
     "$LTOR_CEF_EPHEMERAL_CACHE_PATH" \
@@ -80,120 +95,268 @@ ltor_set_packaged_path_a_runtime_gates() {
 ltor_set_bundled_tor_env() {
   if [ -x "$LTOR_BUNDLED_TOR" ]; then
     export LTOR_TOR_BINARY="$LTOR_BUNDLED_TOR"
-    echo "bundled_tor_included: true"
-    echo "bundled_tor_path: $LTOR_BUNDLED_TOR"
+    ltor_runtime_log "bundled_tor_included: true"
+    ltor_runtime_log "bundled_tor_path: $LTOR_BUNDLED_TOR"
     return 0
   fi
-  echo "bundled_tor_included: false"
-  echo "bundled_tor_path: unset"
-  echo "note: install Tor separately or rebuild with LTOR_TOR_BINARY set at build time"
+  ltor_runtime_log "bundled_tor_included: false"
+  ltor_runtime_log "bundled_tor_path: unset"
   return 1
 }
 
-ltor_write_packaged_tor_status_starting() {
+ltor_probe_local_socks() {
+  if command -v nc >/dev/null 2>&1; then
+    nc -z -G 2 -w 2 127.0.0.1 9050 >/dev/null 2>&1
+    return $?
+  fi
+  return 1
+}
+
+ltor_parse_tor_bootstrap_percent() {
+  tor_log="$1"
+  if [ ! -f "$tor_log" ]; then
+    printf '0\n'
+    return
+  fi
+  pct="$(grep -Eo 'Bootstrapped [0-9]+%' "$tor_log" 2>/dev/null | tail -1 | sed -E 's/Bootstrapped ([0-9]+)%.*/\1/' || true)"
+  if [ -z "$pct" ]; then
+    pct=0
+  fi
+  printf '%s\n' "$pct"
+}
+
+ltor_tor_process_alive() {
+  [ -n "$LTOR_PACKAGED_TOR_PID" ] && kill -0 "$LTOR_PACKAGED_TOR_PID" 2>/dev/null
+}
+
+ltor_write_packaged_tor_status_json() {
+  tor_status="$1"
+  bootstrap_percent="$2"
+  bootstrap_phase="$3"
+  user_message="$4"
+  readiness_state="$5"
+  socks_ready="$6"
+  tor_spawn_attempted="$7"
+
   status_file="$LTOR_CEF_STORAGE_CWD/tor_status.json"
   export LTOR_TOR_STATUS_PATH="$status_file"
   export LTOR_TOR_READINESS_FROM_STATUS=1
+
   cat >"$status_file" <<EOF
 {
   "tor_required": true,
-  "tor_status": "starting",
-  "bootstrap_percent": 0,
-  "bootstrap_phase": "starting",
+  "tor_status": "$tor_status",
+  "bootstrap_percent": $bootstrap_percent,
+  "bootstrap_phase": "$bootstrap_phase",
   "socks_host": "127.0.0.1",
   "socks_port": 9050,
   "error_message": "",
-  "user_safe_message": "Tor is starting in the packaged Lethe Browser private-alpha build.",
+  "user_safe_message": "$user_message",
   "can_browse": false,
-  "readiness_state": "runtime_planned",
-  "bridge_mode": "packaged_path_a_launcher"
+  "readiness_state": "$readiness_state",
+  "bridge_mode": "packaged_path_a_launcher",
+  "socks_ready": $socks_ready,
+  "tor_spawn_attempted": $tor_spawn_attempted,
+  "cef_proxy_apply_after_socks_ready": true
 }
 EOF
-  echo "tor_status_file: $status_file"
+
+  ltor_runtime_log "tor_status_update: status=$tor_status percent=$bootstrap_percent socks_ready=$socks_ready"
+}
+
+ltor_regenerate_ephemeral_start_page() {
+  start_page="$(ltor_ephemeral_start_page_path)"
+  launcher_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/launcher.log"
+
+  if [ ! -x "$LTOR_START_PAGE_HELPER" ] || [ ! -f "$LTOR_BUNDLED_POLICY" ]; then
+    return 1
+  fi
+
+  export LTOR_POLICY_PATH="$LTOR_BUNDLED_POLICY"
+  if "$LTOR_START_PAGE_HELPER" "$start_page" >>"$launcher_log" 2>&1; then
+    ltor_runtime_log "start_page_regenerated: $start_page"
+    return 0
+  fi
+  return 1
+}
+
+ltor_update_packaged_tor_status() {
+  tor_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/tor.log"
+  bootstrap_percent="$(ltor_parse_tor_bootstrap_percent "$tor_log")"
+  socks_ready=false
+  if ltor_probe_local_socks; then
+    socks_ready=true
+  fi
+
+  if ! ltor_tor_process_alive; then
+    if [ -f "$tor_log" ] && grep -qiE 'error|failed|cannot' "$tor_log" 2>/dev/null; then
+      ltor_write_packaged_tor_status_json \
+        "failed" 0 "failed" \
+        "Bundled Tor exited or failed to start. See packaged runtime logs." \
+        "tor_launch_failed" false true
+    else
+      ltor_write_packaged_tor_status_json \
+        "stopped" 0 "stopped" \
+        "Bundled Tor is not running." \
+        "tor_stopped" false true
+    fi
+    ltor_regenerate_ephemeral_start_page || true
+    return
+  fi
+
+  if [ "$socks_ready" = true ] && [ "$bootstrap_percent" -ge 100 ] 2>/dev/null; then
+    ltor_write_packaged_tor_status_json \
+      "ready" 100 "ready" \
+      "Tor bootstrap complete and local SOCKS 127.0.0.1:9050 is reachable. Browsing remains locked pending CEF proxy validation." \
+      "ready_from_status_file" true true
+    ltor_regenerate_ephemeral_start_page || true
+    return
+  fi
+
+  if [ "$bootstrap_percent" -gt 0 ] 2>/dev/null; then
+    ltor_write_packaged_tor_status_json \
+      "bootstrapping" "$bootstrap_percent" "bootstrapping" \
+      "Tor is bootstrapping ($bootstrap_percent%). Browsing remains locked." \
+      "runtime_bootstrapping" "$socks_ready" true
+    ltor_regenerate_ephemeral_start_page || true
+    return
+  fi
+
+  if grep -qi 'Opening Socks listener' "$tor_log" 2>/dev/null || [ "$socks_ready" = true ]; then
+    ltor_write_packaged_tor_status_json \
+      "bootstrapping" 5 "starting" \
+      "Tor process is running; bootstrap in progress." \
+      "runtime_starting" "$socks_ready" true
+    ltor_regenerate_ephemeral_start_page || true
+    return
+  fi
+
+  ltor_write_packaged_tor_status_json \
+    "starting" 0 "starting" \
+    "Packaged app launched bundled Tor; waiting for bootstrap progress." \
+    "runtime_starting" false true
+  ltor_regenerate_ephemeral_start_page || true
+}
+
+ltor_start_packaged_tor_monitor() {
+  (
+    while ltor_tor_process_alive; do
+      ltor_update_packaged_tor_status
+      sleep 2
+    done
+    ltor_update_packaged_tor_status
+  ) &
+  LTOR_PACKAGED_TOR_MONITOR_PID=$!
 }
 
 ltor_spawn_bundled_tor() {
   if [ ! -x "$LTOR_BUNDLED_TOR" ]; then
-    echo "tor_spawn_skipped: bundled_tor_missing"
+    ltor_runtime_log "tor_spawn_skipped: bundled_tor_missing"
+    ltor_write_packaged_tor_status_json \
+      "failed" 0 "failed" \
+      "Bundled Tor binary missing in app bundle." \
+      "tor_binary_missing" false false
+    ltor_regenerate_ephemeral_start_page || true
     return 1
+  fi
+
+  xattr -cr "$LTOR_APP_RESOURCES/tor" 2>/dev/null || true
+
+  tor_dir="$(CDPATH= cd -- "$(dirname -- "$LTOR_BUNDLED_TOR")" && pwd)"
+  if command -v otool >/dev/null 2>&1; then
+    missing_dylib=""
+    while read -r line; do
+      dylib_name="$(printf '%s' "$line" | awk '{print $1}' | sed 's|@executable_path/||')"
+      if [ -n "$dylib_name" ] && [ ! -f "$tor_dir/$dylib_name" ]; then
+        missing_dylib="$dylib_name"
+        break
+      fi
+    done <<EOF
+$(otool -L "$LTOR_BUNDLED_TOR" 2>/dev/null | grep '@executable_path/' || true)
+EOF
+    if [ -n "$missing_dylib" ]; then
+      ltor_runtime_log "tor_spawn_skipped: missing_dylib $missing_dylib"
+      ltor_write_packaged_tor_status_json \
+        "failed" 0 "failed" \
+        "Bundled Tor is missing required library $missing_dylib in app bundle." \
+        "tor_dylib_missing" false false
+      ltor_regenerate_ephemeral_start_page || true
+      return 1
+    fi
   fi
 
   tor_data_dir="$LTOR_CEF_STORAGE_CWD/tor-data"
   tor_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/tor.log"
   mkdir -p "$tor_data_dir"
 
-  echo "tor_spawn_attempt: true"
-  echo "tor_data_dir: $tor_data_dir"
-  echo "tor_log: $tor_log"
+  ltor_runtime_log "tor_spawn_attempt: true"
+  ltor_runtime_log "tor_data_dir: $tor_data_dir"
+  ltor_runtime_log "tor_log: $tor_log"
 
+  : >"$tor_log"
   "$LTOR_BUNDLED_TOR" \
     --DataDirectory "$tor_data_dir" \
-    --SocksPort "127.0.0.1:9050" \
+    --SocksPort 9050 \
     >>"$tor_log" 2>&1 &
   LTOR_PACKAGED_TOR_PID=$!
   export LTOR_TOR_DATA_DIR="$tor_data_dir"
-  echo "tor_pid: $LTOR_PACKAGED_TOR_PID"
-  ltor_write_packaged_tor_status_starting
+  ltor_runtime_log "tor_pid: $LTOR_PACKAGED_TOR_PID"
+
+  sleep 1
+  if ! ltor_tor_process_alive; then
+    ltor_runtime_log "tor_spawn_failed: process exited immediately"
+    if [ -f "$LTOR_PACKAGED_PATH_A_LOG_DIR/tor-stderr.log" ]; then
+      tail -5 "$LTOR_PACKAGED_PATH_A_LOG_DIR/tor-stderr.log" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>/dev/null || true
+    fi
+    ltor_update_packaged_tor_status
+    return 1
+  fi
+
+  ltor_update_packaged_tor_status
+  ltor_start_packaged_tor_monitor
   return 0
 }
 
-ltor_regenerate_start_page() {
-  start_page="$(ltor_bundled_start_page_path)"
-  launcher_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/launcher.log"
-
-  if [ ! -x "$LTOR_START_PAGE_HELPER" ]; then
-    echo "start_page_regeneration: skipped (helper missing)"
-    return 0
-  fi
-  if [ ! -f "$LTOR_BUNDLED_POLICY" ]; then
-    echo "start_page_regeneration: skipped (policy missing)"
-    return 0
-  fi
-
-  export LTOR_POLICY_PATH="$LTOR_BUNDLED_POLICY"
-  if "$LTOR_START_PAGE_HELPER" "$start_page" >>"$launcher_log" 2>&1; then
-    echo "start_page_regeneration: ok"
-    echo "start_page_path: $start_page"
-  else
-    echo "start_page_regeneration: failed (using bundled static page)" >&2
-  fi
-}
-
 ltor_cleanup_packaged_tor() {
+  if [ -n "$LTOR_PACKAGED_TOR_MONITOR_PID" ]; then
+    kill "$LTOR_PACKAGED_TOR_MONITOR_PID" 2>/dev/null || true
+    wait "$LTOR_PACKAGED_TOR_MONITOR_PID" 2>/dev/null || true
+  fi
   if [ -n "$LTOR_PACKAGED_TOR_PID" ]; then
-    echo "tor_cleanup_attempted: true"
+    ltor_runtime_log "tor_cleanup_attempted: true"
     kill "$LTOR_PACKAGED_TOR_PID" 2>/dev/null || true
     wait "$LTOR_PACKAGED_TOR_PID" 2>/dev/null || true
-    echo "tor_cleanup_completed: true"
+    ltor_runtime_log "tor_cleanup_completed: true"
+    LTOR_PACKAGED_TOR_PID=""
+    ltor_update_packaged_tor_status || true
   fi
 }
 
 ltor_launch_bundled_cef() {
   runtime_path="$(ltor_bundled_runtime_path)"
   framework_path="$(ltor_bundled_framework_path)"
-  start_page="$(ltor_bundled_start_page_path)"
   resources_path="$framework_path/Resources"
 
-  echo "cef_launch_mode: bundled_standalone_path_a"
-  echo "manual_cef_pre_launch_required: false"
-  echo "manual_tor_pre_launch_required: false"
-  echo "Runtime binary: $runtime_path"
-  echo "Framework: $framework_path"
-  echo "Start page: $start_page"
-  echo ""
+  ltor_runtime_log "cef_launch_mode: bundled_standalone_path_a"
+  ltor_runtime_log "manual_cef_pre_launch_required: false"
+  ltor_runtime_log "manual_tor_pre_launch_required: false"
 
   ltor_set_bundled_ephemeral_storage_env
   ltor_set_packaged_path_a_runtime_gates
   ltor_set_bundled_tor_env || true
   ltor_spawn_bundled_tor || true
-  ltor_regenerate_start_page
+
+  ephemeral_start_page="$(ltor_ephemeral_start_page_path)"
+  ltor_regenerate_ephemeral_start_page || cp "$(ltor_bundled_start_page_path)" "$ephemeral_start_page" 2>/dev/null || true
 
   export LTOR_CEF_MACOS_APP_BUNDLE=1
   export LTOR_CEF_MAIN_BUNDLE_PATH="$LTOR_APP_BUNDLE"
   export LTOR_CEF_FRAMEWORK_DIR_PATH="$framework_path"
   export LTOR_CEF_RESOURCES_PATH="$resources_path"
   export LTOR_CEF_START_PAGE_MODE=generated_static
-  export LTOR_CEF_GENERATED_START_PAGE_PATH="$start_page"
+  export LTOR_CEF_GENERATED_START_PAGE_PATH="$ephemeral_start_page"
+
+  ltor_runtime_log "cef_start_page: $ephemeral_start_page"
 
   trap ltor_cleanup_packaged_tor EXIT INT TERM
 
@@ -219,10 +382,6 @@ if [ ! -x "$runtime_path" ] \
   || [ "$helper_count" -lt 1 ] \
   || [ ! -f "$start_page" ]; then
   echo "error: bundled CEF runtime incomplete in Lethe Browser.app" >&2
-  echo "  runtime: $runtime_path" >&2
-  echo "  framework: $framework_path" >&2
-  echo "  start_page: $start_page" >&2
-  echo "  helper_count: $helper_count" >&2
   exit 1
 fi
 

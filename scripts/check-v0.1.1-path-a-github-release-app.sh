@@ -195,6 +195,12 @@ echo "Running artifact boundary check..."
 "$ARTIFACT_CHECK"
 
 PACKAGED_RUNTIME_CHECK="$ROOT/scripts/check-v0.1.1-path-a-packaged-runtime-crash-fix.sh"
+BLOCKER_FIX_CHECK="$ROOT/scripts/check-v0.1.1-path-a-release-blocker-fix.sh"
+if [ -f "$BLOCKER_FIX_CHECK" ]; then
+  echo
+  echo "Note: release blocker fix check available at $BLOCKER_FIX_CHECK"
+  echo "      Run ./scripts/ltor-prototype.sh v0.1.1-path-a-release-blocker-fix-check"
+fi
 if [ -f "$PACKAGED_RUNTIME_CHECK" ]; then
   echo
   echo "Note: packaged runtime/crash fix check available at $PACKAGED_RUNTIME_CHECK"
