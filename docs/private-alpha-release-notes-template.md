@@ -96,6 +96,7 @@ No Keychain automation, no AppleScript, no `osascript` is used or required; if a
 - Final release branding: **PREPARED** (`docs/lethe-browser-release-branding-final-pass.md`).
 - Open-source/public-release readiness: **PREPARED** (`docs/open-source-public-release-readiness-final-pass.md`).
 - GitHub release draft checklist: **PREPARED** (`docs/private-alpha-github-release-draft-checklist.md`; no GitHub release created; no upload).
+- Repo-public visibility preflight: **PREPARED** (`docs/repo-public-visibility-preflight.md`; no visibility change; no GitHub release; no upload).
 - External browsing/leak tests: **NOT RUN**.
 - Public release: **BLOCKED** until explicit human decision.
 - Downloadable app/release: **BLOCKED** until explicit human decision.
@@ -107,7 +108,9 @@ No Keychain automation, no AppleScript, no `osascript` is used or required; if a
 
 - Run: `./scripts/check-private-alpha-github-release-draft-checklist.sh`
 - Then: `./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check`
-- **Default:** continue private testing — no GitHub release, no upload, repo remains private.
+- Run: `./scripts/check-repo-public-visibility-preflight.sh`
+- Then: `./scripts/ltor-prototype.sh repo-public-visibility-preflight-check`
+- **Default:** continue private testing — no GitHub release, no upload, no visibility change, repo remains private.
 
 Upstream: [private-alpha-standalone-packaging-warning-batch.md](private-alpha-standalone-packaging-warning-batch.md), [private-alpha-packaging-checklist.md](private-alpha-packaging-checklist.md), and [tor-runtime.md](tor-runtime.md).
 

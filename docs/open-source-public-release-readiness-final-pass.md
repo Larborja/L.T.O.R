@@ -29,6 +29,7 @@ It does not guarantee anonymity. It is **not production ready** and is **not int
 | Release safety audit | **PREPARED** |
 | Release branding final pass | **PREPARED** — [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
 | Open-source/public readiness | **PREPARED** (this batch) |
+| Repo-public visibility preflight | **PREPARED** — [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) |
 | GitHub release | **NO** — not created |
 | Upload/publish | **NO** — not performed |
 | Repo visibility change | **NO** — repo remains **private** |
@@ -114,11 +115,9 @@ Keep the repo **private**. Continue internal/private-alpha testing with the loca
 
 `feature/private-alpha-github-release-draft-checklist` — see [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) (**PREPARED**; no GitHub release; no upload).
 
-### Option C — Repo-public visibility preflight (future branch)
+### Option C — Repo-public visibility preflight (completed)
 
-`feature/repo-public-visibility-preflight`
-
-Purpose: prepare repo visibility change checklist only — requires final human review of name/legal/domain/trademark/release warnings. **Does not automatically make the repo public.**
+`feature/repo-public-visibility-preflight` — see [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) (**PREPARED**; no visibility change; no GitHub release; no upload).
 
 ### Option D — Release publication preflight (future branch, after explicit approval)
 
@@ -140,6 +139,7 @@ This branch must not browse, leak-test, sign, notarize, upload, create GitHub re
 ./scripts/check-private-alpha-release-artifact-boundaries.sh
 ./scripts/ltor-prototype.sh open-source-public-release-readiness-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check
+./scripts/ltor-prototype.sh repo-public-visibility-preflight-check
 ./scripts/ltor-prototype.sh lethe-browser-release-branding-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ```
