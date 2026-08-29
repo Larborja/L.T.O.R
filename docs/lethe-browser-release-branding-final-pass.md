@@ -34,13 +34,13 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | Local RC build record | **`local_rc_build_created_blocked`** — artifact local-only, not committed |
 | Release safety audit | **PREPARED** |
 | Release branding final pass | **PREPARED** (this batch) |
-| Final release readiness | **PENDING** |
+| Final release readiness | **PREPARED** — [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) |
 | External browsing/leak tests | **NOT RUN** |
-| Public release | **BLOCKED** |
-| Downloadable app/release | **BLOCKED until final release readiness checks** |
+| Public release | **BLOCKED** until explicit human decision |
+| Downloadable app/release | **BLOCKED** until explicit human decision |
 | Repo visibility | **PRIVATE** |
 
-**Tor bootstrap, SOCKS readiness, CEF proxy readiness, local app smoke, packaging warnings, local RC record, and release safety audit have been staged/recorded, but that is not an anonymity guarantee. Release branding is PREPARED. Local RC artifact exists locally/generated only and was not committed. Final release readiness still pending. External browsing/leak tests remain NOT RUN. No anonymity guarantee. Not leak-proof. Not production ready. Public release remains BLOCKED. Downloadable app/release remains blocked until final release readiness checks. Repo remains private.**
+**Tor bootstrap, SOCKS readiness, CEF proxy readiness, local app smoke, packaging warnings, local RC record, release safety audit, and release branding have been staged/recorded, but that is not an anonymity guarantee. Release branding is PREPARED. Open-source/public-release readiness is PREPARED. Local RC artifact exists locally/generated only and was not committed. External browsing/leak tests remain NOT RUN. No anonymity guarantee. Not leak-proof. Not production ready. Public release remains BLOCKED until explicit human decision. Downloadable app/release remains blocked until explicit human decision. Repo remains private.**
 
 ## Task 1 — App Identity and Icon Consistency
 
@@ -90,15 +90,17 @@ Also run artifact boundary and release safety checks as part of the validation p
 
 ## Task 5 — Next Branch
 
-**Default next branch (if this pass checks OK):**
+**Completed on branding branch:** release branding PREPARED.
 
-`feature/open-source-public-release-readiness-final-pass`
+**Default next branch (completed by separate readiness branch):**
 
-Purpose: final private-alpha/public-readiness review before considering repo visibility change or GitHub release later. **Does not automatically make the repo public.**
+`feature/open-source-public-release-readiness-final-pass` — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md)
 
-**If branding consistency fails:** `feature/lethe-browser-release-branding-fix`
+**After readiness pass merges — human decision only (not automatic):**
 
-**If artifact boundary checks fail:** `feature/private-alpha-release-artifact-boundary-fix`
+- Continue private testing (default), or
+- `feature/private-alpha-github-release-draft-checklist`, or
+- `feature/repo-public-visibility-preflight`
 
 ## Strict Safety
 

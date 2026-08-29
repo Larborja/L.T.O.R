@@ -93,18 +93,21 @@ No Keychain automation, no AppleScript, no `osascript` is used or required; if a
 - Local RC build batch: **PREPARED** (`docs/private-alpha-local-release-candidate-build-batch.md`).
 - Local RC build record: **`local_rc_build_created_blocked`** (`docs/private-alpha-local-release-candidate-build-record.md`; unsigned/unnotarized artifact local-only; not committed/not uploaded/not GitHub release).
 - Release safety audit: **PREPARED** (`docs/private-alpha-release-safety-audit-batch.md`).
-- Final release branding: **PREPARED** (`docs/lethe-browser-release-branding-final-pass.md`; `feature/lethe-browser-release-branding-final-pass`).
-- Final release readiness: **PENDING** (`feature/open-source-public-release-readiness-final-pass`).
+- Final release branding: **PREPARED** (`docs/lethe-browser-release-branding-final-pass.md`).
+- Open-source/public-release readiness: **PREPARED** (`docs/open-source-public-release-readiness-final-pass.md`).
+- GitHub release draft checklist: **PREPARED** (`docs/private-alpha-github-release-draft-checklist.md`; no GitHub release created; no upload).
 - External browsing/leak tests: **NOT RUN**.
-- Public release: **BLOCKED**.
-- Downloadable app/release: **BLOCKED until final release readiness checks**.
+- Public release: **BLOCKED** until explicit human decision.
+- Downloadable app/release: **BLOCKED** until explicit human decision.
+- GitHub release: **NO** — not created.
+- Upload/publish: **NO** — not performed.
 - Repo visibility: **PRIVATE**.
 
 ## Next Validation Steps
 
-- Run: `./scripts/check-lethe-browser-release-branding-final-pass.sh`
-- Then: `./scripts/ltor-prototype.sh lethe-browser-release-branding-final-pass-check`
-- Then proceed to `feature/open-source-public-release-readiness-final-pass` (final readiness review; still private, no signing/upload/public visibility change).
+- Run: `./scripts/check-private-alpha-github-release-draft-checklist.sh`
+- Then: `./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check`
+- **Default:** continue private testing — no GitHub release, no upload, repo remains private.
 
 Upstream: [private-alpha-standalone-packaging-warning-batch.md](private-alpha-standalone-packaging-warning-batch.md), [private-alpha-packaging-checklist.md](private-alpha-packaging-checklist.md), and [tor-runtime.md](tor-runtime.md).
 

@@ -110,7 +110,8 @@ This branch improves branding only. Technical status is unchanged:
 | Public release | BLOCKED |
 | Downloadable app/release | BLOCKED until final release readiness checks |
 | Release branding final pass | **PREPARED** — [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
-| Final release readiness | **PENDING** |
+| GitHub release draft checklist | **PREPARED** — [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) |
+| Final release readiness | **PREPARED** — [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) |
 | Repo visibility | PRIVATE |
 
-See also: [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md), [assets/brand/README.md](../assets/brand/README.md), [lethe-browser-rename-notes.md](lethe-browser-rename-notes.md), [alpha-hardening-checklist.md](alpha-hardening-checklist.md).
+See also: [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md), [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md), [assets/brand/README.md](../assets/brand/README.md), [lethe-browser-rename-notes.md](lethe-browser-rename-notes.md), [alpha-hardening-checklist.md](alpha-hardening-checklist.md).

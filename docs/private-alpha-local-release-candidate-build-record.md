@@ -44,7 +44,8 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | `downloadable_app_release_blocked` | **true** — **downloadable app/release remains blocked until final release readiness checks** |
 | `release_safety_audit_status` | **PREPARED** — safety audit batch checks pass |
 | `release_branding_final_pass` | **PREPARED** — see [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
-| `final_release_readiness` | **PENDING** — `feature/open-source-public-release-readiness-final-pass` |
+| `open_source_public_release_readiness` | **PREPARED** — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) |
+| `github_release_draft_checklist` | **PREPARED** — see [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) |
 | `external_browsing_leak_tests_not_run` | **true** — **external browsing/leak tests were not run** |
 | `no_anonymity_guarantee` | **true** — does **not guarantee anonymity** |
 | `no_leak_proof_claim` | **true** — **not leak-proof** |
@@ -93,7 +94,7 @@ The local RC zip contains an unsigned **`L.T.O.R.app`** bundle from the internal
 
 ## Follow-Up Branch
 
-Next: `feature/open-source-public-release-readiness-final-pass` — final private-alpha/public-readiness review; no public release or repo visibility change on that branch by default.
+Next: **no automatic next step** — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) for human decision options (private testing default; optional future branches for private release draft or repo-public preflight).
 
 ## Public Release Remains Blocked
 
