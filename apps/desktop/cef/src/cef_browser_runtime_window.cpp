@@ -2,6 +2,7 @@
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
@@ -118,6 +119,7 @@ class LtorFirstWindowApp : public CefApp {
         command_line->AppendSwitchWithValue(avoidance_switch.name, avoidance_switch.value);
       }
     }
+    apply_packaged_path_a_tor_proxy_to_command_line(command_line);
   }
 };
 
@@ -154,14 +156,30 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+      if (packaged_path_a_external_browsing_allowed()) {
+        std::cout << "navigation_allowed: true\n";
+        std::cout << "navigation_allowed_url: " << url << '\n';
+        std::cout << "navigation_allowed_reason: tor_proxy_ready_private_alpha\n";
+        std::cout.flush();
+        return false;
+      }
+
       std::cout << "navigation_blocked: true\n";
       std::cout << "navigation_blocked_url: " << url << '\n';
-      std::cout << "navigation_blocked_reason: tor_not_ready_or_external_blocked\n";
+      std::cout << "navigation_blocked_reason: tor_proxy_not_ready_or_external_blocked\n";
       std::cout.flush();
+      if (frame) {
+        const std::string blocked_html =
+            "data:text/html,<html><body><h1>Browsing locked</h1><p>External navigation stays "
+            "locked until bundled Tor SOCKS is ready and CEF proxy is applied. Does not guarantee "
+            "anonymity.</p></body></html>";
+        frame->LoadURL(blocked_html);
+      }
       return true;
     }
 
-    if (url.rfind("about:", 0) == 0) {
+    if (url.rfind("about:", 0) == 0 || url.rfind("data:", 0) == 0) {
       return false;
     }
 
@@ -211,6 +229,19 @@ class LtorFirstWindowClient : public CefClient,
     (void)extra_info;
     (void)no_javascript_access;
     const std::string url = target_url.ToString();
+    if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+      if (packaged_path_a_external_browsing_allowed() && g_lifecycle.main_browser) {
+        CefRefPtr<CefFrame> main_frame = g_lifecycle.main_browser->GetMainFrame();
+        if (main_frame) {
+          std::cout << "popup_redirected_to_main_window: true\n";
+          std::cout << "popup_redirect_url: " << url << '\n';
+          std::cout.flush();
+          main_frame->LoadURL(target_url);
+          return true;
+        }
+      }
+    }
     const auto evaluation =
         CefPopupWindowPolicyScaffold::evaluate_on_before_popup_placeholder(url);
     std::cout << "popup_blocked: true\n";
@@ -480,6 +511,7 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   std::cout << "  L.T.O.R does not ask for, store, log, or handle passwords in this path.\n";
   print_cef_keychain_safe_storage_avoidance_report(
       std::cout, build_cef_keychain_safe_storage_avoidance_summary());
+  print_packaged_path_a_proxy_diagnostics(std::cout);
   std::cout.flush();
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {

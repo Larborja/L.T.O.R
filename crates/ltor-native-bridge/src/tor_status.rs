@@ -24,6 +24,20 @@ pub struct NativeTorStatusSummary {
     #[serde(default = "default_readiness_state")]
     pub readiness_state: String,
     pub bridge_mode: String,
+    #[serde(default)]
+    pub socks_ready: bool,
+    #[serde(default)]
+    pub tor_spawn_attempted: bool,
+    #[serde(default)]
+    pub cef_proxy_apply_after_socks_ready: bool,
+    #[serde(default)]
+    pub cef_proxy_applied: bool,
+    #[serde(default = "default_cef_proxy_status")]
+    pub cef_proxy_status: String,
+}
+
+fn default_cef_proxy_status() -> String {
+    "not_configured".to_string()
 }
 
 fn default_readiness_state() -> String {
@@ -44,6 +58,11 @@ impl NativeTorStatusSummary {
             can_browse: status.can_browse(),
             readiness_state: "not_configured".to_string(),
             bridge_mode: "json_file_placeholder".to_string(),
+            socks_ready: false,
+            tor_spawn_attempted: false,
+            cef_proxy_apply_after_socks_ready: false,
+            cef_proxy_applied: false,
+            cef_proxy_status: default_cef_proxy_status(),
         }
     }
 

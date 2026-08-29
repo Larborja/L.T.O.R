@@ -229,6 +229,11 @@ pub fn path_to_file_url(path: &Path) -> Result<String, NativeBridgeError> {
 
 pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
     let refresh_meta = packaged_start_page_refresh_meta(summary);
+    let badge = if summary.browsing_locked {
+        r#"<p class="badge locked">Browsing locked</p>"#
+    } else {
+        r#"<p class="badge">Tor proxy ready</p>"#
+    };
     format!(
         r#"<!DOCTYPE html>
 <html lang="en">
@@ -250,23 +255,65 @@ pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String
 </head>
 <body>
   <main>
-    <p class="badge locked">Browsing locked</p>
+    {badge}
     <h1>{title}</h1>
     <p>{message}</p>
     <p><strong>Tor status:</strong> {tor_status} — {tor_message}</p>
+    <p><strong>SOCKS status:</strong> {socks_status}</p>
+    <p><strong>CEF proxy status:</strong> {cef_proxy_status}</p>
+    <p><strong>Browsing state:</strong> {browsing_state}</p>
     <p><strong>Start page state:</strong> {page_state}</p>
     <footer>{disclaimer}</footer>
   </main>
 </body>
 </html>
 "#,
+        badge = badge,
         title = html_escape(&summary.user_facing_title),
         message = html_escape(&summary.user_facing_message),
         tor_status = html_escape(&summary.tor_status.tor_status),
         tor_message = html_escape(&summary.tor_status.user_safe_message),
+        socks_status = html_escape(&packaged_socks_status_label(summary)),
+        cef_proxy_status = html_escape(&packaged_cef_proxy_status_label(summary)),
+        browsing_state = html_escape(&packaged_browsing_state_label(summary)),
         page_state = html_escape(&summary.page_state),
         disclaimer = html_escape(&summary.warning_disclaimer),
     )
+}
+
+fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.socks_ready {
+        format!(
+            "ready (local {}:{})",
+            summary.tor_status.socks_host, summary.tor_status.socks_port
+        )
+    } else {
+        "not ready".to_string()
+    }
+}
+
+fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.cef_proxy_applied {
+        "applied".to_string()
+    } else if summary.tor_status.cef_proxy_status.is_empty()
+        || summary.tor_status.cef_proxy_status == "not_configured"
+    {
+        if summary.tor_status.socks_ready && summary.tor_status.tor_status == "ready" {
+            "pending".to_string()
+        } else {
+            "not ready".to_string()
+        }
+    } else {
+        summary.tor_status.cef_proxy_status.clone()
+    }
+}
+
+fn packaged_browsing_state_label(summary: &NativeStartPageSummary) -> String {
+    if summary.browsing_locked {
+        "locked".to_string()
+    } else {
+        "enabled (private-alpha, main window only)".to_string()
+    }
 }
 
 fn packaged_path_a_enabled() -> bool {
@@ -283,8 +330,12 @@ fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String 
 
     match summary.tor_status.tor_status.as_str() {
         "starting" | "bootstrapping" => r#"<meta http-equiv="refresh" content="2" />"#.to_string(),
-        "ready" if summary.page_state == "locked_tor_ready_pending_browsing_validation" => {
-            r#"<meta http-equiv="refresh" content="5" />"#.to_string()
+        "ready"
+            if summary.page_state == "locked_tor_ready_pending_browsing_validation"
+                || summary.page_state == "locked_tor_ready_pending_cef_proxy_validation"
+                || summary.page_state == "locked_cef_proxy_applying" =>
+        {
+            r#"<meta http-equiv="refresh" content="3" />"#.to_string()
         }
         "failed" | "stopped" => String::new(),
         _ => String::new(),

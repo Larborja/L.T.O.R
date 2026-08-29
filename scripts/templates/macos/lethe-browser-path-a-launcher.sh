@@ -123,6 +123,7 @@ ltor_set_packaged_path_a_runtime_gates() {
   export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_ATTEMPT=1
   export LTOR_PRIVATE_ALPHA_TOR_BOOTSTRAP_LIVE_ENABLE=1
   export LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS=1
+  export LTOR_CEF_EXTERNAL_BROWSING_TOR_GATED_UNLOCK=1
   export LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1
   export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
   export LTOR_TOR_READINESS_FROM_STATUS=1
@@ -168,6 +169,18 @@ ltor_tor_process_alive() {
   [ -n "$LTOR_PACKAGED_TOR_PID" ] && kill -0 "$LTOR_PACKAGED_TOR_PID" 2>/dev/null
 }
 
+ltor_status_file_proxy_unlocked() {
+  status_file="$1"
+  if [ ! -f "$status_file" ]; then
+    return 1
+  fi
+  if grep -q '"cef_proxy_applied": true' "$status_file" 2>/dev/null \
+    && grep -q '"can_browse": true' "$status_file" 2>/dev/null; then
+    return 0
+  fi
+  return 1
+}
+
 ltor_write_packaged_tor_status_json() {
   tor_status="$1"
   bootstrap_percent="$2"
@@ -176,6 +189,9 @@ ltor_write_packaged_tor_status_json() {
   readiness_state="$5"
   socks_ready="$6"
   tor_spawn_attempted="$7"
+  can_browse="$8"
+  cef_proxy_applied="$9"
+  cef_proxy_status="${10}"
 
   status_file="$LTOR_CEF_STORAGE_CWD/tor_status.json"
   export LTOR_TOR_STATUS_PATH="$status_file"
@@ -191,16 +207,18 @@ ltor_write_packaged_tor_status_json() {
   "socks_port": 9050,
   "error_message": "",
   "user_safe_message": "$user_message",
-  "can_browse": false,
+  "can_browse": $can_browse,
   "readiness_state": "$readiness_state",
   "bridge_mode": "packaged_path_a_launcher",
   "socks_ready": $socks_ready,
   "tor_spawn_attempted": $tor_spawn_attempted,
-  "cef_proxy_apply_after_socks_ready": true
+  "cef_proxy_apply_after_socks_ready": true,
+  "cef_proxy_applied": $cef_proxy_applied,
+  "cef_proxy_status": "$cef_proxy_status"
 }
 EOF
 
-  ltor_runtime_log "tor_status_update: status=$tor_status percent=$bootstrap_percent socks_ready=$socks_ready"
+  ltor_runtime_log "tor_status_update: status=$tor_status percent=$bootstrap_percent socks_ready=$socks_ready can_browse=$can_browse cef_proxy_status=$cef_proxy_status"
 }
 
 ltor_regenerate_ephemeral_start_page() {
@@ -234,13 +252,23 @@ ltor_update_packaged_tor_status() {
       ltor_write_packaged_tor_status_json \
         "failed" 0 "failed" \
         "Bundled Tor exited or failed to start. See packaged runtime logs." \
-        "tor_launch_failed" false true
+        "tor_launch_failed" false true false false "failed"
     else
       ltor_write_packaged_tor_status_json \
         "failed" 0 "failed" \
         "Bundled Tor exited before bootstrap. See packaged runtime logs (tor.log)." \
-        "tor_launch_failed" false true
+        "tor_launch_failed" false true false false "failed"
     fi
+    ltor_regenerate_ephemeral_start_page || true
+    return
+  fi
+
+  status_file="$LTOR_CEF_STORAGE_CWD/tor_status.json"
+  if ltor_status_file_proxy_unlocked "$status_file"; then
+    ltor_write_packaged_tor_status_json \
+      "ready" 100 "ready" \
+      "Tor SOCKS ready and CEF proxy applied. Private-alpha browsing enabled through local Tor SOCKS only. Does not guarantee anonymity." \
+      "ready_from_status_file" true true true true "applied"
     ltor_regenerate_ephemeral_start_page || true
     return
   fi
@@ -248,8 +276,8 @@ ltor_update_packaged_tor_status() {
   if [ "$socks_ready" = true ] && [ "$bootstrap_percent" -ge 100 ] 2>/dev/null; then
     ltor_write_packaged_tor_status_json \
       "ready" 100 "ready" \
-      "Tor bootstrap complete and local SOCKS 127.0.0.1:9050 is reachable. Browsing remains locked pending CEF proxy validation." \
-      "ready_from_status_file" true true
+      "Tor bootstrap complete and local SOCKS 127.0.0.1:9050 is reachable. CEF proxy validation pending." \
+      "ready_from_status_file" true true false false "pending"
     ltor_regenerate_ephemeral_start_page || true
     return
   fi
@@ -258,7 +286,7 @@ ltor_update_packaged_tor_status() {
     ltor_write_packaged_tor_status_json \
       "bootstrapping" "$bootstrap_percent" "bootstrapping" \
       "Tor is bootstrapping ($bootstrap_percent%). Browsing remains locked." \
-      "runtime_bootstrapping" "$socks_ready" true
+      "runtime_bootstrapping" "$socks_ready" true false false "not_ready"
     ltor_regenerate_ephemeral_start_page || true
     return
   fi
@@ -267,7 +295,7 @@ ltor_update_packaged_tor_status() {
     ltor_write_packaged_tor_status_json \
       "bootstrapping" 5 "starting" \
       "Tor process is running; bootstrap in progress." \
-      "runtime_starting" "$socks_ready" true
+      "runtime_starting" "$socks_ready" true false false "not_ready"
     ltor_regenerate_ephemeral_start_page || true
     return
   fi
@@ -275,7 +303,7 @@ ltor_update_packaged_tor_status() {
   ltor_write_packaged_tor_status_json \
     "starting" 0 "starting" \
     "Packaged app launched bundled Tor; waiting for bootstrap progress." \
-    "runtime_starting" false true
+    "runtime_starting" false true false false "not_ready"
   ltor_regenerate_ephemeral_start_page || true
 }
 
@@ -296,7 +324,7 @@ ltor_spawn_bundled_tor() {
     ltor_write_packaged_tor_status_json \
       "failed" 0 "failed" \
       "Bundled Tor binary missing in app bundle." \
-      "tor_binary_missing" false false
+      "tor_binary_missing" false false false false "failed"
     ltor_regenerate_ephemeral_start_page || true
     return 1
   fi
@@ -321,7 +349,7 @@ EOF
       ltor_write_packaged_tor_status_json \
         "failed" 0 "failed" \
         "Bundled Tor is missing required library $missing_dylib in app bundle." \
-        "tor_dylib_missing" false false
+        "tor_dylib_missing" false false false false "failed"
       ltor_regenerate_ephemeral_start_page || true
       return 1
     fi

@@ -1,0 +1,271 @@
+#include "ltor_cef/cef_packaged_path_a_runtime.hpp"
+
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+#include "include/cef_command_line.h"
+#endif
+
+namespace ltor_cef {
+
+namespace {
+
+bool env_flag_enabled(const char* name) {
+  const char* value = std::getenv(name);
+  return value != nullptr && value[0] == '1';
+}
+
+std::string environment_path_or_empty(const char* name) {
+  if (const char* value = std::getenv(name)) {
+    if (value[0] != '\0') {
+      return value;
+    }
+  }
+  return {};
+}
+
+std::string trim_copy(const std::string& value) {
+  const auto start = value.find_first_not_of(" \t\r\n");
+  if (start == std::string::npos) {
+    return {};
+  }
+  const auto end = value.find_last_not_of(" \t\r\n");
+  return value.substr(start, end - start + 1);
+}
+
+bool json_bool_field(const std::string& json, const char* field, bool default_value) {
+  const std::string needle = std::string("\"") + field + "\":";
+  const auto pos = json.find(needle);
+  if (pos == std::string::npos) {
+    return default_value;
+  }
+  std::size_t cursor = pos + needle.size();
+  while (cursor < json.size() && (json[cursor] == ' ' || json[cursor] == '\t')) {
+    ++cursor;
+  }
+  if (json.compare(cursor, 4, "true") == 0) {
+    return true;
+  }
+  if (json.compare(cursor, 5, "false") == 0) {
+    return false;
+  }
+  return default_value;
+}
+
+std::string json_string_field(const std::string& json, const char* field) {
+  const std::string needle = std::string("\"") + field + "\": \"";
+  const auto pos = json.find(needle);
+  if (pos == std::string::npos) {
+    return {};
+  }
+  const auto start = pos + needle.size();
+  const auto end = json.find('"', start);
+  if (end == std::string::npos || end <= start) {
+    return {};
+  }
+  return json.substr(start, end - start);
+}
+
+int json_int_field(const std::string& json, const char* field, int default_value) {
+  const std::string needle = std::string("\"") + field + "\":";
+  const auto pos = json.find(needle);
+  if (pos == std::string::npos) {
+    return default_value;
+  }
+  std::size_t cursor = pos + needle.size();
+  while (cursor < json.size() && (json[cursor] == ' ' || json[cursor] == '\t')) {
+    ++cursor;
+  }
+  return std::atoi(json.c_str() + cursor);
+}
+
+std::string read_file_to_string(const std::string& path) {
+  std::ifstream input(path);
+  if (!input.is_open()) {
+    return {};
+  }
+  std::ostringstream buffer;
+  buffer << input.rdbuf();
+  return buffer.str();
+}
+
+bool g_packaged_path_a_proxy_applied_to_command_line = false;
+bool g_packaged_path_a_external_browsing_unlocked = false;
+
+}  // namespace
+
+bool packaged_path_a_mode_from_environment() {
+  return env_flag_enabled("LTOR_PACKAGED_PATH_A");
+}
+
+bool packaged_path_a_proxy_apply_gated_from_environment() {
+  return env_flag_enabled("LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS");
+}
+
+bool packaged_path_a_external_browsing_unlock_gated_from_environment() {
+  return env_flag_enabled("LTOR_CEF_EXTERNAL_BROWSING_TOR_GATED_UNLOCK");
+}
+
+PackagedTorStatusSnapshot read_packaged_tor_status_snapshot() {
+  PackagedTorStatusSnapshot snapshot;
+  const std::string status_path = environment_path_or_empty("LTOR_TOR_STATUS_PATH");
+  if (status_path.empty()) {
+    return snapshot;
+  }
+
+  const std::string json = read_file_to_string(status_path);
+  if (json.empty()) {
+    return snapshot;
+  }
+
+  snapshot.valid = true;
+  snapshot.tor_status = json_string_field(json, "tor_status");
+  snapshot.cef_proxy_status = json_string_field(json, "cef_proxy_status");
+  snapshot.socks_ready = json_bool_field(json, "socks_ready", false);
+  snapshot.can_browse = json_bool_field(json, "can_browse", false);
+  snapshot.cef_proxy_applied = json_bool_field(json, "cef_proxy_applied", false);
+  snapshot.cef_proxy_apply_after_socks_ready =
+      json_bool_field(json, "cef_proxy_apply_after_socks_ready", false);
+  snapshot.bootstrap_percent = json_int_field(json, "bootstrap_percent", 0);
+  return snapshot;
+}
+
+bool packaged_path_a_tor_proxy_applied_to_command_line() {
+  return g_packaged_path_a_proxy_applied_to_command_line;
+}
+
+bool packaged_path_a_external_browsing_allowed() {
+  if (!packaged_path_a_mode_from_environment()) {
+    return false;
+  }
+  if (g_packaged_path_a_external_browsing_unlocked) {
+    return true;
+  }
+  const auto snapshot = read_packaged_tor_status_snapshot();
+  return snapshot.valid && snapshot.can_browse && snapshot.cef_proxy_applied &&
+         snapshot.tor_status == "ready" && snapshot.socks_ready;
+}
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> command_line) {
+  if (!command_line || !packaged_path_a_mode_from_environment() ||
+      !packaged_path_a_proxy_apply_gated_from_environment()) {
+    return;
+  }
+
+  const std::string socks_host = environment_path_or_empty("LTOR_TOR_SOCKS_HOST").empty()
+                                     ? "127.0.0.1"
+                                     : environment_path_or_empty("LTOR_TOR_SOCKS_HOST");
+  const std::string socks_port = environment_path_or_empty("LTOR_TOR_SOCKS_PORT").empty()
+                                     ? "9050"
+                                     : environment_path_or_empty("LTOR_TOR_SOCKS_PORT");
+  const std::string proxy_value = "socks5://" + socks_host + ':' + socks_port;
+
+  if (!command_line->HasSwitch("proxy-server")) {
+    command_line->AppendSwitchWithValue("proxy-server", proxy_value);
+  }
+  if (!command_line->HasSwitch("host-resolver-rules")) {
+    command_line->AppendSwitchWithValue("host-resolver-rules",
+                                        "MAP * ~NOTFOUND , EXCLUDE localhost");
+  }
+  if (!command_line->HasSwitch("proxy-bypass-list")) {
+    command_line->AppendSwitchWithValue("proxy-bypass-list", "<-loopback>");
+  }
+
+  g_packaged_path_a_proxy_applied_to_command_line = true;
+  std::cout << "cef_proxy_applied_to_command_line: true\n";
+  std::cout << "cef_proxy_server: " << proxy_value << '\n';
+  std::cout << "cef_proxy_bypass_disabled: true\n";
+  std::cout.flush();
+}
+#endif
+
+bool finalize_packaged_path_a_proxy_unlock_if_ready() {
+  if (!packaged_path_a_mode_from_environment() ||
+      !g_packaged_path_a_proxy_applied_to_command_line ||
+      !packaged_path_a_external_browsing_unlock_gated_from_environment()) {
+    return false;
+  }
+
+  const std::string status_path = environment_path_or_empty("LTOR_TOR_STATUS_PATH");
+  if (status_path.empty()) {
+    return false;
+  }
+
+  const std::string json = read_file_to_string(status_path);
+  if (json.empty()) {
+    return false;
+  }
+
+  const auto snapshot = read_packaged_tor_status_snapshot();
+  if (!snapshot.valid || snapshot.tor_status != "ready" || !snapshot.socks_ready ||
+      !snapshot.cef_proxy_apply_after_socks_ready) {
+    return false;
+  }
+
+  if (snapshot.can_browse && snapshot.cef_proxy_applied) {
+    g_packaged_path_a_external_browsing_unlocked = true;
+    return true;
+  }
+
+  std::ofstream output(status_path, std::ios::trunc);
+  if (!output.is_open()) {
+    return false;
+  }
+
+  output << "{\n"
+         << "  \"tor_required\": true,\n"
+         << "  \"tor_status\": \"ready\",\n"
+         << "  \"bootstrap_percent\": " << snapshot.bootstrap_percent << ",\n"
+         << "  \"bootstrap_phase\": \"ready\",\n"
+         << "  \"socks_host\": \"127.0.0.1\",\n"
+         << "  \"socks_port\": 9050,\n"
+         << "  \"error_message\": \"\",\n"
+         << "  \"user_safe_message\": \"Tor SOCKS ready and CEF proxy applied. Private-alpha "
+            "browsing enabled through local Tor SOCKS only. Does not guarantee anonymity.\",\n"
+         << "  \"can_browse\": true,\n"
+         << "  \"readiness_state\": \"ready_from_status_file\",\n"
+         << "  \"bridge_mode\": \"packaged_path_a_launcher\",\n"
+         << "  \"socks_ready\": true,\n"
+         << "  \"tor_spawn_attempted\": true,\n"
+         << "  \"cef_proxy_apply_after_socks_ready\": true,\n"
+         << "  \"cef_proxy_applied\": true,\n"
+         << "  \"cef_proxy_status\": \"applied\"\n"
+         << "}\n";
+
+  g_packaged_path_a_external_browsing_unlocked = true;
+  std::cout << "cef_proxy_unlock_status_written: true\n";
+  std::cout << "external_browsing_unlocked: true\n";
+  std::cout.flush();
+  return true;
+}
+
+void print_packaged_path_a_proxy_diagnostics(std::ostream& output) {
+  output << "\n== Packaged Path A Tor proxy runtime ==\n";
+  output << "  packaged_path_a_mode: "
+         << (packaged_path_a_mode_from_environment() ? "true" : "false") << '\n';
+  output << "  cef_proxy_apply_gated: "
+         << (packaged_path_a_proxy_apply_gated_from_environment() ? "true" : "false") << '\n';
+  output << "  external_browsing_unlock_gated: "
+         << (packaged_path_a_external_browsing_unlock_gated_from_environment() ? "true" : "false")
+         << '\n';
+  output << "  cef_proxy_applied_to_command_line: "
+         << (g_packaged_path_a_proxy_applied_to_command_line ? "true" : "false") << '\n';
+  output << "  external_browsing_unlocked: "
+         << (g_packaged_path_a_external_browsing_unlocked ? "true" : "false") << '\n';
+  const auto snapshot = read_packaged_tor_status_snapshot();
+  output << "  tor_status_file_present: " << (snapshot.valid ? "true" : "false") << '\n';
+  if (snapshot.valid) {
+    output << "  tor_status: " << snapshot.tor_status << '\n';
+    output << "  socks_ready: " << (snapshot.socks_ready ? "true" : "false") << '\n';
+    output << "  cef_proxy_status: " << snapshot.cef_proxy_status << '\n';
+    output << "  cef_proxy_applied: " << (snapshot.cef_proxy_applied ? "true" : "false") << '\n';
+    output << "  can_browse: " << (snapshot.can_browse ? "true" : "false") << '\n';
+  }
+  output << "  Note: does not guarantee anonymity; leak tests not run.\n";
+}
+
+}  // namespace ltor_cef

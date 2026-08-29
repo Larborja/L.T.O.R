@@ -1,0 +1,38 @@
+#pragma once
+
+#include <iosfwd>
+#include <string>
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+#include "include/cef_command_line.h"
+#endif
+
+namespace ltor_cef {
+
+struct PackagedTorStatusSnapshot {
+  bool valid = false;
+  std::string tor_status;
+  bool socks_ready = false;
+  bool can_browse = false;
+  bool cef_proxy_applied = false;
+  bool cef_proxy_apply_after_socks_ready = false;
+  std::string cef_proxy_status;
+  int bootstrap_percent = 0;
+};
+
+bool packaged_path_a_mode_from_environment();
+bool packaged_path_a_proxy_apply_gated_from_environment();
+bool packaged_path_a_external_browsing_unlock_gated_from_environment();
+
+PackagedTorStatusSnapshot read_packaged_tor_status_snapshot();
+bool packaged_path_a_tor_proxy_applied_to_command_line();
+bool packaged_path_a_external_browsing_allowed();
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> command_line);
+#endif
+
+bool finalize_packaged_path_a_proxy_unlock_if_ready();
+void print_packaged_path_a_proxy_diagnostics(std::ostream& output);
+
+}  // namespace ltor_cef

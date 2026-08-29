@@ -209,8 +209,21 @@ impl NativeStartPageSummary {
             copy_for_state(page_state, tor_status, enforcement, tor_runtime);
 
         let mut page_state_label = page_state.as_str().to_string();
-        if packaged_path_a_enabled() && tor_status.tor_status == "ready" && !readiness.can_browse {
-            page_state_label = "locked_tor_ready_pending_browsing_validation".to_string();
+        if packaged_path_a_enabled() {
+            if tor_status.can_browse && tor_status.cef_proxy_applied {
+                page_state_label = "tor_proxy_ready_browsing_enabled_private_alpha".to_string();
+            } else if tor_status.cef_proxy_status == "failed" {
+                page_state_label = "locked_cef_proxy_failed".to_string();
+            } else if tor_status.cef_proxy_status == "applying" {
+                page_state_label = "locked_cef_proxy_applying".to_string();
+            } else if tor_status.tor_status == "ready"
+                && tor_status.socks_ready
+                && !tor_status.cef_proxy_applied
+            {
+                page_state_label = "locked_tor_ready_pending_cef_proxy_validation".to_string();
+            } else if tor_status.tor_status == "ready" && !readiness.can_browse {
+                page_state_label = "locked_tor_ready_pending_browsing_validation".to_string();
+            }
         }
 
         Self {
@@ -343,13 +356,32 @@ fn copy_for_state(
 ) -> (String, String, String, String, String) {
     match state {
         StartPageState::ReadyPlaceholder => (
-            "Start page placeholder — browsing preview unlocked".to_string(),
-            "Tor-first routing is ready in this placeholder build. Real CEF navigation and \
-             enforcement are not active yet."
-                .to_string(),
-            "Preview navigation policy".to_string(),
+            if packaged_path_a_enabled() && tor_status.cef_proxy_applied && tor_status.can_browse {
+                "Tor proxy ready — private-alpha browsing enabled".to_string()
+            } else {
+                "Start page placeholder — browsing preview unlocked".to_string()
+            },
+            if packaged_path_a_enabled() && tor_status.cef_proxy_applied && tor_status.can_browse {
+                "Bundled Tor SOCKS is ready and CEF proxy is applied. Basic navigation and search \
+                 use the main window only (popups/new tabs blocked). Does not guarantee anonymity. \
+                 Leak tests have not been run."
+                    .to_string()
+            } else {
+                "Tor-first routing is ready in this placeholder build. Real CEF navigation and \
+                 enforcement are not active yet."
+                    .to_string()
+            },
+            if packaged_path_a_enabled() && tor_status.cef_proxy_applied && tor_status.can_browse {
+                "Try a basic search".to_string()
+            } else {
+                "Preview navigation policy".to_string()
+            },
             "Plan New Identity".to_string(),
-            "start_page_ready_placeholder".to_string(),
+            if packaged_path_a_enabled() && tor_status.cef_proxy_applied && tor_status.can_browse {
+                "start_page_tor_proxy_ready_browsing_enabled".to_string()
+            } else {
+                "start_page_ready_placeholder".to_string()
+            },
         ),
         StartPageState::Failed => (
             "Browsing unavailable — Tor runtime failed".to_string(),
@@ -391,13 +423,33 @@ fn copy_for_state(
                     ),
                     "start_page_locked_bootstrapping".to_string(),
                 ),
-                "ready" => (
-                    "Browsing locked — Tor SOCKS ready".to_string(),
-                    "Tor bootstrap completed and local SOCKS is reachable. Browsing remains locked \
-                     pending CEF proxy validation. Does not guarantee anonymity."
-                        .to_string(),
-                    "start_page_locked_tor_ready".to_string(),
-                ),
+                "ready" => {
+                    if tor_status.cef_proxy_status == "failed" {
+                        (
+                            "Browsing locked — CEF proxy failed".to_string(),
+                            "Tor SOCKS was ready but CEF proxy application failed. Browsing stays \
+                             locked. Does not guarantee anonymity."
+                                .to_string(),
+                            "start_page_locked_cef_proxy_failed".to_string(),
+                        )
+                    } else if tor_status.cef_proxy_status == "applying" {
+                        (
+                            "Browsing locked — applying CEF proxy".to_string(),
+                            "Tor SOCKS is ready. Lethe Browser is applying CEF proxy settings for \
+                             local Tor SOCKS routing. Browsing stays locked until this completes."
+                                .to_string(),
+                            "start_page_locked_cef_proxy_applying".to_string(),
+                        )
+                    } else {
+                        (
+                            "Browsing locked — Tor SOCKS ready".to_string(),
+                            "Tor bootstrap completed and local SOCKS is reachable. Browsing remains \
+                             locked pending CEF proxy validation. Does not guarantee anonymity."
+                                .to_string(),
+                            "start_page_locked_tor_ready".to_string(),
+                        )
+                    }
+                }
                 "starting" => (
                     "Browsing locked — starting bundled Tor".to_string(),
                     "The packaged app is starting bundled Tor. Browsing stays locked until bootstrap \
