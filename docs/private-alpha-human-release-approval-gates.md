@@ -55,9 +55,11 @@ Each action below requires a **written maintainer decision** (issue, checklist s
 |--------|--------|---------|
 | A (default) | — | Continue private testing; no release |
 | B (completed) | `feature/repo-public-visibility-preflight` | Visibility preflight checklist — **PREPARED**; no visibility change |
-| C | `feature/repo-public-visibility-human-approved-action` | Make repo public — **only after explicit maintainer approval** |
-| D | `feature/private-alpha-github-release-draft-preflight` | Publication preflight only — after explicit upload/release approval |
+| C (completed) | `feature/private-alpha-morning-release-readiness-review` | Morning readiness review — **PREPARED**; default continue private testing |
+| D | `feature/repo-public-visibility-human-approved-action` | Make repo public — **only after explicit maintainer approval** |
+| E | `feature/private-alpha-github-release-draft-preflight` | Publication preflight only — after explicit upload/release approval |
+| F | `feature/private-alpha-controlled-leak-test-plan` | Controlled leak-test planning only — after explicit approval |
 
-**Do not create Option C or D automatically.** Maintainer must choose explicitly.
+**Do not create Option D, E, or F automatically.** Maintainer must choose explicitly.
 
 Validated by `./scripts/check-private-alpha-github-release-draft-checklist.sh` (gates doc only; no release).

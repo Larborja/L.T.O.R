@@ -50,13 +50,14 @@ Complete **all** items before any future human considers a GitHub release draft 
 | 12 | Artifact upload instructions | [private-alpha-github-release-artifact-instructions.md](private-alpha-github-release-artifact-instructions.md) | **PREPARED** |
 | 13 | Human approval gates | [private-alpha-human-release-approval-gates.md](private-alpha-human-release-approval-gates.md) | **PREPARED** |
 | 14 | Repo-public visibility preflight | [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) | **PREPARED** — no visibility change |
-| 15 | Release-note warning text | [private-alpha-release-notes-template.md](private-alpha-release-notes-template.md) | **present** |
-| 16 | Artifact checksum verification | RC record SHA-256 or re-record if rebuilt | **required before any future upload** |
-| 17 | Human approval required | see human approval gates doc | **required** — default: **do not release** |
-| 18 | No repo visibility change | unless separately approved | **blocked by default** |
-| 19 | No upload | unless separately approved | **blocked by default** |
-| 20 | No signing/notarization | unless separately approved | **blocked by default** |
-| 21 | No public claims | beyond private-alpha local testing | **required** |
+| 15 | Morning release readiness review | [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) | **PREPARED** — default continue private testing |
+| 16 | Release-note warning text | [private-alpha-release-notes-template.md](private-alpha-release-notes-template.md) | **present** |
+| 17 | Artifact checksum verification | RC record SHA-256 or re-record if rebuilt | **required before any future upload** |
+| 18 | Human approval required | see human approval gates doc | **required** — default: **do not release** |
+| 19 | No repo visibility change | unless separately approved | **blocked by default** |
+| 20 | No upload | unless separately approved | **blocked by default** |
+| 21 | No signing/notarization | unless separately approved | **blocked by default** |
+| 22 | No public claims | beyond private-alpha local testing | **required** |
 
 ## Draft Release Assets (Not Published)
 

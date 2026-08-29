@@ -134,6 +134,7 @@ The following roadmap branches are **complete** for the current docs/scaffold ph
 | `feature/open-source-public-release-readiness-final-pass` | Lethe Browser Open-Source/Public-Release Readiness Final Pass (final checklist/guardrails; `PREPARED`; repo private; public/downloadable BLOCKED until explicit human action; no GitHub release/upload/sign/notarize) |
 | `feature/private-alpha-github-release-draft-checklist` | Lethe Browser Private-Alpha GitHub Release Draft Checklist (draft checklist/body/artifact instructions/approval gates; `PREPARED`; no release/upload; repo private) |
 | `feature/repo-public-visibility-preflight` | Lethe Browser Repo-Public Visibility Preflight (visibility preflight checklist/source-artifact safety review; `PREPARED`; no visibility change; no release/upload; repo private; public/downloadable BLOCKED) |
+| `feature/private-alpha-morning-release-readiness-review` | Lethe Browser Private-Alpha Morning Release Readiness Review (full chain review; private testing plan; decision matrix; `PREPARED`; default continue private testing; no release/upload; repo private) |
 | `feature/alpha-hardening-checklist` | This final alpha hardening checklist and checker |
 
 When this branch merges, the **current serious-alpha docs/scaffold roadmap is complete**. That is **not** the same as a production browser release or a proven serious-alpha runtime product.

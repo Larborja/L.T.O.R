@@ -179,6 +179,7 @@ CI-safe checks:
 ./scripts/ltor-prototype.sh open-source-public-release-readiness-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check
 ./scripts/ltor-prototype.sh repo-public-visibility-preflight-check
+./scripts/ltor-prototype.sh private-alpha-morning-release-readiness-review-check
 ./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ./scripts/ltor-prototype.sh lethe-browser-public-identity-check

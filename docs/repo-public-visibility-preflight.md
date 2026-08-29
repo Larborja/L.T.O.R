@@ -82,6 +82,8 @@ Internal `ltor` / `L.T.O.R` identifiers remain allowed as historical/internal du
 
 **Default recommendation: continue private testing.** Repo remains **private**. No GitHub release. No upload.
 
+Morning readiness review: **PREPARED** — see [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) (default continue private testing; no release; no upload).
+
 If a maintainer **explicitly approves** public visibility later (separate decision):
 
 - Use branch `feature/repo-public-visibility-human-approved-action` — **not created on this branch**
