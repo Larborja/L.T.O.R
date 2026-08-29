@@ -29,6 +29,8 @@ See [lethe-browser-release-branding-final-pass.md](lethe-browser-release-brandin
 
 See [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) for the open-source/public-release readiness final pass (doc/check-only; `PREPARED`; repo private; public/downloadable BLOCKED until explicit human action; no GitHub release/upload/sign/notarize; local RC artifact gitignored/not committed).
 
+See [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) for the private-alpha GitHub release draft checklist (doc/check-only; `PREPARED`; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action).
+
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
 
 See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local private-alpha package validation runbook (doc-check only; manual validation required; public release not ready).

@@ -110,11 +110,9 @@ Validated by `./scripts/check-open-source-public-release-readiness-final-pass.sh
 
 Keep the repo **private**. Continue internal/private-alpha testing with the local unsigned RC artifact under ignored output. No GitHub release. No visibility change.
 
-### Option B — Private GitHub release draft checklist (future branch)
+### Option B — Private GitHub release draft checklist (completed)
 
-`feature/private-alpha-github-release-draft-checklist`
-
-Purpose: prepare a **private** GitHub release draft/checklist only — still without making the repo public or claiming production readiness.
+`feature/private-alpha-github-release-draft-checklist` — see [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) (**PREPARED**; no GitHub release; no upload).
 
 ### Option C — Repo-public visibility preflight (future branch)
 
@@ -122,7 +120,13 @@ Purpose: prepare a **private** GitHub release draft/checklist only — still wit
 
 Purpose: prepare repo visibility change checklist only — requires final human review of name/legal/domain/trademark/release warnings. **Does not automatically make the repo public.**
 
-**Do not create Option B or C branches on this readiness branch.**
+### Option D — Release publication preflight (future branch, after explicit approval)
+
+`feature/private-alpha-github-release-draft-preflight`
+
+Purpose: publication preflight only — **not** created automatically.
+
+**Default remains Option A — continue private testing.**
 
 ## Strict Safety
 
@@ -135,6 +139,7 @@ This branch must not browse, leak-test, sign, notarize, upload, create GitHub re
 ./scripts/check-lethe-browser-release-branding-final-pass.sh
 ./scripts/check-private-alpha-release-artifact-boundaries.sh
 ./scripts/ltor-prototype.sh open-source-public-release-readiness-final-pass-check
+./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check
 ./scripts/ltor-prototype.sh lethe-browser-release-branding-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ```

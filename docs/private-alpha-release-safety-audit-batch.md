@@ -163,13 +163,17 @@ Conservative status:
 
 **Completed readiness branch:**
 
-`feature/open-source-public-release-readiness-final-pass` — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) (readiness PREPARED; repo private; no GitHub release/upload).
+`feature/open-source-public-release-readiness-final-pass` — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md).
 
-**Future human decision only (not automatic):**
+**Completed draft checklist branch:**
 
-- Option A: continue private testing (default)
-- Option B: `feature/private-alpha-github-release-draft-checklist` — private release draft only
-- Option C: `feature/repo-public-visibility-preflight` — visibility preflight only; does not make repo public
+`feature/private-alpha-github-release-draft-checklist` — see [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) (no GitHub release; no upload).
+
+**Future human decision only:**
+
+- Option A (default): continue private testing
+- Option B: `feature/repo-public-visibility-preflight`
+- Option C: `feature/private-alpha-github-release-draft-preflight` (after explicit publication approval)
 
 ## Validation
 

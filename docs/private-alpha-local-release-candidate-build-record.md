@@ -45,6 +45,7 @@ Lethe Browser is an **experimental Tor-first privacy browser prototype** in **pr
 | `release_safety_audit_status` | **PREPARED** — safety audit batch checks pass |
 | `release_branding_final_pass` | **PREPARED** — see [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
 | `open_source_public_release_readiness` | **PREPARED** — see [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) |
+| `github_release_draft_checklist` | **PREPARED** — see [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) |
 | `external_browsing_leak_tests_not_run` | **true** — **external browsing/leak tests were not run** |
 | `no_anonymity_guarantee` | **true** — does **not guarantee anonymity** |
 | `no_leak_proof_claim` | **true** — **not leak-proof** |

@@ -110,6 +110,7 @@ This branch improves branding only. Technical status is unchanged:
 | Public release | BLOCKED |
 | Downloadable app/release | BLOCKED until final release readiness checks |
 | Release branding final pass | **PREPARED** — [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
+| GitHub release draft checklist | **PREPARED** — [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) |
 | Final release readiness | **PREPARED** — [open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md) |
 | Repo visibility | PRIVATE |
 

@@ -46,6 +46,7 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/check-private-alpha-local-release-candidate-build-record-template.sh
 ./scripts/check-lethe-browser-release-branding-final-pass.sh
 ./scripts/check-open-source-public-release-readiness-final-pass.sh
+./scripts/check-private-alpha-github-release-draft-checklist.sh
 ./scripts/check-private-alpha-local-release-candidate-build-record.sh
 ./scripts/check-private-alpha-release-safety-audit-batch.sh
 ./scripts/check-private-alpha-release-artifact-boundaries.sh
@@ -63,6 +64,7 @@ If any is missing, **do not package**. Packaging remains **BLOCKED**.
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-template-check
 ./scripts/ltor-prototype.sh lethe-browser-release-branding-final-pass-check
 ./scripts/ltor-prototype.sh open-source-public-release-readiness-final-pass-check
+./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check
 ./scripts/ltor-prototype.sh private-alpha-local-release-candidate-build-record-check
 ./scripts/ltor-prototype.sh private-alpha-release-safety-audit-batch-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
@@ -74,7 +76,7 @@ All must be `OK` and `BLOCKED`/`private` preserved.
 
 Packaging remains **not ready** until:
 
-- Open-source/public-release readiness final pass PREPARED ([open-source-public-release-readiness-final-pass.md](open-source-public-release-readiness-final-pass.md)) — **PREPARED**
+- GitHub release draft checklist PREPARED ([private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md)) — **PREPARED**; no release/upload
 - Explicit human decision for any downloadable release or repo visibility change — **pending**
 - Release branding final pass PREPARED ([lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md)) — **PREPARED**
 - Local RC build record exists (`local_rc_build_created_blocked`) — **recorded**; artifact local-only/not committed
