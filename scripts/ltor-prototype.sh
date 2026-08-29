@@ -179,6 +179,7 @@ Commands:
   lethe-browser-release-branding-final-pass-check, --lethe-browser-release-branding-final-pass-check  Validate Lethe Browser release branding final pass (CI-safe)
   open-source-public-release-readiness-final-pass-check, --open-source-public-release-readiness-final-pass-check  Validate open-source/public-release readiness final pass (CI-safe)
   private-alpha-github-release-draft-checklist-check, --private-alpha-github-release-draft-checklist-check  Validate private-alpha GitHub release draft checklist (CI-safe)
+  repo-public-visibility-preflight-check, --repo-public-visibility-preflight-check  Validate repo-public visibility preflight (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -700,6 +701,9 @@ normalize_command() {
       ;;
     private-alpha-github-release-draft-checklist-check | --private-alpha-github-release-draft-checklist-check)
       printf '%s\n' private-alpha-github-release-draft-checklist-check
+      ;;
+    repo-public-visibility-preflight-check | --repo-public-visibility-preflight-check)
+      printf '%s\n' repo-public-visibility-preflight-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1361,6 +1365,9 @@ case "$COMMAND" in
     ;;
   private-alpha-github-release-draft-checklist-check)
     exec "$ROOT/scripts/check-private-alpha-github-release-draft-checklist.sh"
+    ;;
+  repo-public-visibility-preflight-check)
+    exec "$ROOT/scripts/check-repo-public-visibility-preflight.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"

@@ -38,6 +38,7 @@ Each action below requires a **written maintainer decision** (issue, checklist s
 
 - [ ] All readiness records verified (bootstrap, SOCKS, CEF, smoke, RC, safety audit, branding, public-readiness review).
 - [ ] [private-alpha-github-release-draft-checklist.md](private-alpha-github-release-draft-checklist.md) complete.
+- [ ] [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) complete (if considering repo visibility change).
 - [ ] Artifact checksum verified or RC record updated.
 - [ ] Release body reviewed — no overclaims ([private-alpha-github-release-draft-body.md](private-alpha-github-release-draft-body.md)).
 - [ ] Artifact boundaries check passes.
@@ -53,9 +54,10 @@ Each action below requires a **written maintainer decision** (issue, checklist s
 | Option | Branch | Purpose |
 |--------|--------|---------|
 | A (default) | — | Continue private testing; no release |
-| B | `feature/repo-public-visibility-preflight` | Visibility preflight checklist only |
-| C | `feature/private-alpha-github-release-draft-preflight` | Publication preflight only — after explicit upload/release approval |
+| B (completed) | `feature/repo-public-visibility-preflight` | Visibility preflight checklist — **PREPARED**; no visibility change |
+| C | `feature/repo-public-visibility-human-approved-action` | Make repo public — **only after explicit maintainer approval** |
+| D | `feature/private-alpha-github-release-draft-preflight` | Publication preflight only — after explicit upload/release approval |
 
-**Do not create Option B or C automatically.** Maintainer must choose explicitly.
+**Do not create Option C or D automatically.** Maintainer must choose explicitly.
 
 Validated by `./scripts/check-private-alpha-github-release-draft-checklist.sh` (gates doc only; no release).

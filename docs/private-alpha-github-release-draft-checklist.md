@@ -49,13 +49,14 @@ Complete **all** items before any future human considers a GitHub release draft 
 | 11 | Release draft body template | [private-alpha-github-release-draft-body.md](private-alpha-github-release-draft-body.md) | **PREPARED** |
 | 12 | Artifact upload instructions | [private-alpha-github-release-artifact-instructions.md](private-alpha-github-release-artifact-instructions.md) | **PREPARED** |
 | 13 | Human approval gates | [private-alpha-human-release-approval-gates.md](private-alpha-human-release-approval-gates.md) | **PREPARED** |
-| 14 | Release-note warning text | [private-alpha-release-notes-template.md](private-alpha-release-notes-template.md) | **present** |
-| 15 | Artifact checksum verification | RC record SHA-256 or re-record if rebuilt | **required before any future upload** |
-| 16 | Human approval required | see human approval gates doc | **required** — default: **do not release** |
-| 17 | No repo visibility change | unless separately approved | **blocked by default** |
-| 18 | No upload | unless separately approved | **blocked by default** |
-| 19 | No signing/notarization | unless separately approved | **blocked by default** |
-| 20 | No public claims | beyond private-alpha local testing | **required** |
+| 14 | Repo-public visibility preflight | [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) | **PREPARED** — no visibility change |
+| 15 | Release-note warning text | [private-alpha-release-notes-template.md](private-alpha-release-notes-template.md) | **present** |
+| 16 | Artifact checksum verification | RC record SHA-256 or re-record if rebuilt | **required before any future upload** |
+| 17 | Human approval required | see human approval gates doc | **required** — default: **do not release** |
+| 18 | No repo visibility change | unless separately approved | **blocked by default** |
+| 19 | No upload | unless separately approved | **blocked by default** |
+| 20 | No signing/notarization | unless separately approved | **blocked by default** |
+| 21 | No public claims | beyond private-alpha local testing | **required** |
 
 ## Draft Release Assets (Not Published)
 
