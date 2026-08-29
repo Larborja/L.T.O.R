@@ -30,6 +30,7 @@ It does not guarantee anonymity. It is **not production ready** and is **not int
 | Release branding final pass | **PREPARED** — [lethe-browser-release-branding-final-pass.md](lethe-browser-release-branding-final-pass.md) |
 | Open-source/public readiness | **PREPARED** (this batch) |
 | Repo-public visibility preflight | **PREPARED** — [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) |
+| Morning release readiness review | **PREPARED** — [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) |
 | GitHub release | **NO** — not created |
 | Upload/publish | **NO** — not performed |
 | Repo visibility change | **NO** — repo remains **private** |
@@ -125,6 +126,10 @@ Keep the repo **private**. Continue internal/private-alpha testing with the loca
 
 Purpose: publication preflight only — **not** created automatically.
 
+### Option E — Morning release readiness review (completed)
+
+`feature/private-alpha-morning-release-readiness-review` — see [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) (**PREPARED**; default continue private testing; no GitHub release; no upload).
+
 **Default remains Option A — continue private testing.**
 
 ## Strict Safety
@@ -140,6 +145,7 @@ This branch must not browse, leak-test, sign, notarize, upload, create GitHub re
 ./scripts/ltor-prototype.sh open-source-public-release-readiness-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-github-release-draft-checklist-check
 ./scripts/ltor-prototype.sh repo-public-visibility-preflight-check
+./scripts/ltor-prototype.sh private-alpha-morning-release-readiness-review-check
 ./scripts/ltor-prototype.sh lethe-browser-release-branding-final-pass-check
 ./scripts/ltor-prototype.sh private-alpha-release-artifact-boundaries-check
 ```

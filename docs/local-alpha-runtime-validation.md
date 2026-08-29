@@ -33,6 +33,8 @@ See [private-alpha-github-release-draft-checklist.md](private-alpha-github-relea
 
 See [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) for the repo-public visibility preflight (doc/check-only; `PREPARED`; no visibility change; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action; external browsing/leak NOT RUN).
 
+See [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) for the morning release readiness review (doc/check-only; `PREPARED`; default continue private testing; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action; external browsing/leak NOT RUN).
+
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).
 
 See [private-alpha-local-package-runbook.md](private-alpha-local-package-runbook.md) for the practical local private-alpha package validation runbook (doc-check only; manual validation required; public release not ready).

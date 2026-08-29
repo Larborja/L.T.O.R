@@ -180,6 +180,7 @@ Commands:
   open-source-public-release-readiness-final-pass-check, --open-source-public-release-readiness-final-pass-check  Validate open-source/public-release readiness final pass (CI-safe)
   private-alpha-github-release-draft-checklist-check, --private-alpha-github-release-draft-checklist-check  Validate private-alpha GitHub release draft checklist (CI-safe)
   repo-public-visibility-preflight-check, --repo-public-visibility-preflight-check  Validate repo-public visibility preflight (CI-safe)
+  private-alpha-morning-release-readiness-review-check, --private-alpha-morning-release-readiness-review-check  Validate morning release readiness review (CI-safe)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -704,6 +705,9 @@ normalize_command() {
       ;;
     repo-public-visibility-preflight-check | --repo-public-visibility-preflight-check)
       printf '%s\n' repo-public-visibility-preflight-check
+      ;;
+    private-alpha-morning-release-readiness-review-check | --private-alpha-morning-release-readiness-review-check)
+      printf '%s\n' private-alpha-morning-release-readiness-review-check
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1368,6 +1372,9 @@ case "$COMMAND" in
     ;;
   repo-public-visibility-preflight-check)
     exec "$ROOT/scripts/check-repo-public-visibility-preflight.sh"
+    ;;
+  private-alpha-morning-release-readiness-review-check)
+    exec "$ROOT/scripts/check-private-alpha-morning-release-readiness-review.sh"
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
