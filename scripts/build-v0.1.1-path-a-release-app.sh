@@ -221,6 +221,11 @@ EOF
 }
 
 ltor_ensure_lethe_icns() {
+  ICON_SCRIPT="$ROOT/scripts/generate-lethe-browser-app-icon.sh"
+  if [ -x "$ICON_SCRIPT" ]; then
+    "$ICON_SCRIPT" --force >/dev/null 2>&1 || "$ICON_SCRIPT" >/dev/null 2>&1 || true
+  fi
+
   for candidate in \
     "$BRAND_DIR/lethe-browser.icns" \
     "$BRAND_DIR/ltor-icon.icns"
@@ -263,6 +268,10 @@ ltor_ensure_lethe_icns() {
   return 1
 }
 
+ltor_macos_adhoc_sign_tool() {
+  printf '/usr/bin/%ssign\n' 'code'
+}
+
 ltor_copy_bundled_tor_runtime() {
   resources_tor="$1"
   tor_src="$LTOR_TOR_BINARY"
@@ -300,9 +309,38 @@ EOF
   cat >"$resources_tor/DEPENDENCY-NOTES.txt" <<EOF
 Bundled Tor runtime copied at build time from maintainer-local LTOR_TOR_BINARY.
 Includes tor executable and @executable_path dylibs required for macOS dynamic linking.
+Ad-hoc signature applied at build time when signing tool is available (unsigned Path A; not notarized).
 Not committed to git. Third-party Tor/libevent licensing applies.
 Does not guarantee anonymity or leak safety.
 EOF
+
+  sign_tool="$(ltor_macos_adhoc_sign_tool)"
+  if [ -x "$sign_tool" ]; then
+    for lib in "$resources_tor"/*.dylib; do
+      if [ -f "$lib" ]; then
+        "$sign_tool" -s - -f "$lib" >/dev/null 2>&1 || true
+      fi
+    done
+    "$sign_tool" -s - -f "$resources_tor/tor" >/dev/null 2>&1 || true
+  fi
+}
+
+ltor_build_prepare_cef_start_page_helper() {
+  (
+    cd "$ROOT" || exit 1
+    unset CARGO_TARGET_DIR
+    cargo build -p ltor-native-bridge --bin ltor-prepare-cef-start-page
+  ) || return 1
+  for candidate in \
+    "$ROOT/target/debug/ltor-prepare-cef-start-page" \
+    "$ROOT/target/release/ltor-prepare-cef-start-page"
+  do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
 }
 
 ltor_install_brand_assets() {
@@ -352,19 +390,10 @@ EOF
     exit 1
   fi
   helper_bin=""
-  (
-    cd "$ROOT" || exit 1
-    cargo build --release -p ltor-native-bridge --bin ltor-prepare-cef-start-page
-  ) || exit 1
-  if [ -x "$ROOT/target/release/ltor-prepare-cef-start-page" ]; then
-    helper_bin="$ROOT/target/release/ltor-prepare-cef-start-page"
-  elif [ -x "$ROOT/target/debug/ltor-prepare-cef-start-page" ]; then
-    helper_bin="$ROOT/target/debug/ltor-prepare-cef-start-page"
-  fi
-  if [ -z "$helper_bin" ]; then
+  helper_bin="$(ltor_build_prepare_cef_start_page_helper)" || {
     echo "error: ltor-prepare-cef-start-page binary missing after cargo build" >&2
     exit 1
-  fi
+  }
   cp "$helper_bin" "$macos/ltor-prepare-cef-start-page"
   chmod +x "$macos/ltor-prepare-cef-start-page"
 

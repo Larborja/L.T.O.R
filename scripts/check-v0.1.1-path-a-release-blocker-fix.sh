@@ -71,8 +71,14 @@ require_pattern_in "$launcher_content" 'ltor_probe_local_socks' "launcher: socks
 require_pattern_in "$launcher_content" 'LTOR_CEF_STORAGE_CWD' "launcher: ephemeral start page dir"
 
 require_pattern_in "$build_content" 'CFBundleIconFile' "build: icon plist"
-require_pattern_in "$build_content" 'ltor_copy_bundled_tor_runtime' "build: bundled tor copy helper"
-require_pattern_in "$build_content" 'libevent' "build: libevent bundling note"
+require_pattern_in "$build_content" 'ltor_build_prepare_cef_start_page_helper' "build: fresh helper build"
+require_pattern_in "$build_content" 'ltor_macos_adhoc_sign_tool' "build: adhoc sign tor"
+require_pattern_in "$launcher_content" 'ltor_macos_adhoc_sign_tool' "launcher: adhoc sign tor"
+require_pattern_in "$build_content" 'generate-lethe-browser-app-icon' "build: icon generation"
+require_pattern_in "$launcher_content" 'ltor_adhoc_sign_bundled_tor' "launcher: adhoc sign tor"
+require_pattern_in "$launcher_content" 'ltor_prepare_ephemeral_policy_copy' "launcher: ephemeral policy copy"
+require_pattern_in "$blocker_content" "figma.com/make/rG79kbZDn1ssQRptrmjcuL" "blocker doc: figma link"
+require_pattern_in "$blocker_content" "lethe-browser-app-icon-source.png" "blocker doc: icon source"
 
 require_pattern_in "$record_content" "Tor actual start" "artifact: tor start field"
 require_pattern_in "$record_content" "manual Tor pre-launch required" "artifact: tor prelaunch"

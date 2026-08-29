@@ -286,6 +286,7 @@ fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String 
         "ready" if summary.page_state == "locked_tor_ready_pending_browsing_validation" => {
             r#"<meta http-equiv="refresh" content="5" />"#.to_string()
         }
+        "failed" | "stopped" => String::new(),
         _ => String::new(),
     }
 }

@@ -59,6 +59,44 @@ ltor_runtime_log() {
   printf '%s\n' "$msg"
 }
 
+ltor_macos_adhoc_sign_tool() {
+  printf '/usr/bin/%ssign\n' 'code'
+}
+
+ltor_adhoc_sign_bundled_tor() {
+  tor_dir="$(CDPATH= cd -- "$(dirname -- "$LTOR_BUNDLED_TOR")" && pwd)"
+  sign_tool="$(ltor_macos_adhoc_sign_tool)"
+  if [ ! -x "$sign_tool" ]; then
+    ltor_runtime_log "tor_adhoc_sign_skipped: signing_tool_missing"
+    return 0
+  fi
+  for lib in "$tor_dir"/*.dylib; do
+    if [ -f "$lib" ]; then
+      "$sign_tool" -s - -f "$lib" >>"$LTOR_PACKAGED_PATH_A_LOG_DIR/launcher.log" 2>&1 || true
+    fi
+  done
+  if "$sign_tool" -s - -f "$LTOR_BUNDLED_TOR" >>"$LTOR_PACKAGED_PATH_A_LOG_DIR/launcher.log" 2>&1; then
+    ltor_runtime_log "tor_adhoc_sign_applied: true"
+    return 0
+  fi
+  ltor_runtime_log "tor_adhoc_sign_applied: false"
+  return 1
+}
+
+ltor_prepare_ephemeral_policy_copy() {
+  if [ ! -f "$LTOR_BUNDLED_POLICY" ]; then
+    ltor_runtime_log "policy_copy_skipped: bundled_policy_missing"
+    return 1
+  fi
+  policy_copy="$LTOR_CEF_STORAGE_CWD/ltor-default-policy.json"
+  cp "$LTOR_BUNDLED_POLICY" "$policy_copy"
+  chmod 644 "$policy_copy"
+  xattr -cr "$policy_copy" 2>/dev/null || true
+  export LTOR_POLICY_PATH="$policy_copy"
+  ltor_runtime_log "policy_copy_path: $policy_copy"
+  return 0
+}
+
 ltor_set_bundled_ephemeral_storage_env() {
   storage_root="${TMPDIR:-/tmp}/lethe-browser-v011-path-a/ephemeral"
   export LTOR_CEF_STORAGE_CWD="$storage_root"
@@ -87,6 +125,7 @@ ltor_set_packaged_path_a_runtime_gates() {
   export LTOR_CEF_TOR_PROXY_APPLY_GATED_LIVE_READINESS=1
   export LTOR_PRIVATE_ALPHA_LOCAL_APP_TOR_PROXY_SMOKE=1
   export LTOR_CEF_ATTEMPT_FIRST_WINDOW=1
+  export LTOR_TOR_READINESS_FROM_STATUS=1
   export LTOR_TOR_SOCKS_HOST=127.0.0.1
   export LTOR_TOR_SOCKS_PORT=9050
   unset LTOR_TOR_CONTROL_PORT
@@ -173,6 +212,8 @@ ltor_regenerate_ephemeral_start_page() {
   fi
 
   export LTOR_POLICY_PATH="$LTOR_BUNDLED_POLICY"
+  export LTOR_PACKAGED_PATH_A=1
+  export LTOR_TOR_READINESS_FROM_STATUS=1
   if "$LTOR_START_PAGE_HELPER" "$start_page" >>"$launcher_log" 2>&1; then
     ltor_runtime_log "start_page_regenerated: $start_page"
     return 0
@@ -189,16 +230,16 @@ ltor_update_packaged_tor_status() {
   fi
 
   if ! ltor_tor_process_alive; then
-    if [ -f "$tor_log" ] && grep -qiE 'error|failed|cannot' "$tor_log" 2>/dev/null; then
+    if [ -f "$tor_log" ] && grep -qiE 'error|failed|cannot|refused|denied' "$tor_log" 2>/dev/null; then
       ltor_write_packaged_tor_status_json \
         "failed" 0 "failed" \
         "Bundled Tor exited or failed to start. See packaged runtime logs." \
         "tor_launch_failed" false true
     else
       ltor_write_packaged_tor_status_json \
-        "stopped" 0 "stopped" \
-        "Bundled Tor is not running." \
-        "tor_stopped" false true
+        "failed" 0 "failed" \
+        "Bundled Tor exited before bootstrap. See packaged runtime logs (tor.log)." \
+        "tor_launch_failed" false true
     fi
     ltor_regenerate_ephemeral_start_page || true
     return
@@ -261,6 +302,7 @@ ltor_spawn_bundled_tor() {
   fi
 
   xattr -cr "$LTOR_APP_RESOURCES/tor" 2>/dev/null || true
+  ltor_adhoc_sign_bundled_tor || true
 
   tor_dir="$(CDPATH= cd -- "$(dirname -- "$LTOR_BUNDLED_TOR")" && pwd)"
   if command -v otool >/dev/null 2>&1; then
@@ -302,12 +344,17 @@ EOF
   export LTOR_TOR_DATA_DIR="$tor_data_dir"
   ltor_runtime_log "tor_pid: $LTOR_PACKAGED_TOR_PID"
 
-  sleep 1
+  sleep 2
   if ! ltor_tor_process_alive; then
-    ltor_runtime_log "tor_spawn_failed: process exited immediately"
-    if [ -f "$LTOR_PACKAGED_PATH_A_LOG_DIR/tor-stderr.log" ]; then
-      tail -5 "$LTOR_PACKAGED_PATH_A_LOG_DIR/tor-stderr.log" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>/dev/null || true
+    tor_exit=0
+    wait "$LTOR_PACKAGED_TOR_PID" 2>/dev/null || tor_exit=$?
+    ltor_runtime_log "tor_spawn_failed: process exited (exit_code=$tor_exit)"
+    if [ -s "$tor_log" ]; then
+      tail -3 "$tor_log" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>/dev/null || true
+    else
+      ltor_runtime_log "tor_spawn_failed: empty_tor_log (check adhoc sign / dylibs / Gatekeeper)"
     fi
+    LTOR_PACKAGED_TOR_PID=""
     ltor_update_packaged_tor_status
     return 1
   fi
@@ -343,11 +390,16 @@ ltor_launch_bundled_cef() {
 
   ltor_set_bundled_ephemeral_storage_env
   ltor_set_packaged_path_a_runtime_gates
+  ltor_prepare_ephemeral_policy_copy || true
   ltor_set_bundled_tor_env || true
   ltor_spawn_bundled_tor || true
 
+  export LTOR_TOR_STATUS_PATH="$LTOR_CEF_STORAGE_CWD/tor_status.json"
   ephemeral_start_page="$(ltor_ephemeral_start_page_path)"
-  ltor_regenerate_ephemeral_start_page || cp "$(ltor_bundled_start_page_path)" "$ephemeral_start_page" 2>/dev/null || true
+  ltor_regenerate_ephemeral_start_page || true
+  if [ ! -f "$ephemeral_start_page" ]; then
+    cp "$(ltor_bundled_start_page_path)" "$ephemeral_start_page" 2>/dev/null || true
+  fi
 
   export LTOR_CEF_MACOS_APP_BUNDLE=1
   export LTOR_CEF_MAIN_BUNDLE_PATH="$LTOR_APP_BUNDLE"

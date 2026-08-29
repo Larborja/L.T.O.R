@@ -255,14 +255,22 @@ impl TorReadinessResolver {
         }
 
         TorReadinessSummary {
-            readiness_state: TorReadinessState::NotConfigured.as_str().to_string(),
+            readiness_state: if summary.tor_status == "bootstrapping" {
+                TorReadinessState::RuntimePlanned.as_str().to_string()
+            } else if summary.tor_status == "starting" {
+                TorReadinessState::RuntimePlanned.as_str().to_string()
+            } else {
+                TorReadinessState::NotConfigured.as_str().to_string()
+            },
             can_browse: false,
             browsing_locked: true,
             status_file_present: true,
             status_file_label: status_file_label.to_string(),
             tor_status: summary.tor_status.clone(),
             readiness_source: "status_file_not_ready".to_string(),
-            tor_spawned: false,
+            tor_spawned: summary.tor_status == "starting"
+                || summary.tor_status == "bootstrapping"
+                || summary.bootstrap_percent > 0,
         }
     }
 }
