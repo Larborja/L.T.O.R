@@ -235,6 +235,59 @@ EOF
   cp "$LTOR_TOR_BINARY" "$resources/tor/tor"
   chmod +x "$resources/tor/tor"
 
+  cp "$ROOT/configs/browser/default-policy.json" "$resources/ltor-default-policy.json"
+
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "error: cargo required to build packaged start-page helper" >&2
+    exit 1
+  fi
+  helper_bin=""
+  (
+    cd "$ROOT" || exit 1
+    cargo build --release -p ltor-native-bridge --bin ltor-prepare-cef-start-page
+  ) || exit 1
+  if [ -x "$ROOT/target/release/ltor-prepare-cef-start-page" ]; then
+    helper_bin="$ROOT/target/release/ltor-prepare-cef-start-page"
+  elif [ -x "$ROOT/target/debug/ltor-prepare-cef-start-page" ]; then
+    helper_bin="$ROOT/target/debug/ltor-prepare-cef-start-page"
+  fi
+  if [ -z "$helper_bin" ]; then
+    echo "error: ltor-prepare-cef-start-page binary missing after cargo build" >&2
+    exit 1
+  fi
+  cp "$helper_bin" "$macos/ltor-prepare-cef-start-page"
+  chmod +x "$macos/ltor-prepare-cef-start-page"
+
+  start_page_path="$resources/ltor-start-page.html"
+  packaged_status_path="$resources/ltor-packaged-build-tor-status.json"
+  cat >"$packaged_status_path" <<'EOF'
+{
+  "tor_required": true,
+  "tor_status": "starting",
+  "bootstrap_percent": 0,
+  "bootstrap_phase": "starting",
+  "socks_host": "127.0.0.1",
+  "socks_port": 9050,
+  "error_message": "",
+  "user_safe_message": "Tor will start when the packaged app launches.",
+  "can_browse": false,
+  "readiness_state": "runtime_planned",
+  "bridge_mode": "packaged_path_a_build"
+}
+EOF
+  (
+    export LTOR_PACKAGED_PATH_A=1
+    export LTOR_RUN_TOR_RUNTIME_TESTS=1
+    export LTOR_TOR_BINARY="$resources/tor/tor"
+    export LTOR_TOR_SOCKS_HOST=127.0.0.1
+    export LTOR_TOR_SOCKS_PORT=9050
+    export LTOR_POLICY_PATH="$resources/ltor-default-policy.json"
+    export LTOR_TOR_READINESS_FROM_STATUS=1
+    export LTOR_TOR_STATUS_PATH="$packaged_status_path"
+    unset LTOR_TOR_CONTROL_PORT
+    "$macos/ltor-prepare-cef-start-page" "$start_page_path"
+  ) || echo "warning: build-time start page regeneration failed; launcher will retry at runtime" >&2
+
   cat >"$resources/README-PATH-A-PRIVATE-ALPHA.txt" <<EOF
 Lethe Browser v0.1.1 private alpha — Path A unsigned/unnotarized macOS build
 Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.

@@ -2,6 +2,7 @@
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_popup_window_policy.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
@@ -50,6 +51,8 @@ struct FirstWindowLifecycleState {
   bool shutdown_clean = false;
   CloseReason close_reason = CloseReason::kNone;
   CefRefPtr<CefBrowser> browser;
+  CefRefPtr<CefBrowser> main_browser;
+  int browser_count = 0;
 };
 
 FirstWindowLifecycleState g_lifecycle;
@@ -125,11 +128,76 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
   }
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
-    browser_ = browser;
-    g_lifecycle.browser = browser;
+    ++g_lifecycle.browser_count;
+    if (!g_lifecycle.main_browser) {
+      g_lifecycle.main_browser = browser;
+      browser_ = browser;
+      g_lifecycle.browser = browser;
+      std::cout << "main_browser_created: true\n";
+      std::cout.flush();
+      return;
+    }
+    std::cout << "secondary_browser_created: true (private alpha: unsupported tab/popup)\n";
+    std::cout.flush();
+  }
+
+  bool OnBeforePopup(CefRefPtr<CefBrowser> browser,
+                     CefRefPtr<CefFrame> frame,
+                     int popup_id,
+                     const CefString& target_url,
+                     const CefString& target_frame_name,
+                     WindowOpenDisposition target_disposition,
+                     bool user_gesture,
+                     const CefPopupFeatures& popup_features,
+                     CefWindowInfo& window_info,
+                     CefRefPtr<CefClient>& client,
+                     CefBrowserSettings& settings,
+                     CefRefPtr<CefDictionaryValue>& extra_info,
+                     bool* no_javascript_access) override {
+    (void)browser;
+    (void)frame;
+    (void)popup_id;
+    (void)target_frame_name;
+    (void)target_disposition;
+    (void)user_gesture;
+    (void)popup_features;
+    (void)window_info;
+    (void)client;
+    (void)settings;
+    (void)extra_info;
+    (void)no_javascript_access;
+    const std::string url = target_url.ToString();
+    const auto evaluation =
+        CefPopupWindowPolicyScaffold::evaluate_on_before_popup_placeholder(url);
+    std::cout << "popup_blocked: true\n";
+    std::cout << "popup_target_url: " << url << '\n';
+    std::cout << "popup_reason_code: " << evaluation.reason_code << '\n';
+    std::cout.flush();
+    return true;
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
+    if (g_lifecycle.browser_count > 0) {
+      --g_lifecycle.browser_count;
+    }
+
+    const bool is_main_browser =
+        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
+
+    if (browser_ && browser_->IsSame(browser)) {
+      browser_ = nullptr;
+    }
+    if (is_main_browser) {
+      g_lifecycle.main_browser = nullptr;
+      g_lifecycle.browser = nullptr;
+    }
+
+    if (!is_main_browser) {
+      std::cout << "secondary_browser_closed: true (app continues)\n";
+      std::cout.flush();
+      return;
+    }
+
     if (g_lifecycle.close_reason != FirstWindowLifecycleState::CloseReason::kSignal) {
       g_lifecycle.close_reason = FirstWindowLifecycleState::CloseReason::kUser;
     }
@@ -137,10 +205,6 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
       std::cout << "close_requested: true\n";
       std::cout.flush();
       g_lifecycle.close_requested = true;
-    }
-    if (browser_ && browser_->IsSame(browser)) {
-      browser_ = nullptr;
-      g_lifecycle.browser = nullptr;
     }
     CefQuitMessageLoop();
   }

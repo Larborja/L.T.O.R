@@ -182,6 +182,7 @@ Commands:
   repo-public-visibility-preflight-check, --repo-public-visibility-preflight-check  Validate repo-public visibility preflight (CI-safe)
   private-alpha-morning-release-readiness-review-check, --private-alpha-morning-release-readiness-review-check  Validate morning release readiness review (CI-safe)
   v0.1.1-path-a-github-release-app-check, --v0.1.1-path-a-github-release-app-check  Validate v0.1.1 Path A GitHub Release app docs/scripts (CI-safe)
+  v0.1.1-path-a-packaged-runtime-crash-fix-check, --v0.1.1-path-a-packaged-runtime-crash-fix-check  Validate v0.1.1 Path A packaged runtime/crash fix (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -713,6 +714,9 @@ normalize_command() {
       ;;
     v0.1.1-path-a-github-release-app-check | --v0.1.1-path-a-github-release-app-check)
       printf '%s\n' v0.1.1-path-a-github-release-app-check
+      ;;
+    v0.1.1-path-a-packaged-runtime-crash-fix-check | --v0.1.1-path-a-packaged-runtime-crash-fix-check)
+      printf '%s\n' v0.1.1-path-a-packaged-runtime-crash-fix-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1386,6 +1390,9 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-a-github-release-app-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-github-release-app.sh"
+    ;;
+  v0.1.1-path-a-packaged-runtime-crash-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-packaged-runtime-crash-fix.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan

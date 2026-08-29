@@ -420,6 +420,15 @@ impl Display for PolicyConfigError {
 impl std::error::Error for PolicyConfigError {}
 
 pub(crate) fn default_policy_path() -> PathBuf {
+    if let Ok(path) = std::env::var("LTOR_POLICY_PATH") {
+        let trimmed = path.trim();
+        if !trimmed.is_empty() {
+            let candidate = PathBuf::from(trimmed);
+            if candidate.is_file() {
+                return candidate;
+            }
+        }
+    }
     repo_root_from_manifest().join(DEFAULT_POLICY_RELATIVE_PATH)
 }
 
