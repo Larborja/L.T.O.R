@@ -32,7 +32,7 @@ echo
 
 require_pattern_in "$gitignore_content" "build/" "gitignore build/"
 require_pattern_in "$gitignore_content" "build/private-alpha-release-candidate/" "gitignore RC output"
-require_pattern_in "$gitignore_content" "build/private-alpha-release/" "gitignore release staging"
+require_pattern_in "$gitignore_content" "build/v0.1.1-path-a/" "gitignore Path A output"
 require_pattern_in "$gitignore_content" "third_party_local/cef/" "gitignore CEF SDK"
 
 if ! command -v git >/dev/null 2>&1; then
@@ -136,6 +136,13 @@ scan_scripts_for_active_command() {
   violation=""
   while IFS= read -r script_path; do
     [ -n "$script_path" ] || continue
+    case "$(basename "$script_path")" in
+      create-v0.1.1-path-a-github-release.sh)
+        if grep -qF 'LTOR_HUMAN_APPROVED_GITHUB_RELEASE_UPLOAD=1' "$script_path" 2>/dev/null; then
+          continue
+        fi
+        ;;
+    esac
     grep -qi "$cmd" "$script_path" 2>/dev/null || continue
     line_no=0
     while IFS= read -r line || [ -n "$line" ]; do

@@ -181,6 +181,8 @@ Commands:
   private-alpha-github-release-draft-checklist-check, --private-alpha-github-release-draft-checklist-check  Validate private-alpha GitHub release draft checklist (CI-safe)
   repo-public-visibility-preflight-check, --repo-public-visibility-preflight-check  Validate repo-public visibility preflight (CI-safe)
   private-alpha-morning-release-readiness-review-check, --private-alpha-morning-release-readiness-review-check  Validate morning release readiness review (CI-safe)
+  v0.1.1-path-a-github-release-app-check, --v0.1.1-path-a-github-release-app-check  Validate v0.1.1 Path A GitHub Release app docs/scripts (CI-safe)
+  v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -708,6 +710,12 @@ normalize_command() {
       ;;
     private-alpha-morning-release-readiness-review-check | --private-alpha-morning-release-readiness-review-check)
       printf '%s\n' private-alpha-morning-release-readiness-review-check
+      ;;
+    v0.1.1-path-a-github-release-app-check | --v0.1.1-path-a-github-release-app-check)
+      printf '%s\n' v0.1.1-path-a-github-release-app-check
+      ;;
+    v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
+      printf '%s\n' v0.1.1-path-a-github-release-app-plan
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1375,6 +1383,12 @@ case "$COMMAND" in
     ;;
   private-alpha-morning-release-readiness-review-check)
     exec "$ROOT/scripts/check-private-alpha-morning-release-readiness-review.sh"
+    ;;
+  v0.1.1-path-a-github-release-app-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-github-release-app.sh"
+    ;;
+  v0.1.1-path-a-github-release-app-plan)
+    exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
