@@ -118,6 +118,24 @@ void schedule_packaged_path_a_proxy_unlock_poll() {
   CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 500);
 }
 
+void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser) {
+  if (!browser) {
+    return;
+  }
+  CefRefPtr<CefFrame> frame = browser->GetMainFrame();
+  if (!frame) {
+    return;
+  }
+  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  if (start_page_url.empty()) {
+    return;
+  }
+  frame->LoadURL(start_page_url);
+  std::cout << "new_tab_home_page_loaded: true\n";
+  std::cout << "new_tab_home_page_url: " << start_page_url << '\n';
+  std::cout.flush();
+}
+
 class LtorFirstWindowClient : public CefClient,
                               public CefLifeSpanHandler,
                               public CefRequestHandler,
@@ -156,8 +174,17 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
       (void)finalize_packaged_path_a_proxy_unlock_if_ready();
       if (packaged_path_a_external_browsing_allowed()) {
+        if (normalized != url && frame) {
+          std::cout << "navigation_normalized: true\n";
+          std::cout << "navigation_normalized_from: " << url << '\n';
+          std::cout << "navigation_normalized_to: " << normalized << '\n';
+          std::cout.flush();
+          frame->LoadURL(normalized);
+          return true;
+        }
         std::cout << "navigation_allowed: true\n";
         std::cout << "navigation_allowed_url: " << url << '\n';
         std::cout << "navigation_allowed_reason: tor_proxy_ready_private_alpha\n";
@@ -169,17 +196,23 @@ class LtorFirstWindowClient : public CefClient,
       std::cout << "navigation_blocked_url: " << url << '\n';
       std::cout << "navigation_blocked_reason: tor_proxy_not_ready_or_external_blocked\n";
       std::cout.flush();
-      if (frame) {
-        const std::string blocked_html =
-            "data:text/html,<html><body><h1>Browsing locked</h1><p>External navigation stays "
-            "locked until bundled Tor SOCKS is ready and CEF proxy is applied. Does not guarantee "
-            "anonymity.</p></body></html>";
-        frame->LoadURL(blocked_html);
-      }
+      packaged_path_a_load_local_status_page(frame);
       return true;
     }
 
-    if (url.rfind("about:", 0) == 0 || url.rfind("data:", 0) == 0) {
+    if (url.rfind("about:", 0) == 0) {
+      if (packaged_path_a_mode_from_environment() && is_packaged_path_a_new_tab_target(url) &&
+          frame) {
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty()) {
+          frame->LoadURL(start_page_url);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    if (url.rfind("data:", 0) == 0) {
       return false;
     }
 
@@ -200,8 +233,9 @@ class LtorFirstWindowClient : public CefClient,
       schedule_packaged_path_a_proxy_unlock_poll();
       return;
     }
-    std::cout << "secondary_browser_created: true (private alpha: unsupported tab/popup)\n";
+    std::cout << "secondary_browser_created: true (private alpha: new tab)\n";
     std::cout.flush();
+    load_packaged_path_a_home_page(browser);
   }
 
   bool OnBeforePopup(CefRefPtr<CefBrowser> browser,
@@ -230,15 +264,23 @@ class LtorFirstWindowClient : public CefClient,
     (void)extra_info;
     (void)no_javascript_access;
     const std::string url = target_url.ToString();
+    if (packaged_path_a_mode_from_environment() && is_packaged_path_a_new_tab_target(url)) {
+      std::cout << "new_tab_popup_allowed: true\n";
+      std::cout << "new_tab_popup_target: " << url << '\n';
+      std::cout.flush();
+      return false;
+    }
+
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
       (void)finalize_packaged_path_a_proxy_unlock_if_ready();
       if (packaged_path_a_external_browsing_allowed() && g_lifecycle.main_browser) {
         CefRefPtr<CefFrame> main_frame = g_lifecycle.main_browser->GetMainFrame();
         if (main_frame) {
           std::cout << "popup_redirected_to_main_window: true\n";
-          std::cout << "popup_redirect_url: " << url << '\n';
+          std::cout << "popup_redirect_url: " << normalized << '\n';
           std::cout.flush();
-          main_frame->LoadURL(target_url);
+          main_frame->LoadURL(normalized);
           return true;
         }
       }
@@ -284,12 +326,7 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     mark_packaged_path_a_proxy_connection_failed(url);
-    const std::string error_html =
-        "data:text/html,<html><body style=\"font-family:system-ui;background:#0d0d0d;color:#e8edf5;"
-        "padding:2rem;\"><h1>Proxy connection failed</h1><p>Lethe Browser could not connect "
-        "through the local Tor SOCKS proxy. Browsing is locked until the proxy recovers.</p>"
-        "<p>This does not guarantee anonymity.</p></body></html>";
-    frame->LoadURL(error_html);
+    packaged_path_a_load_local_status_page(frame);
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {

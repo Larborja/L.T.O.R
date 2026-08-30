@@ -302,7 +302,7 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         ""
     };
     format!(
-        r#"<!DOCTYPE html>
+        r##"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -486,7 +486,7 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         <p class="tagline">Cross the river of forgetfulness. Leave no digital tracks behind.</p>
       </div>
       <div class="search-wrap">
-        <form id="lethe-search-form" class="search-form">
+        <form id="lethe-search-form" class="search-form" action="#" method="get">
           <input id="lethe-search-input" type="text" placeholder="Search the web or enter an address" autocomplete="off" {search_disabled} />
           <button type="submit" {search_disabled}>Search</button>
         </form>
@@ -497,6 +497,20 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
   </div>
   <script>
     (function() {{
+      function letheResolveNavigationTarget(query) {{
+        var trimmed = (query || '').trim();
+        if (!trimmed) {{
+          return null;
+        }}
+        if (/^https?:\\/\\//i.test(trimmed)) {{
+          return trimmed;
+        }}
+        if (/^[\\w.-]+\\.[a-z]{{2,}}(?:\\/[^\\s]*)?$/i.test(trimmed)) {{
+          return 'https://' + trimmed.replace(/^\\/+/, '');
+        }}
+        return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
+      }}
+
       var updated = document.getElementById('status-updated');
       if (updated) {{
         updated.textContent = new Date().toLocaleTimeString();
@@ -508,20 +522,17 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
       }}
       form.addEventListener('submit', function(event) {{
         event.preventDefault();
-        var query = (input.value || '').trim();
-        if (!query) {{
+        var target = letheResolveNavigationTarget(input.value);
+        if (!target) {{
           return;
         }}
-        var url = /^https?:\\/\\//i.test(query)
-          ? query
-          : 'https://duckduckgo.com/?q=' + encodeURIComponent(query);
-        window.location.href = url;
+        window.location.assign(target);
       }});
     }})();
   </script>
 </body>
 </html>
-"#,
+"##,
         refresh_meta = refresh_meta,
         indicator_class = indicator_class,
         indicator_label = html_escape(indicator_label),
@@ -702,6 +713,9 @@ mod tests {
         let html = fs::read_to_string(&output).expect("html should exist");
         assert!(html.contains("Lethe Browser"));
         assert!(html.contains("lethe-search-form"));
+        assert!(html.contains("letheResolveNavigationTarget"));
+        assert!(html.contains("duckduckgo.com"));
+        assert!(!html.contains('\u{2014}'));
         assert!(CefStartPagePlan::does_not_claim_guaranteed_anonymity_in_html(&html));
         let _ = fs::remove_dir_all(&dir);
     }

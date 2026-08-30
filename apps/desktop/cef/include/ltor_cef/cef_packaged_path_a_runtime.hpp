@@ -5,6 +5,7 @@
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_command_line.h"
+#include "include/cef_frame.h"
 #endif
 
 namespace ltor_cef {
@@ -41,5 +42,14 @@ bool poll_packaged_path_a_proxy_unlock_cycle();
 void write_packaged_path_a_cef_proxy_applied_flag();
 bool packaged_path_a_proxy_unlock_should_continue_polling();
 void print_packaged_path_a_proxy_diagnostics(std::ostream& output);
+
+std::string packaged_path_a_generated_start_page_path();
+std::string packaged_path_a_start_page_file_url();
+bool is_packaged_path_a_new_tab_target(const std::string& url);
+std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw);
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame);
+#endif
 
 }  // namespace ltor_cef

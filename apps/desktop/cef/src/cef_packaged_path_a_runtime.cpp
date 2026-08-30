@@ -1,6 +1,8 @@
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 
 #include <chrono>
+#include <cctype>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -477,5 +479,117 @@ void print_packaged_path_a_proxy_diagnostics(std::ostream& output) {
          << (probe_packaged_path_a_local_socks_reachable() ? "true" : "false") << '\n';
   output << "  Note: does not guarantee anonymity; leak tests not run.\n";
 }
+
+std::string packaged_path_a_generated_start_page_path() {
+  const std::string from_env = environment_path_or_empty("LTOR_CEF_GENERATED_START_PAGE_PATH");
+  if (!from_env.empty()) {
+    return from_env;
+  }
+  const std::string storage = environment_path_or_empty("LTOR_CEF_STORAGE_CWD");
+  if (storage.empty()) {
+    return {};
+  }
+  return storage + "/ltor-start-page.html";
+}
+
+std::string packaged_path_a_start_page_file_url() {
+  const std::string path = packaged_path_a_generated_start_page_path();
+  if (path.empty()) {
+    return {};
+  }
+
+  std::string escaped;
+  escaped.reserve(path.size() + 8);
+  for (char ch : path) {
+    if (ch == ' ') {
+      escaped += "%20";
+    } else {
+      escaped.push_back(ch);
+    }
+  }
+  return "file://" + escaped;
+}
+
+bool is_packaged_path_a_new_tab_target(const std::string& url) {
+  if (url.empty()) {
+    return true;
+  }
+  return url == "about:blank" || url == "about:newtab";
+}
+
+namespace {
+
+bool looks_like_domain_or_host(const std::string& value) {
+  if (value.empty() || value.find(' ') != std::string::npos) {
+    return false;
+  }
+  const auto dot = value.find('.');
+  if (dot == std::string::npos || dot == 0 || dot + 1 >= value.size()) {
+    return false;
+  }
+  for (char ch : value) {
+    if (std::isalnum(static_cast<unsigned char>(ch)) || ch == '.' || ch == '-' ||
+        ch == '_' || ch == '/' || ch == ':') {
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+}  // namespace
+
+std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw) {
+  std::string trimmed = raw;
+  while (!trimmed.empty() && (trimmed.front() == ' ' || trimmed.front() == '\t')) {
+    trimmed.erase(trimmed.begin());
+  }
+  while (!trimmed.empty() && (trimmed.back() == ' ' || trimmed.back() == '\t')) {
+    trimmed.pop_back();
+  }
+  if (trimmed.empty()) {
+    return {};
+  }
+
+  if (trimmed.rfind("http://", 0) == 0 || trimmed.rfind("https://", 0) == 0) {
+    return trimmed;
+  }
+
+  if (looks_like_domain_or_host(trimmed)) {
+    return "https://" + trimmed;
+  }
+
+  std::string encoded;
+  encoded.reserve(trimmed.size() * 3);
+  for (unsigned char ch : trimmed) {
+    if (std::isalnum(ch) || ch == '-' || ch == '_' || ch == '.' || ch == '~') {
+      encoded.push_back(static_cast<char>(ch));
+    } else if (ch == ' ') {
+      encoded += "%20";
+    } else {
+      char hex[4];
+      std::snprintf(hex, sizeof(hex), "%%%02X", ch);
+      encoded += hex;
+    }
+  }
+  return "https://duckduckgo.com/?q=" + encoded;
+}
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame) {
+  if (!frame) {
+    return;
+  }
+
+  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  if (start_page_url.empty()) {
+    return;
+  }
+  frame->LoadURL(start_page_url);
+  std::cout << "local_status_page_loaded: true\n";
+  std::cout << "local_status_page_url: " << start_page_url << '\n';
+  std::cout.flush();
+}
+#endif
 
 }  // namespace ltor_cef
