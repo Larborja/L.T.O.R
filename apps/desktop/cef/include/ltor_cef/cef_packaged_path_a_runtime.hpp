@@ -33,6 +33,9 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
 #endif
 
 bool finalize_packaged_path_a_proxy_unlock_if_ready();
+bool poll_packaged_path_a_proxy_unlock_cycle();
+void write_packaged_path_a_cef_proxy_applied_flag();
+bool packaged_path_a_proxy_unlock_should_continue_polling();
 void print_packaged_path_a_proxy_diagnostics(std::ostream& output);
 
 }  // namespace ltor_cef

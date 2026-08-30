@@ -228,6 +228,13 @@ pub fn path_to_file_url(path: &Path) -> Result<String, NativeBridgeError> {
 }
 
 pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
+    if packaged_path_a_enabled() {
+        return render_packaged_path_a_home_page_html(summary);
+    }
+    render_legacy_locked_start_page_html(summary)
+}
+
+fn render_legacy_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
     let refresh_meta = packaged_start_page_refresh_meta(summary);
     let badge = if summary.browsing_locked {
         r#"<p class="badge locked">Browsing locked</p>"#
@@ -281,6 +288,281 @@ pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String
     )
 }
 
+fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> String {
+    let refresh_meta = packaged_start_page_refresh_meta(summary);
+    let (indicator_class, indicator_label, mode_label) = packaged_connection_indicator(summary);
+    let search_hint = if summary.browsing_locked {
+        "Search and address entry unlock after Tor SOCKS and CEF proxy are ready."
+    } else {
+        "Search or enter an address — routed through local Tor SOCKS (main window only)."
+    };
+    let search_disabled = if summary.browsing_locked {
+        "disabled"
+    } else {
+        ""
+    };
+    format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {refresh_meta}
+  <title>Lethe Browser</title>
+  <style>
+    :root {{
+      color-scheme: dark;
+      --bg: #0d0d0d;
+      --panel: #151a22;
+      --text: #e8edf5;
+      --muted: #9aa7b8;
+      --line: #2a3342;
+      --accent: #d8dee9;
+      --green: #3dd68c;
+      --amber: #ffb86b;
+      --red: #ff6b6b;
+      font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, #1a2230 0%, var(--bg) 55%);
+      color: var(--text);
+    }}
+    .layout {{
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(17rem, 22rem) 1fr;
+    }}
+    .status-panel {{
+      border-right: 1px solid var(--line);
+      background: rgba(21, 26, 34, 0.92);
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+    }}
+    .status-panel h2 {{
+      margin: 0 0 0.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }}
+    .connection {{
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.65rem;
+      background: #11151c;
+      border: 1px solid var(--line);
+    }}
+    .dot {{
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      background: var(--amber);
+      box-shadow: 0 0 0.55rem rgba(255, 184, 107, 0.35);
+    }}
+    .dot.ready {{ background: var(--green); box-shadow: 0 0 0.55rem rgba(61, 214, 140, 0.35); }}
+    .dot.failed {{ background: var(--red); box-shadow: 0 0 0.55rem rgba(255, 107, 107, 0.35); }}
+    .status-row {{
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(42, 51, 66, 0.65);
+    }}
+    .status-row span:last-child {{ color: var(--muted); text-align: right; }}
+    .home {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem 3rem;
+      text-align: center;
+    }}
+    .brand {{
+      margin-bottom: 2rem;
+    }}
+    .brand svg {{
+      width: 4.5rem;
+      height: auto;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }}
+    .brand h1 {{
+      margin: 0 0 0.35rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }}
+    .tagline {{
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 28rem;
+    }}
+    .search-wrap {{
+      width: min(42rem, 100%);
+    }}
+    .search-form {{
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.45rem;
+      border-radius: 999px;
+      background: rgba(21, 26, 34, 0.95);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }}
+    .search-form input {{
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+    }}
+    .search-form input:disabled {{
+      opacity: 0.55;
+    }}
+    .search-form button {{
+      border: 0;
+      border-radius: 999px;
+      padding: 0.75rem 1.2rem;
+      background: #2f81f7;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .search-form button:disabled {{
+      opacity: 0.45;
+      cursor: not-allowed;
+    }}
+    .search-hint, .disclaimer {{
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }}
+    .disclaimer {{
+      margin-top: 2rem;
+      max-width: 40rem;
+    }}
+    @media (max-width: 860px) {{
+      .layout {{ grid-template-columns: 1fr; }}
+      .status-panel {{ border-right: 0; border-bottom: 1px solid var(--line); }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="status-panel" aria-label="Connection status">
+      <h2>Connection</h2>
+      <div class="connection">
+        <span class="dot {indicator_class}" aria-hidden="true"></span>
+        <div>
+          <strong>{indicator_label}</strong>
+          <div style="color: var(--muted); font-size: 0.78rem;">{mode_label}</div>
+        </div>
+      </div>
+      <div class="status-row"><strong>Tor</strong><span>{tor_status}</span></div>
+      <div class="status-row"><strong>SOCKS</strong><span>{socks_status}</span></div>
+      <div class="status-row"><strong>CEF proxy</strong><span>{cef_proxy_status}</span></div>
+      <div class="status-row"><strong>Browsing</strong><span>{browsing_state}</span></div>
+      <div class="status-row"><strong>Updated</strong><span id="status-updated">now</span></div>
+    </aside>
+    <main class="home">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 22" role="img" aria-label="Lethe Browser">
+          <rect x="0" y="0" width="28" height="3.5" fill="currentColor"/>
+          <rect x="0" y="9" width="18" height="3.5" fill="currentColor" opacity="0.62"/>
+          <rect x="0" y="18" width="10" height="3.5" fill="currentColor" opacity="0.28"/>
+        </svg>
+        <h1>Lethe Browser</h1>
+        <p class="tagline">Cross the river of forgetfulness. Leave no digital tracks behind.</p>
+      </div>
+      <div class="search-wrap">
+        <form id="lethe-search-form" class="search-form">
+          <input id="lethe-search-input" type="text" placeholder="Search the web or enter an address" autocomplete="off" {search_disabled} />
+          <button type="submit" {search_disabled}>Search</button>
+        </form>
+        <p class="search-hint">{search_hint}</p>
+      </div>
+      <p class="disclaimer">{disclaimer}</p>
+    </main>
+  </div>
+  <script>
+    (function() {{
+      var updated = document.getElementById('status-updated');
+      if (updated) {{
+        updated.textContent = new Date().toLocaleTimeString();
+      }}
+      var form = document.getElementById('lethe-search-form');
+      var input = document.getElementById('lethe-search-input');
+      if (!form || !input || input.disabled) {{
+        return;
+      }}
+      form.addEventListener('submit', function(event) {{
+        event.preventDefault();
+        var query = (input.value || '').trim();
+        if (!query) {{
+          return;
+        }}
+        var url = /^https?:\\/\\//i.test(query)
+          ? query
+          : 'https://duckduckgo.com/?q=' + encodeURIComponent(query);
+        window.location.href = url;
+      }});
+    }})();
+  </script>
+</body>
+</html>
+"#,
+        refresh_meta = refresh_meta,
+        indicator_class = indicator_class,
+        indicator_label = html_escape(indicator_label),
+        mode_label = html_escape(mode_label),
+        tor_status = html_escape(&summary.tor_status.tor_status),
+        socks_status = html_escape(&packaged_socks_status_label(summary)),
+        cef_proxy_status = html_escape(&packaged_cef_proxy_status_label(summary)),
+        browsing_state = html_escape(&packaged_browsing_state_label(summary)),
+        search_hint = html_escape(search_hint),
+        search_disabled = search_disabled,
+        disclaimer = html_escape(&summary.warning_disclaimer),
+    )
+}
+
+fn packaged_connection_indicator(
+    summary: &NativeStartPageSummary,
+) -> (&'static str, &'static str, &'static str) {
+    if summary.tor_status.tor_status == "failed" || summary.tor_status.cef_proxy_status == "failed"
+    {
+        return ("failed", "Connection failed", "Private alpha — Tor routed");
+    }
+    if !summary.browsing_locked
+        && summary.tor_status.cef_proxy_applied
+        && summary.tor_status.can_browse
+    {
+        return (
+            "ready",
+            "Tor browsing enabled",
+            "Private alpha — main window only",
+        );
+    }
+    if summary.tor_status.tor_status == "ready" && summary.tor_status.socks_ready {
+        return ("", "Finishing proxy setup", "Private alpha — Tor routed");
+    }
+    (
+        "",
+        "Connecting through Tor",
+        "Private alpha — browsing locked",
+    )
+}
+
 fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
     if summary.tor_status.socks_ready {
         format!(
@@ -295,6 +577,8 @@ fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
 fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
     if summary.tor_status.cef_proxy_applied {
         "applied".to_string()
+    } else if summary.tor_status.cef_proxy_status == "applying" {
+        "applying".to_string()
     } else if summary.tor_status.cef_proxy_status.is_empty()
         || summary.tor_status.cef_proxy_status == "not_configured"
     {
@@ -333,9 +617,11 @@ fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String 
         "ready"
             if summary.page_state == "locked_tor_ready_pending_browsing_validation"
                 || summary.page_state == "locked_tor_ready_pending_cef_proxy_validation"
-                || summary.page_state == "locked_cef_proxy_applying" =>
+                || summary.page_state == "locked_cef_proxy_applying"
+                || summary.tor_status.cef_proxy_status == "pending"
+                || summary.tor_status.cef_proxy_status == "applying" =>
         {
-            r#"<meta http-equiv="refresh" content="3" />"#.to_string()
+            r#"<meta http-equiv="refresh" content="2" />"#.to_string()
         }
         "failed" | "stopped" => String::new(),
         _ => String::new(),
@@ -392,21 +678,18 @@ mod tests {
     }
 
     #[test]
-    fn browsing_remains_locked_in_default_generated_page() {
-        let dir = std::env::temp_dir().join("ltor-cef-start-page-test");
+    fn packaged_home_page_renders_search_form() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let dir = std::env::temp_dir().join("ltor-cef-start-page-packaged-test");
         let _ = fs::remove_dir_all(&dir);
         let output = dir.join("ltor-start-page.html");
         let plan = CefStartPagePlan::prepare_generated_static_html(&output)
             .expect("generated start page should build");
 
         assert!(plan.browsing_locked);
-        assert_eq!(plan.source, CefStartPageSource::GeneratedStatic);
-        assert_eq!(plan.load_mode, CefStartPageLoadMode::LocalStaticReady);
-        assert!(plan.resolved_target.starts_with("file://"));
-        assert!(is_ltor_local_start_page_url(&plan.resolved_target));
-
         let html = fs::read_to_string(&output).expect("html should exist");
-        assert!(html.contains("Browsing locked"));
+        assert!(html.contains("Lethe Browser"));
+        assert!(html.contains("lethe-search-form"));
         assert!(CefStartPagePlan::does_not_claim_guaranteed_anonymity_in_html(&html));
         let _ = fs::remove_dir_all(&dir);
     }

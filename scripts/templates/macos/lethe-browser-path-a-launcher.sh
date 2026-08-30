@@ -169,6 +169,14 @@ ltor_tor_process_alive() {
   [ -n "$LTOR_PACKAGED_TOR_PID" ] && kill -0 "$LTOR_PACKAGED_TOR_PID" 2>/dev/null
 }
 
+ltor_cef_proxy_flag_path() {
+  printf '%s/cef_proxy_applied.flag\n' "$LTOR_CEF_STORAGE_CWD"
+}
+
+ltor_cef_proxy_applied_flag_present() {
+  [ -f "$(ltor_cef_proxy_flag_path)" ]
+}
+
 ltor_status_file_proxy_unlocked() {
   status_file="$1"
   if [ ! -f "$status_file" ]; then
@@ -274,10 +282,17 @@ ltor_update_packaged_tor_status() {
   fi
 
   if [ "$socks_ready" = true ] && [ "$bootstrap_percent" -ge 100 ] 2>/dev/null; then
-    ltor_write_packaged_tor_status_json \
-      "ready" 100 "ready" \
-      "Tor bootstrap complete and local SOCKS 127.0.0.1:9050 is reachable. CEF proxy validation pending." \
-      "ready_from_status_file" true true false false "pending"
+    if ltor_cef_proxy_applied_flag_present || ltor_status_file_proxy_unlocked "$status_file"; then
+      ltor_write_packaged_tor_status_json \
+        "ready" 100 "ready" \
+        "Tor SOCKS ready and CEF proxy applied. Private-alpha browsing enabled through local Tor SOCKS only. Does not guarantee anonymity." \
+        "ready_from_status_file" true true true true "applied"
+    else
+      ltor_write_packaged_tor_status_json \
+        "ready" 100 "ready" \
+        "Tor SOCKS ready. Applying CEF Tor proxy settings." \
+        "ready_from_status_file" true true false false "applying"
+    fi
     ltor_regenerate_ephemeral_start_page || true
     return
   fi
@@ -308,10 +323,10 @@ ltor_update_packaged_tor_status() {
 }
 
 ltor_start_packaged_tor_monitor() {
-  (
+    (
     while ltor_tor_process_alive; do
       ltor_update_packaged_tor_status
-      sleep 2
+      sleep 1
     done
     ltor_update_packaged_tor_status
   ) &
@@ -440,7 +455,7 @@ ltor_launch_bundled_cef() {
 
   trap ltor_cleanup_packaged_tor EXIT INT TERM
 
-  "$runtime_path"
+  "$runtime_path" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>&1
   exit_code=$?
   ltor_cleanup_packaged_tor
   trap - EXIT INT TERM

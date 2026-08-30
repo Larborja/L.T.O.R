@@ -17,9 +17,12 @@
 #include "include/cef_client.h"
 #include "include/cef_command_line.h"
 #include "include/cef_life_span_handler.h"
+#include "include/cef_load_handler.h"
 #include "include/cef_request_handler.h"
+#include "include/cef_task.h"
 #include "include/cef_request.h"
 #if defined(__APPLE__)
+#include "include/wrapper/cef_helpers.h"
 #include "include/wrapper/cef_library_loader.h"
 #endif
 #endif
@@ -95,6 +98,25 @@ void on_graceful_shutdown_signal(int signum) {
   request_first_browser_window_close();
 }
 
+class PackagedPathAProxyUnlockPollTask : public CefTask {
+ public:
+  void Execute() override {
+    (void)poll_packaged_path_a_proxy_unlock_cycle();
+    if (packaged_path_a_proxy_unlock_should_continue_polling()) {
+      CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 1000);
+    }
+  }
+
+  IMPLEMENT_REFCOUNTING(PackagedPathAProxyUnlockPollTask);
+};
+
+void schedule_packaged_path_a_proxy_unlock_poll() {
+  if (!packaged_path_a_mode_from_environment()) {
+    return;
+  }
+  CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 500);
+}
+
 class LtorFirstWindowApp : public CefApp {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowApp);
@@ -125,7 +147,8 @@ class LtorFirstWindowApp : public CefApp {
 
 class LtorFirstWindowClient : public CefClient,
                               public CefLifeSpanHandler,
-                              public CefRequestHandler {
+                              public CefRequestHandler,
+                              public CefLoadHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
@@ -134,6 +157,10 @@ class LtorFirstWindowClient : public CefClient,
   }
 
   CefRefPtr<CefRequestHandler> GetRequestHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefLoadHandler> GetLoadHandler() override {
     return this;
   }
 
@@ -197,6 +224,7 @@ class LtorFirstWindowClient : public CefClient,
       g_lifecycle.browser = browser;
       std::cout << "main_browser_created: true\n";
       std::cout.flush();
+      schedule_packaged_path_a_proxy_unlock_poll();
       return;
     }
     std::cout << "secondary_browser_created: true (private alpha: unsupported tab/popup)\n";
@@ -249,6 +277,17 @@ class LtorFirstWindowClient : public CefClient,
     std::cout << "popup_reason_code: " << evaluation.reason_code << '\n';
     std::cout.flush();
     return true;
+  }
+
+  void OnLoadEnd(CefRefPtr<CefBrowser> browser,
+                 CefRefPtr<CefFrame> frame,
+                 int httpStatusCode) override {
+    (void)browser;
+    (void)httpStatusCode;
+    if (!frame || !frame->IsMain()) {
+      return;
+    }
+    (void)poll_packaged_path_a_proxy_unlock_cycle();
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {

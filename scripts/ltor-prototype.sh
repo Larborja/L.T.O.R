@@ -185,6 +185,7 @@ Commands:
   v0.1.1-path-a-packaged-runtime-crash-fix-check, --v0.1.1-path-a-packaged-runtime-crash-fix-check  Validate v0.1.1 Path A packaged runtime/crash fix (CI-safe)
   v0.1.1-path-a-release-blocker-fix-check, --v0.1.1-path-a-release-blocker-fix-check  Validate v0.1.1 Path A release blocker fix (CI-safe)
   v0.1.1-path-a-tor-routed-browsing-unlock-check, --v0.1.1-path-a-tor-routed-browsing-unlock-check  Validate v0.1.1 Path A Tor-routed browsing unlock (CI-safe)
+  v0.1.1-path-a-cef-proxy-pending-fix-check, --v0.1.1-path-a-cef-proxy-pending-fix-check  Validate v0.1.1 Path A CEF proxy pending fix (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -725,6 +726,9 @@ normalize_command() {
       ;;
     v0.1.1-path-a-tor-routed-browsing-unlock-check | --v0.1.1-path-a-tor-routed-browsing-unlock-check)
       printf '%s\n' v0.1.1-path-a-tor-routed-browsing-unlock-check
+      ;;
+    v0.1.1-path-a-cef-proxy-pending-fix-check | --v0.1.1-path-a-cef-proxy-pending-fix-check)
+      printf '%s\n' v0.1.1-path-a-cef-proxy-pending-fix-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1407,6 +1411,9 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-a-tor-routed-browsing-unlock-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-tor-routed-browsing-unlock.sh"
+    ;;
+  v0.1.1-path-a-cef-proxy-pending-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-cef-proxy-pending-fix.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan

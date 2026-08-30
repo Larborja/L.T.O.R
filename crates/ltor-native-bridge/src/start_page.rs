@@ -214,7 +214,9 @@ impl NativeStartPageSummary {
                 page_state_label = "tor_proxy_ready_browsing_enabled_private_alpha".to_string();
             } else if tor_status.cef_proxy_status == "failed" {
                 page_state_label = "locked_cef_proxy_failed".to_string();
-            } else if tor_status.cef_proxy_status == "applying" {
+            } else if tor_status.cef_proxy_status == "applying"
+                || tor_status.cef_proxy_status == "pending"
+            {
                 page_state_label = "locked_cef_proxy_applying".to_string();
             } else if tor_status.tor_status == "ready"
                 && tor_status.socks_ready
