@@ -577,6 +577,20 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         letheLog('home_search_input_enabled');
       }}
 
+      function letheScheduleRecoveryReload() {{
+        if (letheBrowsingEnabled) {{
+          return;
+        }}
+        try {{ console.log('lethe_recovery_poll_scheduled'); }} catch (ignored) {{}}
+        setTimeout(function() {{
+          if (letheBrowsingEnabled) {{
+            return;
+          }}
+          try {{ console.log('lethe_recovery_reload_triggered'); }} catch (ignored) {{}}
+          try {{ window.location.reload(); }} catch (ignored) {{}}
+        }}, 3500);
+      }}
+
       function letheShowSearchStatus(message) {{
         var hint = document.querySelector('.search-hint');
         if (hint && message) {{
@@ -648,6 +662,9 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
       letheDisableAutoRefreshWhenEnabled();
       letheEnableSearchControls(form, input);
       letheRestoreSearchDraft(input);
+      if (!letheBrowsingEnabled) {{
+        letheScheduleRecoveryReload();
+      }}
       input.addEventListener('input', function() {{
         lethePersistSearchDraft(input.value);
       }});
@@ -806,7 +823,10 @@ fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String 
         {
             r#"<meta http-equiv="refresh" content="2" />"#.to_string()
         }
-        "failed" | "stopped" => String::new(),
+        "ready" if summary.tor_status.cef_proxy_status == "failed" => {
+            r#"<meta http-equiv="refresh" content="3" />"#.to_string()
+        }
+        "failed" | "stopped" => r#"<meta http-equiv="refresh" content="3" />"#.to_string(),
         _ => String::new(),
     }
 }

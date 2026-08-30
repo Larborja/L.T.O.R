@@ -14,7 +14,7 @@ UPLOAD_SCRIPT="$ROOT/scripts/create-v0.1.1-path-a-github-release.sh"
 PROTOTYPE="$ROOT/scripts/ltor-prototype.sh"
 BUILD_SH="$ROOT/scripts/build-v0.1.1-path-a-release-app.sh"
 
-EXPECTED_SHA="a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690"
+EXPECTED_SHA="9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd"
 EXPECTED_ZIP="Lethe-Browser-v0.1.1-private-alpha-macos-unsigned.zip"
 EXPECTED_PROXY="socks5://127.0.0.1:9050"
 EXPECTED_RESOLVER="MAP * ~NOTFOUND , EXCLUDE localhost,EXCLUDE 127.0.0.1"

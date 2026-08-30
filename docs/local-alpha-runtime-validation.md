@@ -33,7 +33,9 @@ See [private-alpha-github-release-draft-checklist.md](private-alpha-github-relea
 
 See [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) for the repo-public visibility preflight (doc/check-only; `PREPARED`; no visibility change; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action; external browsing/leak NOT RUN).
 
-See [v0.1.1-path-a-release-upload-preflight.md](v0.1.1-path-a-release-upload-preflight.md) for Path A v0.1.1 release-upload preflight (`PREPARED`, validated private-alpha app `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, no upload/GitHub Release yet, no signing/notarization, external leak tests NOT RUN, final human approval required).
+See [v0.1.1-path-a-release-upload-preflight.md](v0.1.1-path-a-release-upload-preflight.md) for Path A v0.1.1 release-upload preflight (`PREPARED`, validated private-alpha app `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd`, no upload/GitHub Release yet, no signing/notarization, external leak tests NOT RUN, final human approval required).
+
+See [v0.1.1-path-b-controlled-leak-and-release-validation.md](v0.1.1-path-b-controlled-leak-and-release-validation.md) for Path B controlled leak/release validation (`PREPARED`, `path_b_v0_1_1_controlled_leak_tests_not_run`, manual tests NOT RUN by default, no upload/GitHub Release yet, Path C signing optional later, release remains blocked until human review).
 
 See [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) for the morning release readiness review (doc/check-only; `PREPARED`; default continue private testing; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action; external browsing/leak NOT RUN).
 
@@ -432,3 +434,5 @@ See also: `docs/alpha-hardening-checklist.md`, `docs/macos-packaging-scaffold.md
 ## Checker
 
 CI-safe validation: `./scripts/check-local-alpha-runtime-validation.sh`
+
+> **Superseded artifact note:** Previous validated Path A artifact `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` superseded by `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd` (status recovery fix, see `docs/v0.1.1-path-b-status-recovery-blocker.md: FIXED`) — do not upload `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` as final release candidate. Current Path B candidate is `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd`.
