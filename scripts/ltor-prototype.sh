@@ -1432,6 +1432,9 @@ case "$COMMAND" in
   v0.1.1-path-a-search-submit-fix-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-search-submit-fix.sh"
     ;;
+  v0.1.1-path-a-search-refresh-submit-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-search-refresh-submit-fix.sh"
+    ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
     ;;

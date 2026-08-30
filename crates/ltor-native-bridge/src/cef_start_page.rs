@@ -301,6 +301,11 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
     } else {
         ""
     };
+    let browsing_enabled_js = if summary.browsing_locked {
+        "false"
+    } else {
+        "true"
+    };
     format!(
         r##"<!DOCTYPE html>
 <html lang="en">
@@ -497,6 +502,8 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
   </div>
   <script>
     (function() {{
+      var letheBrowsingEnabled = {browsing_enabled_js};
+
       function letheResolveNavigationTarget(query) {{
         var trimmed = (query || '').trim();
         if (!trimmed) {{
@@ -517,20 +524,70 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
       }}
 
+      function letheStartPageBaseUrl() {{
+        return window.location.href.split('?')[0].split('#')[0];
+      }}
+
+      function lethePersistSearchDraft(value) {{
+        try {{
+          sessionStorage.setItem('lethe-search-draft', value || '');
+        }} catch (ignored) {{}}
+      }}
+
+      function letheRestoreSearchDraft(input) {{
+        if (!input) {{
+          return;
+        }}
+        try {{
+          var draft = sessionStorage.getItem('lethe-search-draft');
+          if (draft) {{
+            input.value = draft;
+          }}
+        }} catch (ignored) {{}}
+      }}
+
+      function letheClearSearchDraft() {{
+        try {{
+          sessionStorage.removeItem('lethe-search-draft');
+        }} catch (ignored) {{}}
+      }}
+
+      function letheDisableAutoRefreshWhenEnabled() {{
+        if (!letheBrowsingEnabled) {{
+          return;
+        }}
+        document.querySelectorAll('meta[http-equiv="refresh"]').forEach(function(meta) {{
+          meta.parentNode.removeChild(meta);
+        }});
+      }}
+
+      function letheEnableSearchControls(form, input) {{
+        if (!letheBrowsingEnabled || !form || !input) {{
+          return;
+        }}
+        input.disabled = false;
+        var button = form.querySelector('button[type="submit"]');
+        if (button) {{
+          button.disabled = false;
+        }}
+      }}
+
       function letheSubmitHomeSearch() {{
         var form = document.getElementById('lethe-search-form');
         var input = document.getElementById('lethe-search-input');
         if (!form || !input) {{
           return false;
         }}
-        if (input.disabled) {{
+        if (!letheBrowsingEnabled) {{
           return false;
         }}
         var target = letheResolveNavigationTarget(input.value);
         if (!target) {{
           return false;
         }}
-        window.location.href = 'lethe://nav?u=' + encodeURIComponent(target);
+        letheClearSearchDraft();
+        console.log('letheSubmitHomeSearch: ' + target);
+        window.location.href = letheStartPageBaseUrl() + '?lethe-nav=' + encodeURIComponent(target);
         return false;
       }}
 
@@ -543,6 +600,12 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
       if (!form || !input) {{
         return;
       }}
+      letheDisableAutoRefreshWhenEnabled();
+      letheEnableSearchControls(form, input);
+      letheRestoreSearchDraft(input);
+      input.addEventListener('input', function() {{
+        lethePersistSearchDraft(input.value);
+      }});
       form.addEventListener('submit', function(event) {{
         event.preventDefault();
         letheSubmitHomeSearch();
@@ -568,6 +631,7 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         browsing_state = html_escape(&packaged_browsing_state_label(summary)),
         search_hint = html_escape(search_hint),
         search_disabled = search_disabled,
+        browsing_enabled_js = browsing_enabled_js,
         disclaimer = html_escape(&summary.warning_disclaimer),
     )
 }
@@ -740,7 +804,8 @@ mod tests {
         assert!(html.contains("lethe-search-form"));
         assert!(html.contains("letheResolveNavigationTarget"));
         assert!(html.contains("letheSubmitHomeSearch"));
-        assert!(html.contains("lethe://nav?u="));
+        assert!(html.contains("lethe-nav="));
+        assert!(html.contains("letheBrowsingEnabled"));
         assert!(html.contains("duckduckgo.com"));
         assert!(!html.contains('\u{2014}'));
         assert!(CefStartPagePlan::does_not_claim_guaranteed_anonymity_in_html(&html));
@@ -789,6 +854,7 @@ mod tests {
         let html = render_locked_start_page_html(&summary);
         assert!(!summary.browsing_locked);
         assert!(!html.contains("type=\"submit\" disabled"));
-        assert!(html.contains("lethe://nav?u="));
+        assert!(html.contains("letheBrowsingEnabled = true"));
+        assert!(html.contains("lethe-nav="));
     }
 }

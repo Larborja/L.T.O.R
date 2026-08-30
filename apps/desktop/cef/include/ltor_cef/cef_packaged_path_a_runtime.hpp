@@ -51,9 +51,12 @@ bool is_packaged_path_a_new_tab_target(const std::string& url);
 std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw);
 bool is_lethe_nav_submit_url(const std::string& url);
 std::string extract_lethe_nav_target(const std::string& url);
+bool is_start_page_nav_query_url(const std::string& url);
+std::string extract_start_page_nav_query_target(const std::string& url);
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame, const std::string& url);
+bool handle_start_page_file_nav_query(CefRefPtr<CefFrame> frame, const std::string& url);
 void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame);
 #endif
 

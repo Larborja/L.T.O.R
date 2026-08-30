@@ -58,7 +58,7 @@ require_pattern_in "$fix_content" "NOT RUN" "fix doc: leak tests not run"
 require_pattern_in "$fix_content" "No upload" "fix doc: no upload"
 require_pattern_in "$fix_content" "Manual validation required" "fix doc: manual validation"
 
-require_pattern_in "$cef_window_content" 'is_lethe_nav_submit_url' "cef window: lethe nav intercept"
+require_pattern_in "$cef_window_content" 'handle_start_page_file_nav_query' "cef window: query nav intercept"
 require_pattern_in "$cef_window_content" 'handle_packaged_path_a_home_search_navigation' "cef window: home search handoff"
 require_pattern_in "$cef_window_content" 'home_page_reloaded_after_unlock' "cef window: unlock home reload"
 
@@ -68,10 +68,11 @@ require_pattern_in "$cef_proxy_content" 'packaged_path_a_normalize_user_navigati
 require_pattern_in "$cef_proxy_content" 'duckduckgo.com' "cef proxy: duckduckgo fallback"
 
 require_pattern_in "$cef_shared_content" 'OnRegisterCustomSchemes' "cef shared app: custom scheme registration"
-require_pattern_in "$cef_shared_content" 'AddCustomScheme("lethe"' "cef shared app: lethe scheme"
+require_pattern_in "$cef_shared_content" 'AddCustomScheme' "cef shared app: lethe scheme"
+require_pattern_in "$cef_shared_content" '"lethe"' "cef shared app: lethe scheme name"
 
 require_pattern_in "$start_page_content" 'letheSubmitHomeSearch' "start page: submit handler"
-require_pattern_in "$start_page_content" 'lethe://nav?u=' "start page: lethe nav submit"
+require_pattern_in "$start_page_content" 'lethe-nav=' "start page: query nav submit"
 require_pattern_in "$start_page_content" 'letheResolveNavigationTarget' "start page: resolve helper"
 require_pattern_in "$start_page_content" 'event.preventDefault' "start page: prevent default submit"
 require_pattern_in "$start_page_content" 'duckduckgo.com' "start page: duckduckgo provider"

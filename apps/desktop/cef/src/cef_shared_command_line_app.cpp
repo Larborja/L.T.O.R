@@ -20,7 +20,9 @@ class LtorSharedCommandLineApp : public CefApp {
     if (!registrar) {
       return;
     }
-    registrar->AddCustomScheme("lethe", CEF_SCHEME_OPTION_STANDARD | CEF_SCHEME_OPTION_CORS_ENABLED);
+    registrar->AddCustomScheme(
+        "lethe",
+        CEF_SCHEME_OPTION_STANDARD | CEF_SCHEME_OPTION_CORS_ENABLED | CEF_SCHEME_OPTION_FETCH_ENABLED);
   }
 
   void OnBeforeCommandLineProcessing(const CefString& process_type,

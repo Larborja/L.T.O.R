@@ -185,6 +185,9 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     if (is_safe_local_cef_start_page_target(url) || url.rfind("file://", 0) == 0) {
+      if (handle_start_page_file_nav_query(frame, url)) {
+        return true;
+      }
       return false;
     }
 

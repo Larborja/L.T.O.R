@@ -649,14 +649,47 @@ std::string extract_lethe_nav_target(const std::string& url) {
   if (u_pos == std::string::npos) {
     return {};
   }
-  return url_percent_decode(url.substr(u_pos + 2));
+  std::string value = url.substr(u_pos + 2);
+  const auto amp = value.find('&');
+  if (amp != std::string::npos) {
+    value = value.substr(0, amp);
+  }
+  const auto hash = value.find('#');
+  if (hash != std::string::npos) {
+    value = value.substr(0, hash);
+  }
+  return url_percent_decode(value);
+}
+
+bool is_start_page_nav_query_url(const std::string& url) {
+  return url.find("lethe-nav=") != std::string::npos;
+}
+
+std::string extract_start_page_nav_query_target(const std::string& url) {
+  const std::string key = "lethe-nav=";
+  const auto pos = url.find(key);
+  if (pos == std::string::npos) {
+    return {};
+  }
+  std::string value = url.substr(pos + key.size());
+  const auto amp = value.find('&');
+  if (amp != std::string::npos) {
+    value = value.substr(0, amp);
+  }
+  const auto hash = value.find('#');
+  if (hash != std::string::npos) {
+    value = value.substr(0, hash);
+  }
+  return url_percent_decode(value);
 }
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
-bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
-                                                     const std::string& url) {
-  std::string target = extract_lethe_nav_target(url);
-  target = packaged_path_a_normalize_user_navigation_target(target);
+namespace {
+
+bool submit_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
+                                                     const std::string& raw_target,
+                                                     const char* reason) {
+  std::string target = packaged_path_a_normalize_user_navigation_target(raw_target);
   if (target.empty()) {
     std::cout << "home_search_navigation: ignored (empty or blocked target)\n";
     std::cout.flush();
@@ -667,7 +700,7 @@ bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
   if (packaged_path_a_external_browsing_allowed() && frame) {
     std::cout << "home_search_navigation: allowed\n";
     std::cout << "home_search_navigation_target: " << target << '\n';
-    std::cout << "home_search_navigation_reason: lethe_nav_handoff\n";
+    std::cout << "home_search_navigation_reason: " << reason << '\n';
     std::cout.flush();
     frame->LoadURL(target);
     return true;
@@ -679,6 +712,25 @@ bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
   std::cout.flush();
   packaged_path_a_load_local_status_page(frame);
   return true;
+}
+
+}  // namespace
+
+bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
+                                                     const std::string& url) {
+  std::string target = extract_lethe_nav_target(url);
+  if (target.empty()) {
+    target = extract_start_page_nav_query_target(url);
+  }
+  return submit_packaged_path_a_home_search_navigation(frame, target, "lethe_nav_handoff");
+}
+
+bool handle_start_page_file_nav_query(CefRefPtr<CefFrame> frame, const std::string& url) {
+  if (!is_start_page_nav_query_url(url)) {
+    return false;
+  }
+  const std::string target = extract_start_page_nav_query_target(url);
+  return submit_packaged_path_a_home_search_navigation(frame, target, "start_page_query_handoff");
 }
 #endif
 
