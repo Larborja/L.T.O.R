@@ -204,6 +204,8 @@ ltor_write_lethe_info_plist() {
   <string>APPL</string>
   <key>CFBundleExecutable</key>
   <string>lethe-browser</string>
+  <key>NSPrincipalClass</key>
+  <string>LtorCefApplication</string>
 EOF
     if [ -n "$icon_file" ]; then
       cat <<EOF

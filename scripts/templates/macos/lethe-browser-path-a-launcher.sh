@@ -618,6 +618,7 @@ EOF
 }
 
 ltor_cleanup_packaged_tor() {
+  ltor_runtime_log "tor_cleanup_started: true"
   if [ -n "$LTOR_PACKAGED_TOR_MONITOR_PID" ]; then
     kill "$LTOR_PACKAGED_TOR_MONITOR_PID" 2>/dev/null || true
     wait "$LTOR_PACKAGED_TOR_MONITOR_PID" 2>/dev/null || true
@@ -630,6 +631,13 @@ ltor_cleanup_packaged_tor() {
     LTOR_PACKAGED_TOR_PID=""
     ltor_update_packaged_tor_status || true
   fi
+  ltor_runtime_log "tor_cleanup_completed: true"
+}
+
+ltor_cleanup_launcher() {
+  ltor_runtime_log "launcher_cleanup_started: true"
+  ltor_cleanup_packaged_tor
+  ltor_runtime_log "launcher_cleanup_completed: true"
 }
 
 ltor_launch_bundled_cef() {
@@ -664,11 +672,11 @@ ltor_launch_bundled_cef() {
 
   ltor_runtime_log "cef_start_page: $ephemeral_start_page"
 
-  trap ltor_cleanup_packaged_tor EXIT INT TERM
+  trap ltor_cleanup_launcher EXIT INT TERM
 
   "$runtime_path" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>&1
   exit_code=$?
-  ltor_cleanup_packaged_tor
+  ltor_cleanup_launcher
   trap - EXIT INT TERM
   exit "$exit_code"
 }

@@ -83,10 +83,15 @@ void finish_cef_shutdown_if_needed() {
   if (g_lifecycle.cef_shutdown_called) {
     return;
   }
+  std::cout << "cef_shutdown_started: true\n";
+  std::cout.flush();
   CefShutdown();
   g_lifecycle.cef_shutdown_called = true;
   g_lifecycle.shutdown_clean =
       g_lifecycle.close_reason == FirstWindowLifecycleState::CloseReason::kUser;
+  std::cout << "cef_shutdown_completed: true\n";
+  std::cout << "shutdown_clean: " << (g_lifecycle.shutdown_clean ? "true" : "false") << "\n";
+  std::cout.flush();
 }
 
 void on_graceful_shutdown_signal(int signum) {
@@ -257,6 +262,14 @@ class LtorFirstWindowClient : public CefClient,
     load_packaged_path_a_home_page(browser);
   }
 
+  bool DoClose(CefRefPtr<CefBrowser> browser) override {
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    std::cout << "cef_do_close_browser_id: " << bid << "\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+    std::cout.flush();
+    return false;
+  }
+
   bool OnBeforePopup(CefRefPtr<CefBrowser> browser,
                      CefRefPtr<CefFrame> frame,
                      int popup_id,
@@ -349,23 +362,35 @@ class LtorFirstWindowClient : public CefClient,
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    const bool is_main_browser =
+        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
+    const int main_id = g_lifecycle.main_browser ? g_lifecycle.main_browser->GetIdentifier() : -1;
+    std::cout << "cef_before_close_browser_id: " << bid << "\n";
+    std::cout << "cef_before_close_is_main_browser: " << (is_main_browser ? "true" : "false") << "\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+    std::cout << "cef_main_browser_id: " << main_id << "\n";
+    std::cout.flush();
+
     if (g_lifecycle.browser_count > 0) {
       --g_lifecycle.browser_count;
     }
 
-    const bool is_main_browser =
+    const bool is_main_browser_after =
         g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
 
     if (browser_ && browser_->IsSame(browser)) {
       browser_ = nullptr;
     }
-    if (is_main_browser) {
+    if (is_main_browser_after) {
       g_lifecycle.main_browser = nullptr;
       g_lifecycle.browser = nullptr;
     }
 
-    if (!is_main_browser) {
+    if (!is_main_browser_after) {
       std::cout << "secondary_browser_closed: true (app continues)\n";
+      std::cout << "cef_secondary_browser_closed: true\n";
+      std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
       std::cout.flush();
       return;
     }
@@ -378,6 +403,8 @@ class LtorFirstWindowClient : public CefClient,
       std::cout.flush();
       g_lifecycle.close_requested = true;
     }
+    std::cout << "cef_quit_message_loop_requested: true\n";
+    std::cout.flush();
     CefQuitMessageLoop();
   }
 
@@ -516,6 +543,8 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     const CefBrowserRuntimeConfig& config,
     int argc,
     char** argv) {
+  std::cout << "cef_lifecycle_run_started: true\n";
+  std::cout.flush();
   if (!first_window_attempt_requested_from_environment()) {
     return FirstWindowAttemptResult{
         false,
@@ -584,6 +613,10 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   ::CefSettings settings;
   settings.no_sandbox = true;
   settings.persist_session_cookies = 0;
+#if defined(__APPLE__)
+  settings.external_message_pump = false;
+  settings.multi_threaded_message_loop = false;
+#endif
 
   CefEphemeralStoragePaths ephemeral_paths = resolve_ephemeral_cef_storage_paths();
   if (!ensure_ephemeral_cef_storage_directories(ephemeral_paths)) {
