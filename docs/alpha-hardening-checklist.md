@@ -362,3 +362,5 @@ The following may follow in later branches — **none are complete today**:
 - CEF request/resource policy scaffold (`feature/cef-request-resource-policy-scaffold` — default deny; see `docs/cef-enforcement-plan.md`)
 
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.
+
+Path A v0.1.1 private-alpha validated app: `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, no upload/GitHub Release yet, no signing/notarization, external leak tests NOT RUN, final human approval required).

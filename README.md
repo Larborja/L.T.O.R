@@ -144,6 +144,12 @@ Validate Tor runtime supervision plan: `./scripts/check-tor-runtime-supervision-
 Stage private alpha release artifacts locally: `./scripts/build-private-alpha-artifact.sh --build` → `build/private-alpha-release/LTOR-macOS-private-alpha-unsigned.zip` (**manual private GitHub pre-release upload only** for `v0.1.1-private-alpha` — unsigned, not notarized, private testing).
 Stage opt-in standalone CEF private alpha artifact locally: `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` (requires local `LTOR_CEF_ROOT`; CEF runtime files are copied into generated `build/` output only; Tor is not bundled).
 
+Path A validated private-alpha app (v0.1.1):
+- **Validated artifact:** `build/v0.1.1-path-a/Lethe-Browser-v0.1.1-private-alpha-macos-unsigned.zip` (`a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, `path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha`)
+- **No upload / no GitHub Release yet** — see `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, human approval required)
+- **Unsigned/unnotarized private-alpha**, not production ready, no anonymity guarantee, external leak tests **NOT RUN**
+- Validate: `./scripts/check-v0.1.1-path-a-release-upload-preflight.sh` / `./scripts/ltor-prototype.sh v0.1.1-path-a-release-upload-preflight-check`
+
 ## Current Status
 
 Implemented now:

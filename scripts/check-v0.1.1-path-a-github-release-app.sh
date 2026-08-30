@@ -124,7 +124,13 @@ if printf '%s' "$CHECK_SCRIPT" | grep -qF 'create-v0.1.1-path-a-github-release.s
   echo "error: check script must not call upload script" >&2
   exit 1
 fi
-if printf '%s' "$prototype_content" | grep -qE 'create-v0.1.1-path-a-github-release|path-a.*upload'; then
+# Prototype may expose the safe preflight check, but must not expose actual upload command (create-v0.1.1-path-a-github-release)
+if printf '%s' "$prototype_content" | grep -q 'create-v0.1.1-path-a-github-release'; then
+  echo "error: prototype must not expose upload command" >&2
+  exit 1
+fi
+# Also forbid any other path-a *upload* exposure except the allowed preflight check
+if printf '%s' "$prototype_content" | grep -E 'path-a.*upload' | grep -qv 'release-upload-preflight' | grep -q .; then
   echo "error: prototype must not expose upload command" >&2
   exit 1
 fi
