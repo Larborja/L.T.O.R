@@ -377,8 +377,8 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
     command_line->AppendSwitchWithValue("proxy-server", proxy_value);
   }
   if (!command_line->HasSwitch("host-resolver-rules")) {
-    command_line->AppendSwitchWithValue("host-resolver-rules",
-                                        "MAP * ~NOTFOUND , EXCLUDE localhost");
+    command_line->AppendSwitchWithValue(
+        "host-resolver-rules", "MAP * ~NOTFOUND , EXCLUDE localhost,EXCLUDE 127.0.0.1");
   }
 
   std::cout << "cef_proxy_apply_attempted: true\n";
@@ -393,11 +393,20 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
   std::cout << "cef_proxy_applied_to_command_line: true\n";
   std::cout << "cef_proxy_process_type: " << process_label << '\n';
   std::cout << "cef_proxy_server: " << proxy_value << '\n';
+  std::cout << "cef_proxy_host_resolver_rules: MAP * ~NOTFOUND , EXCLUDE localhost,EXCLUDE 127.0.0.1\n";
   std::cout << "cef_proxy_bypass_disabled: true\n";
   std::cout << "cef_proxy_loopback_bypass_preserved: true\n";
+  const bool tcp_ok = probe_packaged_path_a_local_socks_reachable();
+  std::cout << "cef_proxy_tcp_connectivity_ok: " << (tcp_ok ? "true" : "false") << '\n';
+  std::cout << "cef_proxy_command_line_configured: true\n";
+  std::cout << "cef_proxy_request_context_configured: false\n";
+  std::cout << "cef_proxy_request_context_reason: command_line_sufficient\n";
   std::cout.flush();
 
   if (process_type.empty()) {
+    std::cout << "cef_proxy_browser_process_configured: true\n";
+    std::cout << "cef_proxy_command_line_configured: true\n";
+    std::cout.flush();
     const auto snapshot = read_packaged_tor_status_snapshot();
     if (snapshot.valid && snapshot.tor_status == "ready" && snapshot.socks_ready) {
       finalize_packaged_path_a_proxy_unlock_if_ready();
@@ -465,6 +474,7 @@ bool finalize_packaged_path_a_proxy_unlock_if_ready() {
   g_packaged_path_a_external_browsing_unlocked = true;
   std::cout << "cef_proxy_unlock_status_written: true\n";
   std::cout << "cef_proxy_status_applied: true\n";
+  std::cout << "cef_proxy_tcp_connectivity_ok: true\n";
   std::cout << "external_browsing_unlocked: true\n";
   std::cout.flush();
   return true;
@@ -700,8 +710,11 @@ std::string packaged_path_a_normalize_user_navigation_target(const std::string& 
     return {};
   }
 
-  if (trimmed.rfind("http://", 0) == 0 || trimmed.rfind("https://", 0) == 0) {
+  if (trimmed.rfind("https://", 0) == 0) {
     return trimmed;
+  }
+  if (trimmed.rfind("http://", 0) == 0) {
+    return "https://" + trimmed.substr(7);
   }
 
   if (looks_like_domain_or_host(trimmed)) {

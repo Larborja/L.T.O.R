@@ -188,6 +188,13 @@ Commands:
   v0.1.1-path-a-cef-proxy-pending-fix-check, --v0.1.1-path-a-cef-proxy-pending-fix-check  Validate v0.1.1 Path A CEF proxy pending fix (CI-safe)
   v0.1.1-path-a-proxy-connection-failed-fix-check, --v0.1.1-path-a-proxy-connection-failed-fix-check  Validate v0.1.1 Path A proxy connection failed fix (CI-safe)
   v0.1.1-path-a-new-tab-search-navigation-fix-check, --v0.1.1-path-a-new-tab-search-navigation-fix-check  Validate v0.1.1 Path A new tab and search navigation fix (CI-safe)
+  v0.1.1-path-a-supported-proxy-syntax-fix-check, --v0.1.1-path-a-supported-proxy-syntax-fix-check  Validate v0.1.1 Path A supported proxy syntax fix (CI-safe)
+  v0.1.1-path-a-actual-navigation-dispatch-fix-check, --v0.1.1-path-a-actual-navigation-dispatch-fix-check  Validate v0.1.1 Path A actual navigation dispatch fix (CI-safe)
+  v0.1.1-path-a-readiness-state-machine-fix-check, --v0.1.1-path-a-readiness-state-machine-fix-check  Validate v0.1.1 Path A readiness state machine fix (CI-safe)
+  v0.1.1-path-a-browser-shell-navigation-fix-check, --v0.1.1-path-a-browser-shell-navigation-fix-check  Validate v0.1.1 Path A browser shell navigation fix (CI-safe)
+  v0.1.1-path-a-search-refresh-submit-fix-check, --v0.1.1-path-a-search-refresh-submit-fix-check  Validate v0.1.1 Path A search refresh submit fix (CI-safe)
+  v0.1.1-path-a-search-submit-fix-check, --v0.1.1-path-a-search-submit-fix-check  Validate v0.1.1 Path A search submit fix (CI-safe)
+  v0.1.1-path-a-cef-socks-connectivity-fix-check, --v0.1.1-path-a-cef-socks-connectivity-fix-check  Validate v0.1.1 Path A CEF SOCKS connectivity fix (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -737,6 +744,27 @@ normalize_command() {
       ;;
     v0.1.1-path-a-new-tab-search-navigation-fix-check | --v0.1.1-path-a-new-tab-search-navigation-fix-check)
       printf '%s\n' v0.1.1-path-a-new-tab-search-navigation-fix-check
+      ;;
+    v0.1.1-path-a-supported-proxy-syntax-fix-check | --v0.1.1-path-a-supported-proxy-syntax-fix-check)
+      printf '%s\n' v0.1.1-path-a-supported-proxy-syntax-fix-check
+      ;;
+    v0.1.1-path-a-actual-navigation-dispatch-fix-check | --v0.1.1-path-a-actual-navigation-dispatch-fix-check)
+      printf '%s\n' v0.1.1-path-a-actual-navigation-dispatch-fix-check
+      ;;
+    v0.1.1-path-a-readiness-state-machine-fix-check | --v0.1.1-path-a-readiness-state-machine-fix-check)
+      printf '%s\n' v0.1.1-path-a-readiness-state-machine-fix-check
+      ;;
+    v0.1.1-path-a-browser-shell-navigation-fix-check | --v0.1.1-path-a-browser-shell-navigation-fix-check)
+      printf '%s\n' v0.1.1-path-a-browser-shell-navigation-fix-check
+      ;;
+    v0.1.1-path-a-search-refresh-submit-fix-check | --v0.1.1-path-a-search-refresh-submit-fix-check)
+      printf '%s\n' v0.1.1-path-a-search-refresh-submit-fix-check
+      ;;
+    v0.1.1-path-a-search-submit-fix-check | --v0.1.1-path-a-search-submit-fix-check)
+      printf '%s\n' v0.1.1-path-a-search-submit-fix-check
+      ;;
+    v0.1.1-path-a-cef-socks-connectivity-fix-check | --v0.1.1-path-a-cef-socks-connectivity-fix-check)
+      printf '%s\n' v0.1.1-path-a-cef-socks-connectivity-fix-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1446,6 +1474,9 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-a-supported-proxy-syntax-fix-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-supported-proxy-syntax-fix.sh"
+    ;;
+  v0.1.1-path-a-cef-socks-connectivity-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-cef-socks-connectivity-fix.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
