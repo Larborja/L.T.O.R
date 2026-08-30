@@ -15,6 +15,11 @@ LTOR_START_PAGE_HELPER="$LTOR_MACOS/ltor-prepare-cef-start-page"
 LTOR_PACKAGED_TOR_PID=""
 LTOR_PACKAGED_TOR_MONITOR_PID=""
 LTOR_PACKAGED_RUNTIME_LOG=""
+LTOR_PACKAGED_RUN_SESSION_ID=""
+LTOR_PACKAGED_BOOTSTRAP_STARTED_AT=""
+LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT=""
+LTOR_PACKAGED_BOOTSTRAP_TIMEOUT_SECONDS=180
+LTOR_PACKAGED_CEF_PROXY_TIMEOUT_SECONDS=30
 
 ltor_print_banner() {
   cat <<'EOF'
@@ -109,6 +114,98 @@ ltor_set_bundled_ephemeral_storage_env() {
     "$LTOR_CEF_EPHEMERAL_PROFILE_PATH" \
     "$LTOR_CEF_EPHEMERAL_CACHE_PATH" \
     "$LTOR_PACKAGED_PATH_A_LOG_DIR"
+}
+
+ltor_prepare_fresh_ephemeral_run_state() {
+  run_id="$(date -u +%Y%m%dT%H%M%SZ 2>/dev/null || date +%s)-$$"
+  LTOR_PACKAGED_RUN_SESSION_ID="$run_id"
+  export LTOR_PACKAGED_RUN_SESSION_ID="$run_id"
+  LTOR_PACKAGED_BOOTSTRAP_STARTED_AT=""
+  LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT=""
+
+  rm -f \
+    "$LTOR_CEF_STORAGE_CWD/tor_status.json" \
+    "$LTOR_CEF_STORAGE_CWD/cef_proxy_applied.flag" \
+    "$LTOR_CEF_STORAGE_CWD/start_page_unlocked.flag" \
+    "$LTOR_CEF_STORAGE_CWD/tor.pid"
+
+  cat >"$LTOR_CEF_STORAGE_CWD/run_session.json" <<EOF
+{
+  "run_session_id": "$run_id",
+  "started_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u)"
+}
+EOF
+  ltor_runtime_log "run_session_started: $run_id"
+  ltor_runtime_log "ephemeral_status_reset: tor_status.json cef_proxy_applied.flag start_page_unlocked.flag"
+}
+
+ltor_port_9050_in_use() {
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:9050 -sTCP:LISTEN >/dev/null 2>&1
+    return $?
+  fi
+  ltor_probe_local_socks
+}
+
+ltor_record_tor_pid_file() {
+  if [ -n "$LTOR_PACKAGED_TOR_PID" ]; then
+    printf '%s\n' "$LTOR_PACKAGED_TOR_PID" >"$LTOR_CEF_STORAGE_CWD/tor.pid"
+  fi
+}
+
+ltor_bootstrap_elapsed_seconds() {
+  if [ -z "$LTOR_PACKAGED_BOOTSTRAP_STARTED_AT" ]; then
+    printf '0\n'
+    return
+  fi
+  now_epoch="$(date +%s 2>/dev/null || printf '0')"
+  started_epoch="$(date -j -f '%Y-%m-%dT%H:%M:%SZ' "$LTOR_PACKAGED_BOOTSTRAP_STARTED_AT" +%s 2>/dev/null || printf '0')"
+  if [ "$started_epoch" -eq 0 ] 2>/dev/null; then
+    printf '0\n'
+    return
+  fi
+  printf '%s\n' $((now_epoch - started_epoch))
+}
+
+ltor_cef_proxy_wait_elapsed_seconds() {
+  if [ -z "$LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT" ]; then
+    printf '0\n'
+    return
+  fi
+  now_epoch="$(date +%s 2>/dev/null || printf '0')"
+  started_epoch="$(date -j -f '%Y-%m-%dT%H:%M:%SZ' "$LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT" +%s 2>/dev/null || printf '0')"
+  if [ "$started_epoch" -eq 0 ] 2>/dev/null; then
+    printf '0\n'
+    return
+  fi
+  printf '%s\n' $((now_epoch - started_epoch))
+}
+
+ltor_mark_bootstrap_started_if_needed() {
+  if [ -z "$LTOR_PACKAGED_BOOTSTRAP_STARTED_AT" ]; then
+    LTOR_PACKAGED_BOOTSTRAP_STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u)"
+    ltor_runtime_log "bootstrap_timer_started: $LTOR_PACKAGED_BOOTSTRAP_STARTED_AT"
+  fi
+}
+
+ltor_mark_cef_proxy_wait_started_if_needed() {
+  if [ -z "$LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT" ]; then
+    LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u)"
+    ltor_runtime_log "cef_proxy_wait_timer_started: $LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT"
+  fi
+}
+
+ltor_reset_cef_proxy_wait_timer() {
+  LTOR_PACKAGED_CEF_PROXY_WAIT_STARTED_AT=""
+}
+
+ltor_resolve_cef_proxy_status_fields() {
+  cef_proxy_applied=false
+  cef_proxy_status="not_ready"
+  if ltor_cef_proxy_applied_flag_present; then
+    cef_proxy_applied=true
+    cef_proxy_status="applying"
+  fi
 }
 
 ltor_set_packaged_path_a_runtime_gates() {
@@ -250,8 +347,16 @@ ltor_write_packaged_tor_status_json() {
   export LTOR_TOR_STATUS_PATH="$status_file"
   export LTOR_TOR_READINESS_FROM_STATUS=1
 
+  tor_pid_value=0
+  if [ -n "$LTOR_PACKAGED_TOR_PID" ]; then
+    tor_pid_value="$LTOR_PACKAGED_TOR_PID"
+  fi
+  run_session_id="${LTOR_PACKAGED_RUN_SESSION_ID:-unknown}"
+
   cat >"$status_file" <<EOF
 {
+  "run_session_id": "$run_session_id",
+  "tor_pid": $tor_pid_value,
   "tor_required": true,
   "tor_status": "$tor_status",
   "bootstrap_percent": $bootstrap_percent,
@@ -299,8 +404,12 @@ ltor_regenerate_ephemeral_start_page() {
 ltor_update_packaged_tor_status() {
   tor_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/tor.log"
   bootstrap_percent="$(ltor_parse_tor_bootstrap_percent "$tor_log")"
-  socks_ready=false
+  socks_probe=false
   if ltor_probe_local_socks; then
+    socks_probe=true
+  fi
+  socks_ready=false
+  if [ "$socks_probe" = true ] && ltor_tor_process_alive; then
     socks_ready=true
   fi
 
@@ -322,6 +431,7 @@ ltor_update_packaged_tor_status() {
 
   status_file="$LTOR_CEF_STORAGE_CWD/tor_status.json"
   if ltor_status_file_proxy_unlocked "$status_file"; then
+    ltor_reset_cef_proxy_wait_timer
     ltor_write_packaged_tor_status_json \
       "ready" 100 "ready" \
       "Tor SOCKS ready and CEF proxy applied. Private-alpha browsing enabled through local Tor SOCKS only. Does not guarantee anonymity." \
@@ -330,7 +440,22 @@ ltor_update_packaged_tor_status() {
     return
   fi
 
+  if [ "$bootstrap_percent" -gt 0 ] 2>/dev/null; then
+    ltor_mark_bootstrap_started_if_needed
+    bootstrap_elapsed="$(ltor_bootstrap_elapsed_seconds)"
+    if [ "$bootstrap_elapsed" -ge "$LTOR_PACKAGED_BOOTSTRAP_TIMEOUT_SECONDS" ] 2>/dev/null \
+      && [ "$bootstrap_percent" -lt 100 ] 2>/dev/null; then
+      ltor_write_packaged_tor_status_json \
+        "failed" "$bootstrap_percent" "failed" \
+        "Tor bootstrap timed out after ${LTOR_PACKAGED_BOOTSTRAP_TIMEOUT_SECONDS}s. Quit Lethe Browser and restart. If port 9050 is in use by another Tor, stop it first." \
+        "tor_bootstrap_timeout" "$socks_ready" true false false "failed"
+      ltor_regenerate_ephemeral_start_page_if_needed || true
+      return
+    fi
+  fi
+
   if [ "$socks_ready" = true ] && [ "$bootstrap_percent" -ge 100 ] 2>/dev/null; then
+    ltor_reset_cef_proxy_wait_timer
     if ltor_cef_proxy_applied_flag_present && ltor_probe_local_socks && ltor_tor_process_alive; then
       ltor_write_packaged_tor_status_json \
         "ready" 100 "ready" \
@@ -340,31 +465,51 @@ ltor_update_packaged_tor_status() {
       ltor_write_packaged_tor_status_json \
         "ready" 100 "ready" \
         "Tor SOCKS ready. Waiting for local SOCKS reachability before browsing unlock." \
-        "ready_from_status_file" true true false false "applying"
+        "ready_from_status_file" true true false true "applying"
     else
-      ltor_write_packaged_tor_status_json \
-        "ready" 100 "ready" \
-        "Tor SOCKS ready. Applying CEF Tor proxy settings." \
-        "ready_from_status_file" true true false false "applying"
+      ltor_mark_cef_proxy_wait_started_if_needed
+      proxy_wait_elapsed="$(ltor_cef_proxy_wait_elapsed_seconds)"
+      if [ "$proxy_wait_elapsed" -ge "$LTOR_PACKAGED_CEF_PROXY_TIMEOUT_SECONDS" ] 2>/dev/null; then
+        ltor_write_packaged_tor_status_json \
+          "ready" 100 "ready" \
+          "CEF proxy setup timed out. Quit Lethe Browser and restart. See packaged-runtime.log." \
+          "cef_proxy_apply_timeout" true true false false "failed"
+      else
+        ltor_write_packaged_tor_status_json \
+          "ready" 100 "ready" \
+          "Tor SOCKS ready. Applying CEF Tor proxy settings." \
+          "ready_from_status_file" true true false false "applying"
+      fi
     fi
     ltor_regenerate_ephemeral_start_page_if_needed || true
     return
   fi
 
+  ltor_resolve_cef_proxy_status_fields
+  transitional_socks=false
+  if [ "$socks_probe" = true ] && [ "$bootstrap_percent" -lt 100 ] 2>/dev/null; then
+    transitional_socks=true
+  fi
+
   if [ "$bootstrap_percent" -gt 0 ] 2>/dev/null; then
+    if [ "$transitional_socks" = true ]; then
+      user_msg="Tor is bootstrapping ($bootstrap_percent%). Local SOCKS listener detected; browsing remains locked until bootstrap completes."
+    else
+      user_msg="Tor is bootstrapping ($bootstrap_percent%). Browsing remains locked."
+    fi
     ltor_write_packaged_tor_status_json \
       "bootstrapping" "$bootstrap_percent" "bootstrapping" \
-      "Tor is bootstrapping ($bootstrap_percent%). Browsing remains locked." \
-      "runtime_bootstrapping" "$socks_ready" true false false "not_ready"
+      "$user_msg" \
+      "runtime_bootstrapping" "$transitional_socks" true false "$cef_proxy_applied" "$cef_proxy_status"
     ltor_regenerate_ephemeral_start_page_if_needed || true
     return
   fi
 
-  if grep -qi 'Opening Socks listener' "$tor_log" 2>/dev/null || [ "$socks_ready" = true ]; then
+  if grep -qi 'Opening Socks listener' "$tor_log" 2>/dev/null || [ "$socks_probe" = true ]; then
     ltor_write_packaged_tor_status_json \
       "bootstrapping" 5 "starting" \
       "Tor process is running; bootstrap in progress." \
-      "runtime_starting" "$socks_ready" true false false "not_ready"
+      "runtime_starting" "$transitional_socks" true false "$cef_proxy_applied" "$cef_proxy_status"
     ltor_regenerate_ephemeral_start_page_if_needed || true
     return
   fi
@@ -428,6 +573,16 @@ EOF
   tor_log="$LTOR_PACKAGED_PATH_A_LOG_DIR/tor.log"
   mkdir -p "$tor_data_dir"
 
+  if ltor_port_9050_in_use; then
+    ltor_runtime_log "tor_spawn_blocked: socks_port_9050_in_use"
+    ltor_write_packaged_tor_status_json \
+      "failed" 0 "failed" \
+      "Port 9050 is already in use. Quit other Tor instances and restart Lethe Browser." \
+      "socks_port_conflict" false false false false "failed"
+    ltor_regenerate_ephemeral_start_page_if_needed || true
+    return 1
+  fi
+
   ltor_runtime_log "tor_spawn_attempt: true"
   ltor_runtime_log "tor_data_dir: $tor_data_dir"
   ltor_runtime_log "tor_log: $tor_log"
@@ -439,6 +594,7 @@ EOF
     >>"$tor_log" 2>&1 &
   LTOR_PACKAGED_TOR_PID=$!
   export LTOR_TOR_DATA_DIR="$tor_data_dir"
+  ltor_record_tor_pid_file
   ltor_runtime_log "tor_pid: $LTOR_PACKAGED_TOR_PID"
 
   sleep 2
@@ -486,6 +642,7 @@ ltor_launch_bundled_cef() {
   ltor_runtime_log "manual_tor_pre_launch_required: false"
 
   ltor_set_bundled_ephemeral_storage_env
+  ltor_prepare_fresh_ephemeral_run_state
   ltor_set_packaged_path_a_runtime_gates
   ltor_prepare_ephemeral_policy_copy || true
   ltor_set_bundled_tor_env || true

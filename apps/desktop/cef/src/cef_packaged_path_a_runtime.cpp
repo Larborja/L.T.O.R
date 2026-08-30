@@ -24,7 +24,11 @@ namespace ltor_cef {
 
 namespace {
 
-constexpr int kPackagedPathAProxyPendingTimeoutSeconds = 15;
+constexpr int kPackagedPathAProxyPendingTimeoutSeconds = 30;
+
+bool proxy_status_is_pending_like(const std::string& status) {
+  return status == "pending" || status == "applying" || status == "not_ready";
+}
 
 bool env_flag_enabled(const char* name) {
   const char* value = std::getenv(name);
@@ -112,7 +116,8 @@ bool g_packaged_path_a_socks_ready_pending_tracked = false;
 void sync_external_browsing_unlock_from_status() {
   const auto snapshot = read_packaged_tor_status_snapshot();
   if (snapshot.valid && snapshot.can_browse && snapshot.cef_proxy_applied &&
-      snapshot.tor_status == "ready" && snapshot.socks_ready) {
+      snapshot.browsing_unlock_allowed && snapshot.tor_status == "ready" &&
+      snapshot.socks_ready) {
     g_packaged_path_a_external_browsing_unlocked = true;
   }
 }
@@ -183,6 +188,46 @@ bool write_proxy_failure_status(const PackagedTorStatusSnapshot& snapshot,
          << "  \"user_safe_message\": \"" << user_message << "\",\n"
          << "  \"can_browse\": false,\n"
          << "  \"readiness_state\": \"proxy_connection_failed\",\n"
+         << "  \"bridge_mode\": \"packaged_path_a_launcher\",\n"
+         << "  \"socks_ready\": " << (snapshot.socks_ready ? "true" : "false") << ",\n"
+         << "  \"tor_spawn_attempted\": true,\n"
+         << "  \"cef_proxy_apply_after_socks_ready\": true,\n"
+         << "  \"cef_proxy_applied\": "
+         << (g_packaged_path_a_proxy_applied_to_command_line ? "true" : "false") << ",\n"
+         << "  \"cef_proxy_status\": \"failed\",\n"
+         << "  \"tor_process_alive\": true,\n"
+         << "  \"socks_reachable\": "
+         << (probe_packaged_path_a_local_socks_reachable() ? "true" : "false") << ",\n"
+         << "  \"cef_proxy_configured\": "
+         << (g_packaged_path_a_proxy_applied_to_command_line ? "true" : "false") << ",\n"
+         << "  \"browsing_unlock_allowed\": false\n"
+         << "}\n";
+  return true;
+}
+
+bool write_proxy_timeout_failure_status(const PackagedTorStatusSnapshot& snapshot,
+                                        const char* user_message) {
+  const std::string status_path = environment_path_or_empty("LTOR_TOR_STATUS_PATH");
+  if (status_path.empty()) {
+    return false;
+  }
+
+  std::ofstream output(status_path, std::ios::trunc);
+  if (!output.is_open()) {
+    return false;
+  }
+
+  output << "{\n"
+         << "  \"tor_required\": true,\n"
+         << "  \"tor_status\": \"ready\",\n"
+         << "  \"bootstrap_percent\": " << snapshot.bootstrap_percent << ",\n"
+         << "  \"bootstrap_phase\": \"ready\",\n"
+         << "  \"socks_host\": \"127.0.0.1\",\n"
+         << "  \"socks_port\": 9050,\n"
+         << "  \"error_message\": \"cef_proxy_apply_timeout\",\n"
+         << "  \"user_safe_message\": \"" << user_message << "\",\n"
+         << "  \"can_browse\": false,\n"
+         << "  \"readiness_state\": \"cef_proxy_apply_timeout\",\n"
          << "  \"bridge_mode\": \"packaged_path_a_launcher\",\n"
          << "  \"socks_ready\": " << (snapshot.socks_ready ? "true" : "false") << ",\n"
          << "  \"tor_spawn_attempted\": true,\n"
@@ -327,6 +372,10 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
                                         "MAP * ~NOTFOUND , EXCLUDE localhost");
   }
 
+  std::cout << "cef_proxy_apply_attempted: true\n";
+  std::cout << "cef_proxy_command_line_configured: true\n";
+  std::cout.flush();
+
   g_packaged_path_a_proxy_applied_to_command_line = true;
   write_packaged_path_a_cef_proxy_applied_flag();
   const std::string process_label = process_type.empty() ? "browser" : process_type.ToString();
@@ -336,19 +385,33 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
   std::cout << "cef_proxy_bypass_disabled: true\n";
   std::cout << "cef_proxy_loopback_bypass_preserved: true\n";
   std::cout.flush();
+
+  if (process_type.empty()) {
+    const auto snapshot = read_packaged_tor_status_snapshot();
+    if (snapshot.valid && snapshot.tor_status == "ready" && snapshot.socks_ready) {
+      finalize_packaged_path_a_proxy_unlock_if_ready();
+    }
+  }
 }
 #endif
 
 void write_packaged_path_a_cef_proxy_applied_flag() {
   const std::string flag_path = packaged_path_a_cef_proxy_flag_path();
   if (flag_path.empty()) {
+    std::cout << "cef_proxy_flag_write_skipped: missing_storage_cwd\n";
+    std::cout.flush();
     return;
   }
   std::ofstream output(flag_path, std::ios::trunc);
   if (!output.is_open()) {
+    std::cout << "cef_proxy_flag_write_failed: " << flag_path << '\n';
+    std::cout.flush();
     return;
   }
   output << "applied\n";
+  std::cout << "cef_proxy_flag_written: true\n";
+  std::cout << "cef_proxy_flag_path: " << flag_path << '\n';
+  std::cout.flush();
 }
 
 bool finalize_packaged_path_a_proxy_unlock_if_ready() {
@@ -390,6 +453,7 @@ bool finalize_packaged_path_a_proxy_unlock_if_ready() {
 
   g_packaged_path_a_external_browsing_unlocked = true;
   std::cout << "cef_proxy_unlock_status_written: true\n";
+  std::cout << "cef_proxy_status_applied: true\n";
   std::cout << "external_browsing_unlocked: true\n";
   std::cout.flush();
   return true;
@@ -421,20 +485,35 @@ bool poll_packaged_path_a_proxy_unlock_cycle() {
   }
 
   if (snapshot.tor_status == "ready" && snapshot.socks_ready &&
-      snapshot.cef_proxy_status == "pending") {
+      proxy_status_is_pending_like(snapshot.cef_proxy_status)) {
     if (!g_packaged_path_a_socks_ready_pending_tracked) {
       g_packaged_path_a_socks_ready_pending_since = std::chrono::steady_clock::now();
       g_packaged_path_a_socks_ready_pending_tracked = true;
+      std::cout << "cef_proxy_status_pending: tracking timeout for status="
+                << snapshot.cef_proxy_status << '\n';
+      std::cout.flush();
     }
     const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
         std::chrono::steady_clock::now() - g_packaged_path_a_socks_ready_pending_since);
-    if (elapsed.count() >= kPackagedPathAProxyPendingTimeoutSeconds &&
-        g_packaged_path_a_proxy_applied_to_command_line) {
-      std::cout << "cef_proxy_pending_timeout: forcing unlock after " << elapsed.count()
-                << "s (proxy already on command line)\n";
+    if (elapsed.count() >= kPackagedPathAProxyPendingTimeoutSeconds) {
+      if (g_packaged_path_a_proxy_applied_to_command_line &&
+          probe_packaged_path_a_local_socks_reachable()) {
+        std::cout << "cef_proxy_apply_timeout: forcing unlock after " << elapsed.count()
+                  << "s (proxy already on command line)\n";
+        std::cout.flush();
+        return finalize_packaged_path_a_proxy_unlock_if_ready();
+      }
+      std::cout << "cef_proxy_apply_timeout: proxy not applied after " << elapsed.count()
+                << "s\n";
+      std::cout << "cef_proxy_status_failed: true\n";
       std::cout.flush();
-      return finalize_packaged_path_a_proxy_unlock_if_ready();
+      (void)write_proxy_timeout_failure_status(
+          snapshot,
+          "CEF proxy setup timed out. Quit Lethe Browser and restart. See packaged-runtime.log.");
+      return false;
     }
+  } else {
+    g_packaged_path_a_socks_ready_pending_tracked = false;
   }
 
   return false;

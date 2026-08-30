@@ -698,6 +698,11 @@ fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
 
 fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
     if summary.tor_status.cef_proxy_status == "failed" {
+        if summary.tor_status.readiness_state == "cef_proxy_apply_timeout"
+            || summary.tor_status.error_message == "cef_proxy_apply_timeout"
+        {
+            return "failed (timed out)".to_string();
+        }
         return "failed (proxy connection)".to_string();
     }
     if summary.tor_status.cef_proxy_applied {
