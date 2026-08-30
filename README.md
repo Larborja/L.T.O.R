@@ -1000,3 +1000,5 @@ cmake --build build
 If a tool is not installed locally, the matching script exits with a clear error instead of pretending the check passed.
 
 > **Superseded artifact note:** Previous validated Path A artifact `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` superseded by `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd` (status recovery fix, see `docs/v0.1.1-path-b-status-recovery-blocker.md: FIXED`) — do not upload `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` as final release candidate. Current Path B candidate is `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd`.
+
+> **Release remains blocked until manual leak-test record is completed/reviewed, unless maintainer explicitly chooses a private-alpha upload with “leak tests not run” warning. No ad-blocking claim. No VPN integration.**
