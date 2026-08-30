@@ -200,6 +200,7 @@ Commands:
   v0.1.1-path-a-home-search-new-tab-clipboard-fix-check, --v0.1.1-path-a-home-search-new-tab-clipboard-fix-check  Validate v0.1.1 Path A home search new tab clipboard fix (CI-safe)
   v0.1.1-path-a-release-upload-preflight-check, --v0.1.1-path-a-release-upload-preflight-check  Validate v0.1.1 Path A release upload preflight (CI-safe)
   v0.1.1-path-b-controlled-leak-and-release-validation-check, --v0.1.1-path-b-controlled-leak-and-release-validation-check  Validate v0.1.1 Path B controlled leak and release validation (CI-safe)
+  v0.1.1-path-b-status-recovery-blocker-check, --v0.1.1-path-b-status-recovery-blocker-check  Validate v0.1.1 Path B status recovery blocker (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -785,6 +786,9 @@ normalize_command() {
       ;;
     v0.1.1-path-b-controlled-leak-and-release-validation-check | --v0.1.1-path-b-controlled-leak-and-release-validation-check)
       printf '%s\n' v0.1.1-path-b-controlled-leak-and-release-validation-check
+      ;;
+    v0.1.1-path-b-status-recovery-blocker-check | --v0.1.1-path-b-status-recovery-blocker-check)
+      printf '%s\n' v0.1.1-path-b-status-recovery-blocker-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1512,6 +1516,9 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-b-controlled-leak-and-release-validation-check)
     exec "$ROOT/scripts/check-v0.1.1-path-b-controlled-leak-and-release-validation.sh"
+    ;;
+  v0.1.1-path-b-status-recovery-blocker-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-b-status-recovery-blocker.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
