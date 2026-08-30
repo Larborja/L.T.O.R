@@ -145,7 +145,7 @@ Stage private alpha release artifacts locally: `./scripts/build-private-alpha-ar
 Stage opt-in standalone CEF private alpha artifact locally: `LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1 ./scripts/build-private-alpha-artifact.sh --build` (requires local `LTOR_CEF_ROOT`; CEF runtime files are copied into generated `build/` output only; Tor is not bundled).
 
 Path A validated private-alpha app (v0.1.1):
-- **Validated artifact:** `build/v0.1.1-path-a/Lethe-Browser-v0.1.1-private-alpha-macos-unsigned.zip` (`a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, `path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha`)
+- **Validated artifact:** `build/v0.1.1-path-a/Lethe-Browser-v0.1.1-private-alpha-macos-unsigned.zip` (`9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd`, `path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha`)
 - **No upload / no GitHub Release yet** — see `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, human approval required)
 - **Unsigned/unnotarized private-alpha**, not production ready, no anonymity guarantee, external leak tests **NOT RUN**
 - Validate: `./scripts/check-v0.1.1-path-a-release-upload-preflight.sh` / `./scripts/ltor-prototype.sh v0.1.1-path-a-release-upload-preflight-check`
@@ -998,3 +998,5 @@ cmake --build build
 ```
 
 If a tool is not installed locally, the matching script exits with a clear error instead of pretending the check passed.
+
+> **Superseded artifact note:** Previous validated Path A artifact `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` superseded by `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd` (status recovery fix, see `docs/v0.1.1-path-b-status-recovery-blocker.md: FIXED`) — do not upload `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690` as final release candidate. Current Path B candidate is `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd`.

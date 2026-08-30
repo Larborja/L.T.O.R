@@ -14,7 +14,7 @@ START_PAGE_RS="$ROOT/crates/ltor-native-bridge/src/cef_start_page.rs"
 TOR_RUNTIME_MD="$ROOT/docs/tor-runtime.md"
 UPLOAD_PREFLIGHT="$ROOT/docs/v0.1.1-path-a-release-upload-preflight.md"
 PROTOTYPE="$ROOT/scripts/ltor-prototype.sh"
-EXPECTED_SHA="a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690"
+EXPECTED_SHA="9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd"
 
 require_file() {
   path="$1"; label="$2"
