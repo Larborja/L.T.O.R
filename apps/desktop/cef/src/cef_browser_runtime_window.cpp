@@ -2,6 +2,7 @@
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
 #include "ltor_cef/cef_shared_command_line_app.hpp"
@@ -21,6 +22,7 @@
 #include "include/cef_load_handler.h"
 #include "include/cef_request_handler.h"
 #include "include/cef_task.h"
+#include "include/cef_process_message.h"
 #include "include/cef_request.h"
 #if defined(__APPLE__)
 #include "include/wrapper/cef_helpers.h"
@@ -164,6 +166,18 @@ class LtorFirstWindowClient : public CefClient,
 
   CefRefPtr<CefLoadHandler> GetLoadHandler() override {
     return this;
+  }
+
+  bool OnProcessMessageReceived(CefRefPtr<CefBrowser> browser,
+                                CefRefPtr<CefFrame> frame,
+                                CefProcessId source_process,
+                                CefRefPtr<CefProcessMessage> message) override {
+    (void)frame;
+    (void)source_process;
+    if (handle_packaged_path_a_home_search_process_message(browser, message)) {
+      return true;
+    }
+    return false;
   }
 
   bool OnBeforeBrowse(CefRefPtr<CefBrowser> browser,

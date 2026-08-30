@@ -1,3 +1,4 @@
+#include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 
 #include <chrono>
@@ -689,29 +690,11 @@ namespace {
 bool submit_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
                                                      const std::string& raw_target,
                                                      const char* reason) {
-  std::string target = packaged_path_a_normalize_user_navigation_target(raw_target);
-  if (target.empty()) {
-    std::cout << "home_search_navigation: ignored (empty or blocked target)\n";
-    std::cout.flush();
+  (void)reason;
+  if (!frame) {
     return true;
   }
-
-  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
-  if (packaged_path_a_external_browsing_allowed() && frame) {
-    std::cout << "home_search_navigation: allowed\n";
-    std::cout << "home_search_navigation_target: " << target << '\n';
-    std::cout << "home_search_navigation_reason: " << reason << '\n';
-    std::cout.flush();
-    frame->LoadURL(target);
-    return true;
-  }
-
-  std::cout << "home_search_navigation: blocked\n";
-  std::cout << "home_search_navigation_target: " << target << '\n';
-  std::cout << "home_search_navigation_reason: tor_proxy_not_ready\n";
-  std::cout.flush();
-  packaged_path_a_load_local_status_page(frame);
-  return true;
+  return dispatch_packaged_path_a_home_search(frame->GetBrowser(), raw_target);
 }
 
 }  // namespace

@@ -524,10 +524,6 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
       }}
 
-      function letheStartPageBaseUrl() {{
-        return window.location.href.split('?')[0].split('#')[0];
-      }}
-
       function lethePersistSearchDraft(value) {{
         try {{
           sessionStorage.setItem('lethe-search-draft', value || '');
@@ -572,6 +568,21 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         }}
       }}
 
+      function letheShowSearchStatus(message) {{
+        var hint = document.querySelector('.search-hint');
+        if (hint && message) {{
+          hint.textContent = message;
+        }}
+      }}
+
+      function letheDispatchSearchTarget(target) {{
+        if (typeof window.letheSubmitSearchTarget === 'function') {{
+          window.letheSubmitSearchTarget(target);
+          return true;
+        }}
+        return false;
+      }}
+
       function letheSubmitHomeSearch() {{
         var form = document.getElementById('lethe-search-form');
         var input = document.getElementById('lethe-search-input');
@@ -579,15 +590,20 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
           return false;
         }}
         if (!letheBrowsingEnabled) {{
+          letheShowSearchStatus('Browsing unlocks after Tor SOCKS and CEF proxy are ready.');
           return false;
         }}
         var target = letheResolveNavigationTarget(input.value);
         if (!target) {{
+          letheShowSearchStatus('Enter a search phrase or web address.');
           return false;
         }}
         letheClearSearchDraft();
         console.log('letheSubmitHomeSearch: ' + target);
-        window.location.href = letheStartPageBaseUrl() + '?lethe-nav=' + encodeURIComponent(target);
+        if (letheDispatchSearchTarget(target)) {{
+          return false;
+        }}
+        letheShowSearchStatus('Search bridge unavailable. Reload the Lethe home page.');
         return false;
       }}
 
@@ -804,7 +820,8 @@ mod tests {
         assert!(html.contains("lethe-search-form"));
         assert!(html.contains("letheResolveNavigationTarget"));
         assert!(html.contains("letheSubmitHomeSearch"));
-        assert!(html.contains("lethe-nav="));
+        assert!(html.contains("letheSubmitSearchTarget"));
+        assert!(html.contains("letheDispatchSearchTarget"));
         assert!(html.contains("letheBrowsingEnabled"));
         assert!(html.contains("duckduckgo.com"));
         assert!(!html.contains('\u{2014}'));
@@ -855,6 +872,6 @@ mod tests {
         assert!(!summary.browsing_locked);
         assert!(!html.contains("type=\"submit\" disabled"));
         assert!(html.contains("letheBrowsingEnabled = true"));
-        assert!(html.contains("lethe-nav="));
+        assert!(html.contains("letheDispatchSearchTarget"));
     }
 }

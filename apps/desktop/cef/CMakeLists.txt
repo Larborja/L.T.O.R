@@ -58,6 +58,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_browser_runtime_local.cpp
     src/cef_browser_runtime_window.cpp
     src/cef_packaged_path_a_runtime.cpp
+    src/cef_packaged_path_a_home_search_bridge.cpp
     src/cef_shared_command_line_app.cpp
     src/cef_sdk_validation.cpp
     src/cef_start_page.cpp
@@ -151,6 +152,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     add_executable(ltor-cef-helper
       src/cef_process_helper_mac.cc
       src/cef_shared_command_line_app.cpp
+      src/cef_packaged_path_a_home_search_bridge.cpp
       src/cef_packaged_path_a_runtime.cpp
       src/cef_keychain_safe_storage_avoidance.cpp
     )

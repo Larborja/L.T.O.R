@@ -3,6 +3,7 @@
 #ifdef LTOR_CEF_LIBCEF_LINKED
 
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 
 #include "include/cef_app.h"
@@ -15,6 +16,10 @@ namespace {
 class LtorSharedCommandLineApp : public CefApp {
  public:
   IMPLEMENT_REFCOUNTING(LtorSharedCommandLineApp);
+
+  CefRefPtr<CefRenderProcessHandler> GetRenderProcessHandler() override {
+    return create_packaged_path_a_home_search_render_handler();
+  }
 
   void OnRegisterCustomSchemes(CefRawPtr<CefSchemeRegistrar> registrar) override {
     if (!registrar) {

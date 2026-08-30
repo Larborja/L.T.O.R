@@ -72,8 +72,8 @@ require_pattern_in "$cef_shared_content" 'AddCustomScheme' "cef shared app: leth
 require_pattern_in "$cef_shared_content" '"lethe"' "cef shared app: lethe scheme name"
 
 require_pattern_in "$start_page_content" 'letheSubmitHomeSearch' "start page: submit handler"
-require_pattern_in "$start_page_content" 'lethe-nav=' "start page: query nav submit"
-require_pattern_in "$start_page_content" 'letheResolveNavigationTarget' "start page: resolve helper"
+require_pattern_in "$start_page_content" 'letheDispatchSearchTarget' "start page: dispatch helper"
+require_pattern_in "$start_page_content" 'letheSubmitSearchTarget' "start page: bridge function name"
 require_pattern_in "$start_page_content" 'event.preventDefault' "start page: prevent default submit"
 require_pattern_in "$start_page_content" 'duckduckgo.com' "start page: duckduckgo provider"
 require_pattern_absent "$start_page_content" 'window.location.assign' "start page: direct file https assign removed"
