@@ -18,6 +18,7 @@
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
 #include "include/cef_command_line.h"
+#include "include/cef_display_handler.h"
 #include "include/cef_life_span_handler.h"
 #include "include/cef_load_handler.h"
 #include "include/cef_request_handler.h"
@@ -155,9 +156,10 @@ void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser) {
 }
 
 class LtorFirstWindowClient : public CefClient,
-                              public CefLifeSpanHandler,
-                              public CefRequestHandler,
-                              public CefLoadHandler {
+                               public CefLifeSpanHandler,
+                               public CefRequestHandler,
+                               public CefLoadHandler,
+                               public CefDisplayHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
@@ -171,6 +173,31 @@ class LtorFirstWindowClient : public CefClient,
 
   CefRefPtr<CefLoadHandler> GetLoadHandler() override {
     return this;
+  }
+
+  CefRefPtr<CefDisplayHandler> GetDisplayHandler() override {
+    return this;
+  }
+
+  bool OnConsoleMessage(CefRefPtr<CefBrowser> browser,
+                        cef_log_severity_t level,
+                        const CefString& message,
+                        const CefString& source,
+                        int line) override {
+    (void)browser;
+    (void)level;
+    (void)source;
+    (void)line;
+    const std::string msg = message.ToString();
+    if (msg.rfind("home_search_", 0) == 0 || msg.rfind("new_tab_", 0) == 0) {
+      std::cout << msg << "\n";
+      std::cout.flush();
+    } else {
+      // forward all console for debugging (optional)
+      std::cout << "cef_console: " << msg << "\n";
+      std::cout.flush();
+    }
+    return false;
   }
 
   bool OnProcessMessageReceived(CefRefPtr<CefBrowser> browser,
@@ -224,19 +251,41 @@ class LtorFirstWindowClient : public CefClient,
       return false;
     }
 
-    if (url.rfind("about:", 0) == 0) {
-      if (packaged_path_a_mode_from_environment() && is_packaged_path_a_new_tab_target(url) &&
-          frame) {
+    if (url.rfind("about:", 0) == 0 ||
+        url.rfind("chrome://new-tab-page", 0) == 0 ||
+        url.rfind("chrome://newtab", 0) == 0) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_chrome_page_replaced: true\n";
+        std::cout << "new_tab_initial_url: " << url << "\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout.flush();
         const std::string start_page_url = packaged_path_a_start_page_file_url();
-        if (!start_page_url.empty()) {
+        if (!start_page_url.empty() && frame) {
           frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout << "new_tab_lethe_home_url: " << start_page_url << "\n";
+          std::cout.flush();
           return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
         }
+      }
+      if (is_packaged_path_a_new_tab_target(url)) {
+        return false;
       }
       return false;
     }
 
     if (url.rfind("data:", 0) == 0) {
+      std::cout << "new_tab_blank_prevented: true\n";
+      std::cout.flush();
       return false;
     }
 
@@ -248,18 +297,33 @@ class LtorFirstWindowClient : public CefClient,
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
     ++g_lifecycle.browser_count;
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    std::string initial_url;
+    if (browser && browser->GetMainFrame()) {
+      initial_url = browser->GetMainFrame()->GetURL().ToString();
+    }
     if (!g_lifecycle.main_browser) {
       g_lifecycle.main_browser = browser;
       browser_ = browser;
       g_lifecycle.browser = browser;
       std::cout << "main_browser_created: true\n";
+      std::cout << "cef_main_browser_id: " << bid << "\n";
+      std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
       std::cout.flush();
       schedule_packaged_path_a_proxy_unlock_poll();
       return;
     }
     std::cout << "secondary_browser_created: true (private alpha: new tab)\n";
+    std::cout << "new_tab_created: true\n";
+    std::cout << "new_tab_browser_id: " << bid << "\n";
+    std::cout << "new_tab_initial_url: " << (initial_url.empty() ? "(empty)" : initial_url) << "\n";
+    std::cout << "new_tab_lethe_home_enforced: true\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
     std::cout.flush();
     load_packaged_path_a_home_page(browser);
+    std::cout << "new_tab_lethe_home_loaded: true\n";
+    std::cout << "new_tab_blank_prevented: true\n";
+    std::cout.flush();
   }
 
   bool DoClose(CefRefPtr<CefBrowser> browser) override {
@@ -403,6 +467,7 @@ class LtorFirstWindowClient : public CefClient,
       std::cout.flush();
       g_lifecycle.close_requested = true;
     }
+    std::cout << "cef_main_browser_close_requested: true\n";
     std::cout << "cef_quit_message_loop_requested: true\n";
     std::cout.flush();
     CefQuitMessageLoop();

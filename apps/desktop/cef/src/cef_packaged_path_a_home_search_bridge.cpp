@@ -27,6 +27,9 @@ class PackagedPathAHomeSearchV8Handler : public CefV8Handler {
                CefRefPtr<CefV8Value>& retval,
                CefString& exception) override {
     (void)object;
+    std::cout << "home_search_v8_handler_called: true\n";
+    std::cout << "home_search_v8_handler_name: " << name.ToString() << "\n";
+    std::cout.flush();
     if (name != "letheSubmitSearchTarget") {
       exception = "Unknown Lethe search bridge function.";
       return true;
@@ -41,6 +44,8 @@ class PackagedPathAHomeSearchV8Handler : public CefV8Handler {
     }
 
     const CefString target = arguments[0]->GetStringValue();
+    std::cout << "home_search_js_target_raw: " << target.ToString() << "\n";
+    std::cout.flush();
     CefRefPtr<CefProcessMessage> message =
         CefProcessMessage::Create(kPackagedPathAHomeSearchProcessMessageName);
     if (!message) {
@@ -49,6 +54,8 @@ class PackagedPathAHomeSearchV8Handler : public CefV8Handler {
     }
     message->GetArgumentList()->SetString(0, target);
     frame_->SendProcessMessage(PID_BROWSER, message);
+    std::cout << "home_search_ipc_send_attempted: true\n";
+    std::cout.flush();
     retval = CefV8Value::CreateBool(true);
     return true;
   }
@@ -115,12 +122,24 @@ bool handle_packaged_path_a_home_search_process_message(CefRefPtr<CefBrowser> br
     return false;
   }
 
+  std::cout << "home_search_process_message_received: true\n";
+  if (browser) {
+    std::cout << "home_search_process_message_browser_id: " << browser->GetIdentifier() << "\n";
+  }
+  std::cout.flush();
   CefRefPtr<CefListValue> args = message->GetArgumentList();
   if (!args || args->GetSize() < 1) {
     return false;
   }
-
-  return dispatch_packaged_path_a_home_search(browser, args->GetString(0).ToString());
+  const std::string raw = args->GetString(0).ToString();
+  std::cout << "home_search_js_target_raw: " << raw << "\n";
+  std::cout.flush();
+  bool dispatched = dispatch_packaged_path_a_home_search(browser, raw);
+  if (dispatched) {
+    std::cout << "home_search_navigation_dispatched: true\n";
+    std::cout.flush();
+  }
+  return dispatched;
 }
 
 CefRefPtr<CefRenderProcessHandler> create_packaged_path_a_home_search_render_handler() {

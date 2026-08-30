@@ -502,7 +502,15 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
   </div>
   <script>
     (function() {{
+      console.log('home_search_dom_ready');
       var letheBrowsingEnabled = {browsing_enabled_js};
+      if (letheBrowsingEnabled) {{
+        console.log('home_search_input_enabled');
+      }}
+
+      function letheLog(marker) {{
+        try {{ console.log(marker); }} catch (ignored) {{}}
+      }}
 
       function letheResolveNavigationTarget(query) {{
         var trimmed = (query || '').trim();
@@ -566,6 +574,7 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         if (button) {{
           button.disabled = false;
         }}
+        letheLog('home_search_input_enabled');
       }}
 
       function letheShowSearchStatus(message) {{
@@ -576,14 +585,21 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
       }}
 
       function letheDispatchSearchTarget(target) {{
-        if (typeof window.letheSubmitSearchTarget === 'function') {{
+        var available = typeof window.letheSubmitSearchTarget === 'function';
+        letheLog('home_search_ipc_available: ' + available);
+        if (available) {{
+          letheLog('home_search_ipc_send_attempted: ' + target);
           window.letheSubmitSearchTarget(target);
           return true;
         }}
         return false;
       }}
 
-      function letheSubmitHomeSearch() {{
+      function letheSubmitHomeSearch(event) {{
+        if (event) {{
+          try {{ event.preventDefault(); }} catch (ignored) {{}}
+        }}
+        letheLog('home_search_js_submit_started');
         var form = document.getElementById('lethe-search-form');
         var input = document.getElementById('lethe-search-input');
         if (!form || !input) {{
@@ -593,14 +609,22 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
           letheShowSearchStatus('Browsing unlocks after Tor SOCKS and CEF proxy are ready.');
           return false;
         }}
-        var target = letheResolveNavigationTarget(input.value);
+        var raw = input.value;
+        letheLog('home_search_js_target_raw: ' + raw);
+        var target = letheResolveNavigationTarget(raw);
+        letheLog('home_search_js_target_normalized: ' + (target || '(null)'));
         if (!target) {{
           letheShowSearchStatus('Enter a search phrase or web address.');
           return false;
         }}
         letheClearSearchDraft();
-        console.log('letheSubmitHomeSearch: ' + target);
         if (letheDispatchSearchTarget(target)) {{
+          letheLog('home_search_navigation_dispatched: ' + target);
+          return false;
+        }}
+        if (letheBrowsingEnabled) {{
+          letheLog('home_search_direct_fallback_used: ' + target);
+          window.location.href = target;
           return false;
         }}
         letheShowSearchStatus('Search bridge unavailable. Reload the Lethe home page.');
@@ -613,6 +637,11 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
       }}
       var form = document.getElementById('lethe-search-form');
       var input = document.getElementById('lethe-search-input');
+      var button = form ? form.querySelector('button[type="submit"]') : null;
+      var searchWrap = document.querySelector('.search-wrap');
+      letheLog('home_search_form_found: ' + !!form);
+      letheLog('home_search_input_found: ' + !!input);
+      letheLog('home_search_button_found: ' + !!button);
       if (!form || !input) {{
         return;
       }}
@@ -623,15 +652,39 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         lethePersistSearchDraft(input.value);
       }});
       form.addEventListener('submit', function(event) {{
-        event.preventDefault();
-        letheSubmitHomeSearch();
+        letheLog('home_search_submit_listener_attached');
+        letheSubmitHomeSearch(event);
       }});
+      letheLog('home_search_submit_listener_attached');
+      if (button) {{
+        button.addEventListener('click', function(event) {{
+          letheLog('home_search_button_click_listener_attached');
+          letheSubmitHomeSearch(event);
+        }});
+        letheLog('home_search_button_click_listener_attached');
+      }}
       input.addEventListener('keydown', function(event) {{
         if (event.key === 'Enter') {{
-          event.preventDefault();
-          letheSubmitHomeSearch();
+          letheLog('home_search_enter_listener_attached');
+          letheSubmitHomeSearch(event);
         }}
       }});
+      letheLog('home_search_enter_listener_attached');
+      if (searchWrap) {{
+        searchWrap.addEventListener('click', function(event) {{
+          if (event.target === searchWrap || event.target.closest('.search-form')) {{
+            try {{ input.focus(); }} catch (ignored) {{}}
+          }}
+        }});
+      }}
+      var searchFormEl = document.querySelector('.search-form');
+      if (searchFormEl) {{
+        searchFormEl.addEventListener('click', function(event) {{
+          if (event.target === searchFormEl) {{
+            try {{ input.focus(); }} catch (ignored) {{}}
+          }}
+        }});
+      }}
     }})();
   </script>
 </body>
