@@ -182,6 +182,22 @@ Commands:
   repo-public-visibility-preflight-check, --repo-public-visibility-preflight-check  Validate repo-public visibility preflight (CI-safe)
   private-alpha-morning-release-readiness-review-check, --private-alpha-morning-release-readiness-review-check  Validate morning release readiness review (CI-safe)
   v0.1.1-path-a-github-release-app-check, --v0.1.1-path-a-github-release-app-check  Validate v0.1.1 Path A GitHub Release app docs/scripts (CI-safe)
+  v0.1.1-path-a-packaged-runtime-crash-fix-check, --v0.1.1-path-a-packaged-runtime-crash-fix-check  Validate v0.1.1 Path A packaged runtime/crash fix (CI-safe)
+  v0.1.1-path-a-release-blocker-fix-check, --v0.1.1-path-a-release-blocker-fix-check  Validate v0.1.1 Path A release blocker fix (CI-safe)
+  v0.1.1-path-a-tor-routed-browsing-unlock-check, --v0.1.1-path-a-tor-routed-browsing-unlock-check  Validate v0.1.1 Path A Tor-routed browsing unlock (CI-safe)
+  v0.1.1-path-a-cef-proxy-pending-fix-check, --v0.1.1-path-a-cef-proxy-pending-fix-check  Validate v0.1.1 Path A CEF proxy pending fix (CI-safe)
+  v0.1.1-path-a-proxy-connection-failed-fix-check, --v0.1.1-path-a-proxy-connection-failed-fix-check  Validate v0.1.1 Path A proxy connection failed fix (CI-safe)
+  v0.1.1-path-a-new-tab-search-navigation-fix-check, --v0.1.1-path-a-new-tab-search-navigation-fix-check  Validate v0.1.1 Path A new tab and search navigation fix (CI-safe)
+  v0.1.1-path-a-supported-proxy-syntax-fix-check, --v0.1.1-path-a-supported-proxy-syntax-fix-check  Validate v0.1.1 Path A supported proxy syntax fix (CI-safe)
+  v0.1.1-path-a-actual-navigation-dispatch-fix-check, --v0.1.1-path-a-actual-navigation-dispatch-fix-check  Validate v0.1.1 Path A actual navigation dispatch fix (CI-safe)
+  v0.1.1-path-a-readiness-state-machine-fix-check, --v0.1.1-path-a-readiness-state-machine-fix-check  Validate v0.1.1 Path A readiness state machine fix (CI-safe)
+  v0.1.1-path-a-browser-shell-navigation-fix-check, --v0.1.1-path-a-browser-shell-navigation-fix-check  Validate v0.1.1 Path A browser shell navigation fix (CI-safe)
+  v0.1.1-path-a-search-refresh-submit-fix-check, --v0.1.1-path-a-search-refresh-submit-fix-check  Validate v0.1.1 Path A search refresh submit fix (CI-safe)
+  v0.1.1-path-a-search-submit-fix-check, --v0.1.1-path-a-search-submit-fix-check  Validate v0.1.1 Path A search submit fix (CI-safe)
+  v0.1.1-path-a-cef-socks-connectivity-fix-check, --v0.1.1-path-a-cef-socks-connectivity-fix-check  Validate v0.1.1 Path A CEF SOCKS connectivity fix (CI-safe)
+  v0.1.1-path-a-appkit-unexpected-quit-fix-check, --v0.1.1-path-a-appkit-unexpected-quit-fix-check  Validate v0.1.1 Path A AppKit unexpected quit fix (CI-safe)
+  v0.1.1-path-a-home-search-and-new-tab-fix-check, --v0.1.1-path-a-home-search-and-new-tab-fix-check  Validate v0.1.1 Path A home search and new tab fix (CI-safe)
+  v0.1.1-path-a-home-search-new-tab-clipboard-fix-check, --v0.1.1-path-a-home-search-new-tab-clipboard-fix-check  Validate v0.1.1 Path A home search new tab clipboard fix (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -713,6 +729,54 @@ normalize_command() {
       ;;
     v0.1.1-path-a-github-release-app-check | --v0.1.1-path-a-github-release-app-check)
       printf '%s\n' v0.1.1-path-a-github-release-app-check
+      ;;
+    v0.1.1-path-a-packaged-runtime-crash-fix-check | --v0.1.1-path-a-packaged-runtime-crash-fix-check)
+      printf '%s\n' v0.1.1-path-a-packaged-runtime-crash-fix-check
+      ;;
+    v0.1.1-path-a-release-blocker-fix-check | --v0.1.1-path-a-release-blocker-fix-check)
+      printf '%s\n' v0.1.1-path-a-release-blocker-fix-check
+      ;;
+    v0.1.1-path-a-tor-routed-browsing-unlock-check | --v0.1.1-path-a-tor-routed-browsing-unlock-check)
+      printf '%s\n' v0.1.1-path-a-tor-routed-browsing-unlock-check
+      ;;
+    v0.1.1-path-a-cef-proxy-pending-fix-check | --v0.1.1-path-a-cef-proxy-pending-fix-check)
+      printf '%s\n' v0.1.1-path-a-cef-proxy-pending-fix-check
+      ;;
+    v0.1.1-path-a-proxy-connection-failed-fix-check | --v0.1.1-path-a-proxy-connection-failed-fix-check)
+      printf '%s\n' v0.1.1-path-a-proxy-connection-failed-fix-check
+      ;;
+    v0.1.1-path-a-new-tab-search-navigation-fix-check | --v0.1.1-path-a-new-tab-search-navigation-fix-check)
+      printf '%s\n' v0.1.1-path-a-new-tab-search-navigation-fix-check
+      ;;
+    v0.1.1-path-a-supported-proxy-syntax-fix-check | --v0.1.1-path-a-supported-proxy-syntax-fix-check)
+      printf '%s\n' v0.1.1-path-a-supported-proxy-syntax-fix-check
+      ;;
+    v0.1.1-path-a-actual-navigation-dispatch-fix-check | --v0.1.1-path-a-actual-navigation-dispatch-fix-check)
+      printf '%s\n' v0.1.1-path-a-actual-navigation-dispatch-fix-check
+      ;;
+    v0.1.1-path-a-readiness-state-machine-fix-check | --v0.1.1-path-a-readiness-state-machine-fix-check)
+      printf '%s\n' v0.1.1-path-a-readiness-state-machine-fix-check
+      ;;
+    v0.1.1-path-a-browser-shell-navigation-fix-check | --v0.1.1-path-a-browser-shell-navigation-fix-check)
+      printf '%s\n' v0.1.1-path-a-browser-shell-navigation-fix-check
+      ;;
+    v0.1.1-path-a-search-refresh-submit-fix-check | --v0.1.1-path-a-search-refresh-submit-fix-check)
+      printf '%s\n' v0.1.1-path-a-search-refresh-submit-fix-check
+      ;;
+    v0.1.1-path-a-search-submit-fix-check | --v0.1.1-path-a-search-submit-fix-check)
+      printf '%s\n' v0.1.1-path-a-search-submit-fix-check
+      ;;
+    v0.1.1-path-a-cef-socks-connectivity-fix-check | --v0.1.1-path-a-cef-socks-connectivity-fix-check)
+      printf '%s\n' v0.1.1-path-a-cef-socks-connectivity-fix-check
+      ;;
+    v0.1.1-path-a-appkit-unexpected-quit-fix-check | --v0.1.1-path-a-appkit-unexpected-quit-fix-check)
+      printf '%s\n' v0.1.1-path-a-appkit-unexpected-quit-fix-check
+      ;;
+    v0.1.1-path-a-home-search-and-new-tab-fix-check | --v0.1.1-path-a-home-search-and-new-tab-fix-check)
+      printf '%s\n' v0.1.1-path-a-home-search-and-new-tab-fix-check
+      ;;
+    v0.1.1-path-a-home-search-new-tab-clipboard-fix-check | --v0.1.1-path-a-home-search-new-tab-clipboard-fix-check)
+      printf '%s\n' v0.1.1-path-a-home-search-new-tab-clipboard-fix-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1386,6 +1450,54 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-a-github-release-app-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-github-release-app.sh"
+    ;;
+  v0.1.1-path-a-packaged-runtime-crash-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-packaged-runtime-crash-fix.sh"
+    ;;
+  v0.1.1-path-a-release-blocker-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-release-blocker-fix.sh"
+    ;;
+  v0.1.1-path-a-tor-routed-browsing-unlock-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-tor-routed-browsing-unlock.sh"
+    ;;
+  v0.1.1-path-a-cef-proxy-pending-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-cef-proxy-pending-fix.sh"
+    ;;
+  v0.1.1-path-a-proxy-connection-failed-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-proxy-connection-failed-fix.sh"
+    ;;
+  v0.1.1-path-a-new-tab-search-navigation-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-new-tab-search-navigation-fix.sh"
+    ;;
+  v0.1.1-path-a-search-submit-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-search-submit-fix.sh"
+    ;;
+  v0.1.1-path-a-search-refresh-submit-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-search-refresh-submit-fix.sh"
+    ;;
+  v0.1.1-path-a-browser-shell-navigation-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-browser-shell-navigation-fix.sh"
+    ;;
+  v0.1.1-path-a-readiness-state-machine-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-readiness-state-machine-fix.sh"
+    ;;
+  v0.1.1-path-a-actual-navigation-dispatch-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-actual-navigation-dispatch-fix.sh"
+    ;;
+  v0.1.1-path-a-supported-proxy-syntax-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-supported-proxy-syntax-fix.sh"
+    ;;
+  v0.1.1-path-a-cef-socks-connectivity-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-cef-socks-connectivity-fix.sh"
+    ;;
+  v0.1.1-path-a-appkit-unexpected-quit-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-appkit-unexpected-quit-fix.sh"
+    ;;
+  v0.1.1-path-a-home-search-and-new-tab-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-home-search-and-new-tab-fix.sh"
+    ;;
+  v0.1.1-path-a-home-search-new-tab-clipboard-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-home-search-new-tab-clipboard-fix.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan

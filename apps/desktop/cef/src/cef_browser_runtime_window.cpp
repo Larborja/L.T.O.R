@@ -2,6 +2,10 @@
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
+#include "ltor_cef/cef_packaged_path_a_runtime.hpp"
+#include "ltor_cef/cef_popup_window_policy.hpp"
+#include "ltor_cef/cef_shared_command_line_app.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
@@ -14,8 +18,18 @@
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
 #include "include/cef_command_line.h"
+#include "include/cef_context_menu_handler.h"
+#include "include/cef_display_handler.h"
+#include "include/cef_focus_handler.h"
+#include "include/cef_keyboard_handler.h"
 #include "include/cef_life_span_handler.h"
+#include "include/cef_load_handler.h"
+#include "include/cef_request_handler.h"
+#include "include/cef_task.h"
+#include "include/cef_process_message.h"
+#include "include/cef_request.h"
 #if defined(__APPLE__)
+#include "include/wrapper/cef_helpers.h"
 #include "include/wrapper/cef_library_loader.h"
 #endif
 #endif
@@ -50,6 +64,9 @@ struct FirstWindowLifecycleState {
   bool shutdown_clean = false;
   CloseReason close_reason = CloseReason::kNone;
   CefRefPtr<CefBrowser> browser;
+  CefRefPtr<CefBrowser> main_browser;
+  int browser_count = 0;
+  bool home_page_reloaded_after_unlock = false;
 };
 
 FirstWindowLifecycleState g_lifecycle;
@@ -70,10 +87,15 @@ void finish_cef_shutdown_if_needed() {
   if (g_lifecycle.cef_shutdown_called) {
     return;
   }
+  std::cout << "cef_shutdown_started: true\n";
+  std::cout.flush();
   CefShutdown();
   g_lifecycle.cef_shutdown_called = true;
   g_lifecycle.shutdown_clean =
       g_lifecycle.close_reason == FirstWindowLifecycleState::CloseReason::kUser;
+  std::cout << "cef_shutdown_completed: true\n";
+  std::cout << "shutdown_clean: " << (g_lifecycle.shutdown_clean ? "true" : "false") << "\n";
+  std::cout.flush();
 }
 
 void on_graceful_shutdown_signal(int signum) {
@@ -89,34 +111,61 @@ void on_graceful_shutdown_signal(int signum) {
   request_first_browser_window_close();
 }
 
-class LtorFirstWindowApp : public CefApp {
- public:
-  IMPLEMENT_REFCOUNTING(LtorFirstWindowApp);
+void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser);
 
-  // Apply conservative Keychain / Chromium Safe Storage avoidance switches for
-  // private-alpha runs. This runs for every process (browser + helpers) so the
-  // avoidance is consistent across the CEF process model. It stores no secrets
-  // and does not request Keychain access.
-  void OnBeforeCommandLineProcessing(const CefString& process_type,
-                                     CefRefPtr<CefCommandLine> command_line) override {
-    (void)process_type;
-    if (!command_line) {
-      return;
+class PackagedPathAProxyUnlockPollTask : public CefTask {
+ public:
+  void Execute() override {
+    const bool was_unlocked = packaged_path_a_external_browsing_is_unlocked();
+    const bool unlocked_now = poll_packaged_path_a_proxy_unlock_cycle();
+    if (!was_unlocked && unlocked_now && g_lifecycle.main_browser &&
+        !g_lifecycle.home_page_reloaded_after_unlock) {
+      load_packaged_path_a_home_page(g_lifecycle.main_browser);
+      g_lifecycle.home_page_reloaded_after_unlock = true;
+      std::cout << "home_page_reloaded_after_unlock: true\n";
+      std::cout.flush();
     }
-    for (const auto& avoidance_switch : cef_keychain_safe_storage_avoidance_switches()) {
-      if (command_line->HasSwitch(avoidance_switch.name)) {
-        continue;
-      }
-      if (avoidance_switch.value.empty()) {
-        command_line->AppendSwitch(avoidance_switch.name);
-      } else {
-        command_line->AppendSwitchWithValue(avoidance_switch.name, avoidance_switch.value);
-      }
+    if (packaged_path_a_proxy_unlock_should_continue_polling()) {
+      CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 1000);
     }
   }
+
+  IMPLEMENT_REFCOUNTING(PackagedPathAProxyUnlockPollTask);
 };
 
-class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
+void schedule_packaged_path_a_proxy_unlock_poll() {
+  if (!packaged_path_a_mode_from_environment()) {
+    return;
+  }
+  CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 500);
+}
+
+void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser) {
+  if (!browser) {
+    return;
+  }
+  CefRefPtr<CefFrame> frame = browser->GetMainFrame();
+  if (!frame) {
+    return;
+  }
+  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  if (start_page_url.empty()) {
+    return;
+  }
+  frame->LoadURL(start_page_url);
+  std::cout << "new_tab_home_page_loaded: true\n";
+  std::cout << "new_tab_home_page_url: " << start_page_url << '\n';
+  std::cout.flush();
+}
+
+class LtorFirstWindowClient : public CefClient,
+                               public CefLifeSpanHandler,
+                               public CefRequestHandler,
+                               public CefLoadHandler,
+                               public CefDisplayHandler,
+                               public CefKeyboardHandler,
+                               public CefContextMenuHandler,
+                               public CefFocusHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
@@ -124,12 +173,453 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
     return this;
   }
 
+  CefRefPtr<CefRequestHandler> GetRequestHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefLoadHandler> GetLoadHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefDisplayHandler> GetDisplayHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefKeyboardHandler> GetKeyboardHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefFocusHandler> GetFocusHandler() override {
+    return this;
+  }
+
+  bool OnConsoleMessage(CefRefPtr<CefBrowser> browser,
+                        cef_log_severity_t level,
+                        const CefString& message,
+                        const CefString& source,
+                        int line) override {
+    (void)browser;
+    (void)level;
+    (void)source;
+    (void)line;
+    const std::string msg = message.ToString();
+    if (msg.rfind("home_search_", 0) == 0 || msg.rfind("new_tab_", 0) == 0 ||
+        msg.rfind("clipboard_", 0) == 0) {
+      std::cout << msg << "\n";
+      std::cout.flush();
+    } else {
+      // forward all console for debugging (optional)
+      std::cout << "cef_console: " << msg << "\n";
+      std::cout.flush();
+    }
+    return false;
+  }
+
+  bool OnPreKeyEvent(CefRefPtr<CefBrowser> browser,
+                     const CefKeyEvent& event,
+                     CefEventHandle os_event,
+                     bool* is_keyboard_shortcut) override {
+    (void)browser;
+    (void)os_event;
+    if (event.type != KEYEVENT_RAWKEYDOWN && event.type != KEYEVENT_KEYDOWN) {
+      return false;
+    }
+    const bool cmdDown = (event.modifiers & EVENTFLAG_COMMAND_DOWN) != 0;
+    const bool ctrlDown = (event.modifiers & EVENTFLAG_CONTROL_DOWN) != 0;
+    const bool hasCmd = cmdDown || ctrlDown;
+    if (!hasCmd) {
+      return false;
+    }
+    int key = event.windows_key_code;
+    if (key == 0 && event.character != 0) {
+      key = static_cast<int>(event.character);
+    }
+    char ch = 0;
+    if (key >= 'A' && key <= 'Z') {
+      ch = static_cast<char>(key + 32);
+    } else if (key >= 'a' && key <= 'z') {
+      ch = static_cast<char>(key);
+    } else {
+      ch = static_cast<char>(key);
+    }
+    // Log generic shortcut seen without contents.
+    std::cout << "clipboard_shortcut_seen: true\n";
+    std::cout.flush();
+    if (ch == 'c') {
+      std::cout << "clipboard_command_copy: true\n";
+      std::cout.flush();
+    } else if (ch == 'v') {
+      std::cout << "clipboard_command_paste: true\n";
+      std::cout.flush();
+    } else if (ch == 'x') {
+      std::cout << "clipboard_command_cut: true\n";
+      std::cout.flush();
+    } else if (ch == 'a') {
+      std::cout << "clipboard_command_select_all: true\n";
+      std::cout.flush();
+    }
+    if (is_keyboard_shortcut) {
+      *is_keyboard_shortcut = false;
+    }
+    return false;
+  }
+
+  void OnBeforeContextMenu(CefRefPtr<CefBrowser> browser,
+                           CefRefPtr<CefFrame> frame,
+                           CefRefPtr<CefContextMenuParams> params,
+                           CefRefPtr<CefMenuModel> model) override {
+    (void)browser;
+    (void)frame;
+    (void)params;
+    (void)model;
+    std::cout << "context_menu_before: true\n";
+    std::cout.flush();
+    // Keep default model; CEF provides standard edit items (Cut/Copy/Paste) for editable fields.
+    // Do not suppress; allow default handling which supports clipboard safely.
+  }
+
+  bool OnContextMenuCommand(CefRefPtr<CefBrowser> browser,
+                            CefRefPtr<CefFrame> frame,
+                            CefRefPtr<CefContextMenuParams> params,
+                            int command_id,
+                            EventFlags event_flags) override {
+    (void)browser;
+    (void)frame;
+    (void)params;
+    (void)event_flags;
+    std::cout << "context_menu_command: " << command_id << "\n";
+    std::cout.flush();
+    // Map known CEF menu IDs for clipboard if possible; fallback generic log.
+    if (command_id == 26502 || command_id == 3) {
+      std::cout << "clipboard_command_copy: true\n";
+      std::cout.flush();
+    } else if (command_id == 26503 || command_id == 4) {
+      std::cout << "clipboard_command_paste: true\n";
+      std::cout.flush();
+    }
+    return false;
+  }
+
+  void OnGotFocus(CefRefPtr<CefBrowser> browser) override {
+    (void)browser;
+    std::cout << "cef_focus_got: true\n";
+    std::cout.flush();
+  }
+
+  bool OnSetFocus(CefRefPtr<CefBrowser> browser, FocusSource source) override {
+    (void)browser;
+    (void)source;
+    return false;
+  }
+
+  bool OnProcessMessageReceived(CefRefPtr<CefBrowser> browser,
+                                CefRefPtr<CefFrame> frame,
+                                CefProcessId source_process,
+                                CefRefPtr<CefProcessMessage> message) override {
+    (void)frame;
+    (void)source_process;
+    if (handle_packaged_path_a_home_search_process_message(browser, message)) {
+      return true;
+    }
+    return false;
+  }
+
+  bool OnBeforeBrowse(CefRefPtr<CefBrowser> browser,
+                      CefRefPtr<CefFrame> frame,
+                      CefRefPtr<CefRequest> request,
+                      bool user_gesture,
+                      bool is_redirect) override {
+    (void)browser;
+    (void)frame;
+    (void)user_gesture;
+    (void)is_redirect;
+    if (!request) {
+      return false;
+    }
+
+    const std::string url = request->GetURL().ToString();
+    if (is_lethe_nav_submit_url(url)) {
+      return handle_packaged_path_a_home_search_navigation(frame, url);
+    }
+
+    if (is_safe_local_cef_start_page_target(url) || url.rfind("file://", 0) == 0) {
+      if (handle_start_page_file_nav_query(frame, url)) {
+        return true;
+      }
+      return false;
+    }
+
+    if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
+      const bool allowed = evaluate_private_alpha_external_navigation(
+          browser, frame, url, user_gesture, user_gesture ? "top_bar" : "on_before_browse");
+      if (!allowed) {
+        packaged_path_a_load_local_status_page(frame);
+        return true;
+      }
+      if (normalized != url) {
+        return true;
+      }
+      return false;
+    }
+
+    if (url.rfind("about:", 0) == 0 ||
+        url.rfind("chrome://new-tab-page", 0) == 0 ||
+        url.rfind("chrome://newtab", 0) == 0) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_chrome_page_replaced: true\n";
+        std::cout << "new_tab_initial_url: " << url << "\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout.flush();
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty() && frame) {
+          frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout << "new_tab_lethe_home_url: " << start_page_url << "\n";
+          std::cout.flush();
+          return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
+        }
+      }
+      if (is_packaged_path_a_new_tab_target(url)) {
+        return false;
+      }
+      return false;
+    }
+
+    if (url.rfind("data:", 0) == 0) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout.flush();
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty() && frame) {
+          frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout.flush();
+          return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
+        }
+      }
+      std::cout << "new_tab_blank_prevented: true\n";
+      std::cout.flush();
+      return false;
+    }
+
+    if (url.empty()) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout << "new_tab_initial_url: (empty)\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout.flush();
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty() && frame) {
+          frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout.flush();
+          return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    std::cout << "navigation_blocked: true\n";
+    std::cout << "navigation_blocked_url: " << url << '\n';
+    std::cout.flush();
+    return true;
+  }
+
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
-    browser_ = browser;
-    g_lifecycle.browser = browser;
+    ++g_lifecycle.browser_count;
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    std::string initial_url;
+    if (browser && browser->GetMainFrame()) {
+      initial_url = browser->GetMainFrame()->GetURL().ToString();
+    }
+    if (!g_lifecycle.main_browser) {
+      g_lifecycle.main_browser = browser;
+      browser_ = browser;
+      g_lifecycle.browser = browser;
+      std::cout << "main_browser_created: true\n";
+      std::cout << "cef_main_browser_id: " << bid << "\n";
+      std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+      std::cout.flush();
+      schedule_packaged_path_a_proxy_unlock_poll();
+      return;
+    }
+    std::cout << "secondary_browser_created: true (private alpha: new tab)\n";
+    std::cout << "new_tab_created: true\n";
+    std::cout << "new_tab_browser_id: " << bid << "\n";
+    std::cout << "new_tab_initial_url: " << (initial_url.empty() ? "(empty)" : initial_url) << "\n";
+    std::cout << "new_tab_lethe_home_enforced: true\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+    std::cout.flush();
+    load_packaged_path_a_home_page(browser);
+    std::cout << "new_tab_lethe_home_loaded: true\n";
+    std::cout << "new_tab_blank_prevented: true\n";
+    std::cout.flush();
+  }
+
+  bool DoClose(CefRefPtr<CefBrowser> browser) override {
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    std::cout << "cef_do_close_browser_id: " << bid << "\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+    std::cout.flush();
+    return false;
+  }
+
+  bool OnBeforePopup(CefRefPtr<CefBrowser> browser,
+                     CefRefPtr<CefFrame> frame,
+                     int popup_id,
+                     const CefString& target_url,
+                     const CefString& target_frame_name,
+                     WindowOpenDisposition target_disposition,
+                     bool user_gesture,
+                     const CefPopupFeatures& popup_features,
+                     CefWindowInfo& window_info,
+                     CefRefPtr<CefClient>& client,
+                     CefBrowserSettings& settings,
+                     CefRefPtr<CefDictionaryValue>& extra_info,
+                     bool* no_javascript_access) override {
+    (void)browser;
+    (void)frame;
+    (void)popup_id;
+    (void)target_frame_name;
+    (void)target_disposition;
+    (void)user_gesture;
+    (void)popup_features;
+    (void)window_info;
+    (void)client;
+    (void)settings;
+    (void)extra_info;
+    (void)no_javascript_access;
+    const std::string url = target_url.ToString();
+    if (packaged_path_a_mode_from_environment() && is_packaged_path_a_new_tab_target(url)) {
+      std::cout << "new_tab_popup_allowed: true\n";
+      std::cout << "new_tab_popup_target: " << url << '\n';
+      std::cout.flush();
+      return false;
+    }
+
+    if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+      if (packaged_path_a_external_browsing_allowed() && g_lifecycle.main_browser) {
+        CefRefPtr<CefFrame> main_frame = g_lifecycle.main_browser->GetMainFrame();
+        if (main_frame) {
+          std::cout << "popup_redirected_to_main_window: true\n";
+          std::cout << "popup_redirect_url: " << url << '\n';
+          std::cout.flush();
+          (void)dispatch_private_alpha_navigation(g_lifecycle.main_browser, main_frame, url,
+                                                  "popup_redirect");
+          return true;
+        }
+      }
+    }
+    const auto evaluation =
+        CefPopupWindowPolicyScaffold::evaluate_on_before_popup_placeholder(url);
+    std::cout << "popup_blocked: true\n";
+    std::cout << "popup_target_url: " << url << '\n';
+    std::cout << "popup_reason_code: " << evaluation.reason_code << '\n';
+    std::cout.flush();
+    return true;
+  }
+
+  void OnLoadEnd(CefRefPtr<CefBrowser> browser,
+                 CefRefPtr<CefFrame> frame,
+                 int httpStatusCode) override {
+    (void)browser;
+    (void)httpStatusCode;
+    if (!frame || !frame->IsMain()) {
+      return;
+    }
+    (void)poll_packaged_path_a_proxy_unlock_cycle();
+  }
+
+  void OnLoadError(CefRefPtr<CefBrowser> browser,
+                   CefRefPtr<CefFrame> frame,
+                   ErrorCode errorCode,
+                   const CefString& errorText,
+                   const CefString& failedUrl) override {
+    (void)browser;
+    (void)errorText;
+    if (!frame || !frame->IsMain()) {
+      return;
+    }
+
+    const std::string url = failedUrl.ToString();
+    if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
+      return;
+    }
+
+    if (errorCode != ERR_PROXY_CONNECTION_FAILED) {
+      return;
+    }
+
+    mark_packaged_path_a_proxy_connection_failed(url);
+    packaged_path_a_load_local_status_page(frame);
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
+    const int bid = browser ? browser->GetIdentifier() : -1;
+    const bool is_main_browser =
+        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
+    const int main_id = g_lifecycle.main_browser ? g_lifecycle.main_browser->GetIdentifier() : -1;
+    std::cout << "cef_before_close_browser_id: " << bid << "\n";
+    std::cout << "cef_before_close_is_main_browser: " << (is_main_browser ? "true" : "false") << "\n";
+    std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+    std::cout << "cef_main_browser_id: " << main_id << "\n";
+    std::cout.flush();
+
+    if (g_lifecycle.browser_count > 0) {
+      --g_lifecycle.browser_count;
+    }
+
+    const bool is_main_browser_after =
+        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
+
+    if (browser_ && browser_->IsSame(browser)) {
+      browser_ = nullptr;
+    }
+    if (is_main_browser_after) {
+      g_lifecycle.main_browser = nullptr;
+      g_lifecycle.browser = nullptr;
+    }
+
+    if (!is_main_browser_after) {
+      std::cout << "secondary_browser_closed: true (app continues)\n";
+      std::cout << "cef_secondary_browser_closed: true\n";
+      std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
+      std::cout.flush();
+      return;
+    }
+
     if (g_lifecycle.close_reason != FirstWindowLifecycleState::CloseReason::kSignal) {
       g_lifecycle.close_reason = FirstWindowLifecycleState::CloseReason::kUser;
     }
@@ -138,10 +628,9 @@ class LtorFirstWindowClient : public CefClient, public CefLifeSpanHandler {
       std::cout.flush();
       g_lifecycle.close_requested = true;
     }
-    if (browser_ && browser_->IsSame(browser)) {
-      browser_ = nullptr;
-      g_lifecycle.browser = nullptr;
-    }
+    std::cout << "cef_main_browser_close_requested: true\n";
+    std::cout << "cef_quit_message_loop_requested: true\n";
+    std::cout.flush();
     CefQuitMessageLoop();
   }
 
@@ -271,7 +760,7 @@ int handle_cef_subprocess_if_needed(int argc, char** argv) {
   }
 
   CefMainArgs main_args(argc, argv);
-  CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
+  CefRefPtr<CefApp> app = create_shared_command_line_cef_app();
   return CefExecuteProcess(main_args, app, nullptr);
 #endif
 }
@@ -280,6 +769,8 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
     const CefBrowserRuntimeConfig& config,
     int argc,
     char** argv) {
+  std::cout << "cef_lifecycle_run_started: true\n";
+  std::cout.flush();
   if (!first_window_attempt_requested_from_environment()) {
     return FirstWindowAttemptResult{
         false,
@@ -343,11 +834,15 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
 #endif
 
   CefMainArgs main_args(argc, argv);
-  CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
+  CefRefPtr<CefApp> app = create_shared_command_line_cef_app();
 
   ::CefSettings settings;
   settings.no_sandbox = true;
   settings.persist_session_cookies = 0;
+#if defined(__APPLE__)
+  settings.external_message_pump = false;
+  settings.multi_threaded_message_loop = false;
+#endif
 
   CefEphemeralStoragePaths ephemeral_paths = resolve_ephemeral_cef_storage_paths();
   if (!ensure_ephemeral_cef_storage_directories(ephemeral_paths)) {
@@ -372,6 +867,7 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   std::cout << "  L.T.O.R does not ask for, store, log, or handle passwords in this path.\n";
   print_cef_keychain_safe_storage_avoidance_report(
       std::cout, build_cef_keychain_safe_storage_avoidance_summary());
+  print_packaged_path_a_proxy_diagnostics(std::cout);
   std::cout.flush();
 
   if (!CefInitialize(main_args, settings, app, nullptr)) {

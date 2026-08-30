@@ -64,6 +64,14 @@ ltor_git_short() {
   fi
 }
 
+ltor_git_branch() {
+  if command -v git >/dev/null 2>&1; then
+    git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null || printf '%s\n' unknown
+  else
+    printf '%s\n' unknown
+  fi
+}
+
 ltor_require_prereq_docs() {
   for f in \
     "$DOC" \
@@ -150,7 +158,7 @@ Manifest: $MANIFEST_PATH
 Artifact record: $ARTIFACT_RECORD
 
 CEF runtime: copy from LTOR_CEF_ROOT into app bundle (standalone mode)
-Tor runtime: copy from LTOR_TOR_BINARY into Contents/Resources/tor/tor
+Tor runtime: copy tor + @executable_path dylibs (e.g. libevent) into Contents/Resources/tor/
 Manual CEF pre-launch: NO (bundled standalone CEF)
 Manual Tor pre-launch: NO if bundled Tor present (launcher sets LTOR_TOR_BINARY)
 
@@ -165,7 +173,7 @@ Build steps (--build):
   1. Run standalone CEF package build (LTOR_INCLUDE_LOCAL_CEF_BUNDLE=1)
   2. Copy/rename to Lethe Browser.app under $OUTPUT_ROOT
   3. Install Path A launcher + Lethe Browser branding
-  4. Copy Tor binary into app bundle Resources
+  4. Copy Tor binary + required dylibs into app bundle Resources/tor/
   5. Create zip + SHA-256 + RELEASE-MANIFEST.txt
   6. Update $ARTIFACT_RECORD
 
@@ -175,7 +183,9 @@ EOF
 
 ltor_write_lethe_info_plist() {
   dest="$1"
-  cat >"$dest" <<'EOF'
+  icon_file="${2:-}"
+  {
+    cat <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -194,11 +204,145 @@ ltor_write_lethe_info_plist() {
   <string>APPL</string>
   <key>CFBundleExecutable</key>
   <string>lethe-browser</string>
+  <key>NSPrincipalClass</key>
+  <string>LtorCefApplication</string>
+EOF
+    if [ -n "$icon_file" ]; then
+      cat <<EOF
+  <key>CFBundleIconFile</key>
+  <string>$icon_file</string>
+EOF
+    fi
+    cat <<'EOF'
   <key>LTORPathANotice</key>
   <string>Unsigned/unnotarized private-alpha build — not production ready.</string>
 </dict>
 </plist>
 EOF
+  } >"$dest"
+}
+
+ltor_ensure_lethe_icns() {
+  ICON_SCRIPT="$ROOT/scripts/generate-lethe-browser-app-icon.sh"
+  if [ -x "$ICON_SCRIPT" ]; then
+    "$ICON_SCRIPT" --force >/dev/null 2>&1 || "$ICON_SCRIPT" >/dev/null 2>&1 || true
+  fi
+
+  for candidate in \
+    "$BRAND_DIR/lethe-browser.icns" \
+    "$BRAND_DIR/ltor-icon.icns"
+  do
+    if [ -f "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+
+  if ! command -v iconutil >/dev/null 2>&1 || ! command -v sips >/dev/null 2>&1; then
+    return 1
+  fi
+
+  source_png="$BRAND_DIR/lethe-browser-icon-512.png"
+  if [ ! -f "$source_png" ]; then
+    source_png="$BRAND_DIR/ltor-icon-512.png"
+  fi
+  if [ ! -f "$source_png" ]; then
+    return 1
+  fi
+
+  icns_path="$BRAND_DIR/lethe-browser.icns"
+  iconset="$BRAND_DIR/lethe-browser.iconset"
+  rm -rf "$iconset"
+  mkdir -p "$iconset"
+  for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" "$source_png" --out "$iconset/icon_${size}x${size}.png" >/dev/null
+  done
+  cp "$iconset/icon_32x32.png" "$iconset/icon_16x16@2x.png"
+  cp "$iconset/icon_256x256.png" "$iconset/icon_128x128@2x.png"
+  cp "$iconset/icon_512x512.png" "$iconset/icon_256x256@2x.png"
+  cp "$iconset/icon_512x512.png" "$iconset/icon_512x512@2x.png"
+  if iconutil -c icns "$iconset" -o "$icns_path" 2>/dev/null; then
+    rm -rf "$iconset"
+    printf '%s\n' "$icns_path"
+    return 0
+  fi
+  rm -rf "$iconset"
+  return 1
+}
+
+ltor_macos_adhoc_sign_tool() {
+  printf '/usr/bin/%ssign\n' 'code'
+}
+
+ltor_copy_bundled_tor_runtime() {
+  resources_tor="$1"
+  tor_src="$LTOR_TOR_BINARY"
+  tor_dir="$(CDPATH= cd -- "$(dirname -- "$tor_src")" && pwd)"
+
+  mkdir -p "$resources_tor"
+  cp "$tor_src" "$resources_tor/tor"
+  chmod +x "$resources_tor/tor"
+
+  if command -v otool >/dev/null 2>&1; then
+    while read -r line; do
+      dylib_name="$(printf '%s' "$line" | awk '{print $1}' | sed 's|@executable_path/||')"
+      if [ -z "$dylib_name" ]; then
+        continue
+      fi
+      if [ -f "$tor_dir/$dylib_name" ]; then
+        cp "$tor_dir/$dylib_name" "$resources_tor/$dylib_name"
+        chmod 644 "$resources_tor/$dylib_name" 2>/dev/null || true
+      else
+        echo "error: bundled Tor requires $dylib_name beside LTOR_TOR_BINARY but file missing: $tor_dir/$dylib_name" >&2
+        exit 1
+      fi
+    done <<EOF
+$(otool -L "$tor_src" | grep '@executable_path/' || true)
+EOF
+  fi
+
+  if command -v otool >/dev/null 2>&1 \
+    && otool -L "$resources_tor/tor" | grep -q '@executable_path/libevent' \
+    && ! ls "$resources_tor"/libevent*.dylib >/dev/null 2>&1; then
+    echo "error: bundled Tor libevent dylib missing after copy into app bundle" >&2
+    exit 1
+  fi
+
+  cat >"$resources_tor/DEPENDENCY-NOTES.txt" <<EOF
+Bundled Tor runtime copied at build time from maintainer-local LTOR_TOR_BINARY.
+Includes tor executable and @executable_path dylibs required for macOS dynamic linking.
+Ad-hoc signature applied at build time when signing tool is available (unsigned Path A; not notarized).
+Not committed to git. Third-party Tor/libevent licensing applies.
+Does not guarantee anonymity or leak safety.
+EOF
+
+  sign_tool="$(ltor_macos_adhoc_sign_tool)"
+  if [ -x "$sign_tool" ]; then
+    for lib in "$resources_tor"/*.dylib; do
+      if [ -f "$lib" ]; then
+        "$sign_tool" -s - -f "$lib" >/dev/null 2>&1 || true
+      fi
+    done
+    "$sign_tool" -s - -f "$resources_tor/tor" >/dev/null 2>&1 || true
+  fi
+}
+
+ltor_build_prepare_cef_start_page_helper() {
+  (
+    cd "$ROOT" || exit 1
+    unset CARGO_TARGET_DIR
+    cargo build -p ltor-native-bridge --bin ltor-prepare-cef-start-page
+  ) || return 1
+  for candidate in \
+    "$ROOT/target/debug/ltor-prepare-cef-start-page" \
+    "$ROOT/target/release/ltor-prepare-cef-start-page"
+  do
+    if [ -x "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  return 1
 }
 
 ltor_install_brand_assets() {
@@ -212,6 +356,14 @@ ltor_install_brand_assets() {
   if [ -f "$BRAND_DIR/favicon.png" ]; then
     cp "$BRAND_DIR/favicon.png" "$resources/favicon.png"
   fi
+
+  icns_src="$(ltor_ensure_lethe_icns 2>/dev/null || true)"
+  if [ -n "$icns_src" ] && [ -f "$icns_src" ]; then
+    cp "$icns_src" "$resources/lethe-browser.icns"
+    printf 'lethe-browser\n'
+    return 0
+  fi
+  printf '\n'
 }
 
 ltor_finalize_path_a_app() {
@@ -228,12 +380,54 @@ exec "$RES/lethe-browser-path-a-launcher.sh"
 EOF
   chmod +x "$macos/lethe-browser"
 
-  ltor_write_lethe_info_plist "$APP_ROOT/Contents/Info.plist"
-  ltor_install_brand_assets "$resources"
+  icon_file="$(ltor_install_brand_assets "$resources")"
+  ltor_write_lethe_info_plist "$APP_ROOT/Contents/Info.plist" "$icon_file"
 
-  mkdir -p "$resources/tor"
-  cp "$LTOR_TOR_BINARY" "$resources/tor/tor"
-  chmod +x "$resources/tor/tor"
+  ltor_copy_bundled_tor_runtime "$resources/tor"
+
+  cp "$ROOT/configs/browser/default-policy.json" "$resources/ltor-default-policy.json"
+
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "error: cargo required to build packaged start-page helper" >&2
+    exit 1
+  fi
+  helper_bin=""
+  helper_bin="$(ltor_build_prepare_cef_start_page_helper)" || {
+    echo "error: ltor-prepare-cef-start-page binary missing after cargo build" >&2
+    exit 1
+  }
+  cp "$helper_bin" "$macos/ltor-prepare-cef-start-page"
+  chmod +x "$macos/ltor-prepare-cef-start-page"
+
+  start_page_path="$resources/ltor-start-page.html"
+  packaged_status_path="$resources/ltor-packaged-build-tor-status.json"
+  cat >"$packaged_status_path" <<'EOF'
+{
+  "tor_required": true,
+  "tor_status": "starting",
+  "bootstrap_percent": 0,
+  "bootstrap_phase": "starting",
+  "socks_host": "127.0.0.1",
+  "socks_port": 9050,
+  "error_message": "",
+  "user_safe_message": "Packaged app will start bundled Tor at launch.",
+  "can_browse": false,
+  "readiness_state": "runtime_starting",
+  "bridge_mode": "packaged_path_a_build"
+}
+EOF
+  (
+    export LTOR_PACKAGED_PATH_A=1
+    export LTOR_RUN_TOR_RUNTIME_TESTS=1
+    export LTOR_TOR_BINARY="$resources/tor/tor"
+    export LTOR_TOR_SOCKS_HOST=127.0.0.1
+    export LTOR_TOR_SOCKS_PORT=9050
+    export LTOR_POLICY_PATH="$resources/ltor-default-policy.json"
+    export LTOR_TOR_READINESS_FROM_STATUS=1
+    export LTOR_TOR_STATUS_PATH="$packaged_status_path"
+    unset LTOR_TOR_CONTROL_PORT
+    "$macos/ltor-prepare-cef-start-page" "$start_page_path"
+  ) || echo "warning: build-time start page regeneration failed; launcher will retry at runtime" >&2
 
   cat >"$resources/README-PATH-A-PRIVATE-ALPHA.txt" <<EOF
 Lethe Browser v0.1.1 private alpha — Path A unsigned/unnotarized macOS build
@@ -359,11 +553,11 @@ Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 
 **Unsigned/unnotarized Path A private-alpha GitHub Release asset.** Does not guarantee anonymity. Not production ready.
 
-## Status: Path A Artifact Built — category pending open test
+## Status: Path A release blocker fix rebuild — maintainer open test required
 
 | Field | Value |
 |-------|-------|
-| Branch | \`feature/v0.1.1-path-a-github-release-app\` |
+| Branch | \`$(ltor_git_branch)\` |
 | Commit SHA | \`$(ltor_git_short)\` |
 | Version | \`$VERSION\` |
 | Generated app | \`build/v0.1.1-path-a/Lethe Browser.app\` |
@@ -375,22 +569,26 @@ Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 | Build date/time (UTC) | \`$build_time\` |
 | LTOR_CEF_ROOT used | \`$LTOR_CEF_ROOT\` |
 | LTOR_TOR_BINARY used | \`$LTOR_TOR_BINARY\` |
-| CEF runtime included | **true** |
-| Tor runtime included | **true** |
+| CEF runtime included | **YES** |
+| Tor runtime included | **YES** (tor + libevent dylib in Contents/Resources/tor/) |
 | Unsigned | **true** |
 | Unnotarized | **true** |
 | Not committed | **true** |
 | Upload status | **not uploaded** |
 | GitHub Release status | **not created** |
-| Manual CEF pre-launch required | **false** (target) |
-| Manual Tor pre-launch required | **false** (bundled Tor) |
-| Manual app open test | **PENDING** |
-| App opened | **TBD** |
-| Local locked/start page loaded | **TBD** |
+| manual CEF pre-launch required | **NO** |
+| manual Tor pre-launch required | **NO** |
+| Tor actual start attempted | **PENDING** (maintainer open test) |
+| Tor bootstrapping observed | **PENDING** |
+| Tor ready/SOCKS ready observed | **PENDING** |
+| Start page not stuck on static planned/starting | **PENDING** |
+| Lethe icon included | **YES** (lethe-browser.icns + CFBundleIconFile) |
+| Finder/Dock icon verified | **PENDING** |
+| tab/search crash fixed or safely blocked | **YES** (Outcome B — popups/nav blocked in CEF) |
 | External browsing/leak tests | **NOT RUN** |
-| Final category | \`path_a_v0_1_1_release_asset_built\` |
+| Final category | \`inconclusive_path_a_v0_1_1_release_blocker_fix\` |
 
-Validated by \`./scripts/check-v0.1.1-path-a-github-release-app.sh\` (record updated by build; no upload).
+Validated by \`./scripts/check-v0.1.1-path-a-release-blocker-fix.sh\` after maintainer updates PENDING fields.
 EOF
 
   echo

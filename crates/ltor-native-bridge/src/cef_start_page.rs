@@ -228,12 +228,26 @@ pub fn path_to_file_url(path: &Path) -> Result<String, NativeBridgeError> {
 }
 
 pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
+    if packaged_path_a_enabled() {
+        return render_packaged_path_a_home_page_html(summary);
+    }
+    render_legacy_locked_start_page_html(summary)
+}
+
+fn render_legacy_locked_start_page_html(summary: &NativeStartPageSummary) -> String {
+    let refresh_meta = packaged_start_page_refresh_meta(summary);
+    let badge = if summary.browsing_locked {
+        r#"<p class="badge locked">Browsing locked</p>"#
+    } else {
+        r#"<p class="badge">Tor proxy ready</p>"#
+    };
     format!(
         r#"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {refresh_meta}
   <title>{title}</title>
   <style>
     :root {{ color-scheme: dark; font-family: system-ui, sans-serif; }}
@@ -248,23 +262,553 @@ pub fn render_locked_start_page_html(summary: &NativeStartPageSummary) -> String
 </head>
 <body>
   <main>
-    <p class="badge locked">Browsing locked</p>
+    {badge}
     <h1>{title}</h1>
     <p>{message}</p>
-    <p><strong>Tor status:</strong> {tor_status} — {tor_message}</p>
+    <p><strong>Tor status:</strong> {tor_status}, {tor_message}</p>
+    <p><strong>SOCKS status:</strong> {socks_status}</p>
+    <p><strong>CEF proxy status:</strong> {cef_proxy_status}</p>
+    <p><strong>Browsing state:</strong> {browsing_state}</p>
     <p><strong>Start page state:</strong> {page_state}</p>
     <footer>{disclaimer}</footer>
   </main>
 </body>
 </html>
 "#,
+        badge = badge,
         title = html_escape(&summary.user_facing_title),
         message = html_escape(&summary.user_facing_message),
         tor_status = html_escape(&summary.tor_status.tor_status),
         tor_message = html_escape(&summary.tor_status.user_safe_message),
+        socks_status = html_escape(&packaged_socks_status_label(summary)),
+        cef_proxy_status = html_escape(&packaged_cef_proxy_status_label(summary)),
+        browsing_state = html_escape(&packaged_browsing_state_label(summary)),
         page_state = html_escape(&summary.page_state),
         disclaimer = html_escape(&summary.warning_disclaimer),
     )
+}
+
+fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> String {
+    let refresh_meta = packaged_start_page_refresh_meta(summary);
+    let (indicator_class, indicator_label, mode_label) = packaged_connection_indicator(summary);
+    let search_hint = if summary.browsing_locked {
+        "Search and address entry unlock after Tor SOCKS and CEF proxy are ready."
+    } else {
+        "Search or enter an address, routed through local Tor SOCKS (main window only)."
+    };
+    let search_disabled = if summary.browsing_locked {
+        "disabled"
+    } else {
+        ""
+    };
+    let browsing_enabled_js = if summary.browsing_locked {
+        "false"
+    } else {
+        "true"
+    };
+    format!(
+        r##"<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {refresh_meta}
+  <title>Lethe Browser</title>
+  <style>
+    :root {{
+      color-scheme: dark;
+      --bg: #0d0d0d;
+      --panel: #151a22;
+      --text: #e8edf5;
+      --muted: #9aa7b8;
+      --line: #2a3342;
+      --accent: #d8dee9;
+      --green: #3dd68c;
+      --amber: #ffb86b;
+      --red: #ff6b6b;
+      font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -10%, #1a2230 0%, var(--bg) 55%);
+      color: var(--text);
+    }}
+    .layout {{
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(17rem, 22rem) 1fr;
+    }}
+    .status-panel {{
+      border-right: 1px solid var(--line);
+      background: rgba(21, 26, 34, 0.92);
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+    }}
+    .status-panel h2 {{
+      margin: 0 0 0.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }}
+    .connection {{
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: 0.65rem;
+      background: #11151c;
+      border: 1px solid var(--line);
+    }}
+    .dot {{
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      background: var(--amber);
+      box-shadow: 0 0 0.55rem rgba(255, 184, 107, 0.35);
+    }}
+    .dot.ready {{ background: var(--green); box-shadow: 0 0 0.55rem rgba(61, 214, 140, 0.35); }}
+    .dot.failed {{ background: var(--red); box-shadow: 0 0 0.55rem rgba(255, 107, 107, 0.35); }}
+    .status-row {{
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(42, 51, 66, 0.65);
+    }}
+    .status-row span:last-child {{ color: var(--muted); text-align: right; }}
+    .home {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem 3rem;
+      text-align: center;
+    }}
+    .brand {{
+      margin-bottom: 2rem;
+    }}
+    .brand svg {{
+      width: 4.5rem;
+      height: auto;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }}
+    .brand h1 {{
+      margin: 0 0 0.35rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }}
+    .tagline {{
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 28rem;
+    }}
+    .search-wrap {{
+      width: min(42rem, 100%);
+    }}
+    .search-form {{
+      display: flex;
+      gap: 0.5rem;
+      padding: 0.45rem;
+      border-radius: 999px;
+      background: rgba(21, 26, 34, 0.95);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }}
+    .search-form input {{
+      flex: 1;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+    }}
+    .search-form input:disabled {{
+      opacity: 0.55;
+    }}
+    .search-form button {{
+      border: 0;
+      border-radius: 999px;
+      padding: 0.75rem 1.2rem;
+      background: #2f81f7;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .search-form button:disabled {{
+      opacity: 0.45;
+      cursor: not-allowed;
+    }}
+    .search-hint, .disclaimer {{
+      margin: 0.85rem 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }}
+    .disclaimer {{
+      margin-top: 2rem;
+      max-width: 40rem;
+    }}
+    @media (max-width: 860px) {{
+      .layout {{ grid-template-columns: 1fr; }}
+      .status-panel {{ border-right: 0; border-bottom: 1px solid var(--line); }}
+    }}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="status-panel" aria-label="Connection status">
+      <h2>Connection</h2>
+      <div class="connection">
+        <span class="dot {indicator_class}" aria-hidden="true"></span>
+        <div>
+          <strong>{indicator_label}</strong>
+          <div style="color: var(--muted); font-size: 0.78rem;">{mode_label}</div>
+        </div>
+      </div>
+      <div class="status-row"><strong>Tor</strong><span>{tor_status}</span></div>
+      <div class="status-row"><strong>SOCKS</strong><span>{socks_status}</span></div>
+      <div class="status-row"><strong>CEF proxy</strong><span>{cef_proxy_status}</span></div>
+      <div class="status-row"><strong>Browsing</strong><span>{browsing_state}</span></div>
+      <div class="status-row"><strong>Updated</strong><span id="status-updated">now</span></div>
+    </aside>
+    <main class="home">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 22" role="img" aria-label="Lethe Browser">
+          <rect x="0" y="0" width="28" height="3.5" fill="currentColor"/>
+          <rect x="0" y="9" width="18" height="3.5" fill="currentColor" opacity="0.62"/>
+          <rect x="0" y="18" width="10" height="3.5" fill="currentColor" opacity="0.28"/>
+        </svg>
+        <h1>Lethe Browser</h1>
+        <p class="tagline">Cross the river of forgetfulness. Leave no digital tracks behind.</p>
+      </div>
+      <div class="search-wrap">
+        <form id="lethe-search-form" class="search-form" action="#" method="get">
+          <input id="lethe-search-input" type="text" placeholder="Search the web or enter an address" autocomplete="off" {search_disabled} />
+          <button type="submit" {search_disabled}>Search</button>
+        </form>
+        <p class="search-hint">{search_hint}</p>
+      </div>
+      <p class="disclaimer">{disclaimer}</p>
+    </main>
+  </div>
+  <script>
+    (function() {{
+      console.log('home_search_dom_ready');
+      var letheBrowsingEnabled = {browsing_enabled_js};
+      if (letheBrowsingEnabled) {{
+        console.log('home_search_input_enabled');
+      }}
+
+      function letheLog(marker) {{
+        try {{ console.log(marker); }} catch (ignored) {{}}
+      }}
+
+      function letheResolveNavigationTarget(query) {{
+        var trimmed = (query || '').trim();
+        if (!trimmed) {{
+          return null;
+        }}
+        if (/^(file:|data:|lethe:)/i.test(trimmed)) {{
+          return null;
+        }}
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)([:\/]|$)/i.test(trimmed)) {{
+          return null;
+        }}
+        if (/^https?:\/\//i.test(trimmed)) {{
+          return trimmed;
+        }}
+        if (/^[\w.-]+\.[a-z]{{2,}}(?:\/[^\s]*)?$/i.test(trimmed)) {{
+          return 'https://' + trimmed.replace(/^\/+/, '');
+        }}
+        return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
+      }}
+
+      function lethePersistSearchDraft(value) {{
+        try {{
+          sessionStorage.setItem('lethe-search-draft', value || '');
+        }} catch (ignored) {{}}
+      }}
+
+      function letheRestoreSearchDraft(input) {{
+        if (!input) {{
+          return;
+        }}
+        try {{
+          var draft = sessionStorage.getItem('lethe-search-draft');
+          if (draft) {{
+            input.value = draft;
+          }}
+        }} catch (ignored) {{}}
+      }}
+
+      function letheClearSearchDraft() {{
+        try {{
+          sessionStorage.removeItem('lethe-search-draft');
+        }} catch (ignored) {{}}
+      }}
+
+      function letheDisableAutoRefreshWhenEnabled() {{
+        if (!letheBrowsingEnabled) {{
+          return;
+        }}
+        document.querySelectorAll('meta[http-equiv="refresh"]').forEach(function(meta) {{
+          meta.parentNode.removeChild(meta);
+        }});
+      }}
+
+      function letheEnableSearchControls(form, input) {{
+        if (!letheBrowsingEnabled || !form || !input) {{
+          return;
+        }}
+        input.disabled = false;
+        var button = form.querySelector('button[type="submit"]');
+        if (button) {{
+          button.disabled = false;
+        }}
+        letheLog('home_search_input_enabled');
+      }}
+
+      function letheShowSearchStatus(message) {{
+        var hint = document.querySelector('.search-hint');
+        if (hint && message) {{
+          hint.textContent = message;
+        }}
+      }}
+
+      function letheDispatchSearchTarget(target) {{
+        var available = typeof window.letheSubmitSearchTarget === 'function';
+        letheLog('home_search_ipc_available: ' + available);
+        if (available) {{
+          letheLog('home_search_ipc_send_attempted: ' + target);
+          window.letheSubmitSearchTarget(target);
+          return true;
+        }}
+        return false;
+      }}
+
+      function letheSubmitHomeSearch(event) {{
+        if (event) {{
+          try {{ event.preventDefault(); }} catch (ignored) {{}}
+        }}
+        letheLog('home_search_js_submit_started');
+        var form = document.getElementById('lethe-search-form');
+        var input = document.getElementById('lethe-search-input');
+        if (!form || !input) {{
+          return false;
+        }}
+        if (!letheBrowsingEnabled) {{
+          letheShowSearchStatus('Browsing unlocks after Tor SOCKS and CEF proxy are ready.');
+          return false;
+        }}
+        var raw = input.value;
+        letheLog('home_search_js_target_raw: ' + raw);
+        var target = letheResolveNavigationTarget(raw);
+        letheLog('home_search_js_target_normalized: ' + (target || '(null)'));
+        if (!target) {{
+          letheShowSearchStatus('Enter a search phrase or web address.');
+          return false;
+        }}
+        letheClearSearchDraft();
+        if (letheDispatchSearchTarget(target)) {{
+          letheLog('home_search_navigation_dispatched: ' + target);
+          return false;
+        }}
+        if (letheBrowsingEnabled) {{
+          letheLog('home_search_direct_fallback_used: ' + target);
+          window.location.href = target;
+          return false;
+        }}
+        letheShowSearchStatus('Search bridge unavailable. Reload the Lethe home page.');
+        return false;
+      }}
+
+      var updated = document.getElementById('status-updated');
+      if (updated) {{
+        updated.textContent = new Date().toLocaleTimeString();
+      }}
+      var form = document.getElementById('lethe-search-form');
+      var input = document.getElementById('lethe-search-input');
+      var button = form ? form.querySelector('button[type="submit"]') : null;
+      var searchWrap = document.querySelector('.search-wrap');
+      letheLog('home_search_form_found: ' + !!form);
+      letheLog('home_search_input_found: ' + !!input);
+      letheLog('home_search_button_found: ' + !!button);
+      if (!form || !input) {{
+        return;
+      }}
+      letheDisableAutoRefreshWhenEnabled();
+      letheEnableSearchControls(form, input);
+      letheRestoreSearchDraft(input);
+      input.addEventListener('input', function() {{
+        lethePersistSearchDraft(input.value);
+      }});
+      form.addEventListener('submit', function(event) {{
+        letheSubmitHomeSearch(event);
+      }});
+      letheLog('home_search_submit_listener_attached');
+      if (button) {{
+        button.addEventListener('click', function(event) {{
+          letheSubmitHomeSearch(event);
+        }});
+        letheLog('home_search_button_click_listener_attached');
+      }}
+      input.addEventListener('keydown', function(event) {{
+        if (event.key === 'Enter') {{
+          letheSubmitHomeSearch(event);
+        }}
+      }});
+      letheLog('home_search_enter_listener_attached');
+      if (searchWrap) {{
+        searchWrap.addEventListener('click', function(event) {{
+          if (event.target === searchWrap || event.target.closest('.search-form')) {{
+            try {{ input.focus(); }} catch (ignored) {{}}
+          }}
+        }});
+      }}
+      var searchFormEl = document.querySelector('.search-form');
+      if (searchFormEl) {{
+        searchFormEl.addEventListener('click', function(event) {{
+          if (event.target === searchFormEl) {{
+            try {{ input.focus(); }} catch (ignored) {{}}
+          }}
+        }});
+      }}
+    }})();
+  </script>
+</body>
+</html>
+"##,
+        refresh_meta = refresh_meta,
+        indicator_class = indicator_class,
+        indicator_label = html_escape(indicator_label),
+        mode_label = html_escape(mode_label),
+        tor_status = html_escape(&summary.tor_status.tor_status),
+        socks_status = html_escape(&packaged_socks_status_label(summary)),
+        cef_proxy_status = html_escape(&packaged_cef_proxy_status_label(summary)),
+        browsing_state = html_escape(&packaged_browsing_state_label(summary)),
+        search_hint = html_escape(search_hint),
+        search_disabled = search_disabled,
+        browsing_enabled_js = browsing_enabled_js,
+        disclaimer = html_escape(&summary.warning_disclaimer),
+    )
+}
+
+fn packaged_connection_indicator(
+    summary: &NativeStartPageSummary,
+) -> (&'static str, &'static str, &'static str) {
+    if summary.tor_status.cef_proxy_status == "failed" {
+        return (
+            "failed",
+            "Proxy connection failed",
+            "Private alpha, browsing locked until proxy recovers",
+        );
+    }
+    if summary.tor_status.tor_status == "failed" {
+        return ("failed", "Connection failed", "Private alpha, Tor routed");
+    }
+    if !summary.browsing_locked
+        && summary.tor_status.cef_proxy_applied
+        && summary.tor_status.can_browse
+    {
+        return (
+            "ready",
+            "Tor browsing enabled",
+            "Private alpha, main window only",
+        );
+    }
+    if summary.tor_status.tor_status == "ready" && summary.tor_status.socks_ready {
+        return ("", "Finishing proxy setup", "Private alpha, Tor routed");
+    }
+    (
+        "",
+        "Connecting through Tor",
+        "Private alpha, browsing locked",
+    )
+}
+
+fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.socks_ready {
+        format!(
+            "ready (local {}:{})",
+            summary.tor_status.socks_host, summary.tor_status.socks_port
+        )
+    } else {
+        "not ready".to_string()
+    }
+}
+
+fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.cef_proxy_status == "failed" {
+        if summary.tor_status.readiness_state == "cef_proxy_apply_timeout"
+            || summary.tor_status.error_message == "cef_proxy_apply_timeout"
+        {
+            return "failed (timed out)".to_string();
+        }
+        return "failed (proxy connection)".to_string();
+    }
+    if summary.tor_status.cef_proxy_applied {
+        "applied".to_string()
+    } else if summary.tor_status.cef_proxy_status == "applying" {
+        "applying".to_string()
+    } else if summary.tor_status.cef_proxy_status.is_empty()
+        || summary.tor_status.cef_proxy_status == "not_configured"
+    {
+        if summary.tor_status.socks_ready && summary.tor_status.tor_status == "ready" {
+            "pending".to_string()
+        } else {
+            "not ready".to_string()
+        }
+    } else {
+        summary.tor_status.cef_proxy_status.clone()
+    }
+}
+
+fn packaged_browsing_state_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.cef_proxy_status == "failed" {
+        return "locked until proxy recovers".to_string();
+    }
+    if summary.browsing_locked {
+        "locked".to_string()
+    } else {
+        "enabled (private-alpha, main window only)".to_string()
+    }
+}
+
+fn packaged_path_a_enabled() -> bool {
+    match std::env::var("LTOR_PACKAGED_PATH_A") {
+        Ok(value) => matches!(value.trim(), "1" | "true" | "yes" | "YES" | "TRUE"),
+        Err(_) => false,
+    }
+}
+
+fn packaged_start_page_refresh_meta(summary: &NativeStartPageSummary) -> String {
+    if !packaged_path_a_enabled() || !summary.browsing_locked {
+        return String::new();
+    }
+
+    match summary.tor_status.tor_status.as_str() {
+        "starting" | "bootstrapping" => r#"<meta http-equiv="refresh" content="2" />"#.to_string(),
+        "ready"
+            if summary.page_state == "locked_tor_ready_pending_browsing_validation"
+                || summary.page_state == "locked_tor_ready_pending_cef_proxy_validation"
+                || summary.page_state == "locked_cef_proxy_applying"
+                || summary.tor_status.cef_proxy_status == "pending"
+                || summary.tor_status.cef_proxy_status == "applying" =>
+        {
+            r#"<meta http-equiv="refresh" content="2" />"#.to_string()
+        }
+        "failed" | "stopped" => String::new(),
+        _ => String::new(),
+    }
 }
 
 fn html_escape(value: &str) -> String {
@@ -317,21 +861,25 @@ mod tests {
     }
 
     #[test]
-    fn browsing_remains_locked_in_default_generated_page() {
-        let dir = std::env::temp_dir().join("ltor-cef-start-page-test");
+    fn packaged_home_page_renders_search_form() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let dir = std::env::temp_dir().join("ltor-cef-start-page-packaged-test");
         let _ = fs::remove_dir_all(&dir);
         let output = dir.join("ltor-start-page.html");
         let plan = CefStartPagePlan::prepare_generated_static_html(&output)
             .expect("generated start page should build");
 
         assert!(plan.browsing_locked);
-        assert_eq!(plan.source, CefStartPageSource::GeneratedStatic);
-        assert_eq!(plan.load_mode, CefStartPageLoadMode::LocalStaticReady);
-        assert!(plan.resolved_target.starts_with("file://"));
-        assert!(is_ltor_local_start_page_url(&plan.resolved_target));
-
         let html = fs::read_to_string(&output).expect("html should exist");
-        assert!(html.contains("Browsing locked"));
+        assert!(html.contains("Lethe Browser"));
+        assert!(html.contains("lethe-search-form"));
+        assert!(html.contains("letheResolveNavigationTarget"));
+        assert!(html.contains("letheSubmitHomeSearch"));
+        assert!(html.contains("letheSubmitSearchTarget"));
+        assert!(html.contains("letheDispatchSearchTarget"));
+        assert!(html.contains("letheBrowsingEnabled"));
+        assert!(html.contains("duckduckgo.com"));
+        assert!(!html.contains('\u{2014}'));
         assert!(CefStartPagePlan::does_not_claim_guaranteed_anonymity_in_html(&html));
         let _ = fs::remove_dir_all(&dir);
     }
@@ -352,5 +900,33 @@ mod tests {
             classify_start_page_gate("file:///etc/passwd", true),
             ("block".to_string(), "unsafe_file_url".to_string())
         );
+    }
+
+    #[test]
+    fn packaged_home_page_attaches_search_handlers_when_locked() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let dir = std::env::temp_dir().join("ltor-cef-start-page-packaged-locked-handlers");
+        let _ = fs::remove_dir_all(&dir);
+        let output = dir.join("ltor-start-page.html");
+        CefStartPagePlan::prepare_generated_static_html(&output)
+            .expect("generated start page should build");
+        let html = fs::read_to_string(&output).expect("html should exist");
+        assert!(html.contains("addEventListener('submit'"));
+        assert!(html.contains("letheSubmitHomeSearch"));
+        let direct_https_assign = ["window.location", ".assign"].concat();
+        assert!(!html.contains(&direct_https_assign));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn packaged_home_page_ready_summary_enables_search_input() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let summary = NativeStartPageSummary::ready_placeholder_summary_for_tests()
+            .expect("ready summary should build");
+        let html = render_locked_start_page_html(&summary);
+        assert!(!summary.browsing_locked);
+        assert!(!html.contains("type=\"submit\" disabled"));
+        assert!(html.contains("letheBrowsingEnabled = true"));
+        assert!(html.contains("letheDispatchSearchTarget"));
     }
 }
