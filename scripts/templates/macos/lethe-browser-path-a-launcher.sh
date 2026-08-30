@@ -201,6 +201,26 @@ ltor_write_packaged_tor_status_json() {
   cef_proxy_applied="$9"
   cef_proxy_status="${10}"
 
+  tor_process_alive=false
+  if ltor_tor_process_alive; then
+    tor_process_alive=true
+  fi
+  socks_reachable=false
+  if ltor_probe_local_socks; then
+    socks_reachable=true
+  fi
+  cef_proxy_configured=false
+  if ltor_cef_proxy_applied_flag_present; then
+    cef_proxy_configured=true
+  fi
+  browsing_unlock_allowed=false
+  if [ "$can_browse" = true ] && [ "$tor_process_alive" = true ] && [ "$socks_reachable" = true ] && [ "$cef_proxy_configured" = true ]; then
+    browsing_unlock_allowed=true
+  fi
+  if [ "$can_browse" = true ] && [ "$browsing_unlock_allowed" = false ]; then
+    can_browse=false
+  fi
+
   status_file="$LTOR_CEF_STORAGE_CWD/tor_status.json"
   export LTOR_TOR_STATUS_PATH="$status_file"
   export LTOR_TOR_READINESS_FROM_STATUS=1
@@ -222,11 +242,15 @@ ltor_write_packaged_tor_status_json() {
   "tor_spawn_attempted": $tor_spawn_attempted,
   "cef_proxy_apply_after_socks_ready": true,
   "cef_proxy_applied": $cef_proxy_applied,
-  "cef_proxy_status": "$cef_proxy_status"
+  "cef_proxy_status": "$cef_proxy_status",
+  "tor_process_alive": $tor_process_alive,
+  "socks_reachable": $socks_reachable,
+  "cef_proxy_configured": $cef_proxy_configured,
+  "browsing_unlock_allowed": $browsing_unlock_allowed
 }
 EOF
 
-  ltor_runtime_log "tor_status_update: status=$tor_status percent=$bootstrap_percent socks_ready=$socks_ready can_browse=$can_browse cef_proxy_status=$cef_proxy_status"
+  ltor_runtime_log "tor_status_update: status=$tor_status percent=$bootstrap_percent socks_ready=$socks_ready socks_reachable=$socks_reachable can_browse=$can_browse cef_proxy_status=$cef_proxy_status browsing_unlock_allowed=$browsing_unlock_allowed"
 }
 
 ltor_regenerate_ephemeral_start_page() {
@@ -282,11 +306,16 @@ ltor_update_packaged_tor_status() {
   fi
 
   if [ "$socks_ready" = true ] && [ "$bootstrap_percent" -ge 100 ] 2>/dev/null; then
-    if ltor_cef_proxy_applied_flag_present || ltor_status_file_proxy_unlocked "$status_file"; then
+    if ltor_cef_proxy_applied_flag_present && ltor_probe_local_socks && ltor_tor_process_alive; then
       ltor_write_packaged_tor_status_json \
         "ready" 100 "ready" \
         "Tor SOCKS ready and CEF proxy applied. Private-alpha browsing enabled through local Tor SOCKS only. Does not guarantee anonymity." \
         "ready_from_status_file" true true true true "applied"
+    elif ltor_cef_proxy_applied_flag_present; then
+      ltor_write_packaged_tor_status_json \
+        "ready" 100 "ready" \
+        "Tor SOCKS ready. Waiting for local SOCKS reachability before browsing unlock." \
+        "ready_from_status_file" true true false false "applying"
     else
       ltor_write_packaged_tor_status_json \
         "ready" 100 "ready" \

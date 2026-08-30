@@ -6,6 +6,13 @@
 #include <iostream>
 #include <sstream>
 
+#if defined(__APPLE__)
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_command_line.h"
 #endif
@@ -111,7 +118,9 @@ bool write_proxy_unlock_status(const PackagedTorStatusSnapshot& snapshot,
                                bool can_browse,
                                bool cef_proxy_applied,
                                const char* cef_proxy_status,
-                               const char* user_message) {
+                               const char* user_message,
+                               bool socks_reachable,
+                               bool browsing_unlock_allowed) {
   const std::string status_path = environment_path_or_empty("LTOR_TOR_STATUS_PATH");
   if (status_path.empty()) {
     return false;
@@ -138,7 +147,52 @@ bool write_proxy_unlock_status(const PackagedTorStatusSnapshot& snapshot,
          << "  \"tor_spawn_attempted\": true,\n"
          << "  \"cef_proxy_apply_after_socks_ready\": true,\n"
          << "  \"cef_proxy_applied\": " << (cef_proxy_applied ? "true" : "false") << ",\n"
-         << "  \"cef_proxy_status\": \"" << cef_proxy_status << "\"\n"
+         << "  \"cef_proxy_status\": \"" << cef_proxy_status << "\",\n"
+         << "  \"tor_process_alive\": true,\n"
+         << "  \"socks_reachable\": " << (socks_reachable ? "true" : "false") << ",\n"
+         << "  \"cef_proxy_configured\": " << (cef_proxy_applied ? "true" : "false") << ",\n"
+         << "  \"browsing_unlock_allowed\": " << (browsing_unlock_allowed ? "true" : "false")
+         << "\n"
+         << "}\n";
+  return true;
+}
+
+bool write_proxy_failure_status(const PackagedTorStatusSnapshot& snapshot,
+                                const char* user_message) {
+  const std::string status_path = environment_path_or_empty("LTOR_TOR_STATUS_PATH");
+  if (status_path.empty()) {
+    return false;
+  }
+
+  std::ofstream output(status_path, std::ios::trunc);
+  if (!output.is_open()) {
+    return false;
+  }
+
+  output << "{\n"
+         << "  \"tor_required\": true,\n"
+         << "  \"tor_status\": \"ready\",\n"
+         << "  \"bootstrap_percent\": " << snapshot.bootstrap_percent << ",\n"
+         << "  \"bootstrap_phase\": \"ready\",\n"
+         << "  \"socks_host\": \"127.0.0.1\",\n"
+         << "  \"socks_port\": 9050,\n"
+         << "  \"error_message\": \"proxy_connection_failed\",\n"
+         << "  \"user_safe_message\": \"" << user_message << "\",\n"
+         << "  \"can_browse\": false,\n"
+         << "  \"readiness_state\": \"proxy_connection_failed\",\n"
+         << "  \"bridge_mode\": \"packaged_path_a_launcher\",\n"
+         << "  \"socks_ready\": " << (snapshot.socks_ready ? "true" : "false") << ",\n"
+         << "  \"tor_spawn_attempted\": true,\n"
+         << "  \"cef_proxy_apply_after_socks_ready\": true,\n"
+         << "  \"cef_proxy_applied\": "
+         << (g_packaged_path_a_proxy_applied_to_command_line ? "true" : "false") << ",\n"
+         << "  \"cef_proxy_status\": \"failed\",\n"
+         << "  \"tor_process_alive\": true,\n"
+         << "  \"socks_reachable\": "
+         << (probe_packaged_path_a_local_socks_reachable() ? "true" : "false") << ",\n"
+         << "  \"cef_proxy_configured\": "
+         << (g_packaged_path_a_proxy_applied_to_command_line ? "true" : "false") << ",\n"
+         << "  \"browsing_unlock_allowed\": false\n"
          << "}\n";
   return true;
 }
@@ -191,15 +245,58 @@ bool packaged_path_a_external_browsing_allowed() {
   }
   sync_external_browsing_unlock_from_status();
   if (g_packaged_path_a_external_browsing_unlocked) {
-    return true;
+    return probe_packaged_path_a_local_socks_reachable();
   }
   const auto snapshot = read_packaged_tor_status_snapshot();
   return snapshot.valid && snapshot.can_browse && snapshot.cef_proxy_applied &&
-         snapshot.tor_status == "ready" && snapshot.socks_ready;
+         snapshot.tor_status == "ready" && snapshot.socks_ready &&
+         probe_packaged_path_a_local_socks_reachable();
+}
+
+bool probe_packaged_path_a_local_socks_reachable() {
+#if defined(__APPLE__)
+  const std::string socks_host = environment_path_or_empty("LTOR_TOR_SOCKS_HOST").empty()
+                                     ? "127.0.0.1"
+                                     : environment_path_or_empty("LTOR_TOR_SOCKS_HOST");
+  const std::string socks_port_text = environment_path_or_empty("LTOR_TOR_SOCKS_PORT").empty()
+                                          ? "9050"
+                                          : environment_path_or_empty("LTOR_TOR_SOCKS_PORT");
+  const int socks_port = std::atoi(socks_port_text.c_str());
+  if (socks_port <= 0 || socks_port > 65535) {
+    return false;
+  }
+
+  const int fd = socket(AF_INET, SOCK_STREAM, 0);
+  if (fd < 0) {
+    return false;
+  }
+
+  struct timeval timeout {};
+  timeout.tv_sec = 2;
+  timeout.tv_usec = 0;
+  setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+  setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+
+  struct sockaddr_in address {};
+  address.sin_family = AF_INET;
+  address.sin_port = htons(static_cast<uint16_t>(socks_port));
+  if (inet_pton(AF_INET, socks_host.c_str(), &address.sin_addr) != 1) {
+    close(fd);
+    return false;
+  }
+
+  const bool reachable =
+      connect(fd, reinterpret_cast<struct sockaddr*>(&address), sizeof(address)) == 0;
+  close(fd);
+  return reachable;
+#else
+  return false;
+#endif
 }
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
-void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> command_line) {
+void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> command_line,
+                                                     const CefString& process_type) {
   if (!command_line || !packaged_path_a_mode_from_environment() ||
       !packaged_path_a_proxy_apply_gated_from_environment()) {
     return;
@@ -220,15 +317,15 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
     command_line->AppendSwitchWithValue("host-resolver-rules",
                                         "MAP * ~NOTFOUND , EXCLUDE localhost");
   }
-  if (!command_line->HasSwitch("proxy-bypass-list")) {
-    command_line->AppendSwitchWithValue("proxy-bypass-list", "<-loopback>");
-  }
 
   g_packaged_path_a_proxy_applied_to_command_line = true;
   write_packaged_path_a_cef_proxy_applied_flag();
+  const std::string process_label = process_type.empty() ? "browser" : process_type.ToString();
   std::cout << "cef_proxy_applied_to_command_line: true\n";
+  std::cout << "cef_proxy_process_type: " << process_label << '\n';
   std::cout << "cef_proxy_server: " << proxy_value << '\n';
   std::cout << "cef_proxy_bypass_disabled: true\n";
+  std::cout << "cef_proxy_loopback_bypass_preserved: true\n";
   std::cout.flush();
 }
 #endif
@@ -265,13 +362,20 @@ bool finalize_packaged_path_a_proxy_unlock_if_ready() {
 
   if (snapshot.can_browse && snapshot.cef_proxy_applied) {
     g_packaged_path_a_external_browsing_unlocked = true;
-    return true;
+    return probe_packaged_path_a_local_socks_reachable();
+  }
+
+  if (!probe_packaged_path_a_local_socks_reachable()) {
+    std::cout << "cef_proxy_unlock_blocked: local_socks_unreachable\n";
+    std::cout.flush();
+    return false;
   }
 
   if (!write_proxy_unlock_status(
           snapshot, true, true, "applied",
           "Tor SOCKS ready and CEF proxy applied. Private-alpha browsing enabled through local "
-          "Tor SOCKS only. Does not guarantee anonymity.")) {
+          "Tor SOCKS only. Does not guarantee anonymity.",
+          true, true)) {
     return false;
   }
 
@@ -298,7 +402,8 @@ bool poll_packaged_path_a_proxy_unlock_cycle() {
   }
 
   if (snapshot.tor_status == "ready" && snapshot.socks_ready &&
-      g_packaged_path_a_proxy_applied_to_command_line) {
+      g_packaged_path_a_proxy_applied_to_command_line &&
+      probe_packaged_path_a_local_socks_reachable()) {
     if (!snapshot.can_browse || !snapshot.cef_proxy_applied) {
       return finalize_packaged_path_a_proxy_unlock_if_ready();
     }
@@ -330,6 +435,22 @@ bool packaged_path_a_proxy_unlock_should_continue_polling() {
   return packaged_path_a_mode_from_environment() && !g_packaged_path_a_external_browsing_unlocked;
 }
 
+void mark_packaged_path_a_proxy_connection_failed(const std::string& failed_url) {
+  if (!packaged_path_a_mode_from_environment()) {
+    return;
+  }
+
+  g_packaged_path_a_external_browsing_unlocked = false;
+  const auto snapshot = read_packaged_tor_status_snapshot();
+  (void)write_proxy_failure_status(
+      snapshot,
+      "Proxy connection failed. Browsing locked until local Tor SOCKS is reachable again.");
+  std::cout << "cef_proxy_connection_failed: true\n";
+  std::cout << "cef_proxy_connection_failed_url: " << failed_url << '\n';
+  std::cout << "external_browsing_unlocked: false\n";
+  std::cout.flush();
+}
+
 void print_packaged_path_a_proxy_diagnostics(std::ostream& output) {
   output << "\n== Packaged Path A Tor proxy runtime ==\n";
   output << "  packaged_path_a_mode: "
@@ -352,6 +473,8 @@ void print_packaged_path_a_proxy_diagnostics(std::ostream& output) {
     output << "  cef_proxy_applied: " << (snapshot.cef_proxy_applied ? "true" : "false") << '\n';
     output << "  can_browse: " << (snapshot.can_browse ? "true" : "false") << '\n';
   }
+  output << "  local_socks_reachable: "
+         << (probe_packaged_path_a_local_socks_reachable() ? "true" : "false") << '\n';
   output << "  Note: does not guarantee anonymity; leak tests not run.\n";
 }
 

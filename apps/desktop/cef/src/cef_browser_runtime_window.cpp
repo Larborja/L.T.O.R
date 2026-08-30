@@ -4,6 +4,7 @@
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
+#include "ltor_cef/cef_shared_command_line_app.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
@@ -116,34 +117,6 @@ void schedule_packaged_path_a_proxy_unlock_poll() {
   }
   CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 500);
 }
-
-class LtorFirstWindowApp : public CefApp {
- public:
-  IMPLEMENT_REFCOUNTING(LtorFirstWindowApp);
-
-  // Apply conservative Keychain / Chromium Safe Storage avoidance switches for
-  // private-alpha runs. This runs for every process (browser + helpers) so the
-  // avoidance is consistent across the CEF process model. It stores no secrets
-  // and does not request Keychain access.
-  void OnBeforeCommandLineProcessing(const CefString& process_type,
-                                     CefRefPtr<CefCommandLine> command_line) override {
-    (void)process_type;
-    if (!command_line) {
-      return;
-    }
-    for (const auto& avoidance_switch : cef_keychain_safe_storage_avoidance_switches()) {
-      if (command_line->HasSwitch(avoidance_switch.name)) {
-        continue;
-      }
-      if (avoidance_switch.value.empty()) {
-        command_line->AppendSwitch(avoidance_switch.name);
-      } else {
-        command_line->AppendSwitchWithValue(avoidance_switch.name, avoidance_switch.value);
-      }
-    }
-    apply_packaged_path_a_tor_proxy_to_command_line(command_line);
-  }
-};
 
 class LtorFirstWindowClient : public CefClient,
                               public CefLifeSpanHandler,
@@ -288,6 +261,35 @@ class LtorFirstWindowClient : public CefClient,
       return;
     }
     (void)poll_packaged_path_a_proxy_unlock_cycle();
+  }
+
+  void OnLoadError(CefRefPtr<CefBrowser> browser,
+                   CefRefPtr<CefFrame> frame,
+                   ErrorCode errorCode,
+                   const CefString& errorText,
+                   const CefString& failedUrl) override {
+    (void)browser;
+    (void)errorText;
+    if (!frame || !frame->IsMain()) {
+      return;
+    }
+
+    const std::string url = failedUrl.ToString();
+    if (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0) {
+      return;
+    }
+
+    if (errorCode != ERR_PROXY_CONNECTION_FAILED) {
+      return;
+    }
+
+    mark_packaged_path_a_proxy_connection_failed(url);
+    const std::string error_html =
+        "data:text/html,<html><body style=\"font-family:system-ui;background:#0d0d0d;color:#e8edf5;"
+        "padding:2rem;\"><h1>Proxy connection failed</h1><p>Lethe Browser could not connect "
+        "through the local Tor SOCKS proxy. Browsing is locked until the proxy recovers.</p>"
+        "<p>This does not guarantee anonymity.</p></body></html>";
+    frame->LoadURL(error_html);
   }
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
@@ -449,7 +451,7 @@ int handle_cef_subprocess_if_needed(int argc, char** argv) {
   }
 
   CefMainArgs main_args(argc, argv);
-  CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
+  CefRefPtr<CefApp> app = create_shared_command_line_cef_app();
   return CefExecuteProcess(main_args, app, nullptr);
 #endif
 }
@@ -521,7 +523,7 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
 #endif
 
   CefMainArgs main_args(argc, argv);
-  CefRefPtr<LtorFirstWindowApp> app(new LtorFirstWindowApp());
+  CefRefPtr<CefApp> app = create_shared_command_line_cef_app();
 
   ::CefSettings settings;
   settings.no_sandbox = true;

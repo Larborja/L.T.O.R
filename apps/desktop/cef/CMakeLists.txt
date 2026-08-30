@@ -58,6 +58,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_browser_runtime_local.cpp
     src/cef_browser_runtime_window.cpp
     src/cef_packaged_path_a_runtime.cpp
+    src/cef_shared_command_line_app.cpp
     src/cef_sdk_validation.cpp
     src/cef_start_page.cpp
     src/cef_proxy_settings.cpp
@@ -147,7 +148,12 @@ if(LTOR_ENABLE_LOCAL_CEF)
   ltor_cef_try_link_libcef(ltor-cef-runtime "${LTOR_CEF_ROOT}")
 
   if(LTOR_CEF_LINK_LIBCEF AND APPLE)
-    add_executable(ltor-cef-helper src/cef_process_helper_mac.cc)
+    add_executable(ltor-cef-helper
+      src/cef_process_helper_mac.cc
+      src/cef_shared_command_line_app.cpp
+      src/cef_packaged_path_a_runtime.cpp
+      src/cef_keychain_safe_storage_avoidance.cpp
+    )
     target_compile_features(ltor-cef-helper PRIVATE cxx_std_20)
     target_include_directories(ltor-cef-helper
       PRIVATE
@@ -155,7 +161,10 @@ if(LTOR_ENABLE_LOCAL_CEF)
         "${LTOR_CEF_ROOT}"
         "${LTOR_CEF_ROOT}/include"
     )
-    target_compile_definitions(ltor-cef-helper PRIVATE LTOR_CEF_LIBCEF_LINKED=1)
+    target_compile_definitions(ltor-cef-helper PRIVATE
+      LTOR_CEF_LIBCEF_LINKED=1
+      LTOR_CEF_PROXY_SETTINGS_WIRED=1
+    )
     ltor_cef_try_link_libcef(ltor-cef-helper "${LTOR_CEF_ROOT}")
     message(STATUS "Building local-only macOS CEF helper executable: ltor-cef-helper")
   endif()

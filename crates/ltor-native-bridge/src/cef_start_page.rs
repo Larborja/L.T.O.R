@@ -265,7 +265,7 @@ fn render_legacy_locked_start_page_html(summary: &NativeStartPageSummary) -> Str
     {badge}
     <h1>{title}</h1>
     <p>{message}</p>
-    <p><strong>Tor status:</strong> {tor_status} — {tor_message}</p>
+    <p><strong>Tor status:</strong> {tor_status}, {tor_message}</p>
     <p><strong>SOCKS status:</strong> {socks_status}</p>
     <p><strong>CEF proxy status:</strong> {cef_proxy_status}</p>
     <p><strong>Browsing state:</strong> {browsing_state}</p>
@@ -294,7 +294,7 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
     let search_hint = if summary.browsing_locked {
         "Search and address entry unlock after Tor SOCKS and CEF proxy are ready."
     } else {
-        "Search or enter an address — routed through local Tor SOCKS (main window only)."
+        "Search or enter an address, routed through local Tor SOCKS (main window only)."
     };
     let search_disabled = if summary.browsing_locked {
         "disabled"
@@ -539,9 +539,15 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
 fn packaged_connection_indicator(
     summary: &NativeStartPageSummary,
 ) -> (&'static str, &'static str, &'static str) {
-    if summary.tor_status.tor_status == "failed" || summary.tor_status.cef_proxy_status == "failed"
-    {
-        return ("failed", "Connection failed", "Private alpha — Tor routed");
+    if summary.tor_status.cef_proxy_status == "failed" {
+        return (
+            "failed",
+            "Proxy connection failed",
+            "Private alpha, browsing locked until proxy recovers",
+        );
+    }
+    if summary.tor_status.tor_status == "failed" {
+        return ("failed", "Connection failed", "Private alpha, Tor routed");
     }
     if !summary.browsing_locked
         && summary.tor_status.cef_proxy_applied
@@ -550,16 +556,16 @@ fn packaged_connection_indicator(
         return (
             "ready",
             "Tor browsing enabled",
-            "Private alpha — main window only",
+            "Private alpha, main window only",
         );
     }
     if summary.tor_status.tor_status == "ready" && summary.tor_status.socks_ready {
-        return ("", "Finishing proxy setup", "Private alpha — Tor routed");
+        return ("", "Finishing proxy setup", "Private alpha, Tor routed");
     }
     (
         "",
         "Connecting through Tor",
-        "Private alpha — browsing locked",
+        "Private alpha, browsing locked",
     )
 }
 
@@ -575,6 +581,9 @@ fn packaged_socks_status_label(summary: &NativeStartPageSummary) -> String {
 }
 
 fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.cef_proxy_status == "failed" {
+        return "failed (proxy connection)".to_string();
+    }
     if summary.tor_status.cef_proxy_applied {
         "applied".to_string()
     } else if summary.tor_status.cef_proxy_status == "applying" {
@@ -593,6 +602,9 @@ fn packaged_cef_proxy_status_label(summary: &NativeStartPageSummary) -> String {
 }
 
 fn packaged_browsing_state_label(summary: &NativeStartPageSummary) -> String {
+    if summary.tor_status.cef_proxy_status == "failed" {
+        return "locked until proxy recovers".to_string();
+    }
     if summary.browsing_locked {
         "locked".to_string()
     } else {
