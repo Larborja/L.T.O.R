@@ -18,7 +18,10 @@
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
 #include "include/cef_command_line.h"
+#include "include/cef_context_menu_handler.h"
 #include "include/cef_display_handler.h"
+#include "include/cef_focus_handler.h"
+#include "include/cef_keyboard_handler.h"
 #include "include/cef_life_span_handler.h"
 #include "include/cef_load_handler.h"
 #include "include/cef_request_handler.h"
@@ -159,7 +162,10 @@ class LtorFirstWindowClient : public CefClient,
                                public CefLifeSpanHandler,
                                public CefRequestHandler,
                                public CefLoadHandler,
-                               public CefDisplayHandler {
+                               public CefDisplayHandler,
+                               public CefKeyboardHandler,
+                               public CefContextMenuHandler,
+                               public CefFocusHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
@@ -179,6 +185,18 @@ class LtorFirstWindowClient : public CefClient,
     return this;
   }
 
+  CefRefPtr<CefKeyboardHandler> GetKeyboardHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override {
+    return this;
+  }
+
+  CefRefPtr<CefFocusHandler> GetFocusHandler() override {
+    return this;
+  }
+
   bool OnConsoleMessage(CefRefPtr<CefBrowser> browser,
                         cef_log_severity_t level,
                         const CefString& message,
@@ -189,7 +207,8 @@ class LtorFirstWindowClient : public CefClient,
     (void)source;
     (void)line;
     const std::string msg = message.ToString();
-    if (msg.rfind("home_search_", 0) == 0 || msg.rfind("new_tab_", 0) == 0) {
+    if (msg.rfind("home_search_", 0) == 0 || msg.rfind("new_tab_", 0) == 0 ||
+        msg.rfind("clipboard_", 0) == 0) {
       std::cout << msg << "\n";
       std::cout.flush();
     } else {
@@ -197,6 +216,103 @@ class LtorFirstWindowClient : public CefClient,
       std::cout << "cef_console: " << msg << "\n";
       std::cout.flush();
     }
+    return false;
+  }
+
+  bool OnPreKeyEvent(CefRefPtr<CefBrowser> browser,
+                     const CefKeyEvent& event,
+                     CefEventHandle os_event,
+                     bool* is_keyboard_shortcut) override {
+    (void)browser;
+    (void)os_event;
+    if (event.type != KEYEVENT_RAWKEYDOWN && event.type != KEYEVENT_KEYDOWN) {
+      return false;
+    }
+    const bool cmdDown = (event.modifiers & EVENTFLAG_COMMAND_DOWN) != 0;
+    const bool ctrlDown = (event.modifiers & EVENTFLAG_CONTROL_DOWN) != 0;
+    const bool hasCmd = cmdDown || ctrlDown;
+    if (!hasCmd) {
+      return false;
+    }
+    int key = event.windows_key_code;
+    if (key == 0 && event.character != 0) {
+      key = static_cast<int>(event.character);
+    }
+    char ch = 0;
+    if (key >= 'A' && key <= 'Z') {
+      ch = static_cast<char>(key + 32);
+    } else if (key >= 'a' && key <= 'z') {
+      ch = static_cast<char>(key);
+    } else {
+      ch = static_cast<char>(key);
+    }
+    // Log generic shortcut seen without contents.
+    std::cout << "clipboard_shortcut_seen: true\n";
+    std::cout.flush();
+    if (ch == 'c') {
+      std::cout << "clipboard_command_copy: true\n";
+      std::cout.flush();
+    } else if (ch == 'v') {
+      std::cout << "clipboard_command_paste: true\n";
+      std::cout.flush();
+    } else if (ch == 'x') {
+      std::cout << "clipboard_command_cut: true\n";
+      std::cout.flush();
+    } else if (ch == 'a') {
+      std::cout << "clipboard_command_select_all: true\n";
+      std::cout.flush();
+    }
+    if (is_keyboard_shortcut) {
+      *is_keyboard_shortcut = false;
+    }
+    return false;
+  }
+
+  void OnBeforeContextMenu(CefRefPtr<CefBrowser> browser,
+                           CefRefPtr<CefFrame> frame,
+                           CefRefPtr<CefContextMenuParams> params,
+                           CefRefPtr<CefMenuModel> model) override {
+    (void)browser;
+    (void)frame;
+    (void)params;
+    (void)model;
+    std::cout << "context_menu_before: true\n";
+    std::cout.flush();
+    // Keep default model; CEF provides standard edit items (Cut/Copy/Paste) for editable fields.
+    // Do not suppress; allow default handling which supports clipboard safely.
+  }
+
+  bool OnContextMenuCommand(CefRefPtr<CefBrowser> browser,
+                            CefRefPtr<CefFrame> frame,
+                            CefRefPtr<CefContextMenuParams> params,
+                            int command_id,
+                            EventFlags event_flags) override {
+    (void)browser;
+    (void)frame;
+    (void)params;
+    (void)event_flags;
+    std::cout << "context_menu_command: " << command_id << "\n";
+    std::cout.flush();
+    // Map known CEF menu IDs for clipboard if possible; fallback generic log.
+    if (command_id == 26502 || command_id == 3) {
+      std::cout << "clipboard_command_copy: true\n";
+      std::cout.flush();
+    } else if (command_id == 26503 || command_id == 4) {
+      std::cout << "clipboard_command_paste: true\n";
+      std::cout.flush();
+    }
+    return false;
+  }
+
+  void OnGotFocus(CefRefPtr<CefBrowser> browser) override {
+    (void)browser;
+    std::cout << "cef_focus_got: true\n";
+    std::cout.flush();
+  }
+
+  bool OnSetFocus(CefRefPtr<CefBrowser> browser, FocusSource source) override {
+    (void)browser;
+    (void)source;
     return false;
   }
 
@@ -284,8 +400,53 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     if (url.rfind("data:", 0) == 0) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout.flush();
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty() && frame) {
+          frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout.flush();
+          return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
+        }
+      }
       std::cout << "new_tab_blank_prevented: true\n";
       std::cout.flush();
+      return false;
+    }
+
+    if (url.empty()) {
+      if (packaged_path_a_mode_from_environment()) {
+        std::cout << "new_tab_blank_prevented: true\n";
+        std::cout << "new_tab_initial_url: (empty)\n";
+        std::cout << "new_tab_lethe_home_enforced: true\n";
+        std::cout.flush();
+        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        if (!start_page_url.empty() && frame) {
+          frame->LoadURL(start_page_url);
+          std::cout << "new_tab_lethe_home_loaded: true\n";
+          std::cout.flush();
+          return true;
+        } else if (!start_page_url.empty() && browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(start_page_url);
+            std::cout << "new_tab_lethe_home_loaded: true\n";
+            std::cout.flush();
+            return true;
+          }
+        }
+      }
       return false;
     }
 

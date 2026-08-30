@@ -141,6 +141,68 @@ bool prepare_macos_application_for_cef_window() {
   static LtorCefAppDelegate* delegate = [[LtorCefAppDelegate alloc] init];
   [NSApp setDelegate:delegate];
 
+  // Install minimal Edit menu to support Command+C/V/X/A for native/CEF text fields.
+  // This is the smallest safe AppKit solution for copy/paste and prevents accelerator loss.
+  NSMenu* mainMenu = [NSApp mainMenu];
+  if (!mainMenu) {
+    mainMenu = [[NSMenu alloc] init];
+    [NSApp setMainMenu:mainMenu];
+  }
+  BOOL editMenuExists = NO;
+  for (NSMenuItem* item in [mainMenu itemArray]) {
+    if ([[item title] isEqualToString:@"Edit"]) {
+      editMenuExists = YES;
+      break;
+    }
+  }
+  if (!editMenuExists) {
+    // Ensure App menu exists (required before Edit)
+    BOOL appMenuExists = NO;
+    for (NSMenuItem* item in [mainMenu itemArray]) {
+      if ([item submenu]) {
+        appMenuExists = YES;
+        break;
+      }
+    }
+    if (!appMenuExists) {
+      NSMenuItem* appMenuItem = [[NSMenuItem alloc] init];
+      NSMenu* appMenu = [[NSMenu alloc] init];
+      NSString* appName = [[NSProcessInfo processInfo] processName];
+      if (!appName || [appName length] == 0) {
+        appName = @"Lethe Browser";
+      }
+      NSMenuItem* quitItem = [[NSMenuItem alloc] initWithTitle:[NSString stringWithFormat:@"Quit %@", appName]
+                                                         action:@selector(terminate:)
+                                                  keyEquivalent:@"q"];
+      [appMenu addItem:quitItem];
+      [appMenuItem setSubmenu:appMenu];
+      [mainMenu addItem:appMenuItem];
+    }
+    NSMenuItem* editMenuItem = [[NSMenuItem alloc] init];
+    NSMenu* editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
+    NSMenuItem* undoItem = [[NSMenuItem alloc] initWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
+    NSMenuItem* redoItem = [[NSMenuItem alloc] initWithTitle:@"Redo" action:@selector(redo:) keyEquivalent:@"Z"];
+    [editMenu addItem:undoItem];
+    [editMenu addItem:redoItem];
+    [editMenu addItem:[NSMenuItem separatorItem]];
+    NSMenuItem* cutItem = [[NSMenuItem alloc] initWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
+    NSMenuItem* copyItem = [[NSMenuItem alloc] initWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
+    NSMenuItem* pasteItem = [[NSMenuItem alloc] initWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
+    NSMenuItem* selectAllItem = [[NSMenuItem alloc] initWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
+    [editMenu addItem:cutItem];
+    [editMenu addItem:copyItem];
+    [editMenu addItem:pasteItem];
+    [editMenu addItem:selectAllItem];
+    [editMenuItem setSubmenu:editMenu];
+    [mainMenu addItem:editMenuItem];
+    std::cout << "mac_edit_menu_installed: true\n";
+    std::cout << "clipboard_edit_menu_ready: true\n";
+    std::cout.flush();
+  } else {
+    std::cout << "mac_edit_menu_existing: true\n";
+    std::cout.flush();
+  }
+
   // Mark for launcher/runtime log correlation
   std::cout << "cef_lifecycle_run_started: true\n";
   std::cout.flush();

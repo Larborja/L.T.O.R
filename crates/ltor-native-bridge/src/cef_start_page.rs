@@ -520,14 +520,14 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         if (/^(file:|data:|lethe:)/i.test(trimmed)) {{
           return null;
         }}
-        if (/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)([:\\/]|$)/i.test(trimmed)) {{
+        if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)([:\/]|$)/i.test(trimmed)) {{
           return null;
         }}
-        if (/^https?:\\/\\//i.test(trimmed)) {{
+        if (/^https?:\/\//i.test(trimmed)) {{
           return trimmed;
         }}
-        if (/^[\\w.-]+\\.[a-z]{{2,}}(?:\\/[^\\s]*)?$/i.test(trimmed)) {{
-          return 'https://' + trimmed.replace(/^\\/+/, '');
+        if (/^[\w.-]+\.[a-z]{{2,}}(?:\/[^\s]*)?$/i.test(trimmed)) {{
+          return 'https://' + trimmed.replace(/^\/+/, '');
         }}
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
       }}
@@ -652,20 +652,17 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         lethePersistSearchDraft(input.value);
       }});
       form.addEventListener('submit', function(event) {{
-        letheLog('home_search_submit_listener_attached');
         letheSubmitHomeSearch(event);
       }});
       letheLog('home_search_submit_listener_attached');
       if (button) {{
         button.addEventListener('click', function(event) {{
-          letheLog('home_search_button_click_listener_attached');
           letheSubmitHomeSearch(event);
         }});
         letheLog('home_search_button_click_listener_attached');
       }}
       input.addEventListener('keydown', function(event) {{
         if (event.key === 'Enter') {{
-          letheLog('home_search_enter_listener_attached');
           letheSubmitHomeSearch(event);
         }}
       }});
