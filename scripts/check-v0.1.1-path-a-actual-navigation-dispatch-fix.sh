@@ -20,6 +20,10 @@ require_pattern_in() {
   content="$1"; pattern="$2"; label="$3"
   if ! printf '%s' "$content" | grep -qiF -e "$pattern"; then echo "error: missing $label: $pattern" >&2; exit 1; fi
 }
+require_pattern_absent() {
+  content="$1"; pattern="$2"; label="$3"
+  if printf '%s' "$content" | grep -qiF -e "$pattern"; then echo "error: must not contain $label: $pattern" >&2; exit 1; fi
+}
 
 echo "==> Lethe Browser v0.1.1 Path A actual navigation dispatch fix check"
 echo "Repository: $ROOT"
@@ -40,7 +44,8 @@ start_page_content="$(cat "$START_PAGE_RS")"
 prototype_content="$(cat "$PROTOTYPE")"
 
 require_pattern_in "$fix_content" "Root cause" "fix doc: root cause"
-require_pattern_in "$fix_content" "socks5h" "fix doc: socks5h remote dns"
+require_pattern_in "$fix_content" "socks5://" "fix doc: socks5 proxy"
+require_pattern_in "$fix_content" "socks5h" "fix doc: socks5h history noted"
 require_pattern_in "$fix_content" "dispatch_private_alpha_navigation" "fix doc: central dispatch"
 require_pattern_in "$fix_content" "home_search_submit_received" "fix doc: home search logging"
 require_pattern_in "$fix_content" "top_bar_navigation_seen" "fix doc: top bar logging"
@@ -53,7 +58,8 @@ require_pattern_in "$fix_content" "not uploaded" "fix doc: no upload"
 
 require_pattern_in "$runtime_content" 'dispatch_private_alpha_navigation' "runtime: central dispatch"
 require_pattern_in "$runtime_content" 'evaluate_private_alpha_external_navigation' "runtime: before browse eval"
-require_pattern_in "$runtime_content" 'socks5h://' "runtime: socks5h proxy"
+require_pattern_in "$runtime_content" 'socks5://' "runtime: socks5 proxy"
+require_pattern_absent "$runtime_content" 'socks5h://' "runtime: no socks5h scheme"
 require_pattern_in "$runtime_content" 'home_search_navigation_dispatched' "runtime: dispatch log"
 require_pattern_in "$runtime_content" 'navigation_loadurl_dispatched' "runtime: loadurl log"
 require_pattern_in "$runtime_content" 'navigation_blocked_reason' "runtime: blocked reason log"

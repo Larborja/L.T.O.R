@@ -108,7 +108,7 @@ case "$final_category" in
     require_pattern_in "$artifact_content" "manual Tor pre-launch required | **NO**" "artifact: manual tor NO"
     require_pattern_in "$artifact_content" "manual CEF pre-launch required | **NO**" "artifact: manual cef NO"
     ;;
-  inconclusive_path_a_v0_1_1_packaged_runtime|fail_path_a_v0_1_1_packaged_runtime_crash|inconclusive_path_a_v0_1_1_readiness_state_machine_fix|fail_path_a_v0_1_1_readiness_state_machine_fix|inconclusive_path_a_v0_1_1_actual_navigation_dispatch_fix|fail_path_a_v0_1_1_actual_navigation_dispatch_fix|inconclusive_path_a_v0_1_1_browser_shell_navigation_fix|inconclusive_path_a_v0_1_1_release_blocker_fix|path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha)
+  inconclusive_path_a_v0_1_1_packaged_runtime|fail_path_a_v0_1_1_packaged_runtime_crash|inconclusive_path_a_v0_1_1_readiness_state_machine_fix|fail_path_a_v0_1_1_readiness_state_machine_fix|inconclusive_path_a_v0_1_1_actual_navigation_dispatch_fix|fail_path_a_v0_1_1_actual_navigation_dispatch_fix|inconclusive_path_a_v0_1_1_supported_proxy_syntax_fix|fail_path_a_v0_1_1_supported_proxy_syntax_fix|inconclusive_path_a_v0_1_1_browser_shell_navigation_fix|inconclusive_path_a_v0_1_1_release_blocker_fix|path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha)
     echo "note: final category is $final_category — pass-specific runtime assertions skipped"
     ;;
   *)

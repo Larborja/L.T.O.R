@@ -28,6 +28,10 @@ require_pattern_in() {
   content="$1"; pattern="$2"; label="$3"
   if ! printf '%s' "$content" | grep -qiF -e "$pattern"; then echo "error: missing $label: $pattern" >&2; exit 1; fi
 }
+require_pattern_absent() {
+  content="$1"; pattern="$2"; label="$3"
+  if printf '%s' "$content" | grep -qiF -e "$pattern"; then echo "error: must not contain $label: $pattern" >&2; exit 1; fi
+}
 
 echo "==> Lethe Browser v0.1.1 Path A Tor-routed browsing unlock check"
 echo "Repository: $ROOT"
@@ -65,7 +69,8 @@ require_pattern_in "$launcher_content" 'cef_proxy_status' "launcher: cef proxy s
 require_pattern_in "$launcher_content" 'ltor_status_file_proxy_unlocked' "launcher: preserve proxy unlock"
 
 require_pattern_in "$cef_proxy_content" 'apply_packaged_path_a_tor_proxy_to_command_line' "cef: proxy apply"
-require_pattern_in "$cef_proxy_content" 'socks5h://' "cef: socks5h proxy"
+require_pattern_in "$cef_proxy_content" 'socks5://' "cef: socks5 proxy"
+require_pattern_absent "$cef_proxy_content" 'socks5h://' "cef: no socks5h scheme"
 require_pattern_in "$cef_proxy_content" 'host-resolver-rules' "cef: host resolver rules"
 require_pattern_in "$cef_proxy_content" 'finalize_packaged_path_a_proxy_unlock_if_ready' "cef: proxy unlock finalize"
 

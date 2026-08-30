@@ -371,7 +371,7 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
   const std::string socks_port = environment_path_or_empty("LTOR_TOR_SOCKS_PORT").empty()
                                      ? "9050"
                                      : environment_path_or_empty("LTOR_TOR_SOCKS_PORT");
-  const std::string proxy_value = "socks5h://" + socks_host + ':' + socks_port;
+  const std::string proxy_value = "socks5://" + socks_host + ':' + socks_port;
 
   if (!command_line->HasSwitch("proxy-server")) {
     command_line->AppendSwitchWithValue("proxy-server", proxy_value);
@@ -383,7 +383,8 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
 
   std::cout << "cef_proxy_apply_attempted: true\n";
   std::cout << "cef_proxy_command_line_configured: true\n";
-  std::cout << "cef_proxy_remote_dns: socks5h\n";
+  std::cout << "cef_proxy_supported_syntax: socks5\n";
+  std::cout << "cef_proxy_remote_dns: proxy_side_socks5_default\n";
   std::cout.flush();
 
   g_packaged_path_a_proxy_applied_to_command_line = true;

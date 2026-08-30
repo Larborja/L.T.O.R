@@ -1444,6 +1444,9 @@ case "$COMMAND" in
   v0.1.1-path-a-actual-navigation-dispatch-fix-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-actual-navigation-dispatch-fix.sh"
     ;;
+  v0.1.1-path-a-supported-proxy-syntax-fix-check)
+    exec "$ROOT/scripts/check-v0.1.1-path-a-supported-proxy-syntax-fix.sh"
+    ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
     ;;
