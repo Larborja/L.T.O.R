@@ -14,6 +14,9 @@ namespace ltor_cef {
 
 namespace {
 
+inline constexpr const char* kPackagedPathAHomeSearchBridgeReadyMessageName =
+    "ltor_home_search_bridge_ready";
+
 class PackagedPathAHomeSearchV8Handler : public CefV8Handler {
  public:
   explicit PackagedPathAHomeSearchV8Handler(CefRefPtr<CefFrame> frame) : frame_(frame) {}
@@ -76,6 +79,12 @@ class PackagedPathAHomeSearchRenderHandler : public CefRenderProcessHandler {
     CefRefPtr<CefV8Value> function =
         CefV8Value::CreateFunction("letheSubmitSearchTarget", handler);
     global->SetValue("letheSubmitSearchTarget", function, V8_PROPERTY_ATTRIBUTE_NONE);
+
+    CefRefPtr<CefProcessMessage> ready_message =
+        CefProcessMessage::Create(kPackagedPathAHomeSearchBridgeReadyMessageName);
+    if (ready_message) {
+      frame->SendProcessMessage(PID_BROWSER, ready_message);
+    }
   }
 };
 
@@ -83,53 +92,26 @@ class PackagedPathAHomeSearchRenderHandler : public CefRenderProcessHandler {
 
 bool dispatch_packaged_path_a_home_search(CefRefPtr<CefBrowser> browser,
                                           const std::string& raw_query) {
-  std::cout << "home_search_submit_received: true\n";
-  std::cout << "home_search_submit_raw: " << raw_query << '\n';
-  std::cout.flush();
-
-  if (!browser) {
-    std::cout << "home_search_navigation_blocked: missing_browser\n";
-    std::cout.flush();
-    return true;
-  }
-
-  CefRefPtr<CefFrame> frame = browser->GetMainFrame();
-  if (!frame) {
-    std::cout << "home_search_navigation_blocked: missing_main_frame\n";
-    std::cout.flush();
-    return true;
-  }
-
-  const std::string target = packaged_path_a_normalize_user_navigation_target(raw_query);
-  std::cout << "home_search_target_normalized: "
-            << (target.empty() ? "(empty_or_blocked)" : target) << '\n';
-  std::cout.flush();
-
-  if (target.empty()) {
-    std::cout << "home_search_navigation_blocked: empty_or_blocked_target\n";
-    std::cout.flush();
-    return true;
-  }
-
-  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
-  if (packaged_path_a_external_browsing_allowed()) {
-    std::cout << "home_search_navigation_allowed: true\n";
-    std::cout << "home_search_navigation_dispatched: true\n";
-    std::cout << "home_search_navigation_target: " << target << '\n';
-    std::cout.flush();
-    frame->LoadURL(target);
-    return true;
-  }
-
-  std::cout << "home_search_navigation_blocked: tor_proxy_not_ready\n";
-  std::cout.flush();
-  packaged_path_a_load_local_status_page(frame);
-  return true;
+  return dispatch_private_alpha_navigation(browser, browser ? browser->GetMainFrame() : nullptr,
+                                           raw_query, "home_search");
 }
 
 bool handle_packaged_path_a_home_search_process_message(CefRefPtr<CefBrowser> browser,
                                                         CefRefPtr<CefProcessMessage> message) {
-  if (!message || message->GetName() != kPackagedPathAHomeSearchProcessMessageName) {
+  if (!message) {
+    return false;
+  }
+
+  if (message->GetName() == kPackagedPathAHomeSearchBridgeReadyMessageName) {
+    std::cout << "home_search_v8_binding_registered: true\n";
+    if (browser) {
+      std::cout << "home_search_v8_binding_browser_id: " << browser->GetIdentifier() << '\n';
+    }
+    std::cout.flush();
+    return true;
+  }
+
+  if (message->GetName() != kPackagedPathAHomeSearchProcessMessageName) {
     return false;
   }
 

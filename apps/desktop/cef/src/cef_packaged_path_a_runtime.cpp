@@ -17,6 +17,7 @@
 #endif
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
+#include "include/cef_browser.h"
 #include "include/cef_command_line.h"
 #endif
 
@@ -110,6 +111,7 @@ std::string packaged_path_a_cef_proxy_flag_path() {
 
 bool g_packaged_path_a_proxy_applied_to_command_line = false;
 bool g_packaged_path_a_external_browsing_unlocked = false;
+bool g_private_alpha_navigation_dispatch_in_progress = false;
 std::chrono::steady_clock::time_point g_packaged_path_a_socks_ready_pending_since{};
 bool g_packaged_path_a_socks_ready_pending_tracked = false;
 
@@ -118,6 +120,13 @@ void sync_external_browsing_unlock_from_status() {
   if (snapshot.valid && snapshot.can_browse && snapshot.cef_proxy_applied &&
       snapshot.browsing_unlock_allowed && snapshot.tor_status == "ready" &&
       snapshot.socks_ready) {
+    g_packaged_path_a_external_browsing_unlocked = true;
+    return;
+  }
+  if (snapshot.valid && snapshot.can_browse && snapshot.cef_proxy_applied &&
+      snapshot.tor_status == "ready" && snapshot.socks_ready &&
+      g_packaged_path_a_proxy_applied_to_command_line &&
+      probe_packaged_path_a_local_socks_reachable()) {
     g_packaged_path_a_external_browsing_unlocked = true;
   }
 }
@@ -362,7 +371,7 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
   const std::string socks_port = environment_path_or_empty("LTOR_TOR_SOCKS_PORT").empty()
                                      ? "9050"
                                      : environment_path_or_empty("LTOR_TOR_SOCKS_PORT");
-  const std::string proxy_value = "socks5://" + socks_host + ':' + socks_port;
+  const std::string proxy_value = "socks5h://" + socks_host + ':' + socks_port;
 
   if (!command_line->HasSwitch("proxy-server")) {
     command_line->AppendSwitchWithValue("proxy-server", proxy_value);
@@ -374,6 +383,7 @@ void apply_packaged_path_a_tor_proxy_to_command_line(CefRefPtr<CefCommandLine> c
 
   std::cout << "cef_proxy_apply_attempted: true\n";
   std::cout << "cef_proxy_command_line_configured: true\n";
+  std::cout << "cef_proxy_remote_dns: socks5h\n";
   std::cout.flush();
 
   g_packaged_path_a_proxy_applied_to_command_line = true;
@@ -766,6 +776,177 @@ std::string extract_start_page_nav_query_target(const std::string& url) {
 #ifdef LTOR_CEF_LIBCEF_LINKED
 namespace {
 
+void log_navigation_context(CefRefPtr<CefBrowser> browser,
+                            CefRefPtr<CefFrame> frame,
+                            const char* source) {
+  const int browser_id = browser ? browser->GetIdentifier() : -1;
+  const std::string frame_id = frame ? frame->GetIdentifier().ToString() : "-1";
+  const bool main_frame = frame && frame->IsMain();
+  std::cout << "navigation_source: " << (source ? source : "unknown") << '\n';
+  std::cout << "navigation_browser_id: " << browser_id << '\n';
+  std::cout << "navigation_frame_id: " << frame_id << '\n';
+  std::cout << "navigation_main_frame: " << (main_frame ? "true" : "false") << '\n';
+  std::cout.flush();
+}
+
+bool is_allowed_http_or_https_target(const std::string& target) {
+  return target.rfind("http://", 0) == 0 || target.rfind("https://", 0) == 0;
+}
+
+CefRefPtr<CefFrame> resolve_navigation_frame(CefRefPtr<CefBrowser> browser,
+                                           CefRefPtr<CefFrame> frame) {
+  if (frame) {
+    return frame;
+  }
+  if (!browser) {
+    return nullptr;
+  }
+  return browser->GetMainFrame();
+}
+
+}  // namespace
+
+bool dispatch_private_alpha_navigation(CefRefPtr<CefBrowser> browser,
+                                       CefRefPtr<CefFrame> frame,
+                                       const std::string& raw_target,
+                                       const char* source) {
+  log_navigation_context(browser, frame, source);
+
+  if (source && std::string(source) == "home_search") {
+    std::cout << "home_search_submit_received: true\n";
+    std::cout << "home_search_submit_raw: " << raw_target << '\n';
+    std::cout.flush();
+  }
+
+  CefRefPtr<CefFrame> target_frame = resolve_navigation_frame(browser, frame);
+  if (!target_frame) {
+    std::cout << "navigation_blocked_reason: missing_frame\n";
+    std::cout.flush();
+    if (source && std::string(source) == "home_search") {
+      std::cout << "home_search_navigation_blocked: missing_frame\n";
+      std::cout.flush();
+    }
+    return false;
+  }
+
+  const std::string target = packaged_path_a_normalize_user_navigation_target(raw_target);
+  if (source && std::string(source) == "home_search") {
+    std::cout << "home_search_target_normalized: "
+              << (target.empty() ? "(empty_or_blocked)" : target) << '\n';
+    std::cout.flush();
+  }
+
+  if (target.empty() || !is_allowed_http_or_https_target(target)) {
+    std::cout << "navigation_blocked_reason: invalid_or_blocked_target\n";
+    std::cout << "navigation_blocked_target: " << raw_target << '\n';
+    std::cout.flush();
+    if (source && std::string(source) == "home_search") {
+      std::cout << "home_search_navigation_blocked: invalid_or_blocked_target\n";
+      std::cout.flush();
+    }
+    return false;
+  }
+
+  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+  if (!packaged_path_a_external_browsing_allowed()) {
+    std::cout << "navigation_blocked_reason: tor_proxy_not_ready\n";
+    std::cout.flush();
+    if (source && std::string(source) == "home_search") {
+      std::cout << "home_search_navigation_blocked: tor_proxy_not_ready\n";
+      std::cout.flush();
+    }
+    packaged_path_a_load_local_status_page(target_frame);
+    return false;
+  }
+
+  if (source && std::string(source) == "home_search") {
+    std::cout << "home_search_navigation_allowed: true\n";
+    std::cout.flush();
+  }
+
+  std::cout << "navigation_allowed: true\n";
+  std::cout << "navigation_allowed_target: " << target << '\n';
+  std::cout << "navigation_loadurl_dispatched: true\n";
+  std::cout.flush();
+
+  g_private_alpha_navigation_dispatch_in_progress = true;
+  target_frame->LoadURL(target);
+  g_private_alpha_navigation_dispatch_in_progress = false;
+
+  if (source && std::string(source) == "home_search") {
+    std::cout << "home_search_navigation_dispatched: true\n";
+    std::cout << "home_search_navigation_target: " << target << '\n';
+    std::cout.flush();
+  }
+
+  std::cout << "navigation_loadurl_completed: true\n";
+  std::cout << "navigation_loadurl_target: " << target << '\n';
+  std::cout.flush();
+  return true;
+}
+
+bool evaluate_private_alpha_external_navigation(CefRefPtr<CefBrowser> browser,
+                                                CefRefPtr<CefFrame> frame,
+                                                const std::string& url,
+                                                bool user_gesture,
+                                                const char* source) {
+  if (g_private_alpha_navigation_dispatch_in_progress) {
+    std::cout << "navigation_allowed: true\n";
+    std::cout << "navigation_allowed_reason: dispatch_in_progress\n";
+    std::cout << "navigation_allowed_target: " << url << '\n';
+    std::cout.flush();
+    return true;
+  }
+
+  if (user_gesture) {
+    std::cout << "top_bar_navigation_seen: true\n";
+    std::cout << "top_bar_navigation_target: " << url << '\n';
+    std::cout.flush();
+  }
+
+  log_navigation_context(browser, frame, source);
+
+  const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
+  if (normalized.empty() || !is_allowed_http_or_https_target(normalized)) {
+    std::cout << "navigation_blocked: true\n";
+    std::cout << "navigation_blocked_url: " << url << '\n';
+    std::cout << "navigation_blocked_reason: invalid_or_blocked_target\n";
+    std::cout.flush();
+    return false;
+  }
+
+  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+  if (!packaged_path_a_external_browsing_allowed()) {
+    std::cout << "navigation_blocked: true\n";
+    std::cout << "navigation_blocked_url: " << url << '\n';
+    std::cout << "navigation_blocked_reason: tor_proxy_not_ready_or_external_blocked\n";
+    std::cout.flush();
+    return false;
+  }
+
+  if (normalized != url && frame) {
+    std::cout << "navigation_normalized: true\n";
+    std::cout << "navigation_normalized_from: " << url << '\n';
+    std::cout << "navigation_normalized_to: " << normalized << '\n';
+    std::cout.flush();
+    g_private_alpha_navigation_dispatch_in_progress = true;
+    frame->LoadURL(normalized);
+    g_private_alpha_navigation_dispatch_in_progress = false;
+    std::cout << "navigation_loadurl_dispatched: true\n";
+    std::cout << "navigation_loadurl_target: " << normalized << '\n';
+    std::cout.flush();
+    return true;
+  }
+
+  std::cout << "navigation_allowed: true\n";
+  std::cout << "navigation_allowed_url: " << url << '\n';
+  std::cout << "navigation_allowed_reason: tor_proxy_ready_private_alpha\n";
+  std::cout.flush();
+  return true;
+}
+
+namespace {
+
 bool submit_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
                                                      const std::string& raw_target,
                                                      const char* reason) {
@@ -773,7 +954,8 @@ bool submit_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
   if (!frame) {
     return true;
   }
-  return dispatch_packaged_path_a_home_search(frame->GetBrowser(), raw_target);
+  (void)dispatch_private_alpha_navigation(frame->GetBrowser(), frame, raw_target, "home_search");
+  return true;
 }
 
 }  // namespace

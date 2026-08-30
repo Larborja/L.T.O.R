@@ -67,7 +67,8 @@ require_pattern_in "$launcher_content" 'start_page_finalized_after_unlock' "laun
 require_pattern_in "$cef_window_content" 'handle_start_page_file_nav_query' "cef window: query intercept"
 require_pattern_in "$cef_proxy_content" 'extract_start_page_nav_query_target' "cef proxy: query extract"
 require_pattern_in "$cef_proxy_content" 'start_page_query_handoff' "cef proxy: query handoff log"
-require_pattern_in "$bridge_content" 'home_search_navigation_allowed' "bridge: allowed log"
+require_pattern_in "$cef_proxy_content" 'home_search_navigation_allowed' "runtime: allowed log"
+require_pattern_in "$bridge_content" 'dispatch_private_alpha_navigation' "bridge: central dispatch"
 
 require_pattern_in "$start_page_content" 'letheBrowsingEnabled' "start page: browsing enabled flag"
 require_pattern_in "$start_page_content" 'letheDispatchSearchTarget' "start page: dispatch helper"

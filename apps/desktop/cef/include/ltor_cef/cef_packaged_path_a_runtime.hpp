@@ -6,6 +6,7 @@
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_command_line.h"
 #include "include/cef_frame.h"
+#include "include/cef_browser.h"
 #endif
 
 namespace ltor_cef {
@@ -58,6 +59,15 @@ std::string extract_start_page_nav_query_target(const std::string& url);
 bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame, const std::string& url);
 bool handle_start_page_file_nav_query(CefRefPtr<CefFrame> frame, const std::string& url);
 void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame);
+bool dispatch_private_alpha_navigation(CefRefPtr<CefBrowser> browser,
+                                       CefRefPtr<CefFrame> frame,
+                                       const std::string& raw_target,
+                                       const char* source);
+bool evaluate_private_alpha_external_navigation(CefRefPtr<CefBrowser> browser,
+                                                CefRefPtr<CefFrame> frame,
+                                                const std::string& url,
+                                                bool user_gesture,
+                                                const char* source);
 #endif
 
 }  // namespace ltor_cef

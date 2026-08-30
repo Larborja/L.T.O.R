@@ -207,29 +207,16 @@ class LtorFirstWindowClient : public CefClient,
 
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
       const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
-      (void)finalize_packaged_path_a_proxy_unlock_if_ready();
-      if (packaged_path_a_external_browsing_allowed()) {
-        if (normalized != url && frame) {
-          std::cout << "navigation_normalized: true\n";
-          std::cout << "navigation_normalized_from: " << url << '\n';
-          std::cout << "navigation_normalized_to: " << normalized << '\n';
-          std::cout.flush();
-          frame->LoadURL(normalized);
-          return true;
-        }
-        std::cout << "navigation_allowed: true\n";
-        std::cout << "navigation_allowed_url: " << url << '\n';
-        std::cout << "navigation_allowed_reason: tor_proxy_ready_private_alpha\n";
-        std::cout.flush();
-        return false;
+      const bool allowed = evaluate_private_alpha_external_navigation(
+          browser, frame, url, user_gesture, user_gesture ? "top_bar" : "on_before_browse");
+      if (!allowed) {
+        packaged_path_a_load_local_status_page(frame);
+        return true;
       }
-
-      std::cout << "navigation_blocked: true\n";
-      std::cout << "navigation_blocked_url: " << url << '\n';
-      std::cout << "navigation_blocked_reason: tor_proxy_not_ready_or_external_blocked\n";
-      std::cout.flush();
-      packaged_path_a_load_local_status_page(frame);
-      return true;
+      if (normalized != url) {
+        return true;
+      }
+      return false;
     }
 
     if (url.rfind("about:", 0) == 0) {
@@ -304,15 +291,15 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
-      const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
       (void)finalize_packaged_path_a_proxy_unlock_if_ready();
       if (packaged_path_a_external_browsing_allowed() && g_lifecycle.main_browser) {
         CefRefPtr<CefFrame> main_frame = g_lifecycle.main_browser->GetMainFrame();
         if (main_frame) {
           std::cout << "popup_redirected_to_main_window: true\n";
-          std::cout << "popup_redirect_url: " << normalized << '\n';
+          std::cout << "popup_redirect_url: " << url << '\n';
           std::cout.flush();
-          main_frame->LoadURL(normalized);
+          (void)dispatch_private_alpha_navigation(g_lifecycle.main_browser, main_frame, url,
+                                                  "popup_redirect");
           return true;
         }
       }
