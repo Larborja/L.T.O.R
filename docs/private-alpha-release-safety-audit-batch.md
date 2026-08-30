@@ -187,3 +187,12 @@ Conservative status:
 Do **not** run external browsing, leak tests, Tor, CEF launch, sign, notarize, upload, or create GitHub release.
 
 Upstream: [private-alpha-local-release-candidate-build-batch.md](private-alpha-local-release-candidate-build-batch.md), [private-alpha-standalone-packaging-warning-batch.md](private-alpha-standalone-packaging-warning-batch.md), [private-alpha-packaging-checklist.md](private-alpha-packaging-checklist.md).
+
+## Path A Validated Artifact Note
+
+- Validated artifact SHA: `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`
+- App/zip are generated/ignored, not committed
+- CEF/Tor binaries are not committed
+- No upload yet
+- Release-upload preflight `PREPARED` (`docs/v0.1.1-path-a-release-upload-preflight.md`)
+- Final human approval still required; repo remains private

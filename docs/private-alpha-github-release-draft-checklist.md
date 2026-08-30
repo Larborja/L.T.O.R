@@ -81,3 +81,12 @@ This checklist branch must not browse, leak-test, sign, notarize, upload, create
 ```
 
 Validated by `./scripts/check-private-alpha-github-release-draft-checklist.sh` (doc/check only; no release).
+
+## Path A Validated Artifact Note
+
+- Validated artifact SHA: `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`
+- App/zip are generated/ignored, not committed
+- CEF/Tor binaries are not committed
+- No upload yet
+- Release-upload preflight `PREPARED` (`docs/v0.1.1-path-a-release-upload-preflight.md`)
+- Final human approval still required
