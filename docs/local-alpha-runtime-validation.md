@@ -35,6 +35,8 @@ See [repo-public-visibility-preflight.md](repo-public-visibility-preflight.md) f
 
 See [v0.1.1-path-a-release-upload-preflight.md](v0.1.1-path-a-release-upload-preflight.md) for Path A v0.1.1 release-upload preflight (`PREPARED`, validated private-alpha app `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, no upload/GitHub Release yet, no signing/notarization, external leak tests NOT RUN, final human approval required).
 
+See [v0.1.1-path-b-controlled-leak-and-release-validation.md](v0.1.1-path-b-controlled-leak-and-release-validation.md) for Path B controlled leak/release validation (`PREPARED`, `path_b_v0_1_1_controlled_leak_tests_not_run`, manual tests NOT RUN by default, no upload/GitHub Release yet, Path C signing optional later, release remains blocked until human review).
+
 See [private-alpha-morning-release-readiness-review.md](private-alpha-morning-release-readiness-review.md) for the morning release readiness review (doc/check-only; `PREPARED`; default continue private testing; no GitHub release/upload; repo private; public/downloadable BLOCKED until explicit human action; external browsing/leak NOT RUN).
 
 See [private-alpha-final-review-notes.md](private-alpha-final-review-notes.md) for final private-alpha review notes before local package/runbook validation (doc-check only; ready for local runbook planning; public release not ready).

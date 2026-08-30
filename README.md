@@ -149,6 +149,9 @@ Path A validated private-alpha app (v0.1.1):
 - **No upload / no GitHub Release yet** — see `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, human approval required)
 - **Unsigned/unnotarized private-alpha**, not production ready, no anonymity guarantee, external leak tests **NOT RUN**
 - Validate: `./scripts/check-v0.1.1-path-a-release-upload-preflight.sh` / `./scripts/ltor-prototype.sh v0.1.1-path-a-release-upload-preflight-check`
+- **Path B controlled leak/release validation required before upload decision** — see `docs/v0.1.1-path-b-controlled-leak-and-release-validation.md` (`PREPARED`, `path_b_v0_1_1_controlled_leak_tests_not_run`)
+- **Path C signing/notarization is optional later** if Apple Developer account is available — see `docs/v0.1.1-path-c-apple-developer-signing-notarization-plan.md`
+- Release remains blocked until human review
 
 ## Current Status
 

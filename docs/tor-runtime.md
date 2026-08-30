@@ -709,3 +709,5 @@ Downstream planning (does not launch Tor): [private-alpha-tor-launch-manual-opt-
 ## Path A Validated Private-Alpha App Note
 
 Path A v0.1.1 private-alpha validated app: `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, `path_a_v0_1_1_tor_proxy_ready_browsing_enabled_private_alpha`, no upload/GitHub Release yet, no signing/notarization, `socks5://127.0.0.1:9050` + `MAP * ~NOTFOUND , EXCLUDE localhost,EXCLUDE 127.0.0.1`, no fallback/bypass/control port, Google CAPTCHA expected, external leak tests NOT RUN, final human approval required).
+
+Path B controlled leak/release validation required before upload decision: `docs/v0.1.1-path-b-controlled-leak-and-release-validation.md` (`PREPARED`, `path_b_v0_1_1_controlled_leak_tests_not_run`, manual tests NOT RUN by default, no upload/GitHub Release yet, release remains blocked until human review). Path C signing/notarization is optional later if Apple Developer account is available (`docs/v0.1.1-path-c-apple-developer-signing-notarization-plan.md`).

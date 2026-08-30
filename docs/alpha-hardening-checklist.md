@@ -364,3 +364,5 @@ The following may follow in later branches — **none are complete today**:
 See also: `docs/prototype-roadmap.md`, `docs/open-source-governance.md`, `docs/local-alpha-runtime-validation.md`, `docs/local-macos-alpha-package.md`, `assets/brand/README.md`, `docs/private-alpha-release-prep.md`, `docs/private-alpha-artifact-build.md`.
 
 Path A v0.1.1 private-alpha validated app: `docs/v0.1.1-path-a-release-upload-preflight.md` (`PREPARED`, `a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690`, no upload/GitHub Release yet, no signing/notarization, external leak tests NOT RUN, final human approval required).
+
+Path B controlled leak/release validation required before upload decision: `docs/v0.1.1-path-b-controlled-leak-and-release-validation.md` (`PREPARED`, `path_b_v0_1_1_controlled_leak_tests_not_run`, no upload/GitHub Release yet, external leak tests NOT RUN, Path C signing optional later).
