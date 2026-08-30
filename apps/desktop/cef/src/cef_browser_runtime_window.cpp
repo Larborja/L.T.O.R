@@ -60,6 +60,7 @@ struct FirstWindowLifecycleState {
   CefRefPtr<CefBrowser> browser;
   CefRefPtr<CefBrowser> main_browser;
   int browser_count = 0;
+  bool home_page_reloaded_after_unlock = false;
 };
 
 FirstWindowLifecycleState g_lifecycle;
@@ -99,10 +100,20 @@ void on_graceful_shutdown_signal(int signum) {
   request_first_browser_window_close();
 }
 
+void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser);
+
 class PackagedPathAProxyUnlockPollTask : public CefTask {
  public:
   void Execute() override {
-    (void)poll_packaged_path_a_proxy_unlock_cycle();
+    const bool was_unlocked = packaged_path_a_external_browsing_is_unlocked();
+    const bool unlocked_now = poll_packaged_path_a_proxy_unlock_cycle();
+    if (!was_unlocked && unlocked_now && g_lifecycle.main_browser &&
+        !g_lifecycle.home_page_reloaded_after_unlock) {
+      load_packaged_path_a_home_page(g_lifecycle.main_browser);
+      g_lifecycle.home_page_reloaded_after_unlock = true;
+      std::cout << "home_page_reloaded_after_unlock: true\n";
+      std::cout.flush();
+    }
     if (packaged_path_a_proxy_unlock_should_continue_polling()) {
       CefPostDelayedTask(TID_UI, new PackagedPathAProxyUnlockPollTask(), 1000);
     }
@@ -169,6 +180,10 @@ class LtorFirstWindowClient : public CefClient,
     }
 
     const std::string url = request->GetURL().ToString();
+    if (is_lethe_nav_submit_url(url)) {
+      return handle_packaged_path_a_home_search_navigation(frame, url);
+    }
+
     if (is_safe_local_cef_start_page_target(url) || url.rfind("file://", 0) == 0) {
       return false;
     }

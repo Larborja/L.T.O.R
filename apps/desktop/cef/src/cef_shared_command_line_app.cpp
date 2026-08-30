@@ -6,6 +6,7 @@
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 
 #include "include/cef_app.h"
+#include "include/cef_scheme.h"
 
 namespace ltor_cef {
 
@@ -14,6 +15,13 @@ namespace {
 class LtorSharedCommandLineApp : public CefApp {
  public:
   IMPLEMENT_REFCOUNTING(LtorSharedCommandLineApp);
+
+  void OnRegisterCustomSchemes(CefRawPtr<CefSchemeRegistrar> registrar) override {
+    if (!registrar) {
+      return;
+    }
+    registrar->AddCustomScheme("lethe", CEF_SCHEME_OPTION_STANDARD | CEF_SCHEME_OPTION_CORS_ENABLED);
+  }
 
   void OnBeforeCommandLineProcessing(const CefString& process_type,
                                      CefRefPtr<CefCommandLine> command_line) override {

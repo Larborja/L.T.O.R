@@ -502,6 +502,12 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         if (!trimmed) {{
           return null;
         }}
+        if (/^(file:|data:|lethe:)/i.test(trimmed)) {{
+          return null;
+        }}
+        if (/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)([:\\/]|$)/i.test(trimmed)) {{
+          return null;
+        }}
         if (/^https?:\\/\\//i.test(trimmed)) {{
           return trimmed;
         }}
@@ -511,22 +517,41 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         return 'https://duckduckgo.com/?q=' + encodeURIComponent(trimmed);
       }}
 
+      function letheSubmitHomeSearch() {{
+        var form = document.getElementById('lethe-search-form');
+        var input = document.getElementById('lethe-search-input');
+        if (!form || !input) {{
+          return false;
+        }}
+        if (input.disabled) {{
+          return false;
+        }}
+        var target = letheResolveNavigationTarget(input.value);
+        if (!target) {{
+          return false;
+        }}
+        window.location.href = 'lethe://nav?u=' + encodeURIComponent(target);
+        return false;
+      }}
+
       var updated = document.getElementById('status-updated');
       if (updated) {{
         updated.textContent = new Date().toLocaleTimeString();
       }}
       var form = document.getElementById('lethe-search-form');
       var input = document.getElementById('lethe-search-input');
-      if (!form || !input || input.disabled) {{
+      if (!form || !input) {{
         return;
       }}
       form.addEventListener('submit', function(event) {{
         event.preventDefault();
-        var target = letheResolveNavigationTarget(input.value);
-        if (!target) {{
-          return;
+        letheSubmitHomeSearch();
+      }});
+      input.addEventListener('keydown', function(event) {{
+        if (event.key === 'Enter') {{
+          event.preventDefault();
+          letheSubmitHomeSearch();
         }}
-        window.location.assign(target);
       }});
     }})();
   </script>
@@ -714,6 +739,8 @@ mod tests {
         assert!(html.contains("Lethe Browser"));
         assert!(html.contains("lethe-search-form"));
         assert!(html.contains("letheResolveNavigationTarget"));
+        assert!(html.contains("letheSubmitHomeSearch"));
+        assert!(html.contains("lethe://nav?u="));
         assert!(html.contains("duckduckgo.com"));
         assert!(!html.contains('\u{2014}'));
         assert!(CefStartPagePlan::does_not_claim_guaranteed_anonymity_in_html(&html));
@@ -736,5 +763,32 @@ mod tests {
             classify_start_page_gate("file:///etc/passwd", true),
             ("block".to_string(), "unsafe_file_url".to_string())
         );
+    }
+
+    #[test]
+    fn packaged_home_page_attaches_search_handlers_when_locked() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let dir = std::env::temp_dir().join("ltor-cef-start-page-packaged-locked-handlers");
+        let _ = fs::remove_dir_all(&dir);
+        let output = dir.join("ltor-start-page.html");
+        CefStartPagePlan::prepare_generated_static_html(&output)
+            .expect("generated start page should build");
+        let html = fs::read_to_string(&output).expect("html should exist");
+        assert!(html.contains("addEventListener('submit'"));
+        assert!(html.contains("letheSubmitHomeSearch"));
+        let direct_https_assign = ["window.location", ".assign"].concat();
+        assert!(!html.contains(&direct_https_assign));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn packaged_home_page_ready_summary_enables_search_input() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let summary = NativeStartPageSummary::ready_placeholder_summary_for_tests()
+            .expect("ready summary should build");
+        let html = render_locked_start_page_html(&summary);
+        assert!(!summary.browsing_locked);
+        assert!(!html.contains("type=\"submit\" disabled"));
+        assert!(html.contains("lethe://nav?u="));
     }
 }

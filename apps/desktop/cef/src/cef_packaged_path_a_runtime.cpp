@@ -233,12 +233,18 @@ PackagedTorStatusSnapshot read_packaged_tor_status_snapshot() {
   snapshot.cef_proxy_applied = json_bool_field(json, "cef_proxy_applied", false);
   snapshot.cef_proxy_apply_after_socks_ready =
       json_bool_field(json, "cef_proxy_apply_after_socks_ready", false);
+  snapshot.browsing_unlock_allowed = json_bool_field(json, "browsing_unlock_allowed", false);
   snapshot.bootstrap_percent = json_int_field(json, "bootstrap_percent", 0);
   return snapshot;
 }
 
 bool packaged_path_a_tor_proxy_applied_to_command_line() {
   return g_packaged_path_a_proxy_applied_to_command_line;
+}
+
+bool packaged_path_a_external_browsing_is_unlocked() {
+  sync_external_browsing_unlock_from_status();
+  return g_packaged_path_a_external_browsing_unlocked;
 }
 
 bool packaged_path_a_external_browsing_allowed() {
@@ -539,6 +545,49 @@ bool looks_like_domain_or_host(const std::string& value) {
 
 }  // namespace
 
+namespace {
+
+bool is_blocked_local_navigation_target(const std::string& value) {
+  std::string lower = value;
+  for (char& ch : lower) {
+    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+  }
+  if (lower == "localhost" || lower.rfind("localhost/", 0) == 0 ||
+      lower.rfind("localhost:", 0) == 0) {
+    return true;
+  }
+  if (lower.rfind("127.0.0.1", 0) == 0 || lower.rfind("0.0.0.0", 0) == 0) {
+    return true;
+  }
+  return false;
+}
+
+std::string url_percent_decode(const std::string& value) {
+  std::string decoded;
+  decoded.reserve(value.size());
+  for (size_t index = 0; index < value.size(); ++index) {
+    const char ch = value[index];
+    if (ch == '%' && index + 2 < value.size()) {
+      const char hex[] = {value[index + 1], value[index + 2], '\0'};
+      char* end = nullptr;
+      const long byte = std::strtol(hex, &end, 16);
+      if (end != nullptr && *end == '\0' && byte >= 0 && byte <= 255) {
+        decoded.push_back(static_cast<char>(byte));
+        index += 2;
+        continue;
+      }
+    }
+    if (ch == '+') {
+      decoded.push_back(' ');
+    } else {
+      decoded.push_back(ch);
+    }
+  }
+  return decoded;
+}
+
+}  // namespace
+
 std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw) {
   std::string trimmed = raw;
   while (!trimmed.empty() && (trimmed.front() == ' ' || trimmed.front() == '\t')) {
@@ -548,6 +597,15 @@ std::string packaged_path_a_normalize_user_navigation_target(const std::string& 
     trimmed.pop_back();
   }
   if (trimmed.empty()) {
+    return {};
+  }
+
+  if (trimmed.rfind("file://", 0) == 0 || trimmed.rfind("lethe://", 0) == 0 ||
+      trimmed.rfind("data:", 0) == 0) {
+    return {};
+  }
+
+  if (is_blocked_local_navigation_target(trimmed)) {
     return {};
   }
 
@@ -574,6 +632,55 @@ std::string packaged_path_a_normalize_user_navigation_target(const std::string& 
   }
   return "https://duckduckgo.com/?q=" + encoded;
 }
+
+bool is_lethe_nav_submit_url(const std::string& url) {
+  if (url.rfind("lethe://nav", 0) != 0) {
+    return false;
+  }
+  if (url.size() == 11) {
+    return true;
+  }
+  const char next = url[11];
+  return next == '?' || next == '/';
+}
+
+std::string extract_lethe_nav_target(const std::string& url) {
+  const auto u_pos = url.find("u=");
+  if (u_pos == std::string::npos) {
+    return {};
+  }
+  return url_percent_decode(url.substr(u_pos + 2));
+}
+
+#ifdef LTOR_CEF_LIBCEF_LINKED
+bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame,
+                                                     const std::string& url) {
+  std::string target = extract_lethe_nav_target(url);
+  target = packaged_path_a_normalize_user_navigation_target(target);
+  if (target.empty()) {
+    std::cout << "home_search_navigation: ignored (empty or blocked target)\n";
+    std::cout.flush();
+    return true;
+  }
+
+  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+  if (packaged_path_a_external_browsing_allowed() && frame) {
+    std::cout << "home_search_navigation: allowed\n";
+    std::cout << "home_search_navigation_target: " << target << '\n';
+    std::cout << "home_search_navigation_reason: lethe_nav_handoff\n";
+    std::cout.flush();
+    frame->LoadURL(target);
+    return true;
+  }
+
+  std::cout << "home_search_navigation: blocked\n";
+  std::cout << "home_search_navigation_target: " << target << '\n';
+  std::cout << "home_search_navigation_reason: tor_proxy_not_ready\n";
+  std::cout.flush();
+  packaged_path_a_load_local_status_page(frame);
+  return true;
+}
+#endif
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame) {

@@ -18,6 +18,7 @@ struct PackagedTorStatusSnapshot {
   bool cef_proxy_applied = false;
   bool cef_proxy_apply_after_socks_ready = false;
   std::string cef_proxy_status;
+  bool browsing_unlock_allowed = false;
   int bootstrap_percent = 0;
 };
 
@@ -27,6 +28,7 @@ bool packaged_path_a_external_browsing_unlock_gated_from_environment();
 
 PackagedTorStatusSnapshot read_packaged_tor_status_snapshot();
 bool packaged_path_a_tor_proxy_applied_to_command_line();
+bool packaged_path_a_external_browsing_is_unlocked();
 bool packaged_path_a_external_browsing_allowed();
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
@@ -47,8 +49,11 @@ std::string packaged_path_a_generated_start_page_path();
 std::string packaged_path_a_start_page_file_url();
 bool is_packaged_path_a_new_tab_target(const std::string& url);
 std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw);
+bool is_lethe_nav_submit_url(const std::string& url);
+std::string extract_lethe_nav_target(const std::string& url);
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
+bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame, const std::string& url);
 void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame);
 #endif
 
