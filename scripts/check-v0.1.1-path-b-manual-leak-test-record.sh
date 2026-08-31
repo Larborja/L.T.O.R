@@ -66,9 +66,18 @@ require_pattern_in "$record_content" "Manual leak-test execution record for arti
 
 # no docs claim leak tests passed unless a maintainer record says so
 # For this check, ensure no doc claims "leak tests passed" as a positive without PENDING
-# We allow the record to contain PASS for browsing smoke, but not for DNS/IP/WebRTC unless explicitly marked PENDING
-if printf '%s' "$record_content" | grep -Eq '\| [0-9E]+ \| DNS leak[^|]*\| `PASS`' 2>/dev/null || printf '%s' "$record_content" | grep -Eq '\| [0-9E]+ \| WebRTC[^|]*\| `PASS`' 2>/dev/null; then
-  echo "error: record must not claim DNS/WebRTC leak tests as PASS in this smoke (should remain PENDING_MAINTAINER_INPUT/NOT RUN)" >&2; exit 1
+# DNS/WebRTC may now be PASS (limited sanity, redacted) after maintainer-supplied results — allow PASS if final category is completed
+# Previously this was PENDING, now PASS is expected for the completed partial `path_b_v0_1_1_manual_leak_sanity_completed_no_obvious...`
+# Only fail if DNS/WebRTC is PASS without proper redacted note or without completed category
+if printf '%s' "$record_content" | grep -Eq '\| [0-9E]+ \| DNS leak[^|]*\| `PASS`' 2>/dev/null; then
+  if ! printf '%s' "$record_content" | grep -q "DNS servers shown were associated with the Tor/exit-side network" 2>/dev/null; then
+    echo "error: record claims DNS PASS without redacted Tor/exit-side note" >&2; exit 1
+  fi
+fi
+if printf '%s' "$record_content" | grep -Eq '\| [0-9E]+ \| WebRTC[^|]*\| `PASS`' 2>/dev/null; then
+  if ! printf '%s' "$record_content" | grep -q "No local/private IP was exposed" 2>/dev/null; then
+    echo "error: record claims WebRTC PASS without no local IP note" >&2; exit 1
+  fi
 fi
 # Ensure no doc claims leak tests passed globally without record
 # We check execution doc does not contain "leak tests passed" as a claim

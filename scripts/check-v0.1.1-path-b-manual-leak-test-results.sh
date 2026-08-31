@@ -1,6 +1,6 @@
 #!/bin/sh
-# CI-safe validator for Lethe Browser v0.1.1 Path B manual leak-test results (partial).
-# Verifies maintainer-supplied partial results for artifact 9d739... (browsing smoke + Tor identity + IP comparison PASS, DNS/WebRTC PENDING).
+# CI-safe validator for Lethe Browser v0.1.1 Path B manual leak-test results (completed).
+# Verifies maintainer-supplied results for artifact 9d739... (Tor identity/IP/DNS/WebRTC/browser smoke/new tab/status PASS (limited, no obvious leak), fail-closed INCONCLUSIVE).
 # No browser launch, Tor launch, network, upload, release, visibility, signing, VPN.
 
 set -eu
@@ -12,7 +12,7 @@ EXECUTION_DOC="$ROOT/docs/v0.1.1-path-b-manual-leak-test-execution.md"
 PROTOTYPE="$ROOT/scripts/ltor-prototype.sh"
 EXPECTED_SHA="9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd"
 OLD_SHA="a7067bdb83c15c8d0c6e04f4be453f1cb2fe32c85023e97ef4db0f7041736690"
-EXPECTED_CATEGORY="path_b_v0_1_1_manual_leak_sanity_partial_tor_identity_ip_comparison_pass_dns_webrtc_pending"
+EXPECTED_CATEGORY="path_b_v0_1_1_manual_leak_sanity_completed_no_obvious_local_ip_dns_webrtc_leak_observed_fail_closed_inconclusive"
 
 require_file() {
   path="$1"; label="$2"
@@ -60,13 +60,13 @@ if ! printf '%s' "$record_content" | grep -Eq '\| D \| IP comparison[^|]*\| `PAS
 fi
 require_pattern_in "$record_content" "REDACTED_LOCAL_PUBLIC_IP" "record: REDACTED_LOCAL_PUBLIC_IP"
 require_pattern_in "$record_content" "REDACTED_TOR_EXIT_IP" "record: REDACTED_TOR_EXIT_IP"
-# E: DNS PENDING
-if ! printf '%s' "$record_content" | grep -Eq '\| E \| DNS leak[^|]*\| `PENDING_MAINTAINER_INPUT`' 2>/dev/null; then
-  echo "error: record E DNS should be PENDING_MAINTAINER_INPUT" >&2; exit 1
+# E: DNS PASS (limited sanity, redacted, not local ISP)
+if ! printf '%s' "$record_content" | grep -Eq '\| E \| DNS leak[^|]*\| `PASS`' 2>/dev/null; then
+  echo "error: record E DNS should be PASS (DNS leak test completed, Tor/exit-side not local ISP)" >&2; exit 1
 fi
-# F: WebRTC PENDING
-if ! printf '%s' "$record_content" | grep -Eq '\| F \| WebRTC[^|]*\| `PENDING_MAINTAINER_INPUT`' 2>/dev/null; then
-  echo "error: record F WebRTC should be PENDING_MAINTAINER_INPUT" >&2; exit 1
+# F: WebRTC PASS (no local/private IP)
+if ! printf '%s' "$record_content" | grep -Eq '\| F \| WebRTC[^|]*\| `PASS`' 2>/dev/null; then
+  echo "error: record F WebRTC should be PASS (no local/private IP exposed)" >&2; exit 1
 fi
 # G: Fail-closed INCONCLUSIVE
 if ! printf '%s' "$record_content" | grep -Eq '\| G \| Fail-closed[^|]*\| `INCONCLUSIVE`' 2>/dev/null; then
@@ -99,12 +99,13 @@ fi
 require_pattern_in "$record_content" "file:///var/folders" "record: file:// path"
 require_pattern_in "$record_content" "not clearnet leakage" "record: not clearnet leakage clarification"
 
-# Which tests remain pending (DNS/WebRTC should remain PENDING)
-if ! printf '%s' "$record_content" | grep -Eq '\| E \| DNS leak[^|]*\| `PENDING_MAINTAINER_INPUT`' 2>/dev/null; then
-  echo "error: record E DNS should be PENDING_MAINTAINER_INPUT" >&2; exit 1
+# Which tests remain pending — now DNS/WebRTC are PASS, only fail-closed remains INCONCLUSIVE (pending)
+# DNS/WebRTC should now be PASS (verified above), no longer PENDING
+if ! printf '%s' "$record_content" | grep -Eq '\| E \| DNS leak[^|]*\| `PASS`' 2>/dev/null; then
+  echo "error: record E DNS should be PASS (completed)" >&2; exit 1
 fi
-if ! printf '%s' "$record_content" | grep -Eq '\| F \| WebRTC[^|]*\| `PENDING_MAINTAINER_INPUT`' 2>/dev/null; then
-  echo "error: record F WebRTC should be PENDING_MAINTAINER_INPUT" >&2; exit 1
+if ! printf '%s' "$record_content" | grep -Eq '\| F \| WebRTC[^|]*\| `PASS`' 2>/dev/null; then
+  echo "error: record F WebRTC should be PASS (completed)" >&2; exit 1
 fi
 
 # Whether raw IPs/screenshots were committed - ensure no raw IPs except REDACTED and 127.0.0.1
@@ -164,8 +165,8 @@ fi
 
 require_pattern_in "$prototype_content" "v0.1.1-path-b-manual-leak-test-results-check" "prototype: results check exists"
 
-echo "PASS: v0.1.1 Path B manual leak-test results (partial) verified"
+echo "PASS: v0.1.1 Path B manual leak-test results (completed) verified"
 echo "  Artifact: $EXPECTED_SHA"
-echo "  Tor identity/IP comparison/browser smoke/new tab/status: PASS"
-echo "  DNS/WebRTC: PENDING_MAINTAINER_INPUT, fail-closed INCONCLUSIVE, file path KNOWN_LIMITATION"
+echo "  Tor identity/IP/DNS/WebRTC/browser smoke/new tab/status: PASS (limited, no obvious leak)"
+echo "  Fail-closed: INCONCLUSIVE, file path KNOWN_LIMITATION"
 echo "  Final category: $EXPECTED_CATEGORY"
