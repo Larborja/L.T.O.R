@@ -153,6 +153,14 @@ Path A validated private-alpha app (v0.1.1):
 - **Path C signing/notarization is optional later** if Apple Developer account is available — see `docs/v0.1.1-path-c-apple-developer-signing-notarization-plan.md`
 - Release remains blocked until human review
 
+v0.1.2 private-alpha readiness batch (planning only, no upload/release/visibility/signing):
+- `docs/v0.1.2-private-alpha-readiness-batch.md` (`PREPARED`, v0.1.1 `9d739...` uploaded and verified, no new release in this branch)
+- `docs/v0.1.2-lethe-home-internal-url-plan.md` (Lethe home `file://` known limitation → `lethe://home`, no network, fail-closed preserved)
+- `docs/v0.1.2-fail-closed-manual-validation-plan.md` (safe manual fail-closed, `PASS`/`FAIL`/`INCONCLUSIVE`/`BLOCKER`)
+- `docs/v0.1.2-private-alpha-tester-handoff.md` (private repo, SHA `9d739...`, unsigned, right-click Open, no Gatekeeper disable, no VPN/ad-blocking)
+- `docs/v0.1.2-apple-developer-signing-readiness.md` (planning only, no Apple ID/certs/keys, local/manual flow, new SHA if signed)
+- Current v0.1.1 release artifact SHA remains `9d73902d801759568e60c9ae02e0104915854543b86bfda17f4bde5dc7c746fd` — v0.1.1 remains private alpha, no new release in this branch
+
 ## Current Status
 
 Implemented now:

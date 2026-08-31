@@ -205,6 +205,7 @@ Commands:
   v0.1.1-path-b-manual-leak-test-record-check, --v0.1.1-path-b-manual-leak-test-record-check  Validate v0.1.1 Path B manual leak-test record (CI-safe)
   v0.1.1-path-b-manual-leak-test-results-check, --v0.1.1-path-b-manual-leak-test-results-check  Validate v0.1.1 Path B manual leak-test results (partial, CI-safe)
   v0.1.1-path-a-github-release-post-upload-verification-check, --v0.1.1-path-a-github-release-post-upload-verification-check  Validate v0.1.1 GitHub Release post-upload verification (CI-safe)
+  v0.1.2-private-alpha-readiness-batch-check, --v0.1.2-private-alpha-readiness-batch-check  Validate v0.1.2 private-alpha readiness batch (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
@@ -805,6 +806,9 @@ normalize_command() {
       ;;
     v0.1.1-path-a-github-release-post-upload-verification-check | --v0.1.1-path-a-github-release-post-upload-verification-check)
       printf '%s\n' v0.1.1-path-a-github-release-post-upload-verification-check
+      ;;
+    v0.1.2-private-alpha-readiness-batch-check | --v0.1.2-private-alpha-readiness-batch-check)
+      printf '%s\n' v0.1.2-private-alpha-readiness-batch-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1547,6 +1551,9 @@ case "$COMMAND" in
     ;;
   v0.1.1-path-a-github-release-post-upload-verification-check)
     exec "$ROOT/scripts/check-v0.1.1-path-a-github-release-post-upload-verification.sh"
+    ;;
+  v0.1.2-private-alpha-readiness-batch-check)
+    exec "$ROOT/scripts/check-v0.1.2-private-alpha-readiness-batch.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
