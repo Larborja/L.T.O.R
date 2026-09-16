@@ -11,6 +11,7 @@ Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 | Worktree | `…/worktrees/ltor-browser-code/lethe-macos-relready` |
 | Branch | `orch/macos-release-readiness-lethe-macos-relready` |
 | Start SHA | `5316db0b711755d6b7ba14977dd3124c38baae66` (`main` at clone/audit) |
+| Final SHA | `b520d8ba06a6e13d5b07776c36520cac3e68c0c6` |
 | Scope | Post-private-alpha macOS release-readiness; safe local packaging improvements only |
 | Push / upload / Apple submit | **Not performed** |
 
