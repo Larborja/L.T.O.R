@@ -37,11 +37,11 @@ Path A is the intended private-alpha release track. Local-alpha packaging remain
 | Runtime lookup (builder / local-alpha) | **READY BUT OWNER ACTION** | Maintainer must supply `LTOR_CEF_ROOT` + `LTOR_TOR_BINARY` on the build Mac |
 | Release build reproducibility | **IMPLEMENTATION REQUIRED** | Build still depends on local CEF/Tor prereq paths; pin/provenance recording exists but is not fully hermetic |
 | App bundle structure | **COMPLETE** | Info.plist, icon, Frameworks, Resources, launcher present in Path A builder |
-| Code signing (Developer ID) | **READY BUT OWNER ACTION** | No paid Apple Developer signing wired; unsigned by design today |
+| Code signing (Developer ID) | **READY BUT OWNER ACTION** | Plan/fail-closed scaffolding in `docs/macos-public-release-signing.md`; unsigned until owner identity |
 | Notarisation | **BLOCKED** | Requires Developer ID signing + owner Apple credentials / notarytool |
-| Hardened runtime | **IMPLEMENTATION REQUIRED** | No entitlements / hardened-runtime flags in release scripts |
-| Entitlements | **IMPLEMENTATION REQUIRED** | No `.entitlements` files for release signing |
-| Nested binary signing | **PARTIAL** | Path A ad-hoc signs bundled Tor; full nested Framework/helper Developer ID signing not implemented |
+| Hardened runtime | **SCAFFOLDED (plan-only)** | `scripts/lib/macos-release-signing.sh` prints `--options runtime`; owner execute still required |
+| Entitlements | **SCAFFOLDED** | `entitlements/lethe-*.entitlements.plist` + `docs/macos-public-release-signing.md` |
+| Nested binary signing | **SCAFFOLDED (plan-only)** | Inside-out Developer ID order in public-release signing scripts; owner run still required |
 | DMG packaging | **OPTIONAL POST-RELEASE** | ZIP only today |
 | ZIP packaging | **COMPLETE** | Path A zip + SHA-256 in `RELEASE-MANIFEST.txt`; local-alpha zip now also writes `.sha256` sidecar (this branch) |
 | GitHub Release packaging | **READY BUT OWNER ACTION** | Scripts/docs exist; upload remains human-gated; docs disagree on whether `9d73902d…` was uploaded (see below) |
@@ -165,6 +165,17 @@ Worker `lethe-macos-relready` (`opencode/nemotron-3.5-lightning-free`) exited **
 
 ---
 
+
+## Public-release signing scaffolding
+
+Stage A plan/dry-run scaffolding lives in:
+
+- `docs/macos-public-release-signing.md` (modes, entitlements rationale, Product Owner steps)
+- `scripts/macos-public-release-pipeline.sh` + `scripts/lib/macos-release-signing.sh`
+- CI-safe check: `./scripts/check-macos-public-release-signing.sh`
+
+No Apple credentials, notarisation submit, or upload are performed by this scaffolding.
+
 ## Owner action required
 
 1. Apple Developer ID + notarisation (Path C).
@@ -174,8 +185,8 @@ Worker `lethe-macos-relready` (`opencode/nemotron-3.5-lightning-free`) exited **
 
 ## Engineering work remaining
 
-1. Entitlements + hardened-runtime scaffolding (owner-run signing later).
-2. Nested CEF framework/helper Developer ID signing order.
+1. Owner-run Developer ID execute + notarisation using `docs/macos-public-release-signing.md` (scaffolding present).
+2. Confirm nested CEF/helper discover order on a real Path A `.app` before first public submit.
 3. Stronger release provenance (CEF/Tor version + hash pins in every manifest).
 4. Optional DMG.
 5. Fix artifact-record drift between Path A local record and post-upload verification docs.

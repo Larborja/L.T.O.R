@@ -142,6 +142,12 @@ scan_scripts_for_active_command() {
           continue
         fi
         ;;
+      macos-release-signing.sh|macos-public-release-pipeline.sh)
+        # Plan/dry-run scaffolding; live Apple tooling gated like Path A upload.
+        if grep -qF 'LTOR_HUMAN_APPROVED_CODESIGN_EXECUTE=1' "$script_path" 2>/dev/null; then
+          continue
+        fi
+        ;;
     esac
     grep -qi "$cmd" "$script_path" 2>/dev/null || continue
     line_no=0

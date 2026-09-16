@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Lethe Browser — Tor nested binary entitlements.
+  Tor is a plain binary; no Chromium JIT entitlements.
+  Empty dict is intentional (minimal attack surface).
+-->
+<plist version="1.0">
+<dict>
+</dict>
+</plist>
