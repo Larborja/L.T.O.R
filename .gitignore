@@ -22,3 +22,4 @@ third_party_local/cef/
 
 *.tsbuildinfo
 assets/brand/lethe-browser.iconset/
+build/v0.1.4-path-a/

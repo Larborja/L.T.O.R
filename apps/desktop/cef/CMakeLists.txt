@@ -92,6 +92,7 @@ if(LTOR_ENABLE_LOCAL_CEF)
     src/cef_storage_settings.cpp
     src/cef_ephemeral_storage.cpp
     src/cef_fingerprint_preferences.cpp
+    src/cef_macos_menu_commands.cpp
     src/main.cpp
     ${LTOR_NATIVE_DIR}/src/navigation_gate.cpp
     ${LTOR_NATIVE_DIR}/src/download_gate.cpp

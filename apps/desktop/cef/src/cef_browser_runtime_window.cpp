@@ -3,6 +3,8 @@
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
 #include "ltor_cef/cef_lethe_scheme_handler.hpp"
+#include "ltor_cef/cef_macos_menu_commands.hpp"
+#include "ltor_cef/cef_macos_menu_dispatch.hpp"
 #include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
@@ -67,6 +69,8 @@ struct FirstWindowLifecycleState {
   CloseReason close_reason = CloseReason::kNone;
   CefRefPtr<CefBrowser> browser;
   CefRefPtr<CefBrowser> main_browser;
+  CefRefPtr<CefBrowser> focused_browser;
+  CefRefPtr<CefClient> client;
   int browser_count = 0;
   bool home_page_reloaded_after_unlock = false;
 };
@@ -158,6 +162,24 @@ void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser) {
   std::cout << "new_tab_home_page_loaded: true\n";
   std::cout << "new_tab_home_page_url: " << start_page_url << '\n';
   std::cout.flush();
+}
+
+CefRefPtr<CefBrowser> active_menu_browser() {
+  if (g_lifecycle.focused_browser) {
+    return g_lifecycle.focused_browser;
+  }
+  if (g_lifecycle.browser) {
+    return g_lifecycle.browser;
+  }
+  return g_lifecycle.main_browser;
+}
+
+void note_browser_got_focus(CefRefPtr<CefBrowser> browser) {
+  if (!browser) {
+    return;
+  }
+  g_lifecycle.focused_browser = browser;
+  g_lifecycle.browser = browser;
 }
 
 class LtorFirstWindowClient : public CefClient,
@@ -307,7 +329,7 @@ class LtorFirstWindowClient : public CefClient,
   }
 
   void OnGotFocus(CefRefPtr<CefBrowser> browser) override {
-    (void)browser;
+    note_browser_got_focus(browser);
     std::cout << "cef_focus_got: true\n";
     std::cout.flush();
   }
@@ -502,6 +524,7 @@ class LtorFirstWindowClient : public CefClient,
       g_lifecycle.main_browser = browser;
       browser_ = browser;
       g_lifecycle.browser = browser;
+      g_lifecycle.focused_browser = browser;
       std::cout << "main_browser_created: true\n";
       std::cout << "cef_main_browser_id: " << bid << "\n";
       std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
@@ -509,6 +532,7 @@ class LtorFirstWindowClient : public CefClient,
       schedule_packaged_path_a_proxy_unlock_poll();
       return;
     }
+    note_browser_got_focus(browser);
     std::cout << "secondary_browser_created: true (private alpha: new tab)\n";
     std::cout << "new_tab_created: true\n";
     std::cout << "new_tab_browser_id: " << bid << "\n";
@@ -642,9 +666,15 @@ class LtorFirstWindowClient : public CefClient,
     if (browser_ && browser_->IsSame(browser)) {
       browser_ = nullptr;
     }
+    if (g_lifecycle.focused_browser && g_lifecycle.focused_browser->IsSame(browser)) {
+      g_lifecycle.focused_browser = g_lifecycle.main_browser;
+      g_lifecycle.browser = g_lifecycle.main_browser;
+    }
     if (is_main_browser_after) {
       g_lifecycle.main_browser = nullptr;
       g_lifecycle.browser = nullptr;
+      g_lifecycle.focused_browser = nullptr;
+      g_lifecycle.client = nullptr;
     }
 
     if (!is_main_browser_after) {
@@ -730,6 +760,197 @@ void request_first_browser_window_close() {
   CefQuitMessageLoop();
 #else
   (void)0;
+#endif
+}
+
+bool request_macos_menu_new_tab() {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  if (!g_lifecycle.client) {
+    std::cout << "macos_menu_new_tab_blocked: true\n";
+    std::cout << "macos_menu_new_tab_reason: no_client\n";
+    std::cout.flush();
+    return false;
+  }
+  const std::string home_url = packaged_path_a_home_url();
+  if (home_url.empty()) {
+    std::cout << "macos_menu_new_tab_blocked: true\n";
+    std::cout << "macos_menu_new_tab_reason: empty_home_url\n";
+    std::cout.flush();
+    return false;
+  }
+  CefWindowInfo window_info;
+#if defined(__APPLE__)
+  window_info.SetAsChild(nullptr, CefRect(0, 0, 800, 600));
+#else
+  window_info.bounds = CefRect(0, 0, 800, 600);
+  window_info.hidden = false;
+#endif
+  CefBrowserSettings browser_settings;
+  const bool created = CefBrowserHost::CreateBrowser(
+      window_info, g_lifecycle.client, home_url, browser_settings, nullptr, nullptr);
+  std::cout << "macos_menu_command: NewTab\n";
+  std::cout << "macos_menu_new_tab_requested: true\n";
+  std::cout << "macos_menu_new_tab_target: " << home_url << '\n';
+  std::cout << "macos_menu_new_tab_create_browser: " << (created ? "true" : "false") << '\n';
+  std::cout.flush();
+  return created;
+#else
+  return false;
+#endif
+}
+
+bool request_macos_menu_close_tab() {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  CefRefPtr<CefBrowser> browser = active_menu_browser();
+  if (!browser || !browser->GetHost()) {
+    std::cout << "macos_menu_close_tab_blocked: true\n";
+    std::cout.flush();
+    return false;
+  }
+  std::cout << "macos_menu_command: CloseTab\n";
+  std::cout << "macos_menu_close_tab_browser_id: " << browser->GetIdentifier() << '\n';
+  std::cout.flush();
+  browser->GetHost()->CloseBrowser(false);
+  return true;
+#else
+  return false;
+#endif
+}
+
+bool request_macos_menu_go_home() {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  CefRefPtr<CefBrowser> browser = active_menu_browser();
+  if (!browser) {
+    return false;
+  }
+  std::cout << "macos_menu_command: HelpLetheHome\n";
+  std::cout.flush();
+  load_packaged_path_a_home_page(browser);
+  return true;
+#else
+  return false;
+#endif
+}
+
+bool macos_menu_command_is_enabled(MacosMenuCommandId id) {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  CefRefPtr<CefBrowser> browser = active_menu_browser();
+  switch (id) {
+    case MacosMenuCommandId::NewTab:
+      return static_cast<bool>(g_lifecycle.client);
+    case MacosMenuCommandId::CloseTab:
+      return static_cast<bool>(browser);
+    case MacosMenuCommandId::Reload:
+    case MacosMenuCommandId::ActualSize:
+    case MacosMenuCommandId::ZoomIn:
+    case MacosMenuCommandId::ZoomOut:
+    case MacosMenuCommandId::HelpLetheHome:
+      return static_cast<bool>(browser);
+    case MacosMenuCommandId::Stop:
+      return browser && browser->IsLoading();
+    case MacosMenuCommandId::Back:
+      return browser && browser->CanGoBack();
+    case MacosMenuCommandId::Forward:
+      return browser && browser->CanGoForward();
+    default:
+      return true;
+  }
+#else
+  (void)id;
+  return false;
+#endif
+}
+
+bool dispatch_macos_menu_command(MacosMenuCommandId id) {
+#ifdef LTOR_CEF_LIBCEF_LINKED
+  CefRefPtr<CefBrowser> browser = active_menu_browser();
+  switch (id) {
+    case MacosMenuCommandId::NewTab:
+      return request_macos_menu_new_tab();
+    case MacosMenuCommandId::CloseTab:
+      return request_macos_menu_close_tab();
+    case MacosMenuCommandId::HelpLetheHome:
+      return request_macos_menu_go_home();
+    case MacosMenuCommandId::Reload:
+      if (!browser) {
+        return false;
+      }
+      std::cout << "macos_menu_command: Reload\n";
+      std::cout.flush();
+      browser->Reload();
+      return true;
+    case MacosMenuCommandId::Stop:
+      if (!browser) {
+        return false;
+      }
+      std::cout << "macos_menu_command: Stop\n";
+      std::cout.flush();
+      browser->StopLoad();
+      return true;
+    case MacosMenuCommandId::ActualSize:
+      if (!browser || !browser->GetHost()) {
+        return false;
+      }
+      std::cout << "macos_menu_command: ActualSize\n";
+      std::cout.flush();
+      browser->GetHost()->SetZoomLevel(0.0);
+      return true;
+    case MacosMenuCommandId::ZoomIn:
+      if (!browser || !browser->GetHost()) {
+        return false;
+      }
+      std::cout << "macos_menu_command: ZoomIn\n";
+      std::cout.flush();
+      browser->GetHost()->SetZoomLevel(browser->GetHost()->GetZoomLevel() + 0.5);
+      return true;
+    case MacosMenuCommandId::ZoomOut:
+      if (!browser || !browser->GetHost()) {
+        return false;
+      }
+      std::cout << "macos_menu_command: ZoomOut\n";
+      std::cout.flush();
+      browser->GetHost()->SetZoomLevel(browser->GetHost()->GetZoomLevel() - 0.5);
+      return true;
+    case MacosMenuCommandId::Back:
+      if (!browser || !browser->CanGoBack()) {
+        return false;
+      }
+      std::cout << "macos_menu_command: Back\n";
+      std::cout.flush();
+      browser->GoBack();
+      return true;
+    case MacosMenuCommandId::Forward:
+      if (!browser || !browser->CanGoForward()) {
+        return false;
+      }
+      std::cout << "macos_menu_command: Forward\n";
+      std::cout.flush();
+      browser->GoForward();
+      return true;
+    case MacosMenuCommandId::AboutLetheBrowser:
+    case MacosMenuCommandId::HideLetheBrowser:
+    case MacosMenuCommandId::HideOthers:
+    case MacosMenuCommandId::ShowAll:
+    case MacosMenuCommandId::QuitLetheBrowser:
+    case MacosMenuCommandId::Undo:
+    case MacosMenuCommandId::Redo:
+    case MacosMenuCommandId::Cut:
+    case MacosMenuCommandId::Copy:
+    case MacosMenuCommandId::Paste:
+    case MacosMenuCommandId::Delete:
+    case MacosMenuCommandId::SelectAll:
+    case MacosMenuCommandId::EnterFullScreen:
+    case MacosMenuCommandId::Minimize:
+    case MacosMenuCommandId::ZoomWindow:
+    case MacosMenuCommandId::BringAllToFront:
+    case MacosMenuCommandId::HelpPrivacySafety:
+      // Handled by AppKit / mac.mm (first responder or native panels).
+      return true;
+  }
+  return false;
+#else
+  (void)id;
+  return false;
 #endif
 }
 
@@ -937,6 +1158,7 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
 
   CefBrowserSettings browser_settings;
   CefRefPtr<LtorFirstWindowClient> client(new LtorFirstWindowClient());
+  g_lifecycle.client = client;
 
   const bool browser_created = CefBrowserHost::CreateBrowser(
       window_info, client, config.start_page_url, browser_settings, nullptr, nullptr);

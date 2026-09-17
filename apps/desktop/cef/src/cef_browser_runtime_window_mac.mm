@@ -3,6 +3,9 @@
 
 #include <iostream>
 
+#include "ltor_cef/cef_macos_menu_commands.hpp"
+#include "ltor_cef/cef_macos_menu_dispatch.hpp"
+
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_application_mac.h"
 #endif
@@ -17,12 +20,6 @@ bool prepare_macos_application_for_cef_window();
 
 // ---------------------------------------------------------------------------
 // CefAppProtocol implementation for Lethe Browser.
-// Required by Chromium/CEF: base/mac/scoped_sending_event.h and
-// include/cef_application_mac.h. Without this, CEF's CefScopedSendingEvent
-// calls -[NSApplication isHandlingSendEvent] and crashes with
-// NSInvalidArgumentException.
-// See https://github.com/chromiumembedded/cef/blob/master/tests/cefsimple/cefsimple_mac.mm
-// and JCEF native/util_mac.mm swizzle pattern.
 // ---------------------------------------------------------------------------
 
 @interface LtorCefApplication : NSApplication <CefAppProtocol> {
@@ -55,13 +52,6 @@ bool prepare_macos_application_for_cef_window();
 
 @end
 
-// ---------------------------------------------------------------------------
-// Fallback swizzle for NSApplication when principal class is not yet
-// LtorCefApplication (e.g., when launched via helper or when Info.plist
-// NSPrincipalClass is ignored). Adds CrAppProtocol methods to NSApplication
-// via runtime, matching JCEF's util_mac.mm approach.
-// ---------------------------------------------------------------------------
-
 static BOOL g_ltor_handling_send_event = NO;
 
 static BOOL ltor_isHandlingSendEvent(id self, SEL _cmd) {
@@ -89,13 +79,137 @@ static void ltor_ensure_swizzle_for_nsapplication() {
   if (!class_respondsToSelector(cls, selSet)) {
     class_addMethod(cls, selSet, (IMP)ltor_setHandlingSendEvent, "v@:c");
   }
-  // If NSApplication is already subclassed to LtorCefApplication, no swizzle needed,
-  // but adding does not hurt (LtorCefApplication overrides).
 }
 
 // ---------------------------------------------------------------------------
-// App delegate (termination handling)
+// Menu command target — routes auditable IDs into C++ dispatch / AppKit.
 // ---------------------------------------------------------------------------
+
+@interface LtorMacosMenuController : NSObject
+- (IBAction)ltorMenuAbout:(id)sender;
+- (IBAction)ltorMenuNewTab:(id)sender;
+- (IBAction)ltorMenuCloseTab:(id)sender;
+- (IBAction)ltorMenuReload:(id)sender;
+- (IBAction)ltorMenuStop:(id)sender;
+- (IBAction)ltorMenuActualSize:(id)sender;
+- (IBAction)ltorMenuZoomIn:(id)sender;
+- (IBAction)ltorMenuZoomOut:(id)sender;
+- (IBAction)ltorMenuEnterFullScreen:(id)sender;
+- (IBAction)ltorMenuBack:(id)sender;
+- (IBAction)ltorMenuForward:(id)sender;
+- (IBAction)ltorMenuHelpPrivacy:(id)sender;
+- (IBAction)ltorMenuHelpHome:(id)sender;
+- (BOOL)validateMenuItem:(NSMenuItem*)menuItem;
+@end
+
+namespace {
+constexpr NSInteger kLtorMenuTagBase = 9100;
+}  // namespace
+
+@implementation LtorMacosMenuController
+
+- (void)dispatchCommand:(ltor_cef::MacosMenuCommandId)commandId {
+  (void)ltor_cef::dispatch_macos_menu_command(commandId);
+}
+
+- (IBAction)ltorMenuAbout:(id)sender {
+  (void)sender;
+  [NSApp orderFrontStandardAboutPanel:nil];
+  std::cout << "macos_menu_command: AboutLetheBrowser\n";
+  std::cout.flush();
+}
+
+- (IBAction)ltorMenuNewTab:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::NewTab];
+}
+
+- (IBAction)ltorMenuCloseTab:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::CloseTab];
+}
+
+- (IBAction)ltorMenuReload:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::Reload];
+}
+
+- (IBAction)ltorMenuStop:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::Stop];
+}
+
+- (IBAction)ltorMenuActualSize:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::ActualSize];
+}
+
+- (IBAction)ltorMenuZoomIn:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::ZoomIn];
+}
+
+- (IBAction)ltorMenuZoomOut:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::ZoomOut];
+}
+
+- (IBAction)ltorMenuEnterFullScreen:(id)sender {
+  (void)sender;
+  NSWindow* keyWindow = [NSApp keyWindow];
+  if (keyWindow) {
+    [keyWindow toggleFullScreen:nil];
+    std::cout << "macos_menu_command: EnterFullScreen\n";
+    std::cout.flush();
+  }
+}
+
+- (IBAction)ltorMenuBack:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::Back];
+}
+
+- (IBAction)ltorMenuForward:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::Forward];
+}
+
+- (IBAction)ltorMenuHelpPrivacy:(id)sender {
+  (void)sender;
+  NSAlert* alert = [[NSAlert alloc] init];
+  [alert setAlertStyle:NSAlertStyleInformational];
+  [alert setMessageText:@"Privacy & Safety Information"];
+  [alert setInformativeText:
+      @"Lethe Browser is an experimental private alpha.\n\n"
+       "External browsing is intended to use bundled Tor when readiness gates pass.\n\n"
+       "This does not guarantee anonymity.\n"
+       "This does not guarantee leak-proof browsing.\n"
+       "Not intended for high-risk browsing.\n"
+       "Not official Tor Browser.\n"
+       "Not production ready.\n\n"
+       "No VPN. No ad-blocking claim."];
+  [alert addButtonWithTitle:@"OK"];
+  [alert runModal];
+  std::cout << "macos_menu_command: HelpPrivacySafety\n";
+  std::cout.flush();
+}
+
+- (IBAction)ltorMenuHelpHome:(id)sender {
+  (void)sender;
+  [self dispatchCommand:ltor_cef::MacosMenuCommandId::HelpLetheHome];
+}
+
+- (BOOL)validateMenuItem:(NSMenuItem*)menuItem {
+  const NSInteger tag = [menuItem tag];
+  if (tag < kLtorMenuTagBase) {
+    return YES;
+  }
+  const auto commandId =
+      static_cast<ltor_cef::MacosMenuCommandId>(tag - kLtorMenuTagBase);
+  return ltor_cef::macos_menu_command_is_enabled(commandId) ? YES : NO;
+}
+
+@end
 
 @interface LtorCefAppDelegate : NSObject <NSApplicationDelegate>
 @end
@@ -110,17 +224,211 @@ static void ltor_ensure_swizzle_for_nsapplication() {
 
 @end
 
+namespace {
+
+NSInteger TagForCommand(ltor_cef::MacosMenuCommandId id) {
+  return kLtorMenuTagBase + static_cast<NSInteger>(id);
+}
+
+NSMenuItem* MakeBrowserItem(NSString* title,
+                            SEL action,
+                            NSString* key,
+                            ltor_cef::MacosMenuCommandId commandId,
+                            id target,
+                            NSEventModifierFlags modifiers = 0) {
+  NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:title
+                                                action:action
+                                         keyEquivalent:(key ?: @"")];
+  [item setTarget:target];
+  [item setTag:TagForCommand(commandId)];
+  if (modifiers != 0) {
+    [item setKeyEquivalentModifierMask:modifiers];
+  }
+  return item;
+}
+
+NSMenuItem* MakeFirstResponderItem(NSString* title, SEL action, NSString* key,
+                                   NSEventModifierFlags modifiers = 0) {
+  NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:title
+                                                action:action
+                                         keyEquivalent:(key ?: @"")];
+  if (modifiers != 0) {
+    [item setKeyEquivalentModifierMask:modifiers];
+  }
+  return item;
+}
+
+void InstallLetheNativeMainMenu(LtorMacosMenuController* menuController) {
+  NSString* appName = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleName"];
+  if (!appName || [appName length] == 0) {
+    appName = @"Lethe Browser";
+  }
+
+  NSMenu* mainMenu = [[NSMenu alloc] initWithTitle:@"MainMenu"];
+
+  // --- Application menu ---
+  NSMenuItem* appMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* appMenu = [[NSMenu alloc] initWithTitle:appName];
+  [appMenu addItem:MakeBrowserItem(@"About Lethe Browser", @selector(ltorMenuAbout:), @"",
+                                   ltor_cef::MacosMenuCommandId::AboutLetheBrowser,
+                                   menuController)];
+  [appMenu addItem:[NSMenuItem separatorItem]];
+  NSMenuItem* servicesItem =
+      [[NSMenuItem alloc] initWithTitle:@"Services" action:nil keyEquivalent:@""];
+  NSMenu* servicesMenu = [[NSMenu alloc] initWithTitle:@"Services"];
+  [servicesItem setSubmenu:servicesMenu];
+  [appMenu addItem:servicesItem];
+  [NSApp setServicesMenu:servicesMenu];
+  [appMenu addItem:[NSMenuItem separatorItem]];
+  NSMenuItem* hideItem =
+      [[NSMenuItem alloc] initWithTitle:[NSString stringWithFormat:@"Hide %@", appName]
+                                 action:@selector(hide:)
+                          keyEquivalent:@"h"];
+  [appMenu addItem:hideItem];
+  NSMenuItem* hideOthers =
+      [[NSMenuItem alloc] initWithTitle:@"Hide Others"
+                                 action:@selector(hideOtherApplications:)
+                          keyEquivalent:@"h"];
+  [hideOthers setKeyEquivalentModifierMask:NSEventModifierFlagCommand | NSEventModifierFlagOption];
+  [appMenu addItem:hideOthers];
+  [appMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Show All"
+                                              action:@selector(unhideAllApplications:)
+                                       keyEquivalent:@""]];
+  [appMenu addItem:[NSMenuItem separatorItem]];
+  NSMenuItem* quitItem =
+      [[NSMenuItem alloc] initWithTitle:[NSString stringWithFormat:@"Quit %@", appName]
+                                 action:@selector(terminate:)
+                          keyEquivalent:@"q"];
+  [appMenu addItem:quitItem];
+  [appMenuItem setSubmenu:appMenu];
+  [mainMenu addItem:appMenuItem];
+
+  // --- File ---
+  NSMenuItem* fileMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* fileMenu = [[NSMenu alloc] initWithTitle:@"File"];
+  [fileMenu addItem:MakeBrowserItem(@"New Tab", @selector(ltorMenuNewTab:), @"t",
+                                    ltor_cef::MacosMenuCommandId::NewTab,
+                                    menuController)];
+  [fileMenu addItem:[NSMenuItem separatorItem]];
+  [fileMenu addItem:MakeBrowserItem(@"Close Tab", @selector(ltorMenuCloseTab:), @"w",
+                                    ltor_cef::MacosMenuCommandId::CloseTab,
+                                    menuController)];
+  // New Window intentionally omitted (deferred — no proven safe multi-window path).
+  // Settings intentionally omitted (no real settings UI).
+  [fileMenuItem setSubmenu:fileMenu];
+  [mainMenu addItem:fileMenuItem];
+
+  // --- Edit (AppKit first responder; required for CEF/native text fields) ---
+  NSMenuItem* editMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
+  [editMenu addItem:MakeFirstResponderItem(@"Undo", @selector(undo:), @"z")];
+  [editMenu addItem:MakeFirstResponderItem(@"Redo", @selector(redo:), @"z",
+                                           NSEventModifierFlagCommand | NSEventModifierFlagShift)];
+  [editMenu addItem:[NSMenuItem separatorItem]];
+  [editMenu addItem:MakeFirstResponderItem(@"Cut", @selector(cut:), @"x")];
+  [editMenu addItem:MakeFirstResponderItem(@"Copy", @selector(copy:), @"c")];
+  [editMenu addItem:MakeFirstResponderItem(@"Paste", @selector(paste:), @"v")];
+  [editMenu addItem:MakeFirstResponderItem(@"Delete", @selector(delete:), @"")];
+  [editMenu addItem:[NSMenuItem separatorItem]];
+  [editMenu addItem:MakeFirstResponderItem(@"Select All", @selector(selectAll:), @"a")];
+  [editMenuItem setSubmenu:editMenu];
+  [mainMenu addItem:editMenuItem];
+
+  // --- View ---
+  NSMenuItem* viewMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* viewMenu = [[NSMenu alloc] initWithTitle:@"View"];
+  [viewMenu addItem:MakeBrowserItem(@"Reload", @selector(ltorMenuReload:), @"r",
+                                    ltor_cef::MacosMenuCommandId::Reload,
+                                    menuController)];
+  [viewMenu addItem:MakeBrowserItem(@"Stop", @selector(ltorMenuStop:), @".",
+                                    ltor_cef::MacosMenuCommandId::Stop,
+                                    menuController)];
+  [viewMenu addItem:[NSMenuItem separatorItem]];
+  [viewMenu addItem:MakeBrowserItem(@"Actual Size", @selector(ltorMenuActualSize:), @"0",
+                                    ltor_cef::MacosMenuCommandId::ActualSize,
+                                    menuController)];
+  [viewMenu addItem:MakeBrowserItem(@"Zoom In", @selector(ltorMenuZoomIn:), @"=",
+                                    ltor_cef::MacosMenuCommandId::ZoomIn,
+                                    menuController)];
+  [viewMenu addItem:MakeBrowserItem(@"Zoom Out", @selector(ltorMenuZoomOut:), @"-",
+                                    ltor_cef::MacosMenuCommandId::ZoomOut,
+                                    menuController)];
+  [viewMenu addItem:[NSMenuItem separatorItem]];
+  [viewMenu
+      addItem:MakeBrowserItem(@"Enter Full Screen", @selector(ltorMenuEnterFullScreen:), @"f",
+                              ltor_cef::MacosMenuCommandId::EnterFullScreen,
+                              menuController,
+                              NSEventModifierFlagCommand | NSEventModifierFlagControl)];
+  [viewMenuItem setSubmenu:viewMenu];
+  [mainMenu addItem:viewMenuItem];
+
+  // --- History (current-tab navigation only; no persistent history DB) ---
+  NSMenuItem* historyMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* historyMenu = [[NSMenu alloc] initWithTitle:@"History"];
+  [historyMenu addItem:MakeBrowserItem(@"Back", @selector(ltorMenuBack:), @"[",
+                                       ltor_cef::MacosMenuCommandId::Back,
+                                       menuController)];
+  [historyMenu
+      addItem:MakeBrowserItem(@"Forward", @selector(ltorMenuForward:), @"]",
+                              ltor_cef::MacosMenuCommandId::Forward,
+                              menuController)];
+  [historyMenuItem setSubmenu:historyMenu];
+  [mainMenu addItem:historyMenuItem];
+
+  // --- Window ---
+  NSMenuItem* windowMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* windowMenu = [[NSMenu alloc] initWithTitle:@"Window"];
+  [windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Minimize"
+                                                 action:@selector(performMiniaturize:)
+                                          keyEquivalent:@"m"]];
+  [windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Zoom"
+                                                 action:@selector(performZoom:)
+                                          keyEquivalent:@""]];
+  [windowMenu addItem:[NSMenuItem separatorItem]];
+  [windowMenu addItem:[[NSMenuItem alloc] initWithTitle:@"Bring All to Front"
+                                                 action:@selector(arrangeInFront:)
+                                          keyEquivalent:@""]];
+  [windowMenuItem setSubmenu:windowMenu];
+  [mainMenu addItem:windowMenuItem];
+  [NSApp setWindowsMenu:windowMenu];
+
+  // --- Help ---
+  NSMenuItem* helpMenuItem = [[NSMenuItem alloc] init];
+  NSMenu* helpMenu = [[NSMenu alloc] initWithTitle:@"Help"];
+  [helpMenu
+      addItem:MakeBrowserItem(@"Privacy & Safety Information…", @selector(ltorMenuHelpPrivacy:), @"",
+                              ltor_cef::MacosMenuCommandId::HelpPrivacySafety,
+                              menuController)];
+  [helpMenu
+      addItem:MakeBrowserItem(@"Lethe Browser Home", @selector(ltorMenuHelpHome:), @"",
+                              ltor_cef::MacosMenuCommandId::HelpLetheHome,
+                              menuController)];
+  [helpMenuItem setSubmenu:helpMenu];
+  [mainMenu addItem:helpMenuItem];
+  [NSApp setHelpMenu:helpMenu];
+
+  [NSApp setMainMenu:mainMenu];
+
+  std::cout << "macos_native_menu_bar_installed: true\n";
+  std::cout << "macos_menu_top_level: Lethe Browser,File,Edit,View,History,Window,Help\n";
+  std::cout << "macos_menu_settings_item: omitted\n";
+  std::cout << "macos_menu_new_window_item: deferred\n";
+  std::cout << "macos_menu_bookmarks: omitted\n";
+  std::cout << "macos_menu_new_tab_target: " << ltor_cef::macos_menu_new_tab_target_url() << "\n";
+  std::cout << "mac_edit_menu_installed: true\n";
+  std::cout << "clipboard_edit_menu_ready: true\n";
+  std::cout.flush();
+}
+
+}  // namespace
+
 namespace ltor_cef {
 
 bool prepare_macos_application_for_cef_window() {
   ltor_ensure_swizzle_for_nsapplication();
 
-  // Ensure the sharedApplication is created. If Info.plist NSPrincipalClass
-  // is LtorCefApplication, this will be LtorCefApplication instance.
-  // Otherwise fallback swizzle above ensures NSApplication responds.
   NSApplication* app = [NSApplication sharedApplication];
 
-  // Verify protocol conformance / selector availability for diagnostics.
   BOOL hasIs = [app respondsToSelector:@selector(isHandlingSendEvent)];
   BOOL hasSet = [app respondsToSelector:@selector(setHandlingSendEvent:)];
   std::cout << "mac_app_protocol_ready: " << (hasIs && hasSet ? "true" : "false") << "\n";
@@ -129,7 +437,6 @@ bool prepare_macos_application_for_cef_window() {
   std::cout.flush();
 
   if (!hasIs || !hasSet) {
-    // Last attempt: force swizzle again after sharedApplication creation
     ltor_ensure_swizzle_for_nsapplication();
     hasIs = [app respondsToSelector:@selector(isHandlingSendEvent)];
     hasSet = [app respondsToSelector:@selector(setHandlingSendEvent:)];
@@ -141,69 +448,9 @@ bool prepare_macos_application_for_cef_window() {
   static LtorCefAppDelegate* delegate = [[LtorCefAppDelegate alloc] init];
   [NSApp setDelegate:delegate];
 
-  // Install minimal Edit menu to support Command+C/V/X/A for native/CEF text fields.
-  // This is the smallest safe AppKit solution for copy/paste and prevents accelerator loss.
-  NSMenu* mainMenu = [NSApp mainMenu];
-  if (!mainMenu) {
-    mainMenu = [[NSMenu alloc] init];
-    [NSApp setMainMenu:mainMenu];
-  }
-  BOOL editMenuExists = NO;
-  for (NSMenuItem* item in [mainMenu itemArray]) {
-    if ([[item title] isEqualToString:@"Edit"]) {
-      editMenuExists = YES;
-      break;
-    }
-  }
-  if (!editMenuExists) {
-    // Ensure App menu exists (required before Edit)
-    BOOL appMenuExists = NO;
-    for (NSMenuItem* item in [mainMenu itemArray]) {
-      if ([item submenu]) {
-        appMenuExists = YES;
-        break;
-      }
-    }
-    if (!appMenuExists) {
-      NSMenuItem* appMenuItem = [[NSMenuItem alloc] init];
-      NSMenu* appMenu = [[NSMenu alloc] init];
-      NSString* appName = [[NSProcessInfo processInfo] processName];
-      if (!appName || [appName length] == 0) {
-        appName = @"Lethe Browser";
-      }
-      NSMenuItem* quitItem = [[NSMenuItem alloc] initWithTitle:[NSString stringWithFormat:@"Quit %@", appName]
-                                                         action:@selector(terminate:)
-                                                  keyEquivalent:@"q"];
-      [appMenu addItem:quitItem];
-      [appMenuItem setSubmenu:appMenu];
-      [mainMenu addItem:appMenuItem];
-    }
-    NSMenuItem* editMenuItem = [[NSMenuItem alloc] init];
-    NSMenu* editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
-    NSMenuItem* undoItem = [[NSMenuItem alloc] initWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
-    NSMenuItem* redoItem = [[NSMenuItem alloc] initWithTitle:@"Redo" action:@selector(redo:) keyEquivalent:@"Z"];
-    [editMenu addItem:undoItem];
-    [editMenu addItem:redoItem];
-    [editMenu addItem:[NSMenuItem separatorItem]];
-    NSMenuItem* cutItem = [[NSMenuItem alloc] initWithTitle:@"Cut" action:@selector(cut:) keyEquivalent:@"x"];
-    NSMenuItem* copyItem = [[NSMenuItem alloc] initWithTitle:@"Copy" action:@selector(copy:) keyEquivalent:@"c"];
-    NSMenuItem* pasteItem = [[NSMenuItem alloc] initWithTitle:@"Paste" action:@selector(paste:) keyEquivalent:@"v"];
-    NSMenuItem* selectAllItem = [[NSMenuItem alloc] initWithTitle:@"Select All" action:@selector(selectAll:) keyEquivalent:@"a"];
-    [editMenu addItem:cutItem];
-    [editMenu addItem:copyItem];
-    [editMenu addItem:pasteItem];
-    [editMenu addItem:selectAllItem];
-    [editMenuItem setSubmenu:editMenu];
-    [mainMenu addItem:editMenuItem];
-    std::cout << "mac_edit_menu_installed: true\n";
-    std::cout << "clipboard_edit_menu_ready: true\n";
-    std::cout.flush();
-  } else {
-    std::cout << "mac_edit_menu_existing: true\n";
-    std::cout.flush();
-  }
+  static LtorMacosMenuController* menuController = [[LtorMacosMenuController alloc] init];
+  InstallLetheNativeMainMenu(menuController);
 
-  // Mark for launcher/runtime log correlation
   std::cout << "cef_lifecycle_run_started: true\n";
   std::cout.flush();
   return hasIs && hasSet;

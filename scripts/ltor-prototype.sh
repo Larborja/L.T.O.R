@@ -210,6 +210,7 @@ Commands:
   v0.1.2-path-a-github-release-app-check, --v0.1.2-path-a-github-release-app-check  Validate v0.1.2 Path A GitHub Release app docs/scripts (CI-safe)
   v0.1.3-path-a-github-release-app-check, --v0.1.3-path-a-github-release-app-check  Validate v0.1.3 Path A GitHub Release app docs/scripts (CI-safe)
   v0.1.3-lethe-home-internal-url-check, --v0.1.3-lethe-home-internal-url-check  Validate v0.1.3 lethe://home SECURE scheme + bounded docs (CI-safe)
+  v0.1.4-macos-native-menu-bar-check, --v0.1.4-macos-native-menu-bar-check  Validate v0.1.4 native macOS menu bar (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   v0.1.2-path-a-github-release-app-plan, --v0.1.2-path-a-github-release-app-plan  Print v0.1.2 Path A release app build plan (no build)
   v0.1.3-path-a-github-release-app-plan, --v0.1.3-path-a-github-release-app-plan  Print v0.1.3 Path A release app build plan (no build)
@@ -827,6 +828,8 @@ normalize_command() {
       ;;
     v0.1.3-lethe-home-internal-url-check | --v0.1.3-lethe-home-internal-url-check)
       printf '%s\n' v0.1.3-lethe-home-internal-url-check
+    v0.1.4-macos-native-menu-bar-check | --v0.1.4-macos-native-menu-bar-check)
+      printf '%s\n' v0.1.4-macos-native-menu-bar-check
       ;;
     v0.1.1-path-a-github-release-app-plan | --v0.1.1-path-a-github-release-app-plan)
       printf '%s\n' v0.1.1-path-a-github-release-app-plan
@@ -1591,6 +1594,8 @@ case "$COMMAND" in
     ;;
   v0.1.3-lethe-home-internal-url-check)
     exec "$ROOT/scripts/check-v0.1.3-lethe-home-internal-url.sh"
+  v0.1.4-macos-native-menu-bar-check)
+    exec "$ROOT/scripts/check-v0.1.4-macos-native-menu-bar.sh"
     ;;
   v0.1.1-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.1-path-a-release-app.sh" --plan
