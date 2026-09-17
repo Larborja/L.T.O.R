@@ -191,7 +191,24 @@ pub fn is_about_blank(url: &str) -> bool {
     url.eq_ignore_ascii_case("about:blank")
 }
 
+/// True for `lethe://home` with optional trailing slash / query / fragment only.
+pub fn is_lethe_home_url(url: &str) -> bool {
+    let lower = url.to_ascii_lowercase();
+    let Some(rest) = lower.strip_prefix("lethe://") else {
+        return false;
+    };
+    if rest.contains('@') {
+        return false;
+    }
+    let without_fragment = rest.split('#').next().unwrap_or("");
+    let without_query = without_fragment.split('?').next().unwrap_or("");
+    without_query == "home" || without_query == "home/"
+}
+
 pub fn is_ltor_local_start_page_url(url: &str) -> bool {
+    if is_lethe_home_url(url) {
+        return true;
+    }
     let lower = url.to_ascii_lowercase();
     lower.starts_with("file://")
         && (lower.contains("ltor-start-page")
@@ -874,6 +891,49 @@ mod tests {
             classify_start_page_gate(local, true),
             ("allow".to_string(), "local_start_page".to_string())
         );
+        assert_eq!(
+            classify_start_page_gate("https://example.com", true),
+            ("defer".to_string(), "tor_not_ready".to_string())
+        );
+    }
+
+    #[test]
+    fn lethe_home_url_is_recognized_as_local_start_page() {
+        for url in [
+            "lethe://home",
+            "lethe://home/",
+            "lethe://home?x=1",
+            "lethe://home/?q=1",
+            "LETHE://HOME",
+        ] {
+            assert!(is_lethe_home_url(url), "url={url}");
+            assert!(is_ltor_local_start_page_url(url), "url={url}");
+            assert_eq!(
+                classify_start_page_gate(url, true),
+                ("allow".to_string(), "local_start_page".to_string())
+            );
+        }
+    }
+
+    #[test]
+    fn unknown_lethe_routes_are_not_local_start_pages() {
+        for url in [
+            "lethe://evil",
+            "lethe://home/extra",
+            "lethe://home/../passwd",
+            "lethe://homes",
+            "lethe://nav",
+            "lethe://",
+        ] {
+            assert!(!is_lethe_home_url(url), "url={url}");
+            assert!(!is_ltor_local_start_page_url(url), "url={url}");
+        }
+    }
+
+    #[test]
+    fn lethe_home_does_not_enable_clearnet_start_page() {
+        assert!(!is_ltor_local_start_page_url("https://example.com"));
+        assert!(!is_ltor_local_start_page_url("http://example.com"));
         assert_eq!(
             classify_start_page_gate("https://example.com", true),
             ("defer".to_string(), "tor_not_ready".to_string())

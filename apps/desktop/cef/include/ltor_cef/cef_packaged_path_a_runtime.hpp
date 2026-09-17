@@ -48,6 +48,8 @@ void print_packaged_path_a_proxy_diagnostics(std::ostream& output);
 
 std::string packaged_path_a_generated_start_page_path();
 std::string packaged_path_a_start_page_file_url();
+/// Internal identity for Lethe home in packaged Path A (no visible file:// path).
+std::string packaged_path_a_home_url();
 bool is_packaged_path_a_new_tab_target(const std::string& url);
 std::string packaged_path_a_normalize_user_navigation_target(const std::string& raw);
 bool is_lethe_nav_submit_url(const std::string& url);

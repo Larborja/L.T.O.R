@@ -116,6 +116,23 @@ bool ProtocolGate::is_unsafe_scheme(const std::string& scheme, const std::string
 
 bool ProtocolGate::is_ltor_local_start_page_url(const std::string& normalized_url) {
   const std::string lower = to_lower(normalized_url);
+
+  if (starts_with_case_insensitive(lower, "lethe://")) {
+    std::string rest = lower.substr(8);
+    if (rest.find('@') != std::string::npos) {
+      return false;
+    }
+    const auto hash = rest.find('#');
+    if (hash != std::string::npos) {
+      rest = rest.substr(0, hash);
+    }
+    const auto query = rest.find('?');
+    if (query != std::string::npos) {
+      rest = rest.substr(0, query);
+    }
+    return rest == "home" || rest == "home/";
+  }
+
   if (!starts_with_case_insensitive(lower, "file://")) {
     return false;
   }
@@ -166,7 +183,7 @@ ProtocolGateDecision ProtocolGate::evaluate_protocol_request_placeholder(
   }
 
   if (request.is_internal_source && is_ltor_local_start_page_url(request.normalized_target) &&
-      scheme == "file") {
+      (scheme == "file" || scheme == "lethe")) {
     return make_decision(
         request,
         CefHookDecision::Allow,

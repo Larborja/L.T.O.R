@@ -153,7 +153,10 @@ impl CefProtocolGateAdapter {
             );
         }
 
-        if request.is_internal_source && is_ltor_local_start_page_url(&url) && scheme == "file" {
+        if request.is_internal_source
+            && is_ltor_local_start_page_url(&url)
+            && (scheme == "file" || scheme == "lethe")
+        {
             return self.decision(
                 &url,
                 &scheme,
@@ -458,6 +461,25 @@ mod tests {
         );
         assert_eq!(decision.decision, "allow");
         assert_eq!(decision.reason_code, "internal_local_asset");
+    }
+
+    #[test]
+    fn lethe_home_allowed_as_internal_local_asset() {
+        let adapter =
+            CefProtocolGateAdapter::from_wired_local_readiness().expect("adapter should build");
+        let decision = adapter
+            .evaluate(&CefProtocolRequest::new("lethe://home", "lethe").with_internal_source(true));
+        assert_eq!(decision.decision, "allow");
+        assert_eq!(decision.reason_code, "internal_local_asset");
+    }
+
+    #[test]
+    fn unknown_lethe_route_blocks_as_external_protocol() {
+        let adapter =
+            CefProtocolGateAdapter::from_wired_local_readiness().expect("adapter should build");
+        let decision = adapter.evaluate(&CefProtocolRequest::new("lethe://evil", "lethe"));
+        assert_eq!(decision.decision, "block");
+        assert_eq!(decision.reason_code, "external_protocol_blocked");
     }
 
     #[test]

@@ -617,6 +617,10 @@ std::string packaged_path_a_start_page_file_url() {
   return "file://" + escaped;
 }
 
+std::string packaged_path_a_home_url() {
+  return "lethe://home";
+}
+
 bool is_packaged_path_a_new_tab_target(const std::string& url) {
   if (url.empty()) {
     return true;
@@ -998,7 +1002,7 @@ void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame) {
     return;
   }
 
-  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  const std::string start_page_url = packaged_path_a_home_url();
   if (start_page_url.empty()) {
     return;
   }
