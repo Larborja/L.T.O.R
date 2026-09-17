@@ -9,9 +9,12 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 OUTPUT_ROOT="$ROOT/build/v0.1.3-path-a"
 ZIP_PATH="$OUTPUT_ROOT/Lethe-Browser-v0.1.3-private-alpha-macos-unsigned.zip"
 MANIFEST_PATH="$OUTPUT_ROOT/RELEASE-MANIFEST.txt"
+PROVENANCE_PATH="$OUTPUT_ROOT/PROVENANCE.json"
+CHECKSUM_PATH="$ZIP_PATH.sha256"
 RELEASE_NOTES="$ROOT/docs/v0.1.3-path-a-github-release-notes.md"
 TAG="v0.1.3-private-alpha"
 TITLE="Lethe Browser v0.1.3 private alpha — macOS unsigned build"
+REQUIRED_ZIP_SHA="7b7f926fe9d6da450cbc4ff42ae92b694997a55361170648c97237f0f9875866"
 
 usage() {
   cat <<EOF
@@ -60,38 +63,37 @@ if [ ! -f "$RELEASE_NOTES" ]; then
   exit 1
 fi
 
+if [ ! -f "$PROVENANCE_PATH" ]; then
+  echo "error: provenance missing: $PROVENANCE_PATH" >&2
+  exit 1
+fi
+
 if ! command -v gh >/dev/null 2>&1; then
   echo "error: gh CLI required for upload" >&2
   exit 1
 fi
 
 checksum="$(shasum -a 256 "$ZIP_PATH" | awk '{print $1}')"
-
-cat <<EOF
-Lethe Browser v0.1.3 Path A — GitHub Release upload (MANUAL)
-============================================================
-WARNING: unsigned/unnotarized private-alpha build
-Does not guarantee anonymity. Not production ready. Not for high-risk browsing.
-
-Tag: $TAG
-Title: $TITLE
-Asset: $ZIP_PATH
-Manifest: $MANIFEST_PATH
-SHA-256: $checksum
-Notes: $RELEASE_NOTES
-
-This will create a GitHub Release and upload the asset.
-Repo visibility is NOT changed by this script.
-EOF
-
-echo
-echo "Proceeding with GitHub release upload command (human-approved gate set)..."
-
-PROVENANCE_PATH="$OUTPUT_ROOT/PROVENANCE.json"
-ASSETS="$ZIP_PATH $MANIFEST_PATH"
-if [ -f "$PROVENANCE_PATH" ]; then
-  ASSETS="$ASSETS $PROVENANCE_PATH"
+if [ "$checksum" != "$REQUIRED_ZIP_SHA" ]; then
+  echo "error: ZIP SHA-256 mismatch" >&2
+  echo "  expected: $REQUIRED_ZIP_SHA" >&2
+  echo "  actual:   $checksum" >&2
+  echo "Refusing to upload a non-validated archive. Do not rebuild silently." >&2
+  exit 1
 fi
+
+target_sha="$(
+  python3 - "$PROVENANCE_PATH" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1]))["git_sha"])
+PY
+)"
+if [ -z "$target_sha" ] || [ "$target_sha" = "unknown" ]; then
+  echo "error: could not read git_sha from provenance" >&2
+  exit 1
+fi
+
+printf '%s  %s\n' "$checksum" "$(basename "$ZIP_PATH")" >"$CHECKSUM_PATH"
 
 # Refuse to touch historical private-alpha releases
 case "$TAG" in
@@ -101,10 +103,42 @@ case "$TAG" in
     ;;
 esac
 
+if gh release view "$TAG" >/dev/null 2>&1; then
+  echo "error: refused — release $TAG already exists; will not overwrite" >&2
+  exit 1
+fi
+
+cat <<EOF
+Lethe Browser v0.1.3 Path A — GitHub Release upload (MANUAL)
+============================================================
+WARNING: unsigned/unnotarized private-alpha build
+Does not guarantee anonymity. Not production ready. Not for high-risk browsing.
+
+Tag: $TAG
+Title: $TITLE
+Target: $target_sha
+Asset: $ZIP_PATH
+Manifest: $MANIFEST_PATH
+Provenance: $PROVENANCE_PATH
+Checksum: $CHECKSUM_PATH
+SHA-256: $checksum
+Notes: $RELEASE_NOTES
+
+This will create a NEW GitHub Release and upload the validated assets.
+Repo visibility is NOT changed by this script.
+EOF
+
+echo
+echo "Proceeding with GitHub release upload command (human-approved gate set)..."
+
 gh release create "$TAG" \
   --title "$TITLE" \
   --notes-file "$RELEASE_NOTES" \
   --prerelease \
-  $ASSETS
+  --target "$target_sha" \
+  "$ZIP_PATH" \
+  "$MANIFEST_PATH" \
+  "$PROVENANCE_PATH" \
+  "$CHECKSUM_PATH"
 
 echo "Upload complete (if gh succeeded). Verify on GitHub."
