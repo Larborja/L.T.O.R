@@ -1,5 +1,6 @@
 #include "ltor_cef/cef_browser_runtime_window.hpp"
 
+#include "ltor_cef/cef_chrome_app_menu_policy.hpp"
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
 #include "ltor_cef/cef_lethe_scheme_handler.hpp"
@@ -17,12 +18,14 @@
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
+#include "include/cef_command_handler.h"
 #include "include/cef_command_ids.h"
 #include "include/cef_command_line.h"
 #include "include/cef_context_menu_handler.h"
@@ -214,6 +217,34 @@ int chrome_command_id(const char* name) {
   return cef_id_for_command_id_name(name);
 }
 
+const std::unordered_set<int>& chrome_app_menu_allowed_command_ids() {
+  static const std::unordered_set<int> kAllowed = [] {
+    std::unordered_set<int> ids;
+    for (const auto& entry : chrome_app_menu_allowlist()) {
+      if (entry.action != ChromeAppMenuPolicyAction::AllowDefault) {
+        continue;
+      }
+      const int id = chrome_command_id(entry.idc_name);
+      if (id > 0) {
+        ids.insert(id);
+      }
+    }
+    return ids;
+  }();
+  return kAllowed;
+}
+
+bool chrome_app_menu_command_id_is_allowed(int command_id) {
+  return chrome_app_menu_allowed_command_ids().count(command_id) > 0;
+}
+
+void log_chrome_app_menu_block(int command_id, const char* path) {
+  std::cout << "chrome_app_menu_command_blocked: true\n";
+  std::cout << "chrome_app_menu_blocked_command_id: " << command_id << '\n';
+  std::cout << "chrome_app_menu_block_path: " << path << '\n';
+  std::cout.flush();
+}
+
 class LtorFirstWindowClient : public CefClient,
                                public CefLifeSpanHandler,
                                public CefRequestHandler,
@@ -221,7 +252,8 @@ class LtorFirstWindowClient : public CefClient,
                                public CefDisplayHandler,
                                public CefKeyboardHandler,
                                public CefContextMenuHandler,
-                               public CefFocusHandler {
+                               public CefFocusHandler,
+                               public CefCommandHandler {
  public:
   IMPLEMENT_REFCOUNTING(LtorFirstWindowClient);
 
@@ -251,6 +283,48 @@ class LtorFirstWindowClient : public CefClient,
 
   CefRefPtr<CefFocusHandler> GetFocusHandler() override {
     return this;
+  }
+
+  CefRefPtr<CefCommandHandler> GetCommandHandler() override {
+    return this;
+  }
+
+  bool OnChromeCommand(CefRefPtr<CefBrowser> browser,
+                       int command_id,
+                       cef_window_open_disposition_t disposition) override {
+    (void)browser;
+    (void)disposition;
+    if (chrome_app_menu_command_id_is_allowed(command_id)) {
+      return false;  // Chromium default (same-window New Tab, Zoom, Find, Edit, …)
+    }
+    log_chrome_app_menu_block(command_id, "OnChromeCommand");
+    return true;  // handled = blocked; do not execute stock Chromium behaviour
+  }
+
+  bool IsChromeAppMenuItemVisible(CefRefPtr<CefBrowser> browser,
+                                  int command_id) override {
+    (void)browser;
+    return chrome_app_menu_command_id_is_allowed(command_id);
+  }
+
+  bool IsChromeAppMenuItemEnabled(CefRefPtr<CefBrowser> browser,
+                                  int command_id) override {
+    (void)browser;
+    return chrome_app_menu_command_id_is_allowed(command_id);
+  }
+
+  bool IsChromePageActionIconVisible(
+      cef_chrome_page_action_icon_type_t icon_type) override {
+    (void)icon_type;
+    // Hide unreviewed Chromium page-action icons (translate, cast, etc.).
+    return false;
+  }
+
+  bool IsChromeToolbarButtonVisible(
+      cef_chrome_toolbar_button_type_t button_type) override {
+    (void)button_type;
+    // Hide cast/download/avatar/side-panel Chromium toolbar extras.
+    return false;
   }
 
   bool OnConsoleMessage(CefRefPtr<CefBrowser> browser,
@@ -1287,6 +1361,27 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   }
 
   std::cout << "browser_window_created: true\n";
+  std::cout << "chrome_app_menu_privacy_policy: enabled\n";
+  std::cout << "chrome_app_menu_filter: allowlist_default_deny\n";
+  std::cout << "chrome_app_menu_new_window: hidden_blocked\n";
+  std::cout << "chrome_app_menu_new_incognito_window: hidden_blocked\n";
+  std::cout << "chrome_app_menu_profile_ui: hidden_blocked\n";
+  std::cout << "chrome_app_menu_passwords_autofill: hidden_blocked\n";
+  std::cout << "chrome_app_menu_history_page: hidden_blocked\n";
+  std::cout << "chrome_app_menu_bookmarks: hidden_blocked\n";
+  std::cout << "chrome_app_menu_tab_groups: hidden_blocked\n";
+  std::cout << "chrome_app_menu_extensions: hidden_blocked\n";
+  std::cout << "chrome_app_menu_settings: hidden_blocked\n";
+  std::cout << "chrome_app_menu_about_chromium: hidden_blocked\n";
+  std::cout << "chrome_app_menu_cast_share: hidden_blocked\n";
+  std::cout << "chrome_app_menu_translate: hidden_blocked\n";
+  std::cout << "chrome_app_menu_more_tools: hidden_blocked\n";
+  std::cout << "chrome_app_menu_downloads: hidden_blocked\n";
+  std::cout << "chrome_app_menu_print: hidden_blocked\n";
+  std::cout << "chrome_app_menu_delete_browsing_data: hidden_blocked\n";
+  std::cout << "chrome_app_menu_new_tab: retained\n";
+  std::cout << "chrome_app_menu_zoom: retained\n";
+  std::cout << "chrome_app_menu_find: retained\n";
   std::cout << "Loading local start page: " << config.start_page_url << '\n';
   std::cout.flush();
 
