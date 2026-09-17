@@ -3,6 +3,7 @@ build/
 build/private-alpha-release/
 build/private-alpha-release-candidate/
 build/v0.1.1-path-a/
+build/v0.1.2-path-a/
 dist/
 node_modules/
 .DS_Store
@@ -19,3 +20,4 @@ profiles/
 third_party_local/cef/
 
 *.tsbuildinfo
+assets/brand/lethe-browser.iconset/
