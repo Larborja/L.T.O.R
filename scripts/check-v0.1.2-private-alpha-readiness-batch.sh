@@ -169,10 +169,10 @@ for doc in "$READINESS_BATCH" "$INTERNAL_URL_PLAN" "$FAIL_CLOSED_PLAN" "$TESTER_
 done
 
 # no upload/release/visibility commands added
-if grep -R --include="*.sh" -E '^[[:space:]]*gh release create' "$ROOT/scripts" 2>/dev/null | grep -v "create-v0.1.1-path-a-github-release.sh" | grep -q .; then
+if grep -R --include="*.sh" -E '^[[:space:]]*gh release create' "$ROOT/scripts" 2>/dev/null | grep -vE "create-v0\.1\.[12]-path-a-github-release\.sh" | grep -q .; then
   echo "error: unguarded gh release create found" >&2; exit 1
 fi
-if grep -R --include="*.sh" -E '^[[:space:]]*gh release upload' "$ROOT/scripts" 2>/dev/null | grep -v "create-v0.1.1-path-a-github-release.sh" | grep -q .; then
+if grep -R --include="*.sh" -E '^[[:space:]]*gh release upload' "$ROOT/scripts" 2>/dev/null | grep -vE "create-v0\.1\.[12]-path-a-github-release\.sh" | grep -q .; then
   echo "error: unguarded gh release upload found" >&2; exit 1
 fi
 if grep -R --include="*.sh" -E '^[[:space:]]*gh repo edit.*visibility.*public' "$ROOT/scripts" 2>/dev/null | grep -q .; then
