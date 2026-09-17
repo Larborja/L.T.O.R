@@ -57,11 +57,20 @@ EOF
 }
 
 ltor_print_plan() {
+  local version="$(ltor_read_version)"
+  local commit="unknown"
+  if command -v git >/dev/null 2>&1; then
+    commit="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  fi
+
   cat <<EOF
 L.T.O.R local unsigned macOS alpha package — build plan
 =======================================================
 Experimental prototype — does not guarantee anonymity.
 Local unsigned package for private/developer testing only.
+
+Git release readiness note: This is an unsigned, unnotarized local alpha package.
+It does not guarantee anonymity and is not production ready.
 
 Recommended before --build-app:
   1. ./scripts/run-local-alpha-runtime-validation.sh --check-only
@@ -92,6 +101,10 @@ Boundaries:
   - Not signed. Not notarized. Not a public release.
   - No DMG. No upload. No tags. No network calls.
   - CEF SDK and Tor are not vendored.
+
+Version: $version
+Git: $commit
+Release mode: local-alpha (unsigned, developer testing only)
 
 See: $DOC
 EOF
@@ -458,6 +471,12 @@ ltor_build_zip() {
     ltor_print_app_bundle_diagnostics "zip" "true"
   else
     ltor_print_app_bundle_diagnostics "zip" "false"
+  fi
+  if command -v shasum >/dev/null 2>&1; then
+    archive_sha="$(shasum -a 256 "$ZIP_PATH" | awk '{print $1}')"
+    echo "SHA256: $archive_sha"
+    echo "$archive_sha  $(basename "$ZIP_PATH")" > "$ZIP_PATH.sha256"
+    echo "Checksum file: $ZIP_PATH.sha256"
   fi
 }
 

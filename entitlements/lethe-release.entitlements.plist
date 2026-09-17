@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Lethe Browser — main app entitlements for Developer ID + Hardened Runtime.
+  CEF/Chromium V8 typically requires allow-jit and allow-unsigned-executable-memory.
+  disable-library-validation is intentionally omitted; Product Owner may add after
+  notarisation failure logs if CEF loading proves it necessary.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>

@@ -25,6 +25,7 @@ Commands:
   threat-model, --threat-model, security, --security  Print alpha security threat model excerpt
   release-prep, --release-prep  Print prototype release prep excerpt (CI-safe)
   macos-packaging, --macos-packaging  Validate macOS packaging scaffold doc (CI-safe)
+  macos-public-release-signing-check, --macos-public-release-signing-check  Validate macOS public-release signing scaffolding (CI-safe)
   package-macos-scaffold, --package-macos-scaffold  Generate local macOS scaffold placeholders
   governance, --governance  Validate open-source governance docs (CI-safe)
   open-source-readiness-security-review-check, --open-source-readiness-security-review-check  Validate open-source readiness security review (CI-safe)
@@ -266,6 +267,9 @@ normalize_command() {
       ;;
     macos-packaging | --macos-packaging)
       printf '%s\n' macos-packaging
+      ;;
+    macos-public-release-signing-check | --macos-public-release-signing-check)
+      printf '%s\n' macos-public-release-signing-check
       ;;
     package-macos-scaffold | --package-macos-scaffold)
       printf '%s\n' package-macos-scaffold
@@ -930,6 +934,7 @@ run_check() {
   run_step "Alpha security threat model" "$ROOT/scripts/check-security-threat-model.sh"
   run_step "Prototype release prep" "$ROOT/scripts/check-prototype-release-prep.sh"
   run_step "macOS packaging scaffold" "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+  run_step "macOS public-release signing" "$ROOT/scripts/check-macos-public-release-signing.sh"
   run_step "Open-source governance" "$ROOT/scripts/check-open-source-governance.sh"
   run_step "Open-source readiness security review" "$ROOT/scripts/check-open-source-readiness-security-review.sh"
   run_step "Open-source readiness docs cleanup" "$ROOT/scripts/check-open-source-readiness-docs-cleanup.sh"
@@ -987,6 +992,9 @@ case "$COMMAND" in
     ;;
   macos-packaging)
     exec "$ROOT/scripts/check-macos-packaging-scaffold.sh"
+    ;;
+  macos-public-release-signing-check)
+    exec "$ROOT/scripts/check-macos-public-release-signing.sh"
     ;;
   package-macos-scaffold)
     exec "$ROOT/scripts/package-macos-scaffold.sh"

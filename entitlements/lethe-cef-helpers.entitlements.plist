@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Lethe Browser — CEF helper app entitlements (Renderer/GPU/Plugin/Alerts/etc.).
+  Helpers that run V8/Chromium code need the same JIT exceptions as the main app.
+  Do NOT enable com.apple.security.cs.disable-library-validation unless proven required.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+	<key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+	<true/>
+</dict>
+</plist>
