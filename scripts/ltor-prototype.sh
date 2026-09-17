@@ -208,9 +208,11 @@ Commands:
   v0.1.1-path-a-github-release-post-upload-verification-check, --v0.1.1-path-a-github-release-post-upload-verification-check  Validate v0.1.1 GitHub Release post-upload verification (CI-safe)
   v0.1.2-private-alpha-readiness-batch-check, --v0.1.2-private-alpha-readiness-batch-check  Validate v0.1.2 private-alpha readiness batch (CI-safe)
   v0.1.2-path-a-github-release-app-check, --v0.1.2-path-a-github-release-app-check  Validate v0.1.2 Path A GitHub Release app docs/scripts (CI-safe)
+  v0.1.3-path-a-github-release-app-check, --v0.1.3-path-a-github-release-app-check  Validate v0.1.3 Path A GitHub Release app docs/scripts (CI-safe)
   v0.1.3-lethe-home-internal-url-check, --v0.1.3-lethe-home-internal-url-check  Validate v0.1.3 lethe://home SECURE scheme + bounded docs (CI-safe)
   v0.1.1-path-a-github-release-app-plan, --v0.1.1-path-a-github-release-app-plan  Print v0.1.1 Path A release app build plan (no build)
   v0.1.2-path-a-github-release-app-plan, --v0.1.2-path-a-github-release-app-plan  Print v0.1.2 Path A release app build plan (no build)
+  v0.1.3-path-a-github-release-app-plan, --v0.1.3-path-a-github-release-app-plan  Print v0.1.3 Path A release app build plan (no build)
   cef-navigation-policy-hooks-check, --cef-navigation-policy-hooks-check  Validate CEF navigation policy hooks scaffold (CI-safe)
   cef-download-permission-policy-check, --cef-download-permission-policy-check  Validate CEF download permission policy scaffold (CI-safe)
   cef-popup-window-policy-check, --cef-popup-window-policy-check  Validate CEF popup/new-window policy scaffold (CI-safe)
@@ -820,6 +822,9 @@ normalize_command() {
     v0.1.2-path-a-github-release-app-check | --v0.1.2-path-a-github-release-app-check)
       printf '%s\n' v0.1.2-path-a-github-release-app-check
       ;;
+    v0.1.3-path-a-github-release-app-check | --v0.1.3-path-a-github-release-app-check)
+      printf '%s\n' v0.1.3-path-a-github-release-app-check
+      ;;
     v0.1.3-lethe-home-internal-url-check | --v0.1.3-lethe-home-internal-url-check)
       printf '%s\n' v0.1.3-lethe-home-internal-url-check
       ;;
@@ -828,6 +833,9 @@ normalize_command() {
       ;;
     v0.1.2-path-a-github-release-app-plan | --v0.1.2-path-a-github-release-app-plan)
       printf '%s\n' v0.1.2-path-a-github-release-app-plan
+      ;;
+    v0.1.3-path-a-github-release-app-plan | --v0.1.3-path-a-github-release-app-plan)
+      printf '%s\n' v0.1.3-path-a-github-release-app-plan
       ;;
     cef-navigation-policy-hooks-check | --cef-navigation-policy-hooks-check)
       printf '%s\n' cef-navigation-policy-hooks-check
@@ -1578,6 +1586,9 @@ case "$COMMAND" in
   v0.1.2-path-a-github-release-app-check)
     exec "$ROOT/scripts/check-v0.1.2-path-a-github-release-app.sh"
     ;;
+  v0.1.3-path-a-github-release-app-check)
+    exec "$ROOT/scripts/check-v0.1.3-path-a-github-release-app.sh"
+    ;;
   v0.1.3-lethe-home-internal-url-check)
     exec "$ROOT/scripts/check-v0.1.3-lethe-home-internal-url.sh"
     ;;
@@ -1586,6 +1597,9 @@ case "$COMMAND" in
     ;;
   v0.1.2-path-a-github-release-app-plan)
     exec "$ROOT/scripts/build-v0.1.2-path-a-release-app.sh" --plan
+    ;;
+  v0.1.3-path-a-github-release-app-plan)
+    exec "$ROOT/scripts/build-v0.1.3-path-a-release-app.sh" --plan
     ;;
   cef-navigation-policy-hooks-check)
     exec "$ROOT/scripts/check-cef-runtime-scaffold.sh"
