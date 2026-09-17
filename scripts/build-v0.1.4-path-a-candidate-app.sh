@@ -578,13 +578,13 @@ EOF
 
   echo "Step 5/5: update artifact record..."
   cat >"$ARTIFACT_RECORD" <<EOF
-# Lethe Browser v0.1.3 Path A Local Artifact Record
+# Lethe Browser v0.1.4 Path A Local Candidate Record
 
 Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 
-**Unsigned/unnotarized Path A private-alpha GitHub Release asset.** Does not guarantee anonymity. Not production ready.
+**Unsigned/unnotarized Path A local menu-bar candidate.** Does not guarantee anonymity. Not production ready.
 
-## Status: Path A release blocker fix rebuild — maintainer open test required
+## Status: Path A menu-bar candidate rebuild — Product Owner open test required
 
 | Field | Value |
 |-------|-------|
@@ -617,7 +617,7 @@ Lethe Browser: Cross the river of forgetfulness. Leave no digital tracks behind.
 | Finder/Dock icon verified | **PENDING** |
 | tab/search crash fixed or safely blocked | **YES** (Outcome B — popups/nav blocked in CEF) |
 | External browsing/leak tests | **NOT RUN** |
-| Final category | \`pending_path_a_v0_1_3_maintainer_open_test\` |
+| Final category | \`pending_path_a_v0_1_4_po_open_test\` |
 
 Validated by \`./scripts/check-v0.1.3-path-a-github-release-app.sh\` after maintainer updates PENDING fields.
 EOF
