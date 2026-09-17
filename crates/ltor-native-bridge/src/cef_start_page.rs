@@ -191,6 +191,12 @@ pub fn is_about_blank(url: &str) -> bool {
     url.eq_ignore_ascii_case("about:blank")
 }
 
+/// True when the trimmed input is an explicit `lethe:` / `lethe://` scheme URL.
+#[allow(dead_code)] // mirrored for unit tests / docs parity with C++ normalize
+pub fn is_explicit_lethe_scheme_url(url: &str) -> bool {
+    url.trim().to_ascii_lowercase().starts_with("lethe:")
+}
+
 /// True for `lethe://home` with optional trailing slash / query / fragment only.
 pub fn is_lethe_home_url(url: &str) -> bool {
     let lower = url.to_ascii_lowercase();
@@ -203,6 +209,73 @@ pub fn is_lethe_home_url(url: &str) -> bool {
     let without_fragment = rest.split('#').next().unwrap_or("");
     let without_query = without_fragment.split('?').next().unwrap_or("");
     without_query == "home" || without_query == "home/"
+}
+
+#[allow(dead_code)] // used by normalize_user_navigation_target (test/docs mirror)
+fn looks_like_domain_or_host(value: &str) -> bool {
+    if value.is_empty() || value.contains(' ') {
+        return false;
+    }
+    let Some(dot) = value.find('.') else {
+        return false;
+    };
+    if dot == 0 || dot + 1 >= value.len() {
+        return false;
+    }
+    value
+        .chars()
+        .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | '_' | '/' | ':'))
+}
+
+#[allow(dead_code)] // used by normalize_user_navigation_target (test/docs mirror)
+fn is_blocked_local_navigation_target(value: &str) -> bool {
+    let lower = value.to_ascii_lowercase();
+    lower == "localhost"
+        || lower.starts_with("localhost/")
+        || lower.starts_with("localhost:")
+        || lower.starts_with("127.0.0.1")
+        || lower.starts_with("0.0.0.0")
+}
+
+/// Mirror of C++ `packaged_path_a_normalize_user_navigation_target`.
+/// Returns `None` for empty / blocked targets (`file://`, `data:`, localhost).
+/// Explicit `lethe:` URLs pass through as-is (fail closed via scheme handler, not search).
+#[allow(dead_code)] // mirrored for unit tests / docs parity with C++ normalize
+pub fn normalize_user_navigation_target(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.starts_with("file://") || lower.starts_with("data:") {
+        return None;
+    }
+    if lower.starts_with("lethe:") {
+        return Some(trimmed.to_string());
+    }
+    if is_blocked_local_navigation_target(trimmed) {
+        return None;
+    }
+    if lower.starts_with("https://") {
+        return Some(trimmed.to_string());
+    }
+    if lower.starts_with("http://") {
+        return Some(format!("https://{}", &trimmed[7..]));
+    }
+    if looks_like_domain_or_host(trimmed) {
+        return Some(format!("https://{trimmed}"));
+    }
+    let encoded: String = trimmed
+        .bytes()
+        .map(|ch| match ch {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                (ch as char).to_string()
+            }
+            b' ' => "%20".to_string(),
+            _ => format!("%{ch:02X}"),
+        })
+        .collect();
+    Some(format!("https://duckduckgo.com/?q={encoded}"))
 }
 
 pub fn is_ltor_local_start_page_url(url: &str) -> bool {
@@ -534,8 +607,11 @@ fn render_packaged_path_a_home_page_html(summary: &NativeStartPageSummary) -> St
         if (!trimmed) {{
           return null;
         }}
-        if (/^(file:|data:|lethe:)/i.test(trimmed)) {{
+        if (/^(file:|data:)/i.test(trimmed)) {{
           return null;
+        }}
+        if (/^(lethe:)/i.test(trimmed)) {{
+          return trimmed;
         }}
         if (/^(localhost|127\.0\.0\.1|0\.0\.0\.0)([:\/]|$)/i.test(trimmed)) {{
           return null;
@@ -931,6 +1007,59 @@ mod tests {
             assert!(!is_lethe_home_url(url), "url={url}");
             assert!(!is_ltor_local_start_page_url(url), "url={url}");
         }
+    }
+
+    #[test]
+    fn normalize_classifies_lethe_urls_not_as_search() {
+        assert_eq!(
+            normalize_user_navigation_target("lethe://home"),
+            Some("lethe://home".to_string())
+        );
+        assert!(is_lethe_home_url(
+            normalize_user_navigation_target("lethe://home")
+                .as_deref()
+                .unwrap()
+        ));
+        assert_eq!(
+            normalize_user_navigation_target("lethe://something-that-does-not-exist"),
+            Some("lethe://something-that-does-not-exist".to_string())
+        );
+        assert!(is_explicit_lethe_scheme_url(
+            "lethe://something-that-does-not-exist"
+        ));
+        let unknown = normalize_user_navigation_target("lethe://something-that-does-not-exist")
+            .expect("unknown lethe url");
+        assert!(!unknown.contains("duckduckgo.com"));
+        assert!(!unknown.contains("google.com"));
+        assert!(is_explicit_lethe_scheme_url(&unknown));
+
+        let phrase = normalize_user_navigation_target("nottingham weather").expect("phrase");
+        assert!(phrase.starts_with("https://duckduckgo.com/?q="));
+        assert!(
+            phrase.contains("nottingham")
+                || phrase.contains("Nottingham")
+                || phrase.contains("%20")
+        );
+
+        assert_eq!(
+            normalize_user_navigation_target("https://example.com"),
+            Some("https://example.com".to_string())
+        );
+        assert_eq!(normalize_user_navigation_target("file:///etc/passwd"), None);
+        assert_eq!(normalize_user_navigation_target("data:text/html,hi"), None);
+        assert!(!is_explicit_lethe_scheme_url("https://example.com"));
+    }
+
+    #[test]
+    fn packaged_home_js_passes_through_lethe_scheme() {
+        std::env::set_var("LTOR_PACKAGED_PATH_A", "1");
+        let summary =
+            NativeStartPageSummary::default_placeholder_summary().expect("summary should build");
+        let html = render_locked_start_page_html(&summary);
+        assert!(html.contains("/^(file:|data:)/i.test(trimmed)"));
+        assert!(html.contains("/^(lethe:)/i.test(trimmed)"));
+        assert!(html.contains("return trimmed;"));
+        assert!(!html.contains("/^(file:|data:|lethe:)/i.test(trimmed)"));
     }
 
     #[test]

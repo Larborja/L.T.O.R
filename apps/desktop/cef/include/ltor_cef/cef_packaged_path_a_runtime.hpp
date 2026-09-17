@@ -56,6 +56,8 @@ bool is_lethe_nav_submit_url(const std::string& url);
 std::string extract_lethe_nav_target(const std::string& url);
 bool is_start_page_nav_query_url(const std::string& url);
 std::string extract_start_page_nav_query_target(const std::string& url);
+/// If Chromium omnibox rewrote a typed lethe:// URL into Google/DDG search, recover it.
+std::string extract_lethe_scheme_from_omnibox_search_fallback(const std::string& url);
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 bool handle_packaged_path_a_home_search_navigation(CefRefPtr<CefFrame> frame, const std::string& url);

@@ -10,6 +10,7 @@
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
+#include <cctype>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -354,7 +355,40 @@ class LtorFirstWindowClient : public CefClient,
       return false;
     }
 
+    // Allow any lethe:// host so the bounded scheme handler can 404 unknown routes.
+    // Do not treat unknown lethe:// as external browse or search.
+    {
+      std::string lower = url;
+      for (char& ch : lower) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+      }
+      if (lower.rfind("lethe://", 0) == 0 || lower.rfind("lethe:", 0) == 0) {
+        std::cout << "lethe_scheme_navigation_allowed: true\n";
+        std::cout << "lethe_scheme_navigation_url: " << url << '\n';
+        std::cout.flush();
+        return false;
+      }
+    }
+
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      // Omnibox safety net: Chromium may rewrite typed lethe://… into a search URL.
+      const std::string rewritten = extract_lethe_scheme_from_omnibox_search_fallback(url);
+      if (!rewritten.empty()) {
+        std::cout << "lethe_scheme_search_fallback_rewritten: true\n";
+        std::cout << "lethe_scheme_search_fallback_from: " << url << '\n';
+        std::cout << "lethe_scheme_search_fallback_to: " << rewritten << '\n';
+        std::cout.flush();
+        if (frame) {
+          frame->LoadURL(rewritten);
+        } else if (browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(rewritten);
+          }
+        }
+        return true;
+      }
+
       const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
       const bool allowed = evaluate_private_alpha_external_navigation(
           browser, frame, url, user_gesture, user_gesture ? "top_bar" : "on_before_browse");

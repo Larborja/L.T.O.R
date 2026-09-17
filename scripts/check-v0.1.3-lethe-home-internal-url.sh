@@ -9,6 +9,9 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 DOC="$ROOT/docs/v0.1.3-lethe-home-internal-url.md"
 CEF_SHARED_APP_CPP="$ROOT/apps/desktop/cef/src/cef_shared_command_line_app.cpp"
 CEF_SCHEME_HANDLER_CPP="$ROOT/apps/desktop/cef/src/cef_lethe_scheme_handler.cpp"
+CEF_RUNTIME_WINDOW_CPP="$ROOT/apps/desktop/cef/src/cef_browser_runtime_window.cpp"
+CEF_PATH_A_RUNTIME_CPP="$ROOT/apps/desktop/cef/src/cef_packaged_path_a_runtime.cpp"
+START_PAGE_RS="$ROOT/crates/ltor-native-bridge/src/cef_start_page.rs"
 PROTOTYPE="$ROOT/scripts/ltor-prototype.sh"
 
 require_file() {
@@ -31,16 +34,24 @@ echo
 require_file "$DOC" "v0.1.3 lethe home doc"
 require_file "$CEF_SHARED_APP_CPP" "cef shared command line app"
 require_file "$CEF_SCHEME_HANDLER_CPP" "lethe scheme handler"
+require_file "$CEF_RUNTIME_WINDOW_CPP" "cef browser runtime window"
+require_file "$CEF_PATH_A_RUNTIME_CPP" "cef packaged path a runtime"
+require_file "$START_PAGE_RS" "cef start page rust"
 require_file "$PROTOTYPE" "prototype script"
 
 doc_content="$(cat "$DOC")"
 cef_shared_content="$(cat "$CEF_SHARED_APP_CPP")"
 scheme_handler_content="$(cat "$CEF_SCHEME_HANDLER_CPP")"
+runtime_window_content="$(cat "$CEF_RUNTIME_WINDOW_CPP")"
+path_a_runtime_content="$(cat "$CEF_PATH_A_RUNTIME_CPP")"
+start_page_rs_content="$(cat "$START_PAGE_RS")"
 prototype_content="$(cat "$PROTOTYPE")"
 
 # Docs: bounded home + fail-closed unknown routes + SECURE security model
 require_pattern_in "$doc_content" "lethe://home" "doc: lethe home"
 require_pattern_in "$doc_content" "fail closed" "doc: unknown-route fail-closed"
+require_pattern_in "$doc_content" "No web-search fallback" "doc: no search fallback for unknown lethe"
+require_pattern_in "$doc_content" "lethe_scheme_search_fallback_rewritten" "doc: omnibox safety net marker"
 require_pattern_in "$doc_content" "bounded" "doc: home bounded"
 require_pattern_in "$doc_content" "CEF_SCHEME_OPTION_SECURE" "doc: SECURE scheme option"
 require_pattern_in "$doc_content" "mixed-content" "doc: mixed-content security model"
@@ -67,6 +78,16 @@ require_pattern_in "$scheme_handler_content" 'host != "home"' "handler: home-onl
 require_pattern_in "$scheme_handler_content" 'path_is_home_only' "handler: home path bound"
 require_pattern_in "$scheme_handler_content" 'lethe_scheme_rejected' "handler: reject diagnostic"
 require_pattern_in "$scheme_handler_content" '".."' "handler: traversal reject"
+
+# Unknown-route fail-closed: allow lethe:// for scheme 404; rewrite omnibox search fallback
+require_pattern_in "$runtime_window_content" 'lethe_scheme_search_fallback_rewritten' "runtime: omnibox search fallback rewrite"
+require_pattern_in "$runtime_window_content" 'extract_lethe_scheme_from_omnibox_search_fallback' "runtime: search fallback helper"
+require_pattern_in "$runtime_window_content" 'lethe_scheme_navigation_allowed' "runtime: allow lethe scheme navigation"
+require_pattern_in "$path_a_runtime_content" 'lethe://' "path a: lethe pass-through in normalize"
+require_pattern_in "$path_a_runtime_content" 'is_explicit_lethe_scheme_target' "path a: lethe dispatch allow"
+require_pattern_in "$start_page_rs_content" '/^(lethe:)/i.test(trimmed)' "start page js: lethe pass-through"
+require_pattern_in "$start_page_rs_content" 'normalize_user_navigation_target' "start page rust: normalize helper"
+require_pattern_in "$start_page_rs_content" 'is_explicit_lethe_scheme_url' "start page rust: lethe classifier"
 
 require_pattern_in "$prototype_content" 'v0.1.3-lethe-home-internal-url-check' "prototype: v0.1.3 check wired"
 
