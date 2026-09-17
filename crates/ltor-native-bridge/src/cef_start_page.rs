@@ -899,6 +899,9 @@ mod tests {
 
     #[test]
     fn lethe_home_url_is_recognized_as_local_start_page() {
+        // Scheme registration flags (C++ OnRegisterCustomSchemes) are
+        // STANDARD|SECURE|CORS_ENABLED|FETCH_ENABLED — not LOCAL/CSP_BYPASSING.
+        // Asserted by scripts/check-v0.1.3-lethe-home-internal-url.sh.
         for url in [
             "lethe://home",
             "lethe://home/",
