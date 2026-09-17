@@ -828,6 +828,7 @@ normalize_command() {
       ;;
     v0.1.3-lethe-home-internal-url-check | --v0.1.3-lethe-home-internal-url-check)
       printf '%s\n' v0.1.3-lethe-home-internal-url-check
+      ;;
     v0.1.4-macos-native-menu-bar-check | --v0.1.4-macos-native-menu-bar-check)
       printf '%s\n' v0.1.4-macos-native-menu-bar-check
       ;;
@@ -1594,6 +1595,7 @@ case "$COMMAND" in
     ;;
   v0.1.3-lethe-home-internal-url-check)
     exec "$ROOT/scripts/check-v0.1.3-lethe-home-internal-url.sh"
+    ;;
   v0.1.4-macos-native-menu-bar-check)
     exec "$ROOT/scripts/check-v0.1.4-macos-native-menu-bar.sh"
     ;;

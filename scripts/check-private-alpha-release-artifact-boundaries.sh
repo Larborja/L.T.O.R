@@ -138,7 +138,7 @@ scan_scripts_for_active_command() {
   while IFS= read -r script_path; do
     [ -n "$script_path" ] || continue
     case "$(basename "$script_path")" in
-      create-v0.1.1-path-a-github-release.sh|create-v0.1.2-path-a-github-release.sh)
+      create-v0.1.1-path-a-github-release.sh|create-v0.1.2-path-a-github-release.sh|create-v0.1.3-path-a-github-release.sh)
         if grep -qF 'LTOR_HUMAN_APPROVED_GITHUB_RELEASE_UPLOAD=1' "$script_path" 2>/dev/null; then
           continue
         fi

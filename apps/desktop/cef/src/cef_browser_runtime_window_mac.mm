@@ -224,6 +224,65 @@ constexpr NSInteger kLtorMenuTagBase = 9100;
 
 @end
 
+/// Remove AppKit-injected Edit items that can invoke OS services outside Lethe's
+/// Tor/SOCKS/CEF proxy boundary. Keep local Emoji & Symbols (character palette).
+static void StripOsEditMenuInjections(NSMenu* editMenu) {
+  if (!editMenu) {
+    return;
+  }
+  SEL startDictation = NSSelectorFromString(@"startDictation:");
+  NSMutableArray<NSMenuItem*>* toRemove = [NSMutableArray array];
+  for (NSMenuItem* item in [editMenu itemArray]) {
+    if ([item isSeparatorItem]) {
+      continue;
+    }
+    NSString* title = [item title] ?: @"";
+    NSString* titleLower = [title lowercaseString];
+    SEL action = [item action];
+    const BOOL isEmojiSymbols =
+        (action == @selector(orderFrontCharacterPalette:)) ||
+        ([titleLower containsString:@"emoji"] && [titleLower containsString:@"symbol"]);
+    if (isEmojiSymbols) {
+      continue;  // local macOS character palette — retain
+    }
+    const BOOL isWritingTools = [titleLower containsString:@"writing tools"];
+    const BOOL isAutoFill = [titleLower containsString:@"autofill"] ||
+                            [titleLower containsString:@"auto-fill"] ||
+                            [titleLower containsString:@"auto fill"];
+    const BOOL isDictation =
+        (action != nil && action == startDictation) || [titleLower containsString:@"dictation"];
+    if (isWritingTools || isAutoFill || isDictation) {
+      [toRemove addObject:item];
+    }
+  }
+  for (NSMenuItem* item in toRemove) {
+    [editMenu removeItem:item];
+  }
+  // Drop trailing/duplicate separators left after removals.
+  for (NSInteger i = (NSInteger)[editMenu numberOfItems] - 1; i >= 0; --i) {
+    NSMenuItem* item = [editMenu itemAtIndex:i];
+    if (![item isSeparatorItem]) {
+      continue;
+    }
+    if (i == 0 || i == (NSInteger)[editMenu numberOfItems] - 1) {
+      [editMenu removeItemAtIndex:i];
+      continue;
+    }
+    if ([[editMenu itemAtIndex:i - 1] isSeparatorItem]) {
+      [editMenu removeItemAtIndex:i];
+    }
+  }
+}
+
+@interface LtorEditMenuPrivacyDelegate : NSObject <NSMenuDelegate>
+@end
+
+@implementation LtorEditMenuPrivacyDelegate
+- (void)menuNeedsUpdate:(NSMenu*)menu {
+  StripOsEditMenuInjections(menu);
+}
+@end
+
 namespace {
 
 NSInteger TagForCommand(ltor_cef::MacosMenuCommandId id) {
@@ -319,8 +378,15 @@ void InstallLetheNativeMainMenu(LtorMacosMenuController* menuController) {
   [mainMenu addItem:fileMenuItem];
 
   // --- Edit (AppKit first responder; required for CEF/native text fields) ---
+  // Explicit Lethe items only: Undo/Redo/Cut/Copy/Paste/Delete/Select All.
+  // AppKit may later inject Writing Tools / AutoFill / Dictation / Emoji & Symbols.
+  // Privacy posture: suppress OS Writing Tools, AutoFill, and Dictation (can leave
+  // Lethe's Tor/proxy boundary). Keep Emoji & Symbols (local character palette).
   NSMenuItem* editMenuItem = [[NSMenuItem alloc] init];
   NSMenu* editMenu = [[NSMenu alloc] initWithTitle:@"Edit"];
+  if ([editMenu respondsToSelector:@selector(setAutomaticallyInsertsWritingToolsItems:)]) {
+    [(id)editMenu setAutomaticallyInsertsWritingToolsItems:NO];
+  }
   [editMenu addItem:MakeFirstResponderItem(@"Undo", @selector(undo:), @"z")];
   [editMenu addItem:MakeFirstResponderItem(@"Redo", @selector(redo:), @"z",
                                            NSEventModifierFlagCommand | NSEventModifierFlagShift)];
@@ -331,8 +397,18 @@ void InstallLetheNativeMainMenu(LtorMacosMenuController* menuController) {
   [editMenu addItem:MakeFirstResponderItem(@"Delete", @selector(delete:), @"")];
   [editMenu addItem:[NSMenuItem separatorItem]];
   [editMenu addItem:MakeFirstResponderItem(@"Select All", @selector(selectAll:), @"a")];
+  static LtorEditMenuPrivacyDelegate* editDelegate = [[LtorEditMenuPrivacyDelegate alloc] init];
+  [editMenu setDelegate:editDelegate];
   [editMenuItem setSubmenu:editMenu];
   [mainMenu addItem:editMenuItem];
+  // AppKit often injects after main-menu install; strip once the run loop settles.
+  dispatch_async(dispatch_get_main_queue(), ^{
+    StripOsEditMenuInjections(editMenu);
+  });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
+                 dispatch_get_main_queue(), ^{
+                   StripOsEditMenuInjections(editMenu);
+                 });
 
   // --- View ---
   NSMenuItem* viewMenuItem = [[NSMenuItem alloc] init];
@@ -417,6 +493,10 @@ void InstallLetheNativeMainMenu(LtorMacosMenuController* menuController) {
   std::cout << "macos_menu_new_tab_target: " << ltor_cef::macos_menu_new_tab_target_url() << "\n";
   std::cout << "mac_edit_menu_installed: true\n";
   std::cout << "clipboard_edit_menu_ready: true\n";
+  std::cout << "macos_edit_os_writing_tools: suppressed\n";
+  std::cout << "macos_edit_os_autofill: suppressed\n";
+  std::cout << "macos_edit_os_dictation: suppressed\n";
+  std::cout << "macos_edit_os_emoji_symbols: retained\n";
   std::cout.flush();
 }
 
@@ -426,6 +506,10 @@ namespace ltor_cef {
 
 bool prepare_macos_application_for_cef_window() {
   ltor_ensure_swizzle_for_nsapplication();
+
+  // Prefer AppKit not inserting Dictation into Edit (unsupported but widely used key).
+  // Do NOT set NSDisabledCharacterPaletteMenuItem — Emoji & Symbols stays available.
+  [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"NSDisabledDictationMenuItem"];
 
   NSApplication* app = [NSApplication sharedApplication];
 
