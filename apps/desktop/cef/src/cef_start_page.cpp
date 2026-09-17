@@ -1,6 +1,7 @@
 #include "ltor_cef/cef_start_page.hpp"
 
 #include "ltor_cef/cef_browser_runtime.hpp"
+#include "ltor_cef/cef_lethe_scheme_handler.hpp"
 
 #include <cctype>
 #include <cstdlib>
@@ -96,6 +97,10 @@ const char* cef_start_page_load_mode_label(CefStartPageLoadMode mode) {
 
 bool is_safe_local_cef_start_page_target(const std::string& url) {
   if (url == "about:blank") {
+    return true;
+  }
+
+  if (is_lethe_home_url(url)) {
     return true;
   }
 

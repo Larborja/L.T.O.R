@@ -2,6 +2,7 @@
 
 #include "ltor_cef/cef_ephemeral_storage.hpp"
 #include "ltor_cef/cef_keychain_safe_storage_avoidance.hpp"
+#include "ltor_cef/cef_lethe_scheme_handler.hpp"
 #include "ltor_cef/cef_packaged_path_a_home_search_bridge.hpp"
 #include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_popup_window_policy.hpp"
@@ -9,6 +10,7 @@
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <csignal>
+#include <cctype>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -148,7 +150,7 @@ void load_packaged_path_a_home_page(CefRefPtr<CefBrowser> browser) {
   if (!frame) {
     return;
   }
-  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  const std::string start_page_url = packaged_path_a_home_url();
   if (start_page_url.empty()) {
     return;
   }
@@ -353,7 +355,40 @@ class LtorFirstWindowClient : public CefClient,
       return false;
     }
 
+    // Allow any lethe:// host so the bounded scheme handler can 404 unknown routes.
+    // Do not treat unknown lethe:// as external browse or search.
+    {
+      std::string lower = url;
+      for (char& ch : lower) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+      }
+      if (lower.rfind("lethe://", 0) == 0 || lower.rfind("lethe:", 0) == 0) {
+        std::cout << "lethe_scheme_navigation_allowed: true\n";
+        std::cout << "lethe_scheme_navigation_url: " << url << '\n';
+        std::cout.flush();
+        return false;
+      }
+    }
+
     if (url.rfind("http://", 0) == 0 || url.rfind("https://", 0) == 0) {
+      // Omnibox safety net: Chromium may rewrite typed lethe://… into a search URL.
+      const std::string rewritten = extract_lethe_scheme_from_omnibox_search_fallback(url);
+      if (!rewritten.empty()) {
+        std::cout << "lethe_scheme_search_fallback_rewritten: true\n";
+        std::cout << "lethe_scheme_search_fallback_from: " << url << '\n';
+        std::cout << "lethe_scheme_search_fallback_to: " << rewritten << '\n';
+        std::cout.flush();
+        if (frame) {
+          frame->LoadURL(rewritten);
+        } else if (browser) {
+          CefRefPtr<CefFrame> main_frame = browser->GetMainFrame();
+          if (main_frame) {
+            main_frame->LoadURL(rewritten);
+          }
+        }
+        return true;
+      }
+
       const std::string normalized = packaged_path_a_normalize_user_navigation_target(url);
       const bool allowed = evaluate_private_alpha_external_navigation(
           browser, frame, url, user_gesture, user_gesture ? "top_bar" : "on_before_browse");
@@ -376,7 +411,7 @@ class LtorFirstWindowClient : public CefClient,
         std::cout << "new_tab_lethe_home_enforced: true\n";
         std::cout << "new_tab_blank_prevented: true\n";
         std::cout.flush();
-        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        const std::string start_page_url = packaged_path_a_home_url();
         if (!start_page_url.empty() && frame) {
           frame->LoadURL(start_page_url);
           std::cout << "new_tab_lethe_home_loaded: true\n";
@@ -404,7 +439,7 @@ class LtorFirstWindowClient : public CefClient,
         std::cout << "new_tab_blank_prevented: true\n";
         std::cout << "new_tab_lethe_home_enforced: true\n";
         std::cout.flush();
-        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        const std::string start_page_url = packaged_path_a_home_url();
         if (!start_page_url.empty() && frame) {
           frame->LoadURL(start_page_url);
           std::cout << "new_tab_lethe_home_loaded: true\n";
@@ -431,7 +466,7 @@ class LtorFirstWindowClient : public CefClient,
         std::cout << "new_tab_initial_url: (empty)\n";
         std::cout << "new_tab_lethe_home_enforced: true\n";
         std::cout.flush();
-        const std::string start_page_url = packaged_path_a_start_page_file_url();
+        const std::string start_page_url = packaged_path_a_home_url();
         if (!start_page_url.empty() && frame) {
           frame->LoadURL(start_page_url);
           std::cout << "new_tab_lethe_home_loaded: true\n";
@@ -888,6 +923,9 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
 
   std::cout << "cef_initialize_called: true\n";
   std::cout.flush();
+
+  // Browser-process only: custom scheme factory must be registered after CefInitialize.
+  register_lethe_scheme_handler_factory();
 
   CefWindowInfo window_info;
 #if defined(__APPLE__)

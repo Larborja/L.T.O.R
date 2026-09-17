@@ -1,5 +1,6 @@
 #include "ltor_cef/cef_browser_runtime.hpp"
 #include "ltor_cef/cef_browser_runtime_window.hpp"
+#include "ltor_cef/cef_packaged_path_a_runtime.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
 #include <cstdlib>
@@ -38,6 +39,15 @@ ltor_cef::CefBrowserRuntimeConfig config_from_environment() {
     config.configured_start_page = explicit_page;
     config.resolved_start_page_target = explicit_page;
     config.start_page_url = explicit_page;
+  }
+
+  // Packaged Path A: load via internal lethe://home (scheme handler reads generated file).
+  if (ltor_cef::packaged_path_a_mode_from_environment()) {
+    const std::string home = ltor_cef::packaged_path_a_home_url();
+    config.start_page_url = home;
+    config.resolved_start_page_target = home;
+    config.start_page_gate_decision = "allow";
+    config.start_page_gate_reason = "local_start_page";
   }
 
   return config;

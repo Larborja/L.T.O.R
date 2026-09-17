@@ -52,7 +52,7 @@ pub use cef_protocol_gate::{
     DEFAULT_CEF_PROTOCOL_SUMMARY_RELATIVE_PATH,
 };
 pub use cef_start_page::{
-    classify_start_page_gate, is_about_blank, is_external_navigation_url,
+    classify_start_page_gate, is_about_blank, is_external_navigation_url, is_lethe_home_url,
     is_local_ui_dev_server_url, is_ltor_local_start_page_url, path_to_file_url,
     render_locked_start_page_html, CefStartPageLoadMode, CefStartPagePlan, CefStartPageSource,
     DEFAULT_CEF_GENERATED_START_PAGE_RELATIVE_PATH,

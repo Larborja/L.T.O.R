@@ -4,6 +4,7 @@ build/private-alpha-release/
 build/private-alpha-release-candidate/
 build/v0.1.1-path-a/
 build/v0.1.2-path-a/
+build/v0.1.3-path-a/
 dist/
 node_modules/
 .DS_Store

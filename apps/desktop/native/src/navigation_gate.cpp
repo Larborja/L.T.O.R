@@ -120,6 +120,23 @@ bool NavigationGate::is_ltor_local_start_page_url(const std::string& normalized_
     return copy;
   }();
 
+  // lethe://home with optional trailing slash / query / fragment only.
+  if (starts_with_case_insensitive(lower, "lethe://")) {
+    std::string rest = lower.substr(8);
+    if (rest.find('@') != std::string::npos) {
+      return false;
+    }
+    const auto hash = rest.find('#');
+    if (hash != std::string::npos) {
+      rest = rest.substr(0, hash);
+    }
+    const auto query = rest.find('?');
+    if (query != std::string::npos) {
+      rest = rest.substr(0, query);
+    }
+    return rest == "home" || rest == "home/";
+  }
+
   if (!starts_with_case_insensitive(lower, "file://")) {
     return false;
   }

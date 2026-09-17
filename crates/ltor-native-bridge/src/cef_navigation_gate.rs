@@ -478,6 +478,29 @@ mod tests {
     }
 
     #[test]
+    fn lethe_home_allows_as_local_start_page() {
+        let adapter =
+            CefNavigationGateAdapter::from_wired_local_readiness().expect("adapter should build");
+        let decision = adapter.evaluate(&CefNavigationRequest::startup_page("lethe://home"));
+        assert_eq!(decision.decision, "allow");
+        assert_eq!(decision.reason_code, "local_start_page");
+        assert!(decision.allows_navigation());
+    }
+
+    #[test]
+    fn unknown_lethe_route_does_not_allow_clearnet() {
+        let adapter =
+            CefNavigationGateAdapter::from_wired_local_readiness().expect("adapter should build");
+        let unknown = adapter.evaluate(&CefNavigationRequest::address_bar("lethe://evil"));
+        assert_ne!(unknown.reason_code, "local_start_page");
+        assert!(!unknown.allows_navigation() || unknown.decision != "allow");
+
+        let clearnet = adapter.evaluate(&CefNavigationRequest::address_bar("https://example.com"));
+        assert_eq!(clearnet.decision, "defer");
+        assert_eq!(clearnet.reason_code, "tor_not_ready");
+    }
+
+    #[test]
     fn about_blank_allows() {
         let adapter =
             CefNavigationGateAdapter::from_wired_local_readiness().expect("adapter should build");

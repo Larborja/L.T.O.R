@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -617,6 +618,10 @@ std::string packaged_path_a_start_page_file_url() {
   return "file://" + escaped;
 }
 
+std::string packaged_path_a_home_url() {
+  return "lethe://home";
+}
+
 bool is_packaged_path_a_new_tab_target(const std::string& url) {
   if (url.empty()) {
     return true;
@@ -701,8 +706,27 @@ std::string packaged_path_a_normalize_user_navigation_target(const std::string& 
     return {};
   }
 
-  if (trimmed.rfind("file://", 0) == 0 || trimmed.rfind("lethe://", 0) == 0 ||
-      trimmed.rfind("data:", 0) == 0) {
+  auto starts_with_ignore_case = [](const std::string& value, const char* prefix) -> bool {
+    const size_t prefix_len = std::strlen(prefix);
+    if (value.size() < prefix_len) {
+      return false;
+    }
+    for (size_t i = 0; i < prefix_len; ++i) {
+      if (std::tolower(static_cast<unsigned char>(value[i])) !=
+          std::tolower(static_cast<unsigned char>(prefix[i]))) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // Explicit lethe: / lethe:// pass through (scheme handler 404s unknown routes).
+  // Do not convert to search and do not empty-block.
+  if (starts_with_ignore_case(trimmed, "lethe://") || starts_with_ignore_case(trimmed, "lethe:")) {
+    return trimmed;
+  }
+
+  if (starts_with_ignore_case(trimmed, "file://") || starts_with_ignore_case(trimmed, "data:")) {
     return {};
   }
 
@@ -787,6 +811,72 @@ std::string extract_start_page_nav_query_target(const std::string& url) {
   return url_percent_decode(value);
 }
 
+std::string extract_lethe_scheme_from_omnibox_search_fallback(const std::string& url) {
+  std::string lower = url;
+  for (char& ch : lower) {
+    ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+  }
+
+  const bool google_search = lower.find("google.") != std::string::npos &&
+                             lower.find("/search") != std::string::npos;
+  const bool ddg_search = lower.find("duckduckgo.com") != std::string::npos;
+  if (!google_search && !ddg_search) {
+    return {};
+  }
+
+  size_t q_pos = std::string::npos;
+  for (size_t i = 0; i + 1 < url.size(); ++i) {
+    const char c0 = static_cast<char>(std::tolower(static_cast<unsigned char>(url[i])));
+    const char c1 = static_cast<char>(std::tolower(static_cast<unsigned char>(url[i + 1])));
+    if (c0 == 'q' && c1 == '=') {
+      if (i == 0 || url[i - 1] == '?' || url[i - 1] == '&') {
+        q_pos = i;
+        break;
+      }
+    }
+  }
+  if (q_pos == std::string::npos) {
+    return {};
+  }
+
+  std::string value = url.substr(q_pos + 2);
+  const auto amp = value.find('&');
+  if (amp != std::string::npos) {
+    value = value.substr(0, amp);
+  }
+  const auto hash = value.find('#');
+  if (hash != std::string::npos) {
+    value = value.substr(0, hash);
+  }
+
+  std::string decoded = url_percent_decode(value);
+  while (!decoded.empty() && (decoded.front() == ' ' || decoded.front() == '\t')) {
+    decoded.erase(decoded.begin());
+  }
+  while (!decoded.empty() && (decoded.back() == ' ' || decoded.back() == '\t')) {
+    decoded.pop_back();
+  }
+
+  auto starts_with_ignore_case = [](const std::string& value, const char* prefix) -> bool {
+    const size_t prefix_len = std::strlen(prefix);
+    if (value.size() < prefix_len) {
+      return false;
+    }
+    for (size_t i = 0; i < prefix_len; ++i) {
+      if (std::tolower(static_cast<unsigned char>(value[i])) !=
+          std::tolower(static_cast<unsigned char>(prefix[i]))) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  if (!starts_with_ignore_case(decoded, "lethe://")) {
+    return {};
+  }
+  return decoded;
+}
+
 #ifdef LTOR_CEF_LIBCEF_LINKED
 namespace {
 
@@ -805,6 +895,19 @@ void log_navigation_context(CefRefPtr<CefBrowser> browser,
 
 bool is_allowed_http_or_https_target(const std::string& target) {
   return target.rfind("http://", 0) == 0 || target.rfind("https://", 0) == 0;
+}
+
+bool is_explicit_lethe_scheme_target(const std::string& target) {
+  if (target.size() < 6) {
+    return false;
+  }
+  for (size_t i = 0; i < 6; ++i) {
+    const char expected[] = {'l', 'e', 't', 'h', 'e', ':'};
+    if (std::tolower(static_cast<unsigned char>(target[i])) != expected[i]) {
+      return false;
+    }
+  }
+  return true;
 }
 
 CefRefPtr<CefFrame> resolve_navigation_frame(CefRefPtr<CefBrowser> browser,
@@ -850,7 +953,8 @@ bool dispatch_private_alpha_navigation(CefRefPtr<CefBrowser> browser,
     std::cout.flush();
   }
 
-  if (target.empty() || !is_allowed_http_or_https_target(target)) {
+  const bool lethe_target = is_explicit_lethe_scheme_target(target);
+  if (target.empty() || (!lethe_target && !is_allowed_http_or_https_target(target))) {
     std::cout << "navigation_blocked_reason: invalid_or_blocked_target\n";
     std::cout << "navigation_blocked_target: " << raw_target << '\n';
     std::cout.flush();
@@ -861,16 +965,19 @@ bool dispatch_private_alpha_navigation(CefRefPtr<CefBrowser> browser,
     return false;
   }
 
-  (void)finalize_packaged_path_a_proxy_unlock_if_ready();
-  if (!packaged_path_a_external_browsing_allowed()) {
-    std::cout << "navigation_blocked_reason: tor_proxy_not_ready\n";
-    std::cout.flush();
-    if (source && std::string(source) == "home_search") {
-      std::cout << "home_search_navigation_blocked: tor_proxy_not_ready\n";
+  // Internal lethe:// routes do not require Tor; scheme handler 404s unknown hosts.
+  if (!lethe_target) {
+    (void)finalize_packaged_path_a_proxy_unlock_if_ready();
+    if (!packaged_path_a_external_browsing_allowed()) {
+      std::cout << "navigation_blocked_reason: tor_proxy_not_ready\n";
       std::cout.flush();
+      if (source && std::string(source) == "home_search") {
+        std::cout << "home_search_navigation_blocked: tor_proxy_not_ready\n";
+        std::cout.flush();
+      }
+      packaged_path_a_load_local_status_page(target_frame);
+      return false;
     }
-    packaged_path_a_load_local_status_page(target_frame);
-    return false;
   }
 
   if (source && std::string(source) == "home_search") {
@@ -998,7 +1105,7 @@ void packaged_path_a_load_local_status_page(CefRefPtr<CefFrame> frame) {
     return;
   }
 
-  const std::string start_page_url = packaged_path_a_start_page_file_url();
+  const std::string start_page_url = packaged_path_a_home_url();
   if (start_page_url.empty()) {
     return;
   }
