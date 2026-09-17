@@ -82,13 +82,40 @@ require_pattern_in "$dispatch_hpp" "dispatch_macos_menu_command" "dispatch API"
 require_pattern_in "$dispatch_hpp" "request_macos_menu_new_tab" "new tab API"
 
 require_pattern_in "$window_cpp" "request_macos_menu_new_tab" "window new tab"
-require_pattern_in "$window_cpp" "CreateBrowser" "create browser reuse"
+require_pattern_in "$window_cpp" "ExecuteChromeCommand" "Chrome command tab path"
+require_pattern_in "$window_cpp" "IDC_NEW_TAB" "IDC_NEW_TAB command"
+require_pattern_in "$window_cpp" "IDC_CLOSE_TAB" "IDC_CLOSE_TAB command"
+require_pattern_in "$window_cpp" "CEF_RUNTIME_STYLE_CHROME" "Chrome runtime style"
+require_pattern_in "$window_cpp" "macos_menu_new_tab_same_window" "same-window new tab marker"
+require_pattern_in "$window_cpp" "macos_menu_new_tab_path: ExecuteChromeCommand_IDC_NEW_TAB" "new tab chrome path marker"
+require_pattern_in "$window_cpp" "macos_menu_new_tab_create_browser: false" "new tab does not CreateBrowser"
+require_pattern_in "$window_cpp" "macos_menu_new_tab_top_level_window: false" "new tab not top-level window"
+require_pattern_in "$window_cpp" "macos_menu_close_tab_path: ExecuteChromeCommand_IDC_CLOSE_TAB" "close tab chrome path"
+require_pattern_in "$window_cpp" "macos_menu_close_tab_targets_active" "close targets active"
+require_pattern_in "$window_cpp" "macos_menu_close_tab_window_kept" "multi-tab keeps window"
+require_pattern_in "$window_cpp" "macos_menu_last_tab_closed_window" "last tab closes window"
+require_pattern_in "$window_cpp" "macos_menu_focused_browser_id" "focused browser tracking log"
 require_pattern_in "$window_cpp" "packaged_path_a_home_url" "home url for new tab"
 require_pattern_in "$window_cpp" "dispatch_macos_menu_command" "dispatch impl"
 require_pattern_in "$window_cpp" "CanGoBack" "back enable"
 require_pattern_in "$window_cpp" "CanGoForward" "forward enable"
 require_pattern_in "$window_cpp" "SetZoomLevel" "zoom API"
 require_pattern_in "$window_cpp" "focused_browser" "focus tracking"
+require_pattern_in "$window_cpp" "note_browser_got_focus" "focus helper"
+require_pattern_in "$window_cpp" "OnGotFocus" "OnGotFocus handler"
+
+# New Tab must not open a second top-level window via CreateBrowser.
+if printf '%s\n' "$window_cpp" | awk '
+  /bool request_macos_menu_new_tab\(/ {in_fn=1}
+  in_fn && /CefBrowserHost::CreateBrowser/ {found=1}
+  in_fn && /^}/ {exit}
+  END { exit found ? 0 : 1 }
+'; then
+  echo "error: request_macos_menu_new_tab must not call CefBrowserHost::CreateBrowser" >&2
+  exit 1
+fi
+# First-window bootstrap CreateBrowser remains required.
+require_pattern_in "$window_cpp" "CefBrowserHost::CreateBrowser" "first-window CreateBrowser retained"
 
 require_pattern_in "$window_mm" 'initWithTitle:@"File"' "File menu"
 require_pattern_in "$window_mm" 'initWithTitle:@"Edit"' "Edit menu"

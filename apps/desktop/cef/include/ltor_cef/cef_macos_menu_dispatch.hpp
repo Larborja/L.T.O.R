@@ -11,10 +11,12 @@ bool dispatch_macos_menu_command(MacosMenuCommandId id);
 /// Query whether a browser-backed command should currently be enabled.
 bool macos_menu_command_is_enabled(MacosMenuCommandId id);
 
-/// Create a new tab via the existing first-window client + home URL path.
+/// Create a same-window tab via CefBrowserHost::ExecuteChromeCommand(IDC_NEW_TAB).
+/// Does not call CefBrowserHost::CreateBrowser (that would open a second NSWindow).
 bool request_macos_menu_new_tab();
 
-/// Close the focused (or main) browser tab/window using existing CloseBrowser semantics.
+/// Close the active tab via ExecuteChromeCommand(IDC_CLOSE_TAB) when available.
+/// With multiple tabs the window stays open; closing the last tab closes the window.
 bool request_macos_menu_close_tab();
 
 /// Navigate the focused browser to lethe://home via the existing home loader.

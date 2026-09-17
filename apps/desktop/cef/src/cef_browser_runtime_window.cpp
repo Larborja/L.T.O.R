@@ -11,20 +11,24 @@
 #include "ltor_cef/cef_shared_command_line_app.hpp"
 #include "ltor_cef/cef_start_page.hpp"
 
+#include <algorithm>
 #include <csignal>
 #include <cctype>
 #include <cstdlib>
 #include <iostream>
 #include <string>
+#include <vector>
 
 #ifdef LTOR_CEF_LIBCEF_LINKED
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
 #include "include/cef_client.h"
+#include "include/cef_command_ids.h"
 #include "include/cef_command_line.h"
 #include "include/cef_context_menu_handler.h"
 #include "include/cef_display_handler.h"
 #include "include/cef_focus_handler.h"
+#include "include/cef_id_mappers.h"
 #include "include/cef_keyboard_handler.h"
 #include "include/cef_life_span_handler.h"
 #include "include/cef_load_handler.h"
@@ -71,6 +75,7 @@ struct FirstWindowLifecycleState {
   CefRefPtr<CefBrowser> main_browser;
   CefRefPtr<CefBrowser> focused_browser;
   CefRefPtr<CefClient> client;
+  std::vector<CefRefPtr<CefBrowser>> browsers;
   int browser_count = 0;
   bool home_page_reloaded_after_unlock = false;
 };
@@ -180,6 +185,33 @@ void note_browser_got_focus(CefRefPtr<CefBrowser> browser) {
   }
   g_lifecycle.focused_browser = browser;
   g_lifecycle.browser = browser;
+  std::cout << "macos_menu_focused_browser_id: " << browser->GetIdentifier() << '\n';
+  std::cout.flush();
+}
+
+void forget_browser(CefRefPtr<CefBrowser> browser) {
+  if (!browser) {
+    return;
+  }
+  g_lifecycle.browsers.erase(
+      std::remove_if(g_lifecycle.browsers.begin(), g_lifecycle.browsers.end(),
+                     [&](const CefRefPtr<CefBrowser>& existing) {
+                       return existing && existing->IsSame(browser);
+                     }),
+      g_lifecycle.browsers.end());
+}
+
+CefRefPtr<CefBrowser> first_remaining_browser() {
+  for (const auto& existing : g_lifecycle.browsers) {
+    if (existing) {
+      return existing;
+    }
+  }
+  return nullptr;
+}
+
+int chrome_command_id(const char* name) {
+  return cef_id_for_command_id_name(name);
 }
 
 class LtorFirstWindowClient : public CefClient,
@@ -331,6 +363,9 @@ class LtorFirstWindowClient : public CefClient,
   void OnGotFocus(CefRefPtr<CefBrowser> browser) override {
     note_browser_got_focus(browser);
     std::cout << "cef_focus_got: true\n";
+    if (browser) {
+      std::cout << "cef_focus_got_browser_id: " << browser->GetIdentifier() << '\n';
+    }
     std::cout.flush();
   }
 
@@ -515,10 +550,19 @@ class LtorFirstWindowClient : public CefClient,
 
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override {
     ++g_lifecycle.browser_count;
+    if (browser) {
+      g_lifecycle.browsers.push_back(browser);
+    }
     const int bid = browser ? browser->GetIdentifier() : -1;
     std::string initial_url;
     if (browser && browser->GetMainFrame()) {
       initial_url = browser->GetMainFrame()->GetURL().ToString();
+    }
+    if (browser && browser->GetHost()) {
+      const cef_runtime_style_t style = browser->GetHost()->GetRuntimeStyle();
+      std::cout << "cef_browser_runtime_style: " << static_cast<int>(style) << '\n';
+      std::cout << "cef_browser_is_chrome_style: "
+                << (style == CEF_RUNTIME_STYLE_CHROME ? "true" : "false") << '\n';
     }
     if (!g_lifecycle.main_browser) {
       g_lifecycle.main_browser = browser;
@@ -533,8 +577,9 @@ class LtorFirstWindowClient : public CefClient,
       return;
     }
     note_browser_got_focus(browser);
-    std::cout << "secondary_browser_created: true (private alpha: new tab)\n";
+    std::cout << "secondary_browser_created: true (same-window Chrome tab)\n";
     std::cout << "new_tab_created: true\n";
+    std::cout << "new_tab_same_window: true\n";
     std::cout << "new_tab_browser_id: " << bid << "\n";
     std::cout << "new_tab_initial_url: " << (initial_url.empty() ? "(empty)" : initial_url) << "\n";
     std::cout << "new_tab_lethe_home_enforced: true\n";
@@ -647,11 +692,11 @@ class LtorFirstWindowClient : public CefClient,
 
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override {
     const int bid = browser ? browser->GetIdentifier() : -1;
-    const bool is_main_browser =
-        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
+    const bool was_main =
+        g_lifecycle.main_browser && browser && g_lifecycle.main_browser->IsSame(browser);
     const int main_id = g_lifecycle.main_browser ? g_lifecycle.main_browser->GetIdentifier() : -1;
     std::cout << "cef_before_close_browser_id: " << bid << "\n";
-    std::cout << "cef_before_close_is_main_browser: " << (is_main_browser ? "true" : "false") << "\n";
+    std::cout << "cef_before_close_is_main_browser: " << (was_main ? "true" : "false") << "\n";
     std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
     std::cout << "cef_main_browser_id: " << main_id << "\n";
     std::cout.flush();
@@ -659,31 +704,45 @@ class LtorFirstWindowClient : public CefClient,
     if (g_lifecycle.browser_count > 0) {
       --g_lifecycle.browser_count;
     }
+    forget_browser(browser);
 
-    const bool is_main_browser_after =
-        g_lifecycle.main_browser && g_lifecycle.main_browser->IsSame(browser);
-
-    if (browser_ && browser_->IsSame(browser)) {
+    if (browser_ && browser && browser_->IsSame(browser)) {
       browser_ = nullptr;
     }
-    if (g_lifecycle.focused_browser && g_lifecycle.focused_browser->IsSame(browser)) {
-      g_lifecycle.focused_browser = g_lifecycle.main_browser;
-      g_lifecycle.browser = g_lifecycle.main_browser;
-    }
-    if (is_main_browser_after) {
-      g_lifecycle.main_browser = nullptr;
-      g_lifecycle.browser = nullptr;
+    if (g_lifecycle.focused_browser && browser && g_lifecycle.focused_browser->IsSame(browser)) {
       g_lifecycle.focused_browser = nullptr;
-      g_lifecycle.client = nullptr;
+      g_lifecycle.browser = nullptr;
+    }
+    if (was_main) {
+      g_lifecycle.main_browser = nullptr;
     }
 
-    if (!is_main_browser_after) {
-      std::cout << "secondary_browser_closed: true (app continues)\n";
+    CefRefPtr<CefBrowser> surviving = first_remaining_browser();
+    if (surviving) {
+      if (!g_lifecycle.main_browser) {
+        g_lifecycle.main_browser = surviving;
+        browser_ = surviving;
+        std::cout << "cef_main_browser_promoted_id: " << surviving->GetIdentifier() << '\n';
+      }
+      if (!g_lifecycle.focused_browser) {
+        note_browser_got_focus(surviving);
+      }
+      std::cout << "secondary_browser_closed: true (window remains; tabs remain)\n";
+      std::cout << "macos_menu_close_tab_window_kept: true\n";
       std::cout << "cef_secondary_browser_closed: true\n";
       std::cout << "cef_browser_count: " << g_lifecycle.browser_count << "\n";
       std::cout.flush();
       return;
     }
+
+    // Last tab/browser closed — conventional Chromium behaviour closes the window
+    // and ends the CEF message loop for this Path A single-window private-alpha.
+    g_lifecycle.main_browser = nullptr;
+    g_lifecycle.browser = nullptr;
+    g_lifecycle.focused_browser = nullptr;
+    g_lifecycle.client = nullptr;
+    std::cout << "macos_menu_last_tab_closed_window: true\n";
+    std::cout.flush();
 
     if (g_lifecycle.close_reason != FirstWindowLifecycleState::CloseReason::kSignal) {
       g_lifecycle.close_reason = FirstWindowLifecycleState::CloseReason::kUser;
@@ -765,9 +824,12 @@ void request_first_browser_window_close() {
 
 bool request_macos_menu_new_tab() {
 #ifdef LTOR_CEF_LIBCEF_LINKED
-  if (!g_lifecycle.client) {
+  // Same-window tab creation via Chrome-style host command (matches the tab-strip +
+  // button). Do NOT open a second top-level native window for New Tab.
+  CefRefPtr<CefBrowser> browser = active_menu_browser();
+  if (!browser || !browser->GetHost()) {
     std::cout << "macos_menu_new_tab_blocked: true\n";
-    std::cout << "macos_menu_new_tab_reason: no_client\n";
+    std::cout << "macos_menu_new_tab_reason: no_active_browser\n";
     std::cout.flush();
     return false;
   }
@@ -778,22 +840,36 @@ bool request_macos_menu_new_tab() {
     std::cout.flush();
     return false;
   }
-  CefWindowInfo window_info;
-#if defined(__APPLE__)
-  window_info.SetAsChild(nullptr, CefRect(0, 0, 800, 600));
-#else
-  window_info.bounds = CefRect(0, 0, 800, 600);
-  window_info.hidden = false;
-#endif
-  CefBrowserSettings browser_settings;
-  const bool created = CefBrowserHost::CreateBrowser(
-      window_info, g_lifecycle.client, home_url, browser_settings, nullptr, nullptr);
+
+  CefRefPtr<CefBrowserHost> host = browser->GetHost();
+  const int command_id = chrome_command_id("IDC_NEW_TAB");
+  if (command_id <= 0) {
+    std::cout << "macos_menu_new_tab_blocked: true\n";
+    std::cout << "macos_menu_new_tab_reason: command_id_unavailable\n";
+    std::cout.flush();
+    return false;
+  }
+  if (!host->CanExecuteChromeCommand(command_id)) {
+    std::cout << "macos_menu_new_tab_blocked: true\n";
+    std::cout << "macos_menu_new_tab_reason: chrome_command_unavailable\n";
+    std::cout << "macos_menu_new_tab_runtime_style: "
+              << static_cast<int>(host->GetRuntimeStyle()) << '\n';
+    std::cout.flush();
+    return false;
+  }
+
+  host->ExecuteChromeCommand(command_id, CEF_WOD_NEW_FOREGROUND_TAB);
   std::cout << "macos_menu_command: NewTab\n";
   std::cout << "macos_menu_new_tab_requested: true\n";
+  std::cout << "macos_menu_new_tab_same_window: true\n";
+  std::cout << "macos_menu_new_tab_path: ExecuteChromeCommand_IDC_NEW_TAB\n";
+  std::cout << "macos_menu_new_tab_chrome_command_id: " << command_id << '\n';
+  std::cout << "macos_menu_new_tab_source_browser_id: " << browser->GetIdentifier() << '\n';
   std::cout << "macos_menu_new_tab_target: " << home_url << '\n';
-  std::cout << "macos_menu_new_tab_create_browser: " << (created ? "true" : "false") << '\n';
+  std::cout << "macos_menu_new_tab_create_browser: false\n";
+  std::cout << "macos_menu_new_tab_top_level_window: false\n";
   std::cout.flush();
-  return created;
+  return true;
 #else
   return false;
 #endif
@@ -807,10 +883,32 @@ bool request_macos_menu_close_tab() {
     std::cout.flush();
     return false;
   }
+  CefRefPtr<CefBrowserHost> host = browser->GetHost();
+  const int command_id = chrome_command_id("IDC_CLOSE_TAB");
+  const int browser_count_before = g_lifecycle.browser_count;
   std::cout << "macos_menu_command: CloseTab\n";
   std::cout << "macos_menu_close_tab_browser_id: " << browser->GetIdentifier() << '\n';
+  std::cout << "macos_menu_close_tab_browser_count_before: " << browser_count_before << '\n';
+  std::cout << "macos_menu_close_tab_targets_active: true\n";
+
+  if (command_id > 0 && host->CanExecuteChromeCommand(command_id)) {
+    host->ExecuteChromeCommand(command_id, CEF_WOD_CURRENT_TAB);
+    std::cout << "macos_menu_close_tab_path: ExecuteChromeCommand_IDC_CLOSE_TAB\n";
+    std::cout << "macos_menu_close_tab_chrome_command_id: " << command_id << '\n';
+    if (browser_count_before > 1) {
+      std::cout << "macos_menu_close_tab_keeps_window_when_multi_tab: true\n";
+    } else {
+      std::cout << "macos_menu_close_tab_last_tab_closes_window: true\n";
+    }
+    std::cout.flush();
+    return true;
+  }
+
+  // Fallback: close the active CefBrowser only (Chrome tab close equivalent when
+  // command dispatch is unavailable). Still does not create windows.
+  std::cout << "macos_menu_close_tab_path: CloseBrowser_active_tab\n";
   std::cout.flush();
-  browser->GetHost()->CloseBrowser(false);
+  host->CloseBrowser(false);
   return true;
 #else
   return false;
@@ -837,7 +935,7 @@ bool macos_menu_command_is_enabled(MacosMenuCommandId id) {
   CefRefPtr<CefBrowser> browser = active_menu_browser();
   switch (id) {
     case MacosMenuCommandId::NewTab:
-      return static_cast<bool>(g_lifecycle.client);
+      return static_cast<bool>(active_menu_browser());
     case MacosMenuCommandId::CloseTab:
       return static_cast<bool>(browser);
     case MacosMenuCommandId::Reload:
@@ -1151,9 +1249,13 @@ FirstWindowAttemptResult maybe_attempt_first_browser_window(
   CefWindowInfo window_info;
 #if defined(__APPLE__)
   window_info.SetAsChild(nullptr, CefRect(0, 0, 800, 600));
+  // Chrome style owns the native tab strip (+ button). Required so File→New Tab /
+  // ⌘T can use ExecuteChromeCommand(IDC_NEW_TAB) in the same window.
+  window_info.runtime_style = CEF_RUNTIME_STYLE_CHROME;
 #else
   window_info.bounds = CefRect(0, 0, 800, 600);
   window_info.hidden = false;
+  window_info.runtime_style = CEF_RUNTIME_STYLE_CHROME;
 #endif
 
   CefBrowserSettings browser_settings;
