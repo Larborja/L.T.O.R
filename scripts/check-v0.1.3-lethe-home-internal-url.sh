@@ -50,6 +50,8 @@ prototype_content="$(cat "$PROTOTYPE")"
 # Docs: bounded home + fail-closed unknown routes + SECURE security model
 require_pattern_in "$doc_content" "lethe://home" "doc: lethe home"
 require_pattern_in "$doc_content" "fail closed" "doc: unknown-route fail-closed"
+require_pattern_in "$doc_content" "ERR_UNKNOWN_URL_SCHEME" "doc: PO visible unknown-route result"
+require_pattern_in "$doc_content" "PRODUCT_OWNER_MANUAL_VALIDATION: PASS" "doc: Product Owner manual PASS"
 require_pattern_in "$doc_content" "No web-search fallback" "doc: no search fallback for unknown lethe"
 require_pattern_in "$doc_content" "lethe_scheme_search_fallback_rewritten" "doc: omnibox safety net marker"
 require_pattern_in "$doc_content" "bounded" "doc: home bounded"
