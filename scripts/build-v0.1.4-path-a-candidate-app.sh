@@ -280,8 +280,11 @@ ltor_copy_bundled_tor_runtime() {
   tor_dir="$(CDPATH= cd -- "$(dirname -- "$tor_src")" && pwd)"
 
   mkdir -p "$resources_tor"
-  cp "$tor_src" "$resources_tor/tor"
-  chmod +x "$resources_tor/tor"
+  # Stage outside the .app first — direct cp into Contents/Resources can hit
+  # macOS Operation not permitted under some agent/TCC contexts.
+  stage_dir="$(mktemp -d "${TMPDIR:-/tmp}/lethe-tor-stage.XXXXXX")"
+  /bin/cp -X "$tor_src" "$stage_dir/tor"
+  chmod +x "$stage_dir/tor"
 
   if command -v otool >/dev/null 2>&1; then
     while read -r line; do
@@ -290,9 +293,10 @@ ltor_copy_bundled_tor_runtime() {
         continue
       fi
       if [ -f "$tor_dir/$dylib_name" ]; then
-        cp "$tor_dir/$dylib_name" "$resources_tor/$dylib_name"
-        chmod 644 "$resources_tor/$dylib_name" 2>/dev/null || true
+        /bin/cp -X "$tor_dir/$dylib_name" "$stage_dir/$dylib_name"
+        chmod 644 "$stage_dir/$dylib_name" 2>/dev/null || true
       else
+        rm -rf "$stage_dir"
         echo "error: bundled Tor requires $dylib_name beside LTOR_TOR_BINARY but file missing: $tor_dir/$dylib_name" >&2
         exit 1
       fi
@@ -302,13 +306,14 @@ EOF
   fi
 
   if command -v otool >/dev/null 2>&1 \
-    && otool -L "$resources_tor/tor" | grep -q '@executable_path/libevent' \
-    && ! ls "$resources_tor"/libevent*.dylib >/dev/null 2>&1; then
+    && otool -L "$stage_dir/tor" | grep -q '@executable_path/libevent' \
+    && ! ls "$stage_dir"/libevent*.dylib >/dev/null 2>&1; then
+    rm -rf "$stage_dir"
     echo "error: bundled Tor libevent dylib missing after copy into app bundle" >&2
     exit 1
   fi
 
-  cat >"$resources_tor/DEPENDENCY-NOTES.txt" <<EOF
+  cat >"$stage_dir/DEPENDENCY-NOTES.txt" <<EOF
 Bundled Tor runtime copied at build time from maintainer-local LTOR_TOR_BINARY.
 Includes tor executable and @executable_path dylibs required for macOS dynamic linking.
 Ad-hoc signature applied at build time when signing tool is available (unsigned Path A; not notarized).
@@ -318,13 +323,28 @@ EOF
 
   sign_tool="$(ltor_macos_adhoc_sign_tool)"
   if [ -x "$sign_tool" ]; then
-    for lib in "$resources_tor"/*.dylib; do
+    for lib in "$stage_dir"/*.dylib; do
       if [ -f "$lib" ]; then
         "$sign_tool" -s - -f "$lib" >/dev/null 2>&1 || true
       fi
     done
-    "$sign_tool" -s - -f "$resources_tor/tor" >/dev/null 2>&1 || true
+    "$sign_tool" -s - -f "$stage_dir/tor" >/dev/null 2>&1 || true
   fi
+
+  for item in "$stage_dir"/*; do
+    base="$(basename "$item")"
+    /bin/cp -X "$item" "$resources_tor/$base" || {
+      cat "$item" >"$resources_tor/$base" || {
+        rm -rf "$stage_dir"
+        echo "error: failed to install bundled Tor artifact $base into app Resources" >&2
+        exit 1
+      }
+    }
+    if [ "$base" = "tor" ]; then
+      chmod +x "$resources_tor/tor"
+    fi
+  done
+  rm -rf "$stage_dir"
 }
 
 ltor_build_prepare_cef_start_page_helper() {
@@ -357,11 +377,28 @@ ltor_install_brand_assets() {
     cp "$BRAND_DIR/favicon.png" "$resources/favicon.png"
   fi
 
-  icns_src="$(ltor_ensure_lethe_icns 2>/dev/null || true)"
+  # Prefer an already-present .icns. Avoid regenerating via iconutil during the
+  # Path A stage step — that path has hit macOS "Operation not permitted" when
+  # writing .icns into a freshly copied .app under agent/build contexts.
+  icns_src=""
+  if [ -f "$BRAND_DIR/lethe-browser.icns" ]; then
+    icns_src="$BRAND_DIR/lethe-browser.icns"
+  elif [ -f "$BRAND_DIR/ltor-icon.icns" ]; then
+    icns_src="$BRAND_DIR/ltor-icon.icns"
+  else
+    icns_src="$(ltor_ensure_lethe_icns 2>/dev/null || true)"
+  fi
+
   if [ -n "$icns_src" ] && [ -f "$icns_src" ]; then
-    cp "$icns_src" "$resources/lethe-browser.icns"
-    printf 'lethe-browser\n'
-    return 0
+    tmp_icns="$(mktemp "${TMPDIR:-/tmp}/lethe-icns.XXXXXX")"
+    if /bin/cp -X "$icns_src" "$tmp_icns" 2>/dev/null \
+      && /bin/mv -f "$tmp_icns" "$resources/lethe-browser.icns" 2>/dev/null; then
+      printf 'lethe-browser\n'
+      return 0
+    fi
+    rm -f "$tmp_icns" 2>/dev/null || true
+    # Soft-fail: missing Dock icon is not a privacy/runtime blocker for Path A.
+    echo "warning: could not install lethe-browser.icns into app Resources (continuing)" >&2
   fi
   printf '\n'
 }
@@ -370,16 +407,20 @@ ltor_finalize_path_a_app() {
   resources="$APP_ROOT/Contents/Resources"
   macos="$APP_ROOT/Contents/MacOS"
 
-  cp "$PATH_A_LAUNCHER" "$resources/lethe-browser-path-a-launcher.sh"
-  # Stamp v0.1.4 candidate identity into shared Path A launcher template (do not mutate repo template).
+  launcher_dst="$resources/lethe-browser-path-a-launcher.sh"
+  cp "$PATH_A_LAUNCHER" "$launcher_dst"
+  # Stamp display version only. Keep historical lethe-browser-v011-path-a temp
+  # product root (do not rename for cosmetics). Avoid sed -i inside .app bundles
+  # (macOS may deny in-place rename with Operation not permitted).
   if command -v sed >/dev/null 2>&1; then
-    sed -i.bak \
-      -e 's/v0\.1\.1/v0.1.3/g' \
-      -e 's/lethe-browser-v011-path-a/lethe-browser-v013-path-a/g' \
-      "$resources/lethe-browser-path-a-launcher.sh"
-    rm -f "$resources/lethe-browser-path-a-launcher.sh.bak"
+    tmp_launcher="$(mktemp "${TMPDIR:-/tmp}/lethe-path-a-launcher.XXXXXX")"
+    sed \
+      -e 's/Lethe Browser v0\.1\.1 private alpha/Lethe Browser v0.1.4 private alpha/g' \
+      "$launcher_dst" >"$tmp_launcher"
+    cat "$tmp_launcher" >"$launcher_dst"
+    rm -f "$tmp_launcher"
   fi
-  chmod +x "$resources/lethe-browser-path-a-launcher.sh"
+  chmod +x "$launcher_dst"
 
   cat >"$macos/lethe-browser" <<'EOF'
 #!/bin/sh
