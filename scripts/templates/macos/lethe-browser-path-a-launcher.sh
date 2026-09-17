@@ -102,18 +102,59 @@ ltor_prepare_ephemeral_policy_copy() {
   return 0
 }
 
+ltor_path_a_temp_base() {
+  printf '%s/lethe-browser-v011-path-a\n' "${TMPDIR:-/tmp}"
+}
+
+# True when $1 is a Lethe-owned Path A session directory under the bounded temp base.
+# Refuses the shared base itself, historical .../ephemeral, path traversal, and nested paths.
+ltor_is_safe_path_a_session_dir() {
+  candidate="$1"
+  base="$(ltor_path_a_temp_base)"
+  case "$candidate" in
+    *..*)
+      return 1
+      ;;
+  esac
+  case "$candidate" in
+    "$base"/session.*)
+      suffix="${candidate#"$base"/}"
+      case "$suffix" in
+        session.*/*)
+          return 1
+          ;;
+        session.*)
+          if [ -d "$candidate" ] || [ ! -e "$candidate" ]; then
+            return 0
+          fi
+          ;;
+      esac
+      ;;
+  esac
+  return 1
+}
+
 ltor_set_bundled_ephemeral_storage_env() {
-  storage_root="${TMPDIR:-/tmp}/lethe-browser-v011-path-a/ephemeral"
-  export LTOR_CEF_STORAGE_CWD="$storage_root"
-  export LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH="$storage_root"
-  export LTOR_CEF_EPHEMERAL_PROFILE_PATH="$storage_root/profile"
-  export LTOR_CEF_EPHEMERAL_CACHE_PATH="$storage_root/cache"
-  export LTOR_PACKAGED_PATH_A_LOG_DIR="$storage_root/logs"
+  # Stable product temp root (v011 name is historical; do not rename in this batch).
+  # Each launch creates a UNIQUE session directory so Chromium profile/cache is not reused.
+  base="$(ltor_path_a_temp_base)"
+  mkdir -p "$base" || return 1
+  session_dir="$(mktemp -d "${base}/session.XXXXXX")" || return 1
+
+  export LTOR_LETHE_SESSION_DIR="$session_dir"
+  export LTOR_CEF_STORAGE_CWD="$session_dir"
+  export LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH="$session_dir"
+  export LTOR_CEF_EPHEMERAL_PROFILE_PATH="$session_dir/profile"
+  export LTOR_CEF_EPHEMERAL_CACHE_PATH="$session_dir/cache"
+  export LTOR_PACKAGED_PATH_A_LOG_DIR="$session_dir/logs"
   LTOR_PACKAGED_RUNTIME_LOG="$LTOR_PACKAGED_PATH_A_LOG_DIR/packaged-runtime.log"
   mkdir -p \
     "$LTOR_CEF_EPHEMERAL_PROFILE_PATH" \
     "$LTOR_CEF_EPHEMERAL_CACHE_PATH" \
     "$LTOR_PACKAGED_PATH_A_LOG_DIR"
+  ltor_runtime_log "ephemeral_session_dir: $session_dir"
+  ltor_runtime_log "ephemeral_profile_unique_per_launch: true"
+  ltor_runtime_log "ephemeral_profile_reused_across_launches: false"
 }
 
 ltor_prepare_fresh_ephemeral_run_state() {
@@ -132,11 +173,46 @@ ltor_prepare_fresh_ephemeral_run_state() {
   cat >"$LTOR_CEF_STORAGE_CWD/run_session.json" <<EOF
 {
   "run_session_id": "$run_id",
+  "session_dir": "$LTOR_LETHE_SESSION_DIR",
   "started_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u)"
 }
 EOF
   ltor_runtime_log "run_session_started: $run_id"
   ltor_runtime_log "ephemeral_status_reset: tor_status.json cef_proxy_applied.flag start_page_unlocked.flag"
+}
+
+ltor_cleanup_session_profile_best_effort() {
+  session="${LTOR_LETHE_SESSION_DIR:-}"
+  if [ -z "$session" ]; then
+    ltor_runtime_log "ephemeral_session_cleanup_skipped: no_session_dir"
+    return 0
+  fi
+  if ! ltor_is_safe_path_a_session_dir "$session"; then
+    ltor_runtime_log "ephemeral_session_cleanup_refused: out_of_scope_path"
+    return 0
+  fi
+  if [ ! -d "$session" ]; then
+    ltor_runtime_log "ephemeral_session_cleanup_skipped: missing"
+    return 0
+  fi
+  ltor_runtime_log "ephemeral_session_cleanup_started: true"
+  # Stop appending into the session log before removing the tree (set -e safe).
+  LTOR_PACKAGED_RUNTIME_LOG=""
+  if rm -rf "$session" 2>/dev/null; then
+    printf '%s\n' "ephemeral_session_cleanup_completed: true"
+    printf '%s\n' "ephemeral_session_cleanup_method: best_effort_remove_dir"
+    printf '%s\n' "ephemeral_session_secure_erasure_claimed: false"
+  else
+    printf '%s\n' "ephemeral_session_cleanup_completed: false"
+    printf '%s\n' "ephemeral_session_cleanup_method: best_effort_remove_dir_failed"
+    printf '%s\n' "ephemeral_session_secure_erasure_claimed: false"
+  fi
+  # Never fall back to a shared profile path after failed cleanup.
+  unset LTOR_LETHE_SESSION_DIR
+  unset LTOR_CEF_STORAGE_CWD
+  unset LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH
+  unset LTOR_CEF_EPHEMERAL_PROFILE_PATH
+  unset LTOR_CEF_EPHEMERAL_CACHE_PATH
 }
 
 ltor_port_9050_in_use() {
@@ -637,6 +713,12 @@ ltor_cleanup_packaged_tor() {
 ltor_cleanup_launcher() {
   ltor_runtime_log "launcher_cleanup_started: true"
   ltor_cleanup_packaged_tor
+  # Only wipe Chromium session after CEF process has exited (file handles released).
+  if [ "${LTOR_CEF_PROCESS_EXITED:-0}" = "1" ]; then
+    ltor_cleanup_session_profile_best_effort
+  else
+    ltor_runtime_log "ephemeral_session_cleanup_deferred: cef_still_running_or_aborted"
+  fi
   ltor_runtime_log "launcher_cleanup_completed: true"
 }
 
@@ -649,6 +731,7 @@ ltor_launch_bundled_cef() {
   ltor_runtime_log "manual_cef_pre_launch_required: false"
   ltor_runtime_log "manual_tor_pre_launch_required: false"
 
+  LTOR_CEF_PROCESS_EXITED=0
   ltor_set_bundled_ephemeral_storage_env
   ltor_prepare_fresh_ephemeral_run_state
   ltor_set_packaged_path_a_runtime_gates
@@ -671,11 +754,14 @@ ltor_launch_bundled_cef() {
   export LTOR_CEF_GENERATED_START_PAGE_PATH="$ephemeral_start_page"
 
   ltor_runtime_log "cef_start_page: $ephemeral_start_page"
+  ltor_runtime_log "cef_root_cache_path: $LTOR_CEF_EPHEMERAL_ROOT_CACHE_PATH"
+  ltor_runtime_log "cef_profile_path: $LTOR_CEF_EPHEMERAL_PROFILE_PATH"
 
   trap ltor_cleanup_launcher EXIT INT TERM
 
   "$runtime_path" >>"$LTOR_PACKAGED_RUNTIME_LOG" 2>&1
   exit_code=$?
+  LTOR_CEF_PROCESS_EXITED=1
   ltor_cleanup_launcher
   trap - EXIT INT TERM
   exit "$exit_code"

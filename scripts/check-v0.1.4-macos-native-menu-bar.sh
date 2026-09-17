@@ -76,7 +76,9 @@ require_pattern_in "$doc" "does not guarantee anonymity" "doc anonymity disclaim
 
 require_pattern_in "$doc" "Chromium three-dot app menu" "doc chrome app menu hardening"
 require_pattern_in "$doc" "ephemeral" "doc ephemeral storage"
+require_pattern_in "$doc" "disposable Chromium profile for each normal browsing session" "doc disposable profile model"
 require_pattern_in "$doc" "does not intentionally retain browsing history" "doc history model wording"
+require_pattern_in "$doc" "not a secure-erasure guarantee" "doc no secure erasure claim"
 
 require_pattern_in "$chrome_menu_hpp" "chrome_app_menu_blocks_new_window" "policy new window helper"
 require_pattern_in "$chrome_menu_hpp" "chrome_app_menu_retains_new_tab" "policy retains new tab"
